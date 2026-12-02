@@ -83,6 +83,7 @@ document.addEventListener('keydown', (event) => {
 
 // Pastikan menu aktif terlihat di sidebar yang bisa digulir (layar pendek).
 document.querySelector('#owner-sidebar [aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+document.querySelector('#admin-sidebar [aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
 
 // Dialog bawaan: tombol [data-dialog-open="id"], tutup lewat [data-dialog-close]; [data-open-on-load] dibuka saat ada galat.
 document.addEventListener('click', (event) => {
@@ -94,6 +95,14 @@ document.addEventListener('click', (event) => {
     }
 });
 document.querySelectorAll('dialog[data-open-on-load]').forEach((dialog) => dialog.showModal());
+
+// Tautan "Buat Baru" mengarah ke halaman + #id-dialog, jadi dialognya dibuka setelah halaman siap.
+if (window.location.hash.length > 1) {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target instanceof HTMLDialogElement) {
+        target.showModal();
+    }
+}
 
 // Editor tingkatan jarak: baris "sampai X km" + baris terakhir "di atas X km" (tanpa batas atas).
 const km = (value) => value.replace(/\.0$/, '').replace('.', ',');

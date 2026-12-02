@@ -62,6 +62,7 @@ Desain Stitch hanya acuan tampilan, bukan acuan aturan bisnis.
 | Tampilan web | `npm install` → `npm run build` (atau `npm run dev`) → `php artisan serve` → `/login`. Desain: skill `.claude/skills/frontend-design` |
 | Dokumentasi API | `php artisan scribe:generate` → `/docs`; ringkasan endpoint Owner: `docs/API_OWNER.md` |
 | Data demo (hanya local) | `php artisan db:seed --class=DemoSeeder` (setelah `db:seed`) |
+| Data demo Admin (hanya local) | `php artisan db:seed --class=AdminDemoSeeder` (setelah `db:seed`): sekolah, kelas, siswa, program, tentor, kalender, kelompok, rencana sesi, dan draf jadwal; dilewati bila sudah ada |
 | Masa simpan | `php artisan edukom:purge-retention [--dry-run]` (terjadwal 02.00 WIB; butuh `schedule:run` tiap menit) |
 | Peta kode (graphify) | `python -m graphify query "<pertanyaan>"`; setelah mengubah kode: `python -m graphify update .` |
 

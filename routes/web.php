@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Admin\AdminMenu;
+use App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Web\BerandaController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\NotificationController;
@@ -60,4 +62,93 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
 
     Route::get('/kebijakan/masa-simpan', [Owner\MasaSimpanController::class, 'index'])->name('masa-simpan');
     Route::post('/kebijakan/masa-simpan/uji', [Owner\MasaSimpanController::class, 'dryRun'])->name('masa-simpan.dry-run');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', Admin\BerandaController::class)->name('beranda');
+
+    // Sekolah Mitra (AD-01).
+    Route::scopeBindings()->prefix('sekolah-mitra')->name('sekolah-mitra')->controller(Admin\SekolahMitraController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::get('/{school}', 'show')->name('.show');
+        Route::patch('/{school}', 'update')->name('.update');
+        Route::post('/{school}/nonaktifkan', 'deactivate')->name('.deactivate');
+        Route::post('/{school}/aktifkan', 'activate')->name('.activate');
+        Route::post('/{school}/kerja-sama', 'storeCooperation')->name('.cooperations.store');
+        Route::patch('/{school}/kerja-sama/{cooperation}', 'updateCooperation')->name('.cooperations.update');
+        Route::post('/{school}/kerja-sama/{cooperation}/batal', 'cancelCooperation')->name('.cooperations.cancel');
+        Route::post('/{school}/kerja-sama/{cooperation}/mou', 'storeMou')->name('.mous.store');
+        Route::get('/{school}/kerja-sama/{cooperation}/mou/{mou}', 'downloadMou')->name('.mous.download');
+        Route::delete('/{school}', 'destroy')->name('.destroy');
+    });
+
+    // Peserta & Kelas (AD-02).
+    Route::scopeBindings()->prefix('peserta-kelas')->name('peserta-kelas')->controller(Admin\PesertaKelasController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{school}/kelas', 'storeClass')->name('.classes.store');
+        Route::post('/{school}/formulir', 'storeForm')->name('.forms.store');
+        Route::post('/{school}/siswa/{class}', 'storeStudent')->name('.students.store');
+        Route::patch('/{school}/kelas/{class}', 'updateClass')->name('.classes.update');
+        Route::delete('/{school}/kelas/{class}', 'destroyClass')->name('.classes.destroy');
+
+        // Perubahan keikutsertaan siswa (AC-ADM-02.13, 02.17).
+        Route::post('/keikutsertaan/{enrollment}/pindah', 'transferClass')->name('.enrollments.transfer');
+        Route::post('/keikutsertaan/{enrollment}/keluar', 'withdrawStudent')->name('.enrollments.withdraw');
+        Route::post('/keikutsertaan/{enrollment}/aktifkan', 'reactivateStudent')->name('.enrollments.reactivate');
+    });
+
+    // Program (AD-03).
+    Route::scopeBindings()->prefix('program')->name('program')->controller(Admin\ProgramController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::post('/{program}/nonaktifkan', 'deactivate')->name('.deactivate');
+        Route::post('/{program}/aktifkan', 'activate')->name('.activate');
+        Route::post('/{school}/penetapan', 'storeAssignment')->name('.assignments.store');
+        Route::patch('/{program}', 'update')->name('.update');
+        Route::delete('/{program}', 'destroy')->name('.destroy');
+        // Kepemilikan penetapan diperiksa di Domain; grup ini scopeBindings tetapi School tidak punya relasi assignments.
+        Route::post('/{school}/penetapan/{assignment}/cakupan', 'changeCoverage')->withoutScopedBindings()->name('.assignments.coverage');
+    });
+
+    // Tentor (AD-05).
+    Route::scopeBindings()->prefix('tentor')->name('tentor')->controller(Admin\TentorController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::get('/{tutor}', 'show')->name('.show');
+        Route::patch('/{tutor}', 'update')->name('.update');
+        Route::post('/{tutor}/status', 'changeStatus')->name('.status.store');
+        Route::post('/{tutor}/jarak', 'setDistance')->name('.distances.store');
+        Route::delete('/{tutor}', 'destroy')->name('.destroy');
+    });
+
+    // Kesepakatan & Kalender (AD-06). Kepemilikan objek per sekolah diperiksa di controller (404).
+    Route::prefix('kesepakatan-kalender')->name('kesepakatan-kalender')->controller(Admin\KesepakatanKalenderController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/libur', 'storeHoliday')->name('.holidays.store');
+        Route::delete('/libur/{holiday}', 'destroyHoliday')->name('.holidays.destroy');
+        Route::post('/{school}/kesepakatan', 'storeAgreement')->name('.agreements.store');
+        Route::post('/{school}/kesepakatan/{agreement}/revisi', 'reviseAgreement')->name('.agreements.revise');
+        Route::put('/{school}/jam-sekolah', 'replaceHours')->name('.hours.replace');
+        Route::post('/{school}/tidak-efektif', 'storeNonEffective')->name('.non-effective.store');
+        Route::delete('/{school}/tidak-efektif/{date}', 'destroyNonEffective')->name('.non-effective.destroy');
+    });
+
+    // Kelompok dan rencana sesi (AD-04). Kepemilikan objek per sekolah diperiksa di controller (404).
+    Route::prefix('kelompok')->name('kelompok')->controller(Admin\KelompokController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{school}', 'store')->name('.store');
+        Route::patch('/{school}/{division}', 'update')->name('.update');
+        Route::put('/{school}/{division}/draf', 'saveDraft')->name('.draft');
+        Route::post('/{school}/{division}/final', 'finalize')->name('.finalize');
+        Route::post('/{school}/{division}/anggota', 'changeMembership')->name('.membership');
+        Route::patch('/{school}/{division}/kelompok/{group}', 'renameGroup')->name('.rename');
+        Route::post('/{school}/rencana-sesi', 'calculatePlan')->name('.plan');
+    });
+
+    // Menu yang modulnya belum dibangun: satu halaman kerangka, rute dibuat dari AdminMenu agar
+    // daftar rute tidak dapat berbeda dari sidebar. Ganti dengan controller sendiri per modul.
+    foreach (AdminMenu::placeholderSlugs() as $slug) {
+        Route::get("/{$slug}", Admin\PlaceholderController::class)->defaults('slug', $slug)->name($slug);
+    }
 });

@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\LeaveRejectionReason;
+use App\Models\Program;
+use App\Models\School;
+use App\Models\Tutor;
 
 return [
 
@@ -25,6 +28,30 @@ return [
     */
     'reference_usage' => [
         LeaveRejectionReason::class => [],
+        // Program yang sudah ditetapkan hanya dapat dinonaktifkan (AC-ADM-03.1).
+        Program::class => [
+            ['program_assignments', 'program_id'],
+        ],
+        // Tentor: modul penugasan (AD-07), izin, dan honorarium menambah [tabel, kolom]-nya di sini.
+        Tutor::class => [],
+        // Sekolah yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan (AC-AD-01.9).
+        // Modul peserta, jadwal, presensi, dan distribusi menambah [tabel, kolom] miliknya di sini.
+        School::class => [
+            ['school_cooperations', 'school_id'],
+            ['school_classes', 'school_id'],
+            ['enrollment_forms', 'school_id'],
+            ['student_enrollments', 'school_id'],
+            // Kesepakatan & Kalender (AD-06).
+            ['schedule_agreements', 'school_id'],
+            ['school_hours', 'school_id'],
+            ['non_effective_dates', 'school_id'],
+            // Kelompok dan rencana sesi (AD-04).
+            ['group_divisions', 'school_id'],
+            ['session_plans', 'school_id'],
+            // Jadwal (AD-07).
+            ['schedule_drafts', 'school_id'],
+            ['meetings', 'school_id'],
+        ],
     ],
 
     /*

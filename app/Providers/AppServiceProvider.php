@@ -9,8 +9,11 @@ use App\Models\LeaveRejectionReason;
 use App\Models\PayrollPeriod;
 use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
+use App\Models\Program;
 use App\Models\RetentionRun;
+use App\Models\School;
 use App\Models\TransportTierSet;
+use App\Models\Tutor;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Schema\Blueprint;
@@ -49,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
             'leave_rejection_reason' => LeaveRejectionReason::class,
             'retention_run' => RetentionRun::class,
             'payroll_period' => PayrollPeriod::class,
+            'school' => School::class,
+            'program' => Program::class,
+            'tutor' => Tutor::class,
         ]);
 
         // Kolom standar tabel versi (lihat App\Domain\Versioning\HasEffectiveDating).

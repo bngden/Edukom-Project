@@ -18,6 +18,10 @@ class BerandaController extends Controller
             return redirect()->route('owner.beranda');
         }
 
+        if ($role === Role::Admin) {
+            return redirect()->route('admin.beranda');
+        }
+
         return view('beranda', ['roleLabel' => $role->label()]);
     }
 }

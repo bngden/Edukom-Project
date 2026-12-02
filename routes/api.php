@@ -1,14 +1,23 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminOverviewController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CalendarController;
+use App\Http\Controllers\Api\V1\EnrollmentController;
+use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HonorComponentController;
 use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
+use App\Http\Controllers\Api\V1\ProgramController;
 use App\Http\Controllers\Api\V1\RetentionController;
+use App\Http\Controllers\Api\V1\ScheduleController;
+use App\Http\Controllers\Api\V1\SchoolController;
+use App\Http\Controllers\Api\V1\SchoolCooperationController;
+use App\Http\Controllers\Api\V1\TutorController;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /api/v1 diatur di bootstrap/app.php (apiPrefix).
@@ -42,6 +51,131 @@ Route::middleware(['auth:sanctum', 'role:owner,admin'])->name('api.v1.')->group(
     Route::get('/honor-components/{honorComponent}', [HonorComponentController::class, 'show'])->name('honor-components.show');
     Route::get('/honor-components/{honorComponent}/tier-sets', [HonorComponentController::class, 'tierSets'])->name('honor-components.tier-sets.index');
     Route::get('/leave-rejection-reasons', [LeaveRejectionReasonController::class, 'index'])->name('leave-rejection-reasons.index');
+
+    // Sekolah mitra (AD-01): Admin mengelola, Owner melihat.
+    Route::get('/schools', [SchoolController::class, 'index'])->name('schools.index');
+    Route::get('/schools/duplicates', [SchoolController::class, 'duplicates'])->name('schools.duplicates');
+    Route::get('/schools/{school}', [SchoolController::class, 'show'])->name('schools.show');
+    Route::get('/schools/{school}/cooperations', [SchoolCooperationController::class, 'index'])->name('schools.cooperations.index');
+    Route::get('/schools/{school}/cooperations/{cooperation}/mous/{mou}', [SchoolCooperationController::class, 'downloadMou'])
+        ->scopeBindings()->name('schools.cooperations.mous.download');
+
+    // Peserta dan kelas (AD-02).
+    Route::get('/schools/{school}/classes', [EnrollmentController::class, 'classes'])->name('schools.classes.index');
+    Route::get('/schools/{school}/enrollment-forms', [EnrollmentController::class, 'forms'])->name('schools.enrollment-forms.index');
+    Route::get('/schools/{school}/classes/{class}/students', [EnrollmentController::class, 'students'])
+        ->scopeBindings()->name('schools.classes.students.index');
+
+    // Program pembelajaran (AD-03).
+    Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');
+    Route::get('/schools/{school}/program-assignments', [ProgramController::class, 'assignments'])->name('schools.program-assignments.index');
+
+    Route::get('/student-enrollments/{enrollment}/history', [EnrollmentController::class, 'enrollmentHistory'])
+        ->name('student-enrollments.history');
+
+    // Tentor (AD-05). Owner melihat tanpa alamat dan koordinat domisili.
+    Route::get('/tutors', [TutorController::class, 'index'])->name('tutors.index');
+    Route::get('/tutors/{tutor}', [TutorController::class, 'show'])->name('tutors.show');
+    Route::get('/tutors/{tutor}/distances', [TutorController::class, 'distances'])->name('tutors.distances.index');
+});
+
+Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(function () {
+    // Ringkasan Beranda Admin (TA0.1).
+    Route::get('/admin/overview', AdminOverviewController::class)->name('admin.overview');
+
+    // Kesepakatan & Kalender (AD-06). Kepemilikan objek per sekolah diperiksa di controller (404).
+    Route::controller(CalendarController::class)->group(function () {
+        Route::get('/national-holidays', 'holidays')->name('national-holidays.index');
+        Route::post('/national-holidays', 'storeHoliday')->name('national-holidays.store');
+        Route::patch('/national-holidays/{holiday}', 'updateHoliday')->name('national-holidays.update');
+        Route::delete('/national-holidays/{holiday}', 'destroyHoliday')->name('national-holidays.destroy');
+
+        Route::get('/schools/{school}/schedule-agreements', 'agreements')->name('schools.schedule-agreements.index');
+        Route::post('/schools/{school}/schedule-agreements', 'storeAgreement')->name('schools.schedule-agreements.store');
+        Route::get('/schools/{school}/schedule-agreements/{agreement}', 'showAgreement')->name('schools.schedule-agreements.show');
+        Route::post('/schools/{school}/schedule-agreements/{agreement}/revisions', 'reviseAgreement')->name('schools.schedule-agreements.revise');
+
+        Route::get('/schools/{school}/school-hours', 'schoolHours')->name('schools.school-hours.show');
+        Route::put('/schools/{school}/school-hours', 'replaceSchoolHours')->name('schools.school-hours.replace');
+
+        Route::get('/schools/{school}/non-effective-dates', 'nonEffectiveDates')->name('schools.non-effective-dates.index');
+        Route::post('/schools/{school}/non-effective-dates', 'storeNonEffectiveDate')->name('schools.non-effective-dates.store');
+        Route::put('/schools/{school}/non-effective-dates/{date}', 'updateNonEffectiveDate')->name('schools.non-effective-dates.update');
+        Route::delete('/schools/{school}/non-effective-dates/{date}', 'destroyNonEffectiveDate')->name('schools.non-effective-dates.destroy');
+
+        Route::get('/schools/{school}/calendar', 'calendar')->name('schools.calendar');
+    });
+
+    // Kelompok dan rencana sesi (AD-04). Kepemilikan objek per sekolah diperiksa di controller (404).
+    Route::controller(GroupController::class)->prefix('schools/{school}')->name('schools.')->group(function () {
+        Route::get('/group-divisions', 'index')->name('group-divisions.index');
+        Route::post('/group-divisions', 'store')->name('group-divisions.store');
+        Route::get('/group-divisions/{division}', 'show')->name('group-divisions.show');
+        Route::patch('/group-divisions/{division}', 'update')->name('group-divisions.update');
+        Route::post('/group-divisions/{division}/propose', 'repropose')->name('group-divisions.propose');
+        Route::put('/group-divisions/{division}/draft', 'saveDraft')->name('group-divisions.draft');
+        Route::post('/group-divisions/{division}/finalize', 'finalize')->name('group-divisions.finalize');
+        Route::post('/group-divisions/{division}/membership-changes', 'changeMembership')->name('group-divisions.membership-changes');
+        Route::patch('/group-divisions/{division}/groups/{group}', 'renameGroup')->name('group-divisions.groups.rename');
+        Route::get('/session-plan', 'sessionPlan')->name('session-plan.show');
+        Route::post('/session-plan', 'calculateSessionPlan')->name('session-plan.calculate');
+    });
+
+    // Draf jadwal dan Pertemuan (AD-07). Kepemilikan objek per sekolah diperiksa di controller (404).
+    Route::controller(ScheduleController::class)->prefix('schools/{school}')->name('schools.')->group(function () {
+        Route::get('/schedule-drafts', 'index')->name('schedule-drafts.index');
+        Route::post('/schedule-drafts', 'store')->name('schedule-drafts.store');
+        Route::get('/schedule-drafts/{draft}', 'show')->name('schedule-drafts.show');
+        Route::put('/schedule-drafts/{draft}', 'update')->name('schedule-drafts.update');
+        Route::delete('/schedule-drafts/{draft}', 'destroy')->name('schedule-drafts.destroy');
+    });
+
+    // Katalog program (AD-03).
+    Route::post('/programs', [ProgramController::class, 'store'])->name('programs.store');
+    Route::patch('/programs/{program}', [ProgramController::class, 'update'])->name('programs.update');
+    Route::post('/programs/{program}/deactivate', [ProgramController::class, 'deactivate'])->name('programs.deactivate');
+    Route::post('/programs/{program}/activate', [ProgramController::class, 'activate'])->name('programs.activate');
+    Route::delete('/programs/{program}', [ProgramController::class, 'destroy'])->name('programs.destroy');
+
+    Route::post('/schools/{school}/program-assignments', [ProgramController::class, 'storeAssignment'])
+        ->name('schools.program-assignments.store');
+    // Kepemilikan penetapan diperiksa ProgramAssignments::changeCoverage (School tidak punya relasi assignments).
+    Route::post('/schools/{school}/program-assignments/{assignment}/coverage', [ProgramController::class, 'changeCoverage'])
+        ->withoutScopedBindings()->name('schools.program-assignments.coverage');
+
+    // Tentor (AD-05).
+    Route::post('/tutors', [TutorController::class, 'store'])->name('tutors.store');
+    Route::patch('/tutors/{tutor}', [TutorController::class, 'update'])->name('tutors.update');
+    Route::post('/tutors/{tutor}/status', [TutorController::class, 'changeStatus'])->name('tutors.status.store');
+    Route::post('/tutors/{tutor}/distances', [TutorController::class, 'setDistance'])->name('tutors.distances.store');
+    Route::delete('/tutors/{tutor}', [TutorController::class, 'destroy'])->name('tutors.destroy');
+});
+
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('schools')->name('api.v1.schools.')->scopeBindings()->group(function () {
+    Route::post('/', [SchoolController::class, 'store'])->name('store');
+    Route::patch('/{school}', [SchoolController::class, 'update'])->name('update');
+    Route::post('/{school}/deactivate', [SchoolController::class, 'deactivate'])->name('deactivate');
+    Route::post('/{school}/activate', [SchoolController::class, 'activate'])->name('activate');
+    Route::delete('/{school}', [SchoolController::class, 'destroy'])->name('destroy');
+
+    Route::post('/{school}/cooperations', [SchoolCooperationController::class, 'store'])->name('cooperations.store');
+    Route::patch('/{school}/cooperations/{cooperation}', [SchoolCooperationController::class, 'update'])->name('cooperations.update');
+    Route::post('/{school}/cooperations/{cooperation}/cancel', [SchoolCooperationController::class, 'cancel'])->name('cooperations.cancel');
+    Route::post('/{school}/cooperations/{cooperation}/mous', [SchoolCooperationController::class, 'storeMou'])->name('cooperations.mous.store');
+
+    // Peserta dan kelas (AD-02).
+    Route::post('/{school}/classes', [EnrollmentController::class, 'storeClass'])->name('classes.store');
+    Route::patch('/{school}/classes/{class}', [EnrollmentController::class, 'updateClass'])->name('classes.update');
+    Route::delete('/{school}/classes/{class}', [EnrollmentController::class, 'destroyClass'])->name('classes.destroy');
+    Route::post('/{school}/enrollment-forms', [EnrollmentController::class, 'storeForm'])->name('enrollment-forms.store');
+    Route::post('/{school}/classes/{class}/students', [EnrollmentController::class, 'storeStudent'])->name('classes.students.store');
+});
+
+// Perubahan keikutsertaan siswa (AD-02: AC-ADM-02.13, 02.14, 02.17).
+Route::middleware(['auth:sanctum', 'role:admin'])->prefix('student-enrollments')->name('api.v1.student-enrollments.')->group(function () {
+    Route::post('/{enrollment}/transfer', [EnrollmentController::class, 'transferClass'])->name('transfer');
+    Route::post('/{enrollment}/withdraw', [EnrollmentController::class, 'withdrawStudent'])->name('withdraw');
+    Route::post('/{enrollment}/reactivate', [EnrollmentController::class, 'reactivateStudent'])->name('reactivate');
 });
 
 Route::middleware(['auth:sanctum', 'role:owner'])->name('api.v1.')->group(function () {

@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Domain\Calendar;
+
+use App\Domain\Audit\Audit;
+use App\Exceptions\ApiException;
+use App\Models\NationalHoliday;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Daftar libur nasional per tahun, berlaku untuk seluruh sekolah (AC-ADM-07.2). Boleh diubah dan dihapus
+ * untuk memperbaiki salah input; setiap perubahan tercatat di riwayat.
+ */
+class NationalHolidays
+{
+    /**
+     * @param  array{date: string, name: string}  $data
+     */
+    public static function create(array $data): NationalHoliday
+    {
+        return DB::transaction(function () use ($data) {
+            self::assertDateFree($data['date']);
+
+            $holiday = NationalHoliday::query()->create($data);
+            Audit::record('national_holiday.created', self::subject($holiday), null, self::snapshot($holiday));
+
+            return $holiday;
+        });
+    }
+
+    /**
+     * @param  array{date?: string, name?: string}  $data
+     */
+    public static function update(NationalHoliday $holiday, array $data): NationalHoliday
+    {
+        return DB::transaction(function () use ($holiday, $data) {
+            if (isset($data['date'])) {
+                self::assertDateFree($data['date'], $holiday->id);
+            }
+
+            $before = self::snapshot($holiday);
+            $holiday->update($data);
+            Audit::record('national_holiday.updated', self::subject($holiday), $before, self::snapshot($holiday->refresh()));
+
+            return $holiday;
+        });
+    }
+
+    public static function delete(NationalHoliday $holiday): void
+    {
+        DB::transaction(function () use ($holiday) {
+            Audit::record('national_holiday.deleted', self::subject($holiday), self::snapshot($holiday), null);
+            $holiday->delete();
+        });
+    }
+
+    private static function assertDateFree(string $date, ?int $exceptId = null): void
+    {
+        $taken = NationalHoliday::query()
+            ->whereDate('date', $date)
+            ->when($exceptId !== null, fn ($q) => $q->whereKeyNot($exceptId))
+            ->exists();
+
+        if ($taken) {
+            throw ApiException::conflict('Tanggal ini sudah tercatat sebagai libur nasional.', [
+                'date' => ['Tanggal ini sudah tercatat sebagai libur nasional.'],
+            ], 'HOLIDAY_DATE_TAKEN');
+        }
+    }
+
+    /**
+     * @return array{date: string, name: string}
+     */
+    private static function snapshot(NationalHoliday $holiday): array
+    {
+        return ['date' => $holiday->date->toDateString(), 'name' => $holiday->name];
+    }
+
+    /**
+     * Libur nasional bukan milik satu sekolah, jadi subjeknya dirinya sendiri (alias tanpa morph map).
+     *
+     * @return array{type: string, id: int, label: string}
+     */
+    private static function subject(NationalHoliday $holiday): array
+    {
+        return ['type' => 'national_holiday', 'id' => $holiday->id, 'label' => $holiday->name.' ('.$holiday->date->toDateString().')'];
+    }
+}

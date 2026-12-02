@@ -140,6 +140,20 @@
         color: rgb(255 255 255 / 0.4);
         cursor: default;
     }
+
+    /*
+     * Grup menu sidebar (<details>). Di lebar tablet sidebar menyusut jadi rail ikon dan label
+     * grup disembunyikan, sehingga tidak ada cara membaca grup mana yang terbuka: di lebar itu
+     * seluruh grup dipaksa terbuka agar semua menu tetap terjangkau.
+     */
+    @media (min-width: 48rem) and (max-width: 63.999rem) {
+        /* Peramban menyembunyikan isi <details> lewat display pada implementasi lama dan
+           content-visibility pada yang baru, jadi keduanya dibatalkan di sini. */
+        .nav-group:not([open]) > ul {
+            display: flex !important;
+            content-visibility: visible !important;
+        }
+    }
 }
 
 @layer components {

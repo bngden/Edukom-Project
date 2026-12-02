@@ -26,10 +26,348 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 | T2.4 | Halaman Komponen Honor dan Tingkatan Jarak | ⬜ | | | |
 | T2.5 | Halaman Alasan Penolakan Izin | ⬜ | | | |
 | T2.6 | Halaman Riwayat Perubahan dan uji E2E irisan Owner | ⬜ | | | |
+| TA0.1 | Beranda Admin berisi data nyata (rencana `docs/TASK_ADMIN.md`) | 🟡 | feat/ui-admin | 2026-11-30 | `AdminOverview` + API + halaman; test **lulus** (11/11); belum di-commit |
+| TA2.1 | Kesepakatan & Kalender (AD-06 / ADM-07) | 🟡 | feat/ui-admin | 2026-11-30 | API + halaman 4 tab; migration terpasang; test **lulus** (29/29); belum di-commit |
+| TA2.2 | Kelompok dan Rencana Sesi (AD-04 / ADM-04) | 🟡 | feat/ui-admin | 2026-12-01 | API + halaman; migration terpasang; test **lulus** (24/24); belum di-commit |
+| TA2.3a | Jadwal: draf, Pertemuan, dan pemeriksaan publikasi (AD-07 / ADM-08) | 🟡 | feat/ui-admin | 2026-12-01 | API; migration terpasang; test **lulus** (26/26); halaman + penerbitan → TA2.3b |
+| ADM-DEMO | Seeder data contoh Admin (`AdminDemoSeeder`) | 🟡 | feat/ui-admin | 2026-12-01 | Seeder **dijalankan** ke `db_edukom` (berhasil); 2 test belum dijalankan |
+| UI-AD | (Di luar rencana Owner) Halaman Blade Admin — layout, Beranda, kerangka 29 menu | 🟡 | feat/ui-admin | 2026-11-29 | Layout + kerangka menu; AdminPagesTest **lulus**; Beranda masih statis; belum di-commit |
+| AD-01 | Sekolah Mitra dan Kerja Sama (modul Administrasi Pembelajaran) | 🟡 | feat/ui-admin | 2026-11-29 | API + UI; test **lulus**; tabel terpasang di `db_edukom` lewat `migrate:fresh` test; belum di-commit |
+| AD-02 | Formulir, Kelas, dan Peserta | 🟡 | feat/ui-admin | 2026-11-29 | Formulir+kelas+siswa+pencocokan+perubahan keikutsertaan; impor ditunda (XLSX butuh paket baru); test **lulus** |
+| AD-03 | Program Pembelajaran | 🟡 | feat/ui-admin | 2026-11-29 | Katalog + penetapan + cakupan berversi; test **lulus** |
+| AD-05 | Data dan Status Keaktifan Tentor | 🟡 | feat/ui-admin | 2026-11-29 | Profil + status bertanggal + jarak manual; akun tentor ditunda; test **lulus** |
 
 ## Log per task
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
+
+### Perbaikan: Sekolah Mitra galat 500 karena ikon hilang (2026-12-01)
+- **Dilaporkan user:** `/admin/sekolah-mitra` galat `file_get_contents(...resources/svg/icons/desktop_windows.svg): Failed to open stream`.
+- **Penyebab:** `DeviceSource::icon()` (AD-01) mengembalikan `desktop_windows` untuk sekolah berkomputer sendiri, tetapi berkas SVG-nya tidak pernah ditambahkan. `<x-icon>` membaca berkas langsung, jadi galat baru muncul ketika ada sekolah berkomputer sendiri — data demo pertama yang memilikinya. Test lama tidak menangkapnya karena factory memilih sumber perangkat secara acak dan test halaman tidak memuat sekolah seperti itu.
+- **Perbaikan:** `resources/svg/icons/desktop_windows.svg` (Material Symbols, sama dengan ikon lain). Seluruh nama ikon dari menu, grup, aksi Buat Baru, dan enum diperiksa: 27 ikon, tidak ada lagi yang hilang.
+- **Pencegahan:** test baru di `AdminPagesTest` — setiap ikon menu, grup, aksi Buat Baru, dan `DeviceSource` wajib punya berkas SVG. **Ditulis, belum dijalankan.**
+- **Verifikasi (tanpa menulis DB):** 20 halaman Admin dibuka dengan data demo — semua 200: Beranda, Sekolah Mitra (daftar, semua status, detail dua sekolah), Peserta & Kelas (3 tab), Program (dua sekolah), Tentor (daftar, aktif, cuti), Kesepakatan & Kalender (4 tab), Kelompok (dua sekolah), Jadwal.
+
+### Seeder data contoh Admin (2026-12-01)
+- **Permintaan user:** buatkan seeder data Admin untuk contoh atau test.
+- **Perubahan:** `database/seeders/AdminDemoSeeder.php` (pola `DemoSeeder` milik Owner; tidak mengubah `DemoSeeder` maupun `DatabaseSeeder`). Hanya `APP_ENV=local`, butuh akun Admin aktif (dari `db:seed`), idempoten (dilewati bila sekolah demo sudah ada). Semua data dibuat **lewat Domain Actions** sehingga aturan bisnis dan riwayat perubahan ikut berjalan, dengan Admin sebagai pelaku:
+  - 3 sekolah (laptop Edukom, komputer sekolah, nonaktif) + kerja sama berjalan dan yang sudah berakhir;
+  - 3 program (satu tidak ditetapkan), 4 penetapan (satu Belum Lengkap);
+  - 5 kelas, formulir, 62 siswa;
+  - 5 tentor (satu cuti dengan tanggal kembali, satu keluar) + rekening + jarak manual;
+  - jam sekolah (Senin dengan istirahat, Jumat lebih pendek), libur nasional, Penilaian Tengah Semester per tingkat, kesepakatan jadwal;
+  - kelompok 4A+4B Final dan 5A Draf, rencana sesi;
+  - dua draf jadwal mulai Senin depan: satu siap terbit, satu ditolak karena belum ada dasar koordinasi.
+  - Tahun ajaran dan semester mengikuti tanggal hari ini.
+- **Dokumentasi:** baris perintah ditambahkan di bagian "Perintah" `CLAUDE.md` (hanya menambah).
+- **Test:** `tests/Feature/Admin/AdminDemoSeederTest.php` (2: ditolak di luar local / tanpa Admin; isi lengkap, idempoten, dan pelaku audit Admin) — **ditulis, belum dijalankan**. Lint dan `pint` lulus. Uji coba seeder dalam transaksi yang di-rollback ke `db_edukom` ditolak harness, jadi belum ada verifikasi terhadap data sungguhan.
+- **Dijalankan (izin user):** `php artisan db:seed --class=AdminDemoSeeder` ke `db_edukom` berhasil (8,7 menit): 3 sekolah, 3 kerja sama, 5 kelas, 2 formulir, 62 siswa, 3 program, 4 penetapan, 5 tentor (2 perubahan status), 12 rentang jam sekolah, 1 libur, 2 tanggal tidak efektif, 2 kesepakatan, 2 pembagian (3 kelompok), 1 rencana sesi, 2 draf jadwal (8 Pertemuan; draf pertama siap terbit, draf kedua ditolak karena tanpa dasar koordinasi), 158 baris riwayat. Akun dan parameter tidak berubah.
+
+### TA2.3a — Jadwal: draf, Pertemuan, dan pemeriksaan publikasi (AD-07 / ADM-08) (2026-12-01)
+- **Permintaan user:** TA2.3 dipecah; kerjakan TA2.3a dulu. Default disetujui: ketersediaan tentor = Belum Mengisi sehingga tiap tentor wajib dasar koordinasi (AC-ADM-08.5 j, 08.8); laptop = Belum Diperiksa sampai modul Aset (AC-ADM-08.7); jeda antarsekolah = penolakan dengan parameter `inter_school_gap_warning_minutes`; satu draf = satu kelompok + satu penetapan program + tentor + pola.
+- **Ringkasan perubahan:**
+  - **Migration** `2026_12_01_000002_create_meeting_tables`: `schedule_drafts`, `meetings` (unik per draf + tanggal; jam selesai disimpan karena durasi sesi berversi), `meeting_tutors` (posisi, dasar koordinasi, penanda Ketersediaan Belum Dikonfirmasi, Penugasan Sah untuk TA2.3b).
+  - **Domain `app/Domain/Scheduling/`:** `ScheduleDrafts` (buat, ubah = bentuk ulang tanpa duplikat dan id tetap pada tanggal yang sama, hapus selama Draf, tanggal pola melewati libur dan tanggal tidak efektif beserta alasan, batas semester Ganjil 1 Jul–31 Des dan Genap 1 Jan–30 Jun), `ScheduleChecks` (a–k per Pertemuan: Lolos / Ditolak + alasan / Belum Diperiksa; ringkasan `publishable`).
+  - **API** (`role:admin`, 5 rute): daftar, detail + hasil pemeriksaan, buat, ubah, hapus draf.
+  - Sekolah dengan draf/Pertemuan tidak dapat dihapus (`config/edukom.php`, tambahan).
+- **Asumsi:** batas semester (Ganjil 1 Juli–31 Desember, Genap 1 Januari–30 Juni) sejalan dengan asumsi tahun ajaran AD-01; kalender akademik resmi belum ada.
+- **File bersama (hanya tambahan):** `routes/api.php`, `config/edukom.php`.
+- **Test:** `tests/Feature/Admin/ScheduleDraftTest.php` (23 `it`: pembentukan, pola melewati libur/tanggal tidak efektif, bentuk ulang tanpa duplikat, validasi, setiap pemeriksaan a–k termasuk contoh bentrok SRS AC-ADM-08.6, akses semua peran). **Dijalankan (izin user, `db_edukom`): 26 lulus, 0 gagal** (81 assertion, 29 menit). Migration TA2.3a terpasang lewat `migrate:fresh`. `db:seed` (izin user) membuat ulang 2 akun, 36 parameter, 4 komponen honor, 4 alasan; 0 migration Pending.
+- **Menyusul TA2.3b:** penerbitan satu kesatuan dalam transaksi + Penugasan Sah, halaman `/admin/jadwal` (kalender + susun jadwal), dan penanda Perlu Ditinjau (KU-07).
+
+### TA2.2 — Kelompok dan Rencana Sesi (AD-04 / ADM-04) (2026-12-01)
+- **Permintaan user:** lanjut tanpa commit. Empat default disetujui: A (laptop layak pakai) dan T (tentor per hari) diisi manual sampai modul Aset/ketersediaan tentor aktif; hari dipilih dari Qmaks terbesar (sama dengan rumus SRS bila jam tiap hari sama); nama kelompok otomatis "Kelompok A, B, …" dan dapat diubah; N = siswa Tervalidasi yang aktif.
+- **Ringkasan perubahan:**
+  - **Migration** `2026_12_01_000001_create_learning_group_tables` (5 tabel): `group_divisions` (L, S, B, status, tanggal Final), `group_division_classes` (satu kelas satu pembagian), `learning_groups`, `group_memberships` (bertanggal berlaku, ditutup bukan dihapus), `session_plans` (masukan + hasil JSON). Nama indeks eksplisit (dicek `--pretend`).
+  - **Domain `app/Domain/Grouping/`:** `GroupMath` (C = min(L×S, B), G = ceil(N÷C), pembagian merata, Qmaks, rencana sesi p/Q/H, sisa tentor, sumber daya kurang), `GroupDivisions` (buat + usulan, ubah data dasar, usulkan ulang, simpan Draf, Tetapkan Final, ganti nama, pemeriksaan belum ditempatkan/ganda/melebihi kapasitas), `GroupMemberships` (perubahan bertanggal setelah Final, boleh mundur, tolak tanggal sama), `SessionPlans`.
+  - **API** (`role:admin`, 11 rute) dan **halaman** `/admin/kelompok` (menggantikan kerangka): data dasar, penempatan per siswa, Tetapkan Final, ubah keanggotaan, ubah nama, rencana sesi.
+  - **SRS menang atas desain:** batas peserta per kelompok (B) diisi Admin, bukan dikunci/dihitung; seret-dan-lepas diganti pilihan kelompok per siswa (tanpa paket JS baru).
+  - Sekolah dengan pembagian/rencana sesi tidak dapat dihapus (`config/edukom.php`, tambahan); kelas yang sudah dibagi tidak dapat dihapus.
+- **Ditunda:** penanda Perlu Ditinjau (AC-ADM-04.8) → TA2.3; Daftar Tindak Lanjut "Belum Ditempatkan" (AC-ADM-04.6) → TA7.2 (sementara tampil di halaman Kelompok).
+- **File bersama (hanya tambahan):** `routes/api.php`, `routes/web.php`, `config/edukom.php`.
+- **Test:** `tests/Feature/Admin/GroupTest.php` (21 `it`, termasuk contoh SRS 04.2, 04.3, 04.10 a–c dan semua peran) — **ditulis, belum dijalankan**. Diverifikasi tanpa DB: `GroupMath` 12 contoh SRS lulus, lint, `pint`, seluruh view dikompilasi dan hasil PHP-nya lolos `php -l`, render halaman kosong, 224 rute terdaftar.
+- **Run test (izin user, `db_edukom`, 20,7 menit):** **23 lulus, 1 gagal**. Migration TA2.2 terpasang lewat `migrate:fresh`.
+- **Kegagalan, diperbaiki:** hitung rencana sesi galat 500 — `SessionPlans::calculate` memanggil `modelKeys()` pada hasil `flatMap` (Collection biasa, bukan Eloquent). Diganti `pluck('id')`. Bug ini akan muncul setiap kali Admin menghitung rencana sesi.
+- **Run ulang test yang gagal (izin user):** **lulus** (11 assertion, 7 menit). Seluruh `GroupTest` kini lulus (24/24).
+- **`db:seed` (izin user):** 2 akun, 36 parameter, 4 komponen honor, 4 alasan penolakan dibuat ulang; semua migration Ran (0 Pending).
+
+### TA2.1 — Kesepakatan & Kalender (AD-06 / ADM-07) (2026-11-30)
+- **Permintaan user:** urutan task mengikuti nomor (TA2 setelah TA1); kerjakan TA2.1. Analisis jam disetujui: jam sekolah per sekolah per semester; kesepakatan di luar jam sekolah = peringatan, bukan penolakan.
+- **Ringkasan perubahan:**
+  - **Migration** `2026_11_30_000001_create_schedule_calendar_tables` (7 tabel): `school_hours`, `national_holidays`, `schedule_agreements` (+`supersedes_id`), `schedule_agreement_slots`, `schedule_agreement_classes`, `non_effective_dates`, `non_effective_date_targets`. Semua nama indeks eksplisit < 64 karakter (dicek `--pretend`).
+  - **Domain `app/Domain/Calendar/`:** `ClockTime` (jam "07.30"/"07:30", rentang setengah terbuka `[mulai, selesai)`), `SchoolCalendar` (durasi sesi dari parameter, sesi harus muat utuh dalam satu rentang jam sekolah, Belum Diperiksa bila data belum ada, kelas formulir yang berlaku, kalender rentang, rumus terkena), `ScheduleAgreements` (buat, revisi = kesepakatan baru yang merujuk yang lama, peringatan jam), `SchoolHours` (ganti satu semester, rentang tidak beririsan, audit sebelum-sesudah), `NationalHolidays`, `NonEffectiveDates`.
+  - **Aturan AC:** kelas kesepakatan wajib termasuk kelas pada formulir sekolah terbaru (formulir perbaikan menggantikan); kesepakatan tidak pernah diubah/dihapus, hanya direvisi, dan versi yang sudah diganti tidak dapat direvisi (409 `AGREEMENT_SUPERSEDED`); libur ganda 409 `HOLIDAY_DATE_TAKEN`; tanggal tidak efektif per seluruh sekolah / tingkat / kelas, sepanjang hari (tanpa jam) atau jam tertentu; rumus AC-ADM-07.3 di `NonEffectiveDate::affects()`.
+  - **API** (`role:admin`, 15 rute): libur nasional CRUD, kesepakatan (daftar, detail, buat, revisi), jam sekolah (lihat, ganti), tanggal tidak efektif (daftar, buat, ubah, hapus), kalender rentang.
+  - **Halaman** `/admin/kesepakatan-kalender` (4 tab sesuai Stitch: Kesepakatan, Jam Sekolah, Libur Nasional, Tanggal Tidak Efektif dengan kalender bulanan). Teks desain "otomatis ditandai tidak efektif dan tidak dihitung ke presensi" diganti sesuai SRS: jadwal tidak diubah otomatis.
+  - **Pemakaian data induk:** sekolah dengan kesepakatan/jam/tanggal tidak efektif tidak dapat dihapus (`config/edukom.php`, tambahan); kelas yang dipakai kesepakatan atau tanggal tidak efektif tidak dapat dihapus (`SchoolClasses::delete`).
+  - Riwayat dicatat dengan subjek sekolah (libur nasional: subjek `national_holiday`), jadi `AppServiceProvider` tidak diubah.
+- **File bersama (hanya tambahan):** `routes/api.php`, `routes/web.php`, `config/edukom.php`.
+- **Asumsi:** jam sekolah per sekolah per semester, sama untuk semua kelas; status kesepakatan Berlaku/Diganti (bukan Aktif/Direncanakan dari desain); libur dan tanggal tidak efektif boleh diubah/dihapus dengan audit; sumber informasi teks bebas dengan saran; bawaan semester Juli–Desember = Ganjil; ikon `schedule`/`info` dari desain diganti ikon yang sudah ada (`history`/`help`) agar tidak menambah aset.
+- **Ditunda ke TA2.3:** penanda Perlu Ditinjau pada Pertemuan terdampak (AC-AD-06.4, KU-07) — butuh tabel Pertemuan.
+- **Test:** `tests/Feature/Admin/CalendarTest.php` (23 `it`, termasuk dataset 4 tab dan semua peran) — **ditulis, belum dijalankan**. Diverifikasi tanpa DB: `ClockTime` 13 contoh SRS lulus (termasuk AC-ADM-08.6 dan 04.10c), lint, `pint`, view compile, 206 rute terdaftar.
+- **Run test (izin user, `db_edukom`, 2 jam 45 menit):** `tests/Feature/Admin` + `AuthPagesTest` + `OwnerPagesTest` → **64 lulus, 7 gagal**. `AdminOverviewTest` (TA0.1) dan 2 test pengalihan Admin **lulus**. Migration TA2.1 terpasang lewat `migrate:fresh` (23 migration Ran).
+- **7 kegagalan, diperbaiki:**
+  - 5× halaman galat 500 (`ParseError: unexpected elseif`): `@php($x = ...)` satu baris di dalam `@if/@foreach` dikompilasi Blade menjadi PHP rusak. Diganti blok `@php ... @endphp` (3 tempat). Seluruh view dikompilasi ulang dan hasil PHP-nya lolos `php -l`.
+  - `is_current` bernilai null saat kesepakatan baru: `whenLoaded()` tidak memanggil closure bila relasinya null → diganti `when($this->relationLoaded(...))`.
+  - Test salah tulis: path galat `slots.0.starts_at` memakai `assertJsonValidationErrors`.
+- **Kecepatan:** `CalendarTest` menjalankan seluruh `PolicyParameterSeeder` di tiap test (~3 menit/test di DB daring); kini hanya `session_duration_minutes`.
+- **Run ulang `CalendarTest` (izin user):** **29 lulus, 0 gagal** (128 assertion, 13,7 menit — sebelumnya ~1,5 jam). TA2.1 terbukti lulus.
+- **`db:seed` (izin user):** akun owner@ dan admin@edukom.test, 36 parameter, 4 komponen honor, 4 alasan penolakan dibuat ulang; semua migration Ran (0 Pending).
+
+### TA0.1 — Beranda Admin berisi data nyata (2026-11-29)
+- **Permintaan user:** lanjut poin 2 — `docs/TASK_ADMIN.md` disetujui, kerjakan TA0.1.
+- **Ringkasan perubahan:**
+  - `App\Domain\Admin\AdminOverview::for($admin, $today)` (pola `OwnerOverview`): sekolah aktif/nonaktif + sekolah aktif tanpa kerja sama berjalan; kerja sama berjalan + 5 yang paling dekat berakhir; siswa aktif hari ini (scope `activeOn`) + menunggu validasi; tentor aktif/nonaktif (status berlaku hari ini dihitung di DB, cuti berakhir pada tanggal kembali, sama dengan `Tutor::statusOn`); penetapan program Siap/Belum Lengkap (sekolah aktif); periode penggajian bulan berjalan (tanpa periode = Terbuka, T0.5); notifikasi belum dibaca. 11 query, semua agregat/terbatas.
+  - `GET /api/v1/admin/overview` (`auth:sanctum`, `role:admin`) → `AdminOverviewController`.
+  - `Web\Admin\BerandaController` mengirim data ke `admin/beranda.blade.php`: kartu Data induk (tautan ke menu, catatan peringatan), Akses cepat (tetap), Periode penggajian, Kerja sama berjalan. Blok modul yang belum ada (pertemuan hari ini, kesiapan perangkat, stok) tidak ditampilkan dengan angka karangan.
+- **Asumsi:** "kerja sama akan berakhir" tidak memakai ambang 30 hari (tidak ada di SRS dan tidak boleh di-hardcode); diganti daftar 5 kerja sama aktif yang paling dekat berakhir. Penetapan program dihitung untuk tahun ajaran tahun lalu/tahun ini dan tahun ini/tahun depan (batas tahun ajaran belum diatur, sama dengan asumsi AD-01).
+- **File:** `app/Domain/Admin/AdminOverview.php`, `app/Http/Controllers/Api/V1/AdminOverviewController.php`, `app/Http/Controllers/Web/Admin/BerandaController.php`, `resources/views/admin/beranda.blade.php`, `routes/api.php` (tambahan), `tests/Feature/Admin/AdminOverviewTest.php`, `docs/TASK_ADMIN.md`.
+- **Test:** `tests/Feature/Admin/AdminOverviewTest.php` (8: sekolah & kerja sama, siswa aktif, status tentor dibandingkan `statusOn`, penetapan Siap/Belum Lengkap, periode, halaman = API, 403 semua peran lain, 401 tamu) — **ditulis, belum dijalankan** (menjalankan test mengosongkan `db_edukom`). Diverifikasi tanpa menulis DB: lint, `pint`, view compile, rute terdaftar, `AdminOverview` dan render halaman berhasil pada data `db_edukom` saat ini.
+
+### Admin dialihkan ke /admin setelah masuk (2026-11-29)
+- **Masalah (dilaporkan user):** Admin yang masuk mendarat di `/beranda` umum ("Modul untuk peran Admin belum tersedia") dan hanya melihat Beranda + Ganti kata sandi, karena pengalihan sempat dibatalkan agar file teman tidak berubah.
+- **Keputusan user:** alihkan, dan ubah 2 test teman (diff ditunjukkan dan disetujui sebelum diterapkan).
+- **Perubahan:** `app/Http/Controllers/Web/BerandaController.php` +4 baris (Admin → `admin.beranda`, murni tambahan); `tests/Feature/Web/AuthPagesTest.php` (test Admin kini mengharapkan redirect `/admin`; pesan "belum tersedia" kini diuji untuk Tentor, Kurir, Teknisi); `tests/Feature/Web/OwnerPagesTest.php` (Admin → `/admin`, Tentor tetap 200).
+- **Test:** ditulis, **belum dijalankan** (menjalankan test mengosongkan `db_edukom` dan akun; perlu izin terpisah). Lint dan `pint` lulus.
+- **Perlu dikabarkan ke teman:** dua test miliknya berubah harapan untuk peran Admin.
+
+### Test Admin pertama kali dijalankan dan 11 kegagalan diperbaiki (2026-11-29)
+- **Izin user:** test dijalankan ke `db_edukom` (database bersama), satu kali per izin. Isi `db_edukom` dan akun ikut terhapus (`migrate:fresh`).
+- **Run 1 (dihentikan):** semua gagal — 4 nama indeks di migration Data Induk melebihi batas 64 karakter MariaDB, sehingga `migrate:fresh` gagal dan diulang tiap test (~1 menit/test). Diperbaiki dengan nama indeks eksplisit (migration belum pernah berhasil dijalankan di mana pun, jadi bukan mengubah migration yang sudah berjalan).
+- **Run 2:** `tests/Feature/{School,Enrollment,Program,Tutor}` + `AdminPagesTest` → **300 lulus, 11 gagal** (2.765 detik).
+- **Bug kode yang diperbaiki (5):**
+  - `StudentEnrollments::activeOn` membuang siswa Keluar di semua tanggal; kini hanya setelah `withdrawn_on` (AC-ADM-02.14).
+  - `Tutors::changeStatus` galat 500 bila `reason_code` tidak dikirim (status Aktif).
+  - Ubah cakupan penetapan program galat 500: scoped binding mencari relasi `School::assignments()` yang tidak ada. Rute memakai `withoutScopedBindings()`, kepemilikan diperiksa `ProgramAssignments::changeCoverage($school, ...)` (404 bila milik sekolah lain).
+  - "Pakai siswa yang ada" galat 500 (duplikat unik) bila siswa itu sudah terdaftar tahun ajaran ini; kini keikutsertaannya diperiksa ulang → Sudah Terdaftar atau ditahan Kelas Tidak Sesuai (AC-ADM-02.10, 02.11).
+- **Test yang salah diperbaiki (5):** urutan MoU (relasi terurut versi terbaru), ganti peran di tengah test (`auth()->forgetGuards()`), `assertSeeInOrder` dengan `&amp;` ganda, pemeriksaan "belum tersedia" kini hanya di menu sidebar, dialog tambah siswa butuh data sekolah+kelas. +1 test baru (pakai siswa yang ada di kelas lain → ditahan).
+- **Run 3 (5 file yang tadinya gagal):** **286 lulus, 0 gagal** (691 assertion, 2.612 detik). Seluruh test Data Induk Admin kini terbukti lulus.
+- **`db:seed` (izin user):** akun owner@ dan admin@edukom.test dibuat ulang; 36 parameter kebijakan (32 versi), 4 komponen honor, 4 alasan penolakan. `migrate:status`: semua Ran, 0 Pending (5 migration Data Induk terpasang lewat `migrate:fresh` test).
+- **Belum:** seluruh suite (termasuk modul Owner) belum dijalankan.
+
+### File bersama — hanya menambah, tidak mengubah isi lama (2026-11-29)
+- **Keputusan user:** perubahan pada file bersama boleh selama hanya **menambah**; isi yang sudah ada tidak dihapus atau diubah.
+- **Dikembalikan ke aslinya:** `app/Http/Controllers/Web/BerandaController.php` (pengalihan Admin `/beranda` → `/admin` dibatalkan), `tests/Feature/Web/AuthPagesTest.php`, `tests/Feature/Web/OwnerPagesTest.php`, `package-lock.json` (efek samping `npm install`).
+- **Diubah jadi murni tambahan:** `resources/js/app.js` — baris scroll sidebar Owner dikembalikan utuh, sidebar Admin memakai baris baru sendiri.
+- **Tetap (hanya menambah, `-0` baris):** `.gitignore`, `AppServiceProvider` (morph map `school`, `program`, `tutor`), `config/edukom.php` (`reference_usage`), `resources/css/app.css`, `resources/js/app.js`, `routes/api.php`, `routes/web.php`, `tests/Datasets/Roles.php`, `docs/PROGRESS.md`.
+- **Akibat:** setelah masuk, Admin melihat halaman "modul belum tersedia" di `/beranda`; Beranda Admin dibuka lewat `/admin`. Pengalihan otomatis menunggu persetujuan pemilik `BerandaController`.
+
+### Data Induk — audit ulang terhadap SRS dan perbaikan 4 celah (2026-11-29)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** cek kelengkapan Data Induk terhadap task dan SRS, lalu perbaiki celah yang sudah dapat dipenuhi.
+- **Ringkasan perubahan:**
+  - **AC-AD-01.2 / AC-ADM-01.4:** alasan tetap membuat sekolah baru kini **diperiksa di server** (`SchoolDuplicates::assertResolved`, dipanggil `Schools::create`). Sebelumnya hanya UI yang meminta alasan; lewat API sekolah mirip dapat dibuat tanpa alasan.
+  - **AC-ADM-01.3:** kandidat ganda mengikuti rumus SRS: nama yang sudah disamakan identik (lintas wilayah), atau beda ≤ 2 huruf (Levenshtein) pada kabupaten/kota yang sama. Sebelumnya `similar_text` ≥ 82%. Respons `GET /schools/duplicates` menambah `match_reason` (`same_name` | `similar_name`).
+  - **AC-ADM-01.11:** sekolah nonaktif ditolak pada kelas, formulir, dan penetapan program baru → 409 `SCHOOL_INACTIVE` (`Schools::assertActive`).
+  - **AC-AD-05.1:** titik lokasi domisili tentor wajib (sebelumnya opsional).
+- **File:** `app/Domain/School/{SchoolDuplicates,Schools}.php`, `app/Domain/Enrollment/{EnrollmentForms,SchoolClasses}.php`, `app/Domain/Program/ProgramAssignments.php`, `app/Http/Requests/Api/V1/{TutorRules,StoreSchoolRequest}.php`, `app/Http/Controllers/Api/V1/SchoolController.php`, `resources/views/admin/sekolah-mitra/index.blade.php`, `resources/views/admin/tentor/{index,show}.blade.php`.
+- **Test:** +7 (SchoolTest 4, TutorTest 1, EnrollmentTest 1, ProgramTest 1); total `it()` di tests/Feature/{School,Enrollment,Program,Tutor} = 133 — **ditulis, belum dijalankan** (`db:show --env=testing` masih menunjuk `db_edukom` bersama). Logika kandidat ganda diverifikasi tanpa DB (5 kasus + kata kunci saringan). `pint` dan lint lulus pada file Admin; view compile.
+- **Asumsi:** koordinat sekolah tetap boleh kosong (ADM-01.5 menyebut wajib) karena titik sekolah sering baru diukur saat survei; presensi berbasis lokasi belum ada. Kolom menyimpan 7 desimal (SRS: 6) — lebih presisi, tidak bertentangan.
+- **Perlu dikonfirmasi:** database test terpisah (`db_edukom_test`) sebelum test dijalankan; 5 migration Data Induk masih Pending.
+
+### Data Induk — menutup AC yang belum terpenuhi dan backend separuh jalan (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** setelah audit, selesaikan dulu AC yang belum terpenuhi dan backend yang masih sebagian. Tidak menyentuh modul di luar Data Induk.
+- **Ringkasan perubahan:**
+  - **AD-02 perubahan keikutsertaan (AC-ADM-02.13, 02.14, 02.17) — sebelumnya tidak ada sama sekali.** Kolom `withdrawn_on` dan `withdraw_reason` tadinya hanya bisa dibaca, tidak pernah ditulis, sehingga status "Keluar" mustahil dicapai. Sekarang:
+    - Migration `..._000005_create_enrollment_change_tables`: `student_enrollment_changes` (riwayat tiap perubahan + pelaku) dan `student_enrollment_periods` (setiap periode aktif, karena siswa yang keluar lalu kembali memakai keikutsertaan yang sama).
+    - `EnrollmentChanges::transferClass/withdraw/reactivate/periodsFor` + enum `EnrollmentChangeType`. Sumber konfirmasi sekolah wajib untuk ketiga aksi; alasan wajib untuk siswa keluar; tanggal berlaku boleh mundur tetapi tidak sebelum tanggal mulai ikut; dua perubahan dengan tanggal berlaku sama → 409 `ENROLLMENT_CHANGE_EXISTS`.
+    - Aktifkan kembali memakai keikutsertaan yang sama (tidak membuat baris baru) dan menambah periode aktif baru; periode lama tetap tersimpan.
+    - 4 endpoint API + 3 rute web + dialog per siswa di tab Siswa.
+  - **AC-ADM-01.12** (belum terpenuhi): batas area sekolah baru kini memakai nilai awal dari parameter `default_school_radius_meters` (150 m) bila Admin tidak mengisinya. Parameternya sudah ada sejak T1.1 tetapi tidak pernah dipakai.
+  - **AC-ADM-01.8** (belum terpenuhi): tanggal kerja sama kini ditolak bila di luar tahun ajarannya (`SchoolCooperations::assertWithinAcademicYear`, diterapkan pada create dan update).
+  - **AC-ADM-01.1** (belum terpenuhi): tombol "Tambah Sekolah" nonaktif sampai Admin menjalankan pencarian, dan pencarian kini juga menerima **nomor telepon kontak** (sebelumnya hanya nama, NPSN, wilayah).
+  - **7 aksi yang tadinya hanya ada di API, sekarang punya UI**: ubah kerja sama, hapus sekolah, ubah kelas, hapus kelas, ubah program, hapus program, hapus tentor — plus **ubah cakupan penetapan program**, yang logikanya paling rumit (cakupan bertanggal berlaku, boleh mundur) tetapi sebelumnya sama sekali tak terjangkau dari halaman. Tombol hapus dinonaktifkan dengan tooltip bila datanya sudah dipakai.
+- **File utama:** `database/migrations/2026_11_28_000005_create_enrollment_change_tables.php`; `app/Enums/EnrollmentChangeType.php`; `app/Models/{StudentEnrollmentChange,StudentEnrollmentPeriod}.php`; `app/Domain/Enrollment/EnrollmentChanges.php`; `app/Domain/School/{Schools,SchoolCooperations}.php`; `app/Models/{School,StudentEnrollment}.php`; `app/Http/Controllers/Api/V1/EnrollmentController.php`; `app/Http/Controllers/Web/Admin/{PesertaKelasController,ProgramController,SekolahMitraController,TentorController}.php`; 3 FormRequest API + 7 Web; `resources/views/admin/{peserta-kelas,program}.blade.php`, `resources/views/admin/sekolah-mitra/{index,show}.blade.php`, `resources/views/admin/tentor/show.blade.php`.
+- **Test:** `tests/Feature/Enrollment/EnrollmentChangeTest.php` (14) dan 3 test tambahan di `SchoolTest.php` — **total test Data Induk 126** (sebelumnya 109). **Ditulis, belum dijalankan.**
+- **Verifikasi yang dijalankan:** `pint --test` lulus; **17 pemeriksaan logika murni lulus** (batas tahun ajaran termasuk tepat 1 Jul dan 30 Jun, periode aktif termasuk hari pertama dan tepat hari berakhir, kewajiban alasan per jenis perubahan); **20 pemeriksaan render lulus** — kelima halaman + ketiga tab Peserta & Kelas, dan tombol baru dipastikan muncul (Pindah kelas, Catat keluar, Aktifkan kembali, ubah/hapus kelas, ubah/hapus program, Ubah cakupan, Ubah kerja sama, serta tombol tambah yang nonaktif sebelum mencari lalu aktif setelahnya); 11 rute aksi baru dipastikan resolve. Pesan validasi Indonesia diperiksa ke sumbernya, bukan dikira-kira.
+- **Asumsi yang diambil:**
+  - **Tahun ajaran "2026/2027" dianggap 1 Juli 2026 – 30 Juni 2027.** AC-ADM-01.8 sebenarnya menyebut "di luar semester sesuai cakupannya", tetapi batas semester berasal dari kalender akademik AD-06 yang belum dibangun, jadi untuk sekarang yang ditegakkan baru batas tahun ajarannya.
+  - Periode aktif pertama dibuat saat perubahan pertama terjadi; keikutsertaan yang belum pernah berubah tidak punya baris periode dan periodenya diturunkan dari `started_on`.
+  - Aktifkan kembali boleh sekaligus memindahkan kelas (opsional) agar Admin tidak perlu dua langkah.
+- **Perlu dikonfirmasi:**
+  - **Migration belum dijalankan: kini 5** (AD-01, AD-02, AD-03, AD-05, dan perubahan keikutsertaan). Jalankan `php artisan migrate`.
+  - **126 test Data Induk belum pernah dijalankan sekali pun.** Seluruh verifikasi sejauh ini bersifat logika murni, render halaman, dan resolusi rute — belum ada yang menyentuh database.
+  - **AD-04 (Kelompok) masih nol** — satu-satunya menu Data Induk tanpa isi. Rencana sesi butuh jam sekolah dari AD-06.
+  - **Masih belum terpenuhi dan butuh modul lain:** impor berkas siswa (AC-ADM-02.5, 02.8, 02.9, perlu keputusan CSV vs XLSX dan 2 parameter baru); AC-ADM-02.18, 03.5, 03.7, 03.8 (butuh AD-04/AD-07); AC-ADM-05.2 (akun tentor, ditunda user), 05.3 bagian hitung ulang jarak, 05.7, 05.8; AC-ADM-01.9 dan 01.11 bagian daftar Pertemuan (butuh AD-07).
+  - `docs/API_ADMIN.md` belum dibuat dan `scribe:generate` belum dijalankan ulang.
+
+### AD-03 Program dan AD-05 Tentor — Data Induk (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** selesaikan modul di grup Data Induk. Sisa grup itu AD-03 (8 AC), AD-04 (11 AC), AD-05 (9 AC) = 28 kriteria. User memilih **AD-03 + AD-05 dulu**, karena rencana sesi AD-04 butuh jam sekolah dari AD-06 (Qmaks). Akun tentor + undangan aktivasi **ditunda** (pilihan user); jarak memakai **isian manual + perkiraan garis lurus**.
+- **Ringkasan perubahan:**
+  - Migration `..._000003_create_program_tables` (`programs`, `program_assignments`, `program_assignment_classes`) dan `..._000004_create_tutor_tables` (`tutors`, `tutor_status_changes`, `tutor_school_distances`). **Belum dijalankan.**
+  - Enum `Semester`, `ProgramAssignmentStatus`, `TutorStatus`, `TutorInactiveReason`, `DistanceSource`.
+  - **AD-03:** `Programs` (kode unik, min ≤ max, pertemuan > 0, nonaktifkan bukan hapus); `ProgramAssignments::create/changeCoverage/participantCountOn`. Status penetapan **dihitung** dari ada/tidaknya kelas dalam cakupan (AC-ADM-03.3), bukan kolom. Cakupan bertanggal berlaku: kelas yang keluar **ditutup** (`removed_from`), tidak dihapus, sehingga cakupan sebelum tanggal berlaku tetap terbaca (AC-ADM-03.6) dan tanggal boleh mundur. Peserta dihitung dari keanggotaan kelas dengan `distinct student_id` sehingga siswa di dua kelas tercakup dihitung **satu kali** (AC-ADM-03.4), dan hanya siswa `validated` yang aktif pada tanggal itu.
+  - **AD-05:** `Tutors::create/update/changeStatus/delete` dan `TutorDistances::set/straightLineKm/overviewFor`. **Status tidak disimpan sebagai kolom**: status pada suatu tanggal = perubahan terakhir yang berlakunya ≤ tanggal itu (AC-ADM-05.5). **Cuti berakhir sendiri**: perubahan dengan `return_on` hanya berlaku sampai H-1 tanggal kembali, jadi tentor otomatis aktif lagi tanpa perubahan tambahan (AC-ADM-05.4). Dua perubahan dengan tanggal berlaku sama → 409 `STATUS_CHANGE_EXISTS`.
+  - **Kerahasiaan data (AC-ADM-05.3, 05.9):** `TutorResource` hanya membuka alamat dan koordinat domisili untuk Admin; rekening untuk Admin dan Owner. **Nomor rekening tidak masuk riwayat perubahan** — audit `tutor.bank_account_changed` hanya mencatat nama bank dan `***`.
+  - 17 endpoint API baru; halaman Blade `/admin/program` (katalog + penetapan per sekolah) dan `/admin/tentor` + `/admin/tentor/{tutor}` (profil, riwayat status, tabel jarak per sekolah). Kerangka menu tersisa **25**.
+  - `Program` dan `Tutor` masuk morph map dan `edukom.reference_usage`.
+- **File utama:** `app/Enums/{Semester,ProgramAssignmentStatus,TutorStatus,TutorInactiveReason,DistanceSource}.php`; `app/Models/{Program,ProgramAssignment,ProgramAssignmentClass,Tutor,TutorStatusChange,TutorSchoolDistance}.php`; `app/Domain/Program/{Programs,ProgramAssignments}.php`; `app/Domain/Tutor/{Tutors,TutorDistances}.php`; `app/Http/Controllers/Api/V1/{ProgramController,TutorController}.php`; `app/Http/Controllers/Web/Admin/{ProgramController,TentorController}.php`; `resources/views/admin/program.blade.php`, `resources/views/admin/tentor/{index,show}.blade.php`.
+- **Test:** `tests/Feature/Program/ProgramTest.php` (17) dan `tests/Feature/Tutor/TutorTest.php` (22) — **39 test, ditulis, belum dijalankan.**
+- **Verifikasi yang dijalankan:** `pint --test` lulus; `migrate --pretend` menghasilkan SQL valid untuk keenam tabel; **34 pemeriksaan logika murni lulus** (tingkat sasaran program termasuk batas, cakupan bertanggal berlaku termasuk hari pertama/terakhir, status tentor pada 4 titik waktu, **cuti otomatis berakhir tepat pada tanggal kembali**, perubahan terakhir yang menang, dan haversine — titik sama = 0 km, 0,03° lintang = 3,3 km, antar titik Yogyakarta = 8,7 km, koordinat kosong = null); ketiga halaman ter-render penuh dengan isi yang diperiksa (`Kelas 1–6`, `Belum Lengkap`, jumlah peserta, `Jarak Belum Tersedia`, `± 4,2 km`); seluruh 18 rute resolve; **diuji lewat HTTP sungguhan** — `/admin` dan `/admin/jadwal` HTTP 200, `/admin/program` dan `/admin/tentor` 500 **hanya** karena tabelnya belum dimigrasi (dipastikan bukan galat kode).
+- **Asumsi yang diambil:**
+  - Status penetapan program dan status tentor **dihitung**, bukan disimpan — konsisten dengan pola AD-01 (status kerja sama).
+  - Jarak disimpan satu baris per pasangan tentor–sekolah (nilai berlaku terakhir) beserta tanggal penentuannya; versi riwayat jarak belum dibuat (lihat Perlu dikonfirmasi).
+  - Perkiraan garis lurus (haversine) hanya **bantuan pengisian** dan ditandai jelas; yang disimpan selalu `source = manual`.
+  - Satu program hanya boleh ditetapkan sekali per sekolah + tahun ajaran + semester (unique di DB).
+- **Perlu dikonfirmasi:**
+  - **Migration belum dijalankan.** Jalankan: `php artisan migrate` (kini ada **4** migration menunggu: AD-01, AD-02, AD-03, AD-05).
+  - **AD-04 (Kelompok) belum dikerjakan** — satu-satunya menu Data Induk yang belum ada isinya. Rumusnya sudah jelas di AC-ADM-04.2/04.9 (C = min(L×S, B), G = ceil(N÷C), p = min(floor(T÷t), floor(A÷u)), Q = ceil(K÷p), H = ceil(Q÷Qmaks)), tetapi **Qmaks butuh jam sekolah dari AD-06**, jadi rencana sesi belum dapat dihitung utuh.
+  - **AC-ADM-05.2 belum terpenuhi** (akun Tentor + undangan aktivasi) sesuai pilihan user. Kolom `tutors.user_id` sudah disiapkan agar penautan nanti tidak perlu mengubah tabel. Tabel `users` juga belum punya mekanisme token aktivasi.
+  - **AC-ADM-05.3 bagian kedua belum terpenuhi**: perubahan koordinat tentor/sekolah belum menghitung ulang jarak penugasan, dan **KU-01.4** (jarak pada periode penggajian tertutup tidak berubah) belum dapat dijamin — keduanya butuh tabel penugasan dari AD-07.
+  - **AC-ADM-05.7 belum terpenuhi**: perubahan menjadi nonaktif belum membuat Kasus Penggantian (IZN-06); butuh modul izin dan Pertemuan.
+  - **AC-ADM-05.8 belum terpenuhi**: batas akses tentor nonaktif untuk melengkapi laporan (nilai awal 7 hari) perlu parameter baru di `ParameterCatalog` dan modul laporan.
+  - **AC-ADM-03.5, 03.7, 03.8 belum terpenuhi**: pemeriksaan kelompok saat penjadwalan, lampiran kurikulum dari tentor, dan perbandingan target vs realisasi Pertemuan — semuanya butuh AD-04 dan AD-07.
+  - `scribe:generate` belum dijalankan ulang (butuh tabel sudah ada).
+
+### Sidebar & shell Admin — aksi utama dan navigasi bawah (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** jangan berhenti di sidebar; keseluruhan irisan Admin yang perlu disesuaikan dengan Stitch. Setelah ditelusuri, **empat** elemen Stitch belum ada: tombol "+ Buat Baru", navigasi bawah mobile, tombol bantuan, dan kolom cari global. User memilih **dua yang pertama**.
+- **Ringkasan perubahan:**
+  - **Tombol aksi utama "+ Buat Baru"** (design.md bagian 8): pil putih di bawah logo sidebar, membuka popover berisi 6 aksi — Sekolah mitra, Siswa, Kelas, Jadwal, Tentor, Pengajuan pengadaan. Daftarnya di `AdminMenu::createActions()`.
+    - Aksi yang modulnya sudah ada menjadi tautan ke halaman + `#id-dialog`, sehingga dialog tambahnya langsung terbuka (ditangani di `app.js`, membaca `window.location.hash`).
+    - **Penting:** kelayakan tautan diputuskan dari `AdminMenu::IMPLEMENTED`, **bukan** `Route::has()`. Semua slug punya rute (kerangka), jadi `Route::has()` membuat Jadwal/Tentor/Pengadaan tampak aktif padahal mengklik "Buat Baru → Jadwal" tidak membuat apa pun. Ketiganya sekarang tampil redup.
+  - **Navigasi bawah mobile**: bar tetap di bawah (hanya `< md`) berisi Beranda · Tindak Lanjut · Jadwal · Menu, sesuai design.md bagian 8. Menu aktif ditandai `aria-current="page"` dan warna royal; butir "Menu" membuka drawer sidebar. Isi halaman diberi `max-md:pb-24` agar tidak tertutup.
+  - Tombol hamburger di bar merek mobile **dihapus** karena menu kini dibuka dari navigasi bawah — sekarang hanya ada satu `data-drawer-toggle` di seluruh halaman (dipastikan lewat uji).
+  - Ikon `add.svg` ditambahkan (Material Symbols, viewBox `0 -960 960 960` sama dengan ikon lain, divalidasi sebagai XML).
+- **File:** `app/Domain/Admin/AdminMenu.php` (`createActions()`, `bottomNav()`); `resources/views/components/layouts/admin.blade.php`; `resources/js/app.js`; `resources/svg/icons/add.svg`; `tests/Feature/Web/AdminPagesTest.php`.
+- **Test:** 3 test baru (aksi Buat Baru + pembedaan tautan/redup; fragment dialog dipastikan **benar-benar ada** di halaman tujuan; navigasi bawah + penanda aktif + satu tombol drawer) — total **12 test** di `AdminPagesTest.php`. **Ditulis, belum dijalankan.**
+- **Verifikasi yang dijalankan:** `pint --test` lulus; `npm run build` lulus; 26 pemeriksaan render lulus; ketiga fragment (`tambah-sekolah`, `tambah-siswa`, `tambah-kelas`) dicocokkan dengan id dialog nyata di halaman tujuan, dan dipastikan ketiga dialog itu dirender di **luar** cabang `@if ($tab...)` sehingga tautannya bekerja di tab mana pun; **diuji lewat HTTP sungguhan** sebagai Admin — `/admin`, `/admin/jadwal`, `/admin/pengaturan` semuanya HTTP 200 dengan panel Buat Baru, navigasi bawah, 8 grup dropdown, dan tepat 3 aksi redup.
+- **Asumsi yang diambil:**
+  - "Siswa" dan "Kelas" di menu Buat Baru sama-sama menuju `/admin/peserta-kelas` dengan fragment berbeda, karena keduanya dikelola di halaman itu.
+  - Navigasi bawah memakai butir dari design.md apa adanya; "Tindak Lanjut" dan "Jadwal" masih kerangka, jadi tampil redup sampai modulnya ada.
+- **Perlu dikonfirmasi:**
+  - **Kolom cari global belum dibuat** (ditunda user). Placeholder Stitch "Cari jadwal, sekolah, tentor…" menjanjikan tiga sumber, sedangkan jadwal dan tentor belum punya tabel — hasilnya akan setengah jalan. Layak dikerjakan setelah AD-05 dan AD-07.
+  - **Tombol bantuan belum dibuat** (ditunda user). Isi bantuan belum diatur SRS.
+  - Lencana jumlah per grup dan per menu (25, 4, 10, 3 di Stitch) tetap belum ada; angkanya butuh data dari modul yang belum dibangun.
+  - Sidebar Owner masih memakai daftar yang selalu terbuka dan tanpa aksi utama ("Tinjau Persetujuan" di design.md). Di luar irisan Admin, jadi tidak diubah.
+
+### Sidebar Admin — dropdown per grup sesuai Stitch (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** sidebar disesuaikan dengan Stitch yang memakai dropdown per grup.
+- **Ringkasan perubahan:**
+  - Grup menu sidebar Admin kini memakai `<details>`/`<summary>` bawaan HTML, bukan daftar yang selalu terbuka. Buka/tutup tetap bekerja **tanpa JavaScript** dan dapat dioperasikan dengan keyboard.
+  - Seluruh `<details>` memakai `name="admin-nav"` yang sama, sehingga peramban otomatis menutup grup lain saat satu grup dibuka — sesuai desain Stitch ("only the active group is expanded").
+  - **Grup yang memuat halaman yang sedang dibuka otomatis terbuka**; sisanya tertutup. Ditentukan di layout dengan `request()->routeIs()`.
+  - `AdminMenu::groupIcons()` menambahkan ikon per grup sesuai ekspor Stitch (Utama `home`, Data Induk `domain`, Penjadwalan `event_available`, Administrasi `description`, Izin & Pengganti `published_with_changes`, Presensi & Honor `pin_drop`, Aset `inventory_2`, Lainnya `more_horiz`) — kedelapan ikon sudah ada di `resources/svg/icons/`.
+  - Chevron memakai `chevron_right` yang diputar 90° saat grup terbuka (`group-open/nav:rotate-90`), bukan berkas SVG `expand_more` baru.
+  - Butir menu diberi indentasi (`lg:pl-8`) agar hierarki grup → menu terlihat.
+  - `.nav-group` di `app.css`: pada lebar tablet (768–1023 px) sidebar menyusut jadi rail ikon dan label grup disembunyikan, sehingga tidak ada cara membaca grup mana yang terbuka — di lebar itu seluruh grup **dipaksa terbuka** agar semua menu tetap terjangkau (`display` dan `content-visibility` keduanya dibatalkan, karena peramban lama dan baru menyembunyikan isi `<details>` dengan cara berbeda).
+  - Perbaikan kecil: `resources/js/app.js` sebelumnya hanya men-scroll menu aktif pada `#owner-sidebar`; sekarang `#admin-sidebar` ikut.
+- **File:** `app/Domain/Admin/AdminMenu.php`; `resources/views/components/layouts/admin.blade.php`; `resources/css/app.css`; `resources/js/app.js`; `tests/Feature/Web/AdminPagesTest.php`.
+- **Test:** 2 test baru di `AdminPagesTest.php` (jumlah `<details>` = jumlah grup, `name` seragam, hanya grup halaman aktif yang terbuka pada 5 URL berbeda, dan tiap grup punya ikon yang berkasnya ada) — total 9 test di berkas itu. **Ditulis, belum dijalankan.**
+- **Verifikasi yang dijalankan:** `pint --test` lulus; `npm run build` lulus (CSS 38,78 → 42,06 kB) dan selektor `nav-group`, `content-visibility`, `group-open`, serta `rotate-90` dipastikan ada di CSS hasil build; 17 pemeriksaan render lulus (grup terbuka benar di 5 URL, 8 `<details>`, seluruh 30 menu tetap ada, kedelapan label grup tampil); **diuji lewat HTTP sungguhan** sebagai Admin yang sudah login — `/admin` → Utama, `/admin/jadwal` → Penjadwalan, `/admin/inventaris` → Aset, ketiganya HTTP 200 dengan 8 grup.
+- **Asumsi yang diambil:**
+  - Memakai `<details>` bawaan, bukan JavaScript, agar tidak menambah pola baru dan tetap jalan tanpa JS.
+  - Lencana jumlah per grup di Stitch (25, 4, 10, 3) tetap tidak dibuat, karena angkanya butuh data dari modul yang belum ada.
+  - Label grup tetap sentence case ("Data Induk"), bukan HURUF BESAR seperti Stitch, mengikuti keputusan layout Owner.
+- **Perlu dikonfirmasi:**
+  - Sidebar Owner **belum** diubah dan masih memakai daftar yang selalu terbuka. Bila ingin seragam, pola yang sama dapat diterapkan ke `layouts/owner.blade.php` (grupnya hanya 5, jadi manfaatnya lebih kecil).
+
+### AD-02 — Formulir, Kelas, dan Peserta (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Ruang lingkup yang dipilih user:** AD-02 punya **18 kriteria penerimaan** di SRS lama (ADM-02; revisi hanya memuat 8 dan kehilangan rincian aturan pencocokan). User memilih **formulir + kelas + siswa + pencocokan identitas**, dan **impor memakai CSV** dulu tanpa paket baru. Perubahan keikutsertaan (pindah kelas, keluar, aktif kembali) dan impor berkas menjadi task lanjutan.
+- **Ringkasan perubahan:**
+  - Migration `2026_11_28_000002_create_enrollment_tables`: `school_classes`, `enrollment_forms`, `enrollment_form_classes`, `students`, `student_enrollments`. **Belum dijalankan.**
+  - `App\Domain\Matching\NameNormalizer` — normalisasi nama **dipakai bersama** sekolah dan siswa, karena AC-ADM-02.6 mewajibkan nama siswa disamakan "dengan cara yang sama seperti nama sekolah". `SchoolDuplicates` (AD-01) di-refactor memakai helper ini, bukan salinannya sendiri.
+  - `StudentMatcher` + `StudentMatch`: **6 aturan AC-ADM-02.6 berurutan, berhenti pada aturan pertama yang terpenuhi** — (a) NISN+nama sama → Cocok; (b) NISN sama, nama beda → Ditahan Identitas Bertentangan; (c) NIS sama di sekolah ini + nama sama → Cocok; (d) NIS sama, nama/NISN beda → Ditahan; (e) tanpa NIS/NISN, nama beda tipis (≤1 huruf untuk nama ≤10 huruf, ≤2 untuk lebih panjang) → Ditahan Kemungkinan Duplikasi; (f) selain itu → Siswa Baru. NIS/NISN kosong di salah satu sisi tidak dibandingkan; NIS dicari per sekolah, NISN lintas sekolah.
+  - Enum `EnrollmentStatus` (hanya `Validated` yang `canJoinGroup()`), `StudentMatchResult` (`AlreadyEnrolled` sengaja **bukan** kesalahan, AC-ADM-02.10), `StudentHoldReason`.
+  - `SchoolClasses`: nama kelas unik per sekolah + tahun ajaran, spasi berlebih dirapatkan, huruf besar/kecil tidak dibedakan (409 `CLASS_NAME_TAKEN`); tingkat 1–6; hapus hanya bila belum ada siswa.
+  - `EnrollmentForms`: wajib berkas **atau** referensi (AC-ADM-02.1); formulir perbaikan lewat `supersedes_id` dan formulir lama tidak ditimpa (AC-ADM-02.2); `removedClasses()` melaporkan kelas yang dikeluarkan agar Admin mengonfirmasi siswa keluar sendiri — **tidak dijalankan otomatis** (AC-ADM-02.16).
+  - `StudentEnrollments::enroll()`: baris Ditahan tidak membuat data apa pun sampai Admin mengirim `decision` + `confirmation_source` (AC-ADM-02.7); pendaftaran berulang tidak membuat data ganda (AC-ADM-02.10); `activeOn()` + scope `activeOn` untuk jendela aktif siswa (AC-AD-02.7 / AC-ADM-02.15).
+  - `School::classes()` dan `enrollmentForms()`; relasi `classes` juga **diperlukan scoped route binding** untuk parameter `{class}` (Laravel mencari relasi plural camel) — diperiksa lewat `childRouteBindingRelationshipName`.
+  - 8 endpoint API baru (total 22 di bawah `/schools`); halaman Blade `/admin/peserta-kelas` dengan 3 tab (Formulir, Kelas, Siswa) sesuai desain Stitch, pemilih sekolah + tahun ajaran, penyaring kelas/status, dan dialog tambah untuk ketiganya. Kerangka menu tersisa **27**.
+  - `edukom.reference_usage` untuk `School` ditambah `school_classes`, `enrollment_forms`, `student_enrollments`.
+- **File utama:** `app/Domain/Matching/NameNormalizer.php`; `app/Domain/Enrollment/{StudentMatcher,StudentMatch,SchoolClasses,EnrollmentForms,StudentEnrollments}.php`; `app/Enums/{EnrollmentStatus,StudentMatchResult,StudentHoldReason}.php`; `app/Models/{SchoolClass,Student,StudentEnrollment,EnrollmentForm}.php`; `app/Http/Controllers/Api/V1/EnrollmentController.php`; `app/Http/Controllers/Web/Admin/PesertaKelasController.php`; `resources/views/admin/peserta-kelas.blade.php`; 4 FormRequest API + 3 Web; 3 Resource; 4 factory.
+- **Test:** `tests/Feature/Enrollment/StudentMatcherTest.php` (14, satu test per aturan a–f beserta kasus batasnya) dan `EnrollmentTest.php` (24) — **38 test, ditulis, belum dijalankan.**
+- **Verifikasi yang dijalankan:** `pint --test` lulus; `migrate --pretend` menghasilkan 37 pernyataan SQL valid; **25 pemeriksaan logika murni lulus** (normalisasi nama siswa, ambang beda tipis pada batas 10 huruf, status keikutsertaan, `AlreadyEnrolled` bukan masalah, dan jendela aktif siswa termasuk **contoh uji eksplisit AC-ADM-02.15**: siswa yang mulai semester 2 tidak muncul pada tanggal semester 1); seluruh 8 rute API + 4 rute web resolve; relasi scoped binding `{class}` → `classes` dipastikan cocok; **kelima varian halaman (3 tab + 2 halaman AD-01) ter-render penuh** lewat `View::make` dengan data palsu; halaman `/admin` dan `/admin/jadwal` tetap HTTP 200 lewat HTTP sungguhan.
+- **Asumsi yang diambil:**
+  - Identitas siswa (`students`) dipisah dari keikutsertaannya (`student_enrollments`) agar satu siswa dapat dipakai ulang antar tahun ajaran, dengan unique `(student_id, school_id, academic_year)`.
+  - NIS disimpan di **dua tempat**: di `students` sebagai identitas terakhir dan di `student_enrollments` karena NIS hanya unik dalam satu sekolah (dipakai aturan c/d).
+  - Aturan (e) memakai `levenshtein`, bukan ambang persen, karena SRS menyebut jumlah huruf yang berbeda.
+  - Baris yang tadinya ditahan lalu diputuskan Admin langsung berstatus `validated`; `pending_validation` disiapkan untuk alur impor nanti.
+  - Tahun ajaran pada halaman diambil dari data yang ada (kelas + kerja sama), bukan daftar tetap.
+  - `started_on` dikosongkan → hari ini. Nilai awal "tanggal mulai semester pertama" (AC-ADM-02.12) belum dapat dihitung karena kalender semester berasal dari AD-06.
+- **Perbedaan disengaja dari Stitch:** kolom cari global, tombol "Unggah dari Templat", dan menu kebab (⋯) per baris tidak dibuat — kebab berisi Pindah Kelas / Catat Keluar / Aktifkan Kembali yang **memang belum dibangun** (lihat Perlu dikonfirmasi). Angka contoh Stitch (142 siswa) tidak dipakai.
+- **Perlu dikonfirmasi:**
+  - **Migration belum dijalankan.** Jalankan sendiri: `php artisan migrate` (dua migration: AD-01 dan AD-02).
+  - **Belum dikerjakan dari AD-02** (disetujui user sebagai task lanjutan): impor berkas per-baris (AC-ADM-02.5, 02.8, 02.9), pindah kelas / siswa keluar / aktif kembali (AC-ADM-02.13, 02.14, 02.17), dan usulan siswa keluar otomatis dari formulir perbaikan (AC-ADM-02.16 bagian konfirmasi). Kolom `withdrawn_on`, `withdraw_reason`, dan status `Withdrawn` sudah ada di skema dan sudah diuji di tingkat model, tetapi **belum ada endpoint maupun UI** untuk mengubahnya.
+  - **AC-ADM-02.5 belum terpenuhi penuh**: impor akan memakai CSV, bukan XLSX dengan templat resmi. Parameter batas ukuran (5 MB) dan jumlah baris (1.000) juga **belum ditambahkan ke `ParameterCatalog`** — perlu dua parameter baru saat impor dikerjakan.
+  - **AC-ADM-02.18 (penanda Perlu Ditinjau) belum terpenuhi**: butuh kelompok (AD-04) dan Pertemuan (AD-07).
+  - `scribe:generate` belum dijalankan ulang (butuh tabel sudah ada).
+- **Catatan untuk task berikutnya:** AD-03 (Program) paling kecil berikutnya; atau selesaikan sisa AD-02 (impor + perubahan keikutsertaan) lebih dulu agar modul peserta utuh sebelum masuk AD-04 (Kelompok), yang bergantung pada siswa `validated`.
+
+### AD-01 — Sekolah Mitra dan Kerja Sama (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** "lanjutkan membuat modul administrasi pembelajaran seperti di stitch". Modul itu mencakup **AD-01 s/d AD-13, 82 kriteria penerimaan, ~20 tabel** — terlalu besar untuk satu sesi dan `CLAUDE.md` melarang menggabungkan banyak task. User memilih **AD-01 lengkap** (opsi yang disarankan) dan **berkas MoU di disk lokal**.
+- **Ringkasan perubahan:**
+  - Migration `2026_11_28_000001_create_school_tables`: `schools`, `school_cooperations`, `school_cooperation_mous`. **Belum dijalankan** (lihat Perlu dikonfirmasi).
+  - Enum `DeviceSource` (`edukom_laptop`, `school_computer` + `needsDeviceDelivery()` untuk AC-AD-01.4), `SemesterScope`, `CooperationStatus`.
+  - Model `School` (`TracksUsage`, scope `search`), `SchoolCooperation` (status dihitung dari tanggal), `SchoolCooperationMou`.
+  - `App\Domain\School\SchoolDuplicates`: deteksi sekolah mirip (AC-AD-01.1) dengan normalisasi singkatan (`SD N`/`SDN` → `SD Negeri`, `Muh.` → `Muhammadiyah`), ambang kemiripan 82, saringan awal di DB agar tabel tidak dimuat seluruhnya.
+  - `Schools::create/update/deactivate/activate/delete`: audit `school.*`; perubahan titik lokasi/batas area dicatat terpisah sebagai `school.location_changed` (AC-AD-01.3); hapus hanya bila belum dipakai, selain itu 409 `REFERENCE_IN_USE` (AC-AD-01.9).
+  - `SchoolCooperations::create/update/cancel/addMou`: tanggal beririsan ditolak 409 `COOPERATION_OVERLAP` (AC-AD-01.5, catatan yang dibatalkan tidak dihitung); pembatalan dengan alasan wajib (AC-AD-01.6); MoU disimpan sebagai versi baru dan versi lama tetap ada (AC-AD-01.7); berkas dihapus kembali lewat `DB::afterRollBack` bila transaksi batal.
+  - **Riwayat kerja sama dicatat dengan subjek sekolahnya**, mengikuti pola `versionSubject()` irisan Owner, agar `GET /audit-logs?subject_type=school&subject_id=` memuat seluruh riwayat satu sekolah.
+  - 14 endpoint API, morph alias `school`, dan `School` terdaftar di `edukom.reference_usage`.
+  - Halaman Blade: `/admin/sekolah-mitra` (cari dulu + peringatan sekolah mirip + penyaring wilayah/status + tabel + dialog tambah) dan `/admin/sekolah-mitra/{school}` (form profil, blok lokasi & batas area, kartu kerja sama per periode, daftar versi MoU + unggah, dialog batalkan dan nonaktifkan). `sekolah-mitra` dikeluarkan dari daftar kerangka lewat `AdminMenu::IMPLEMENTED`, kerangka tersisa 28.
+- **File utama:** `app/Enums/{DeviceSource,SemesterScope,CooperationStatus}.php`; `app/Models/{School,SchoolCooperation,SchoolCooperationMou}.php`; `app/Domain/School/{Schools,SchoolCooperations,SchoolDuplicates}.php`; `app/Http/Controllers/Api/V1/{SchoolController,SchoolCooperationController}.php`; `app/Http/Controllers/Web/Admin/SekolahMitraController.php`; `app/Http/Requests/Api/V1/{SchoolRules,CooperationRules,...}.php`; `app/Http/Requests/Web/Admin/*.php`; `app/Http/Resources/V1/{School,SchoolCooperation,SchoolMou}Resource.php`; `database/factories/{School,SchoolCooperation}Factory.php`; `resources/views/admin/sekolah-mitra/{index,show}.blade.php`.
+- **Perbedaan disengaja dari Stitch:** kolom cari global, tombol bantuan/Ekspor, label HURUF BESAR, dan menu kebab (⋯) per baris tidak dibuat (mengikuti keputusan layout Owner); angka contoh Stitch (42 sekolah) tidak dipakai. Stitch menampilkan peta interaktif dengan tombol zoom dan "Koordinat Terverifikasi Lapangan" — diganti isian lintang/bujur/batas area biasa karena tidak ada pustaka peta di proyek dan SRS tidak mewajibkan verifikasi lapangan. Tab "Pertemuan" di desain detail belum dibuat (modul Penjadwalan belum ada).
+- **Celah desain Stitch:** ekspor detail sekolah hanya memuat tab Profil; tab **Kerja Sama** dan **Pertemuan** tidak ada isinya, padahal AC-AD-01.5 s/d 01.7 seluruhnya tentang kerja sama dan MoU. Tata letak bagian itu saya susun sendiri mengikuti SRS.
+- **Test:** `tests/Feature/School/SchoolTest.php` (17) dan `SchoolCooperationTest.php` (15) — **32 test, ditulis, belum dijalankan.**
+- **Verifikasi yang dijalankan:** `./vendor/bin/pint --test` lulus; `php artisan migrate --pretend` menghasilkan SQL yang valid untuk ketiga tabel; 15 pemeriksaan logika murni lulus (normalisasi nama, ambang kemiripan, status kerja sama termasuk batas hari pertama/terakhir, pembatalan menang atas tanggal, enum perangkat, morph alias, registry); kedua view lolos `Blade::compileString`; 16 rute yang dipakai test dipastikan terdaftar.
+- **Asumsi yang diambil:**
+  - Status kerja sama **dihitung dari tanggal**, bukan disimpan sebagai kolom; hanya pembatalan yang disimpan (AC-AD-01.6).
+  - Ambang kemiripan nama 82 dengan `similar_text`, bukan pustaka luar (CLAUDE.md melarang paket baru tanpa bertanya).
+  - `duplicate_override_reason` hanya diminta bila daftar kandidat mirip tidak kosong; nilainya masuk kolom `reason` audit `school.created`.
+  - NPSN boleh kosong (sekolah baru yang NPSN-nya belum keluar), tetapi unik bila diisi.
+  - Titik lokasi dan batas area boleh kosong sampai diukur; halaman memberi peringatan bahwa presensi berbasis lokasi belum dapat diperiksa.
+  - Sekolah yang sudah dipakai tetap **boleh dinonaktifkan** (yang dilarang hanya menghapus), dengan alasan wajib.
+- **Perlu dikonfirmasi:**
+  - **Migration belum dijalankan.** Jalankan sendiri: `php artisan migrate`. Aturan user melarang agent menjalankan migrate pada DB daring bersama.
+  - **Berkas MoU sengaja TIDAK didaftarkan di `edukom.retention_targets`.** AC-AD-01.7 mewajibkan versi MoU lama tetap dapat dibuka, sedangkan pembersihan masa simpan akan menghapus berkasnya. `RetentionCatalog` juga belum punya jenis untuk MoU. Bila Owner memang ingin MoU punya masa simpan, perlu jenis baru `school_mou` + parameter `retention_school_mou_months`, dan AC-AD-01.7 perlu ditinjau.
+  - **AC-AD-01.8 belum terpenuhi** (penanda Perlu Ditinjau pada Pertemuan di luar masa kerja sama): butuh tabel Pertemuan dari AD-07. Halaman dan dialog pembatalan sudah memberi tahu Admin untuk meninjau sendiri; hubungkan ke KU-07 saat modul Penjadwalan dibangun.
+  - **AC-AD-01.9 bagian kedua belum terpenuhi** ("sebelum menonaktifkan, Admin melihat daftar Pertemuan yang belum berlangsung"): juga butuh AD-07.
+  - `edukom.reference_usage` untuk `School` baru memuat `school_cooperations`. Modul peserta (AD-02), jadwal (AD-07), presensi, dan distribusi **wajib** menambah `[tabel, kolom]`-nya agar aturan "tidak dapat dihapus" tetap benar.
+  - `scribe:generate` belum dijalankan ulang (butuh tabel sudah ada).
+- **Catatan untuk task berikutnya:** AD-02 (Peserta & Kelas) adalah lanjutan paling wajar; impor siswa per-baris (AC-AD-02.4) sebaiknya satu task tersendiri.
+
+### Halaman Blade Admin — Tahap 2: kerangka seluruh menu (2026-11-28)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Permintaan user:** "lanjutkan semua menu admin". Karena **tidak ada satu pun tabel/backend Admin** (14 migration yang ada semuanya fondasi + kebijakan Owner) dan **tidak ada dokumen task Admin** di `docs/tasks/`, membangun 29 menu sebagai fitur sungguhan berarti 4 modul baru dari nol (26 kebutuhan AD) — berminggu-minggu, dan `CLAUDE.md` melarang menggabungkan banyak task dalam satu sesi. User memilih **kerangka halaman** (opsi yang disarankan): rute + controller + Blade dengan empty state, tanpa migration dan tanpa data karangan.
+- **Ringkasan perubahan:**
+  - `App\Domain\Admin\AdminMenu` menjadi **satu-satunya sumber menu Admin** (30 butir, 8 grup): dipakai sidebar layout, pendaftaran rute, dan halaman kerangka, sehingga urutan menu dan daftar rute tidak dapat berbeda. Tiap butir memuat `slug`, `label`, `icon`, `srs` (kode kebutuhan), `title` (judul kebutuhan SRS), dan `waiting` (modul yang ditunggu).
+  - Sidebar `layouts/admin.blade.php` tidak lagi memuat daftar menu sendiri; sekarang membaca `AdminMenu::groups()` (array menu yang sebelumnya ditulis tangan di layout dihapus).
+  - `Admin\PlaceholderController` + `admin/placeholder.blade.php`: satu halaman kerangka untuk semua menu, menampilkan judul kebutuhan SRS, kode kebutuhan, modul yang ditunggu, dan tautan kembali ke Beranda. Slug tak dikenal → 404.
+  - Rute dibuat dalam loop dari `AdminMenu::placeholderSlugs()` di grup `['auth','role:admin']` prefix `admin` name `admin.`; total **30 rute** (`admin.beranda` + 29 kerangka).
+  - Kartu "Akses cepat" di Beranda kini menautkan ke halaman menunya (sebelumnya mati) dan menampilkan kode kebutuhan, bukan teks "Tersedia setelah modul terkait aktif".
+- **File utama:** `app/Domain/Admin/AdminMenu.php`; `app/Http/Controllers/Web/Admin/PlaceholderController.php`; `resources/views/admin/placeholder.blade.php`; `resources/views/components/layouts/admin.blade.php`; `resources/views/admin/beranda.blade.php`; `routes/web.php`.
+- **Pemetaan menu → kebutuhan SRS:** 29 menu memetakan seluruh AD-01 sampai AD-34. Gabungan dalam satu menu: Jadwal (AD-07 + AD-08), Pengesahan Pengganti (AD-15 + AD-16), Honorarium (AD-23 + AD-24), Distribusi (AD-30 + AD-31), Pengaturan (AD-33 + AD-27). Beranda tidak dipetakan ke kebutuhan AD.
+- **Test:** `tests/Feature/Web/AdminPagesTest.php` diperluas — dataset `admin_pages` dibuat dari `AdminMenu::placeholderSlugs()` sehingga menu baru otomatis ikut diuji. Mencakup: sidebar + `aria-current`, tautan kartu Akses cepat, tiap halaman tampil beserta judul kebutuhannya, tidak ada lagi menu nonaktif di sidebar, penolakan 4 peran lain × 30 URL, tamu diarahkan ke `/login`, dan slug tak dikenal → 404. **Ditulis, belum dijalankan** (`RefreshDatabase` akan mengosongkan DB daring bersama).
+- **Verifikasi yang dijalankan:** `./vendor/bin/pint --test` lulus; `php artisan route:list` menunjukkan 30 rute; ketiga view lolos `Blade::compileString`; pemeriksaan program memastikan seluruh 30 butir menu punya berkas ikon, rute, kode SRS, dan keterangan `waiting`; `npm run build` lulus.
+- **Asumsi yang diambil:**
+  - Semua menu memakai satu halaman kerangka yang sama, bukan 29 berkas Blade terpisah, supaya tidak ada tata letak karangan yang harus dibongkar saat modulnya dibangun.
+  - Teks halaman memakai judul kebutuhan dari SRS, bukan teks contoh Stitch, dan tanpa angka tiruan (Stitch memakai 14 tindak lanjut, 22 laporan, 46 laptop).
+  - Menu yang sebelumnya redup kini semuanya dapat diklik; keterangan "belum tersedia" berpindah dari sidebar ke dalam halaman.
+- **Perlu dikonfirmasi:**
+  - **Halaman ini belum fungsional.** Saat modulnya dibangun, tiap slug perlu controller sendiri dan barisnya dikeluarkan dari `placeholderSlugs()`.
+  - **Ikon sidebar masih belum sesuai `design.md`** (sama seperti catatan Tahap 1): Peserta & Kelas / Kewajiban Dokumen / Verifikasi Dokumen sama-sama `description`; Kesepakatan & Kalender dan Jadwal sama-sama `event_available`; Kesiapan Operasional dan Presensi Harian sama-sama `pin_drop`; Kelompok memakai `swap_horiz`. Ikon yang diminta desain (`school`, `calendar_month`, `speed`, `folder`, `find_in_page`, `assignment`, `group`) belum ada di `resources/svg/icons/`.
+  - **Isi DB daring sempat kosong** (tidak ada satu pun user, parameter kebijakan, dan komponen honor) ketika akun Admin dibuat 2026-11-27 — kemungkinan terhapus `migrate:fresh` dari sesi test sebelumnya. Akun `admin@edukom.test` dibuat ulang lewat `updateOrCreate` (kata sandi dari `SEED_ADMIN_PASSWORD`), tanpa `db:seed`. Akun Owner dan data kebijakan belum dipulihkan.
+  - Urutan modul Admin yang dikerjakan lebih dulu belum ditentukan; `TASK_OWNER.md` Fase 3 menyarankan mulai dari Pengadaan aset (3a) karena prasyaratnya paling sedikit.
+
+### Halaman Blade Admin — Tahap 1: layout dan Beranda (2026-11-27)
+- **Branch:** feat/ui-admin (belum di-commit).
+- **Ringkasan:** layout Admin (`components/layouts/admin.blade.php`) meniru layout Owner tanpa pola baru: sidebar 8 grup sesuai urutan `design.md` bagian 8 dan ekspor Stitch (Utama, Data Induk, Penjadwalan, Administrasi, Izin & Pengganti, Presensi & Honor, Aset, Lainnya), menu tanpa halaman tampil redup (`aria-disabled`), top bar dengan panel notifikasi dan menu akun, drawer di mobile dan rail ikon di tablet. Halaman `/admin` (`admin.beranda`) berisi Akses cepat 4 kartu, Pertemuan hari ini, dan Status operasional — semuanya masih penampung karena belum ada modul Admin di backend. Admin di `/beranda` dialihkan ke `/admin`.
+- **Rute:** `Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')` di `routes/web.php`; baru `admin.beranda`.
+- **File utama:** `resources/views/components/layouts/admin.blade.php`; `resources/views/admin/beranda.blade.php`; `app/Http/Controllers/Web/Admin/BerandaController.php`; `app/Http/Controllers/Web/BerandaController.php` (pengalihan Admin); `tests/Datasets/Roles.php` (`all_roles_except_admin`).
+- **Perbedaan disengaja dari Stitch** (mengikuti keputusan yang sama seperti layout Owner): kolom cari, tombol bantuan dan Ekspor, subjudul tanggal, tombol "+ Buat Baru", label grup HURUF BESAR, lencana jumlah per menu, grup yang dapat dilipat, dan navigasi bawah di mobile tidak dibuat. Angka contoh Stitch (14 tindak lanjut, 22 laporan, 46 laptop) tidak dipakai karena datanya belum ada.
+- **Test:** `tests/Feature/Web/AdminPagesTest.php` (4 test: sidebar + `aria-current`, menu nonaktif, penolakan peran lain, tamu diarahkan). **Ditulis, belum dijalankan** — `php artisan test` memakai DB `.env` dan `RefreshDatabase` menjalankan `migrate:fresh`, sehingga akan mengosongkan DB daring bersama. `./vendor/bin/pint --test` lulus; kedua view diperiksa lulus `Blade::compileString` dan seluruh 24 ikon sidebar dipastikan ada di `resources/svg/icons/`.
+- **Asumsi yang diambil:**
+  - "Tindak Lanjut" ditambahkan di grup Utama sebagai menu redup (disetujui user), sesuai `design.md` bagian 8 dan AC-KU-07.2 yang menyebut "Daftar Tindak Lanjut Admin".
+  - Isi Beranda dibiarkan penampung sampai modul Penjadwalan, Presensi & Honor, dan Aset ada; tidak ada data tiruan.
+- **Perlu dikonfirmasi:**
+  - **Ikon sidebar belum sesuai `design.md`.** Beberapa menu memakai ikon yang sama karena berkas SVG-nya belum ada di `resources/svg/icons/`: Peserta & Kelas / Kewajiban Dokumen / Verifikasi Dokumen sama-sama `description`; Kesepakatan & Kalender dan Jadwal sama-sama `event_available`; Kesiapan Operasional dan Presensi Harian sama-sama `pin_drop`; Kelompok memakai `swap_horiz`. Ikon yang diminta desain (`school`, `calendar_month`, `speed`, `folder`, `find_in_page`, `assignment`, `group`, `diversity_3`) perlu ditambahkan dulu sebagai Material Symbols SVG; ekspor Stitch sendiri tidak konsisten antar layar, jadi `design.md` bagian 8 yang dipakai sebagai acuan.
+  - Halaman Admin selain Beranda belum ada (26 layar lain di `design.md` bagian 11); semuanya masih menu redup.
 
 ### Halaman Blade Owner — Tahap 1: layout, Beranda, Riwayat Perubahan (2026-11-26)
 - **Branch:** feat/t1-1-parameter-kebijakan (belum di-commit).

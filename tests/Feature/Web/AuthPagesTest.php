@@ -81,14 +81,22 @@ it('mengarahkan pengguna yang sudah masuk menjauh dari halaman masuk', function 
     $this->actingAs($this->owner)->get('/login')->assertRedirect('/beranda');
 });
 
-it('menampilkan pesan modul belum tersedia untuk peran selain Owner', function () {
+it('mengarahkan Admin ke beranda Admin', function () {
     $admin = User::factory()->role(Role::Admin)->create();
 
     $this->actingAs($admin)
         ->get('/beranda')
-        ->assertOk()
-        ->assertSee('Modul untuk peran Admin belum tersedia');
+        ->assertRedirect('/admin');
 });
+
+it('menampilkan pesan modul belum tersedia untuk peran selain Owner dan Admin', function (Role $role) {
+    $user = User::factory()->role($role)->create();
+
+    $this->actingAs($user)
+        ->get('/beranda')
+        ->assertOk()
+        ->assertSee("Modul untuk peran {$role->label()} belum tersedia");
+})->with([Role::Tentor, Role::Kurir, Role::Teknisi]);
 
 it('mengganti kata sandi dan mengeluarkan perangkat lain', function () {
     DB::table('sessions')->insert([

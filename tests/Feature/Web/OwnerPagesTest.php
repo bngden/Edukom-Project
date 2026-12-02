@@ -34,11 +34,14 @@ it('tamu diarahkan ke halaman masuk', function (string $url) {
     $this->get($url)->assertRedirect('/login');
 })->with('owner_pages');
 
-it('owner yang membuka /beranda diarahkan ke Beranda Owner, peran lain tetap', function () {
+it('owner dan admin yang membuka /beranda diarahkan ke beranda perannya, peran lain tetap', function () {
     actingAsRole(Role::Owner);
     $this->get('/beranda')->assertRedirect('/owner');
 
     actingAsRole(Role::Admin);
+    $this->get('/beranda')->assertRedirect('/admin');
+
+    actingAsRole(Role::Tentor);
     $this->get('/beranda')->assertOk();
 });
 
