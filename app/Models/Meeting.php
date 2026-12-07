@@ -49,11 +49,11 @@ class Meeting extends Model
     }
 
     /**
-     * @return BelongsTo<ProgramAssignment, $this>
+     * @return BelongsTo<Program, $this>
      */
-    public function assignment(): BelongsTo
+    public function program(): BelongsTo
     {
-        return $this->belongsTo(ProgramAssignment::class, 'program_assignment_id');
+        return $this->belongsTo(Program::class);
     }
 
     /**

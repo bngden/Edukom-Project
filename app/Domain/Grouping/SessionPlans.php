@@ -34,7 +34,8 @@ class SessionPlans
             throw ApiException::conflict('Durasi sesi belum dikonfigurasi Owner, jadi rencana sesi belum dapat dihitung.', [], 'SESSION_DURATION_NOT_CONFIGURED');
         }
 
-        $schoolComputers = $school->device_source === DeviceSource::SchoolComputer;
+        // Sumber perangkat dari kerja sama tahun ajaran rencana sesi (AC-AD-01.5).
+        $schoolComputers = $school->deviceSourceFor($data['academic_year']) === DeviceSource::SchoolComputer;
 
         if (! $schoolComputers && blank($data['laptops_available'] ?? null)) {
             throw ApiException::validation('Isi jumlah laptop Edukom yang layak pakai.', ['laptops_available' => ['Isi jumlah laptop layak pakai.']]);

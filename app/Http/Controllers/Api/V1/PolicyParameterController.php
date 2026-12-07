@@ -29,7 +29,7 @@ class PolicyParameterController extends Controller
      */
     public function index(PolicyParameterIndexRequest $request): AnonymousResourceCollection
     {
-        // Katalog tetap (36 baris), jadi tanpa paginasi; versi dibatasi yang masih berlaku/terjadwal.
+        // Katalog tetap (37 baris), jadi tanpa paginasi; versi dibatasi yang masih berlaku/terjadwal.
         $parameters = PolicyParameter::query()
             ->when($request->validated('group'), fn ($q, $group) => $q->where('group', $group))
             ->with(['versions' => fn ($q) => $q->openOn(today())])

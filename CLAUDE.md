@@ -1,28 +1,34 @@
 # SIM-Edukom — Panduan untuk Agent
 
 SIM-Edukom adalah ERP untuk CV Edukom Jaya Abadi (layanan pembelajaran TIK di SD mitra).
-Peran: Owner, Admin, Tentor, Kurir, Teknisi. Pengembangan saat ini: **irisan role Owner**, backend dulu
-(Laravel, API JSON `/api/v1`), lalu frontend React di repo yang sama dengan desain dari Stitch.
+Peran: Owner, Admin, Tentor, Kurir, Teknisi. Irisan Owner (fase 0–2) sudah dibangun; pengembangan saat ini:
+**irisan role Admin** mengikuti SRS revisi 2026-12-07 (Laravel, API JSON `/api/v1`, halaman Blade yang memanggil
+Domain yang sama; desain dari Stitch).
 
 ## Peta dokumen
 
 | File | Isi | Boleh diubah agent? |
 |---|---|---|
 | `CLAUDE.md` | Panduan ini | Hanya menambah bagian yang diminta task (misal "Perintah", "Hak akses", "Data berversi") |
-| `docs/tasks/T*.md` | Satu task per file: konteks, aturan bisnis, endpoint, test wajib, DoD | **Tidak** |
-| `docs/TASK_OWNER.md` | Rencana lengkap: keputusan teknis, peta fitur, hasil review Stitch (bagian 4), semua task | **Tidak** |
-| `docs/srs/SRS_Edukom_Revisi.md` | SRS terbaru (kebutuhan per peran: OW, AD, TN, KR, TK, KU) | **Tidak** |
+| `docs/README.md` | Indeks seluruh dokumen | Ya (tambah baris saat menambah dokumen) |
+| `docs/tasks/owner/` | Irisan Owner: `TASK_OWNER.md` (rencana), `T*.md` (satu task per file), `API_OWNER.md` | **Tidak** |
+| `docs/tasks/admin/README.md` | Rencana irisan Admin: peta penomoran, fase & task TA-R*/TA*, status, indeks PRD | Ya, hanya kolom status/catatan |
+| `docs/tasks/admin/AD-xx-*.md` | PRD per fitur Admin (AD-01–AD-40): kebutuhan, user story, AC + status, kondisi kode, pekerjaan, data, API, halaman, test | Ya: kolom status AC, "Kondisi kode", centang "Pekerjaan", "Riwayat dokumen" |
+| `docs/srs/SRS_Edukom_Revisi.md` | SRS terbaru (revisi dosen 2026-12-07): kebutuhan per peran OW, AD (AD-01–AD-40), TN, KR, TK. KU lama dipindah ke peran (AD-37–AD-40, OW-14) | **Tidak** |
+| `docs/srs/arsip/SRS_Edukom_Revisi_2026-11.md` | SRS revisi sebelumnya (AD-01–AD-34 + KU-01–KU-10). Hanya untuk menelusuri kode lama | **Tidak** |
 | `docs/srs/SRS_Edukom_Lama.md` | SRS lama per modul (ADM, IZN, PAY, AST, RPT, SET) — rincian angka/aturan yang hilang di revisi | **Tidak** |
 | `docs/DECISIONS.md` | Keputusan Owner dan default yang dipakai | Tidak (diisi manusia) |
 | `docs/PROGRESS.md` | Status task, asumsi, hal yang perlu dikonfirmasi | **Ya** (wajib diisi di akhir task) |
 | `design/stitch/` | HTML + screenshot dari Stitch MCP (diisi di T2.1) | Ya, hanya di T2.1 |
 
-Urutan prioritas bila ada yang bertentangan: **DECISIONS.md → file task → SRS revisi → SRS lama → desain Stitch**.
+Urutan prioritas bila ada yang bertentangan: **DECISIONS.md → file task → PRD → SRS revisi → SRS lama → desain Stitch**.
+Kode kebutuhan di komentar kode lama (sebelum 2026-12-07) memakai penomoran arsip; peta kode lama → baru ada di
+`docs/tasks/admin/README.md` bagian "Peta penomoran".
 Desain Stitch hanya acuan tampilan, bukan acuan aturan bisnis.
 
 ## Cara kerja per task
 
-1. Kerjakan **hanya** task yang diminta (misalnya `docs/tasks/T0.2-hak-akses.md`). Jangan mengerjakan task lain.
+1. Kerjakan **hanya** task yang diminta (misalnya `docs/tasks/owner/T0.2-hak-akses.md`). Jangan mengerjakan task lain.
 2. Mulai dengan rencana singkat: file yang akan dibuat/diubah, migration, endpoint, dan daftar test. Tunggu persetujuan.
 3. Bila ada hal yang tidak diatur di task, cari di SRS (kode kebutuhan disebut di task). Bila tetap tidak ada,
    **berhenti dan tanya**, atau ambil asumsi paling sederhana dan catat di laporan. Jangan mengarang fitur.
@@ -57,16 +63,19 @@ Desain Stitch hanya acuan tampilan, bukan acuan aturan bisnis.
 | Akun bawaan (hanya `APP_ENV=local`) | `php artisan db:seed` → owner@edukom.test, admin@edukom.test (kata sandi dari `SEED_OWNER_PASSWORD` / `SEED_ADMIN_PASSWORD`) |
 | Membuat akun | `php artisan edukom:create-user {role} {email} {name}` (kata sandi interaktif) |
 | Menjalankan test | `php artisan test` (Pest). Filter: `php artisan test --filter=Login` |
-| Database test | Memakai DB dari `.env` (`db_edukom`, MariaDB 11.8 remote). `RefreshDatabase` = `migrate:fresh`, isi DB terhapus tiap test. Tidak ada DB test terpisah. |
+| Database test | MySQL lokal Laragon `db_edukom_test` (diatur di `phpunit.xml`; buat sekali `CREATE DATABASE db_edukom_test`, nyalakan MySQL Laragon). `RefreshDatabase` = `migrate:fresh`. DB dev tetap remote `db_edukom` (MariaDB 11.8): jangan bergantung urutan key JSON, dan `distinct()` pada relasi ber-`orderBy` perlu `reorder()`. |
 | Format kode | `./vendor/bin/pint --test` (cek), `./vendor/bin/pint` (rapikan) |
 | Tampilan web | `npm install` → `npm run build` (atau `npm run dev`) → `php artisan serve` → `/login`. Desain: skill `.claude/skills/frontend-design` |
-| Dokumentasi API | `php artisan scribe:generate` → `/docs`; ringkasan endpoint Owner: `docs/API_OWNER.md` |
+| Dokumentasi API | `php artisan scribe:generate` → `/docs`; ringkasan endpoint Owner: `docs/tasks/owner/API_OWNER.md` |
 | Data demo (hanya local) | `php artisan db:seed --class=DemoSeeder` (setelah `db:seed`) |
 | Data demo Admin (hanya local) | `php artisan db:seed --class=AdminDemoSeeder` (setelah `db:seed`): sekolah, kelas, siswa, program, tentor, kalender, kelompok, rencana sesi, dan draf jadwal; dilewati bila sudah ada |
 | Masa simpan | `php artisan edukom:purge-retention [--dry-run]` (terjadwal 02.00 WIB; butuh `schedule:run` tiap menit) |
 | Peta kode (graphify) | `python -m graphify query "<pertanyaan>"`; setelah mengubah kode: `python -m graphify update .` |
 
 Catatan:
+- **Tombol "Tambah…/Ubah…" tidak merespons?** Dialog dibuka oleh `resources/js/app.js`. Bila ada berkas `public/hot`
+  sisa `npm run dev` yang sudah dimatikan, halaman memuat JS dari server dev yang mati sehingga semua tombol dialog diam.
+  Hapus `public/hot` lalu `npm run build`, atau jalankan lagi `npm run dev`. Cek galat di Console browser (`[edukom] ...`).
 - Query harus terparsial: jangan `Model::all()` / `get()` tanpa batas; pakai paginasi/`chunk`/`lazy`, pilih kolom yang perlu, eager load, dan indeks untuk kolom filter.
 - Feature test API mengirim `spaHeaders()` (Referer `http://localhost`) agar Sanctum memakai sesi.
 

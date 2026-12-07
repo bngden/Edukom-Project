@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Domain\Tutor\TutorAccounts;
 use App\Domain\Tutor\TutorDistances;
 use App\Domain\Tutor\Tutors;
 use App\Enums\DistanceSource;
@@ -59,6 +60,7 @@ class TentorController extends Controller
             'tutor' => $tutor,
             'status' => $tutor->statusOn(),
             'canDelete' => Tutors::canDelete($tutor),
+            'account' => TutorAccounts::status($tutor),
             'distances' => TutorDistances::overviewFor($tutor),
             'statuses' => TutorStatus::cases(),
             'reasons' => TutorInactiveReason::cases(),
@@ -95,6 +97,13 @@ class TentorController extends Controller
             $change->status->label(),
             Format::date($change->effective_from, short: true),
         ));
+    }
+
+    public function resendInvitation(Tutor $tutor): RedirectResponse
+    {
+        $tutor = Tutors::resendInvitation($tutor);
+
+        return back()->with('status', "Undangan aktivasi dikirim ulang ke {$tutor->email}.");
     }
 
     public function setDistance(SetDistanceFormRequest $request, Tutor $tutor): RedirectResponse

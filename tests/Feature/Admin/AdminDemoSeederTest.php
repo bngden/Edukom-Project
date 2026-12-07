@@ -6,13 +6,14 @@ use App\Enums\Role;
 use App\Models\AuditLog;
 use App\Models\GroupDivision;
 use App\Models\Meeting;
-use App\Models\ProgramAssignment;
+use App\Models\ScheduleAgreement;
 use App\Models\ScheduleDraft;
 use App\Models\School;
 use App\Models\SessionPlan;
 use App\Models\StudentEnrollment;
 use App\Models\Tutor;
 use Database\Seeders\AdminDemoSeeder;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     // Kamis, 15 Okt 2026: semester Ganjil 2026/2027 berjalan.
@@ -31,6 +32,7 @@ it('AdminDemoSeeder mengisi data contoh Admin lewat aturan bisnis dan idempoten'
     actingAsRole(Role::Admin);
     auth()->forgetGuards();
     app()->detectEnvironment(fn () => 'local');
+    Storage::fake();
 
     (new AdminDemoSeeder)->run();
     (new AdminDemoSeeder)->run();     // kedua kali dilewati
@@ -42,15 +44,17 @@ it('AdminDemoSeeder mengisi data contoh Admin lewat aturan bisnis dan idempoten'
     // Siswa: 3 kelas × 14 di Depok + 2 kelas × 10 di Kanisius.
     expect(StudentEnrollment::query()->count())->toBe(62);
 
-    // Penetapan program: tiga Siap, satu Belum Lengkap.
-    expect(ProgramAssignment::query()->count())->toBe(4);
+    // Kesepakatan: Depok Lengkap (dengan blangko), Kanisius Belum Lengkap (blangko belum diunggah).
+    $agreements = ScheduleAgreement::query()->with(['rows', 'school'])->get()->mapWithKeys(fn ($a) => [$a->school->name => $a->status()->value]);
+    expect($agreements->all())->toBe(['SD Negeri 2 Depok (demo)' => 'complete', 'SD Kanisius Kalasan (demo)' => 'incomplete']);
 
     // Tentor: satu cuti dan satu keluar hari ini.
     $statuses = Tutor::with('statusChanges')->get()->map(fn (Tutor $t) => $t->statusOn()->value)->countBy()->all();
     expect($statuses)->toBe(['active' => 3, 'inactive' => 2]);
 
-    // Kelompok: 4A + 4B Final (28 siswa → 2 kelompok), 5A Draf.
-    $final = GroupDivision::query()->where('status', GroupDivisionStatus::Final)->sole();
+    // Kelompok: Depok 4A + 4B Final (28 siswa → 2 kelompok), 5A Draf; Kanisius 3A Final.
+    $final = GroupDivision::query()->where('status', GroupDivisionStatus::Final)->orderBy('id')->firstOrFail();
+    expect(GroupDivision::query()->where('status', GroupDivisionStatus::Final)->count())->toBe(2);
     expect($final->groups()->count())->toBe(2)
         ->and(GroupDivision::query()->where('status', GroupDivisionStatus::Draft)->count())->toBe(1);
 

@@ -11,7 +11,6 @@ use App\Domain\Enrollment\SchoolClasses;
 use App\Domain\Enrollment\StudentEnrollments;
 use App\Domain\Grouping\GroupDivisions;
 use App\Domain\Grouping\SessionPlans;
-use App\Domain\Program\ProgramAssignments;
 use App\Domain\Program\Programs;
 use App\Domain\Scheduling\ScheduleDrafts;
 use App\Domain\School\SchoolCooperations;
@@ -25,13 +24,13 @@ use App\Enums\Semester;
 use App\Models\LearningGroup;
 use App\Models\NationalHoliday;
 use App\Models\Program;
-use App\Models\ProgramAssignment;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Tutor;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 
@@ -41,8 +40,8 @@ use RuntimeException;
  *
  * Semua data dibuat lewat Domain Actions (bukan insert langsung) agar aturan bisnis dan riwayat perubahan ikut
  * berjalan: 3 sekolah mitra (laptop Edukom, komputer sekolah, nonaktif), kerja sama, kelas, formulir, ±70 siswa,
- * katalog dan penetapan program, 5 tentor (satu cuti, satu keluar), jam sekolah, kesepakatan, libur, tanggal tidak
- * efektif, kelompok (Final dan Draf), rencana sesi, dan dua draf jadwal.
+ * katalog program, 5 tentor (satu cuti, satu keluar), jam sekolah Senin–Sabtu, libur, tanggal tidak
+ * efektif, kelompok (Final dan Draf), kesepakatan (Lengkap dan Belum Lengkap), rencana sesi, dan dua draf jadwal.
  */
 class AdminDemoSeeder extends Seeder
 {
@@ -94,16 +93,7 @@ class AdminDemoSeeder extends Seeder
         $depokClasses = $this->classesAndStudents($depok, ['4A' => 4, '4B' => 4, '5A' => 5], 14);
         $kanisiusClasses = $this->classesAndStudents($kanisius, ['3A' => 3, '6A' => 6], 10);
 
-        $depokAssignment = $this->assignment($depok, $programs['dasar'], $semester, [$depokClasses['4A'], $depokClasses['4B']]);
-        $this->assignment($depok, $programs['lanjut'], $semester, [$depokClasses['5A']]);
-        $this->assignment($kanisius, $programs['dasar'], $semester, [$kanisiusClasses['3A']]);
-        // Penetapan Belum Lengkap (tanpa kelas), untuk melihat status tersebut.
-        ProgramAssignments::create($kanisius, $programs['lanjut'], ['academic_year' => $this->year, 'semester' => $semester->value]);
-
-        $this->agreement($depok, $semester, [$depokClasses['4A'], $depokClasses['4B'], $depokClasses['5A']], [[1, '07.30'], [3, '08.50']]);
-        $this->agreement($kanisius, $semester, [$kanisiusClasses['3A'], $kanisiusClasses['6A']], [[2, '08.00']]);
-
-        // Kelompok: 4A + 4B digabung (Final), 5A dibiarkan Draf.
+        // Kelompok: 4A + 4B digabung (Final), 5A dibiarkan Draf; Kanisius 3A Final.
         $final = GroupDivisions::create($depok, [
             'academic_year' => $this->year, 'class_ids' => [$depokClasses['4A']->id, $depokClasses['4B']->id],
             'laptops_per_group' => 8, 'students_per_laptop' => 2, 'max_members' => 15,
@@ -113,13 +103,28 @@ class AdminDemoSeeder extends Seeder
             'academic_year' => $this->year, 'class_ids' => [$depokClasses['5A']->id],
             'laptops_per_group' => 8, 'students_per_laptop' => 2, 'max_members' => 15,
         ]);
+        $kanisiusDivision = GroupDivisions::create($kanisius, [
+            'academic_year' => $this->year, 'class_ids' => [$kanisiusClasses['3A']->id],
+            'laptops_per_group' => 10, 'students_per_laptop' => 1, 'max_members' => 10,
+        ]);
+        GroupDivisions::finalize($kanisiusDivision, $this->semesterStart->toDateString());
+
+        // Kesepakatan: Depok Lengkap (dengan blangko), Kanisius Belum Lengkap (blangko belum diunggah).
+        $depokGroups = $final->groups()->orderBy('sort_order')->get();
+        $this->agreement($depok, $semester, true, $depokGroups->flatMap(fn (LearningGroup $g, int $i) => [
+            ['program_id' => $programs['dasar']->id, 'learning_group_id' => $g->id, 'weekday' => 1, 'starts_at' => $i === 0 ? '07.30' : '08.50'],
+            ['program_id' => $programs['ketik']->id, 'learning_group_id' => $g->id, 'weekday' => 3, 'starts_at' => $i === 0 ? '07.30' : '08.50'],
+        ])->all());
+        $this->agreement($kanisius, $semester, false, $kanisiusDivision->groups()->get()->map(fn (LearningGroup $g) => [
+            'program_id' => $programs['dasar']->id, 'learning_group_id' => $g->id, 'weekday' => 2, 'starts_at' => '08.00',
+        ])->all());
 
         SessionPlans::calculate($depok, [
             'academic_year' => $this->year, 'semester' => $semester->value,
             'tutors_per_day' => 2, 'tutors_per_session' => 1, 'laptops_available' => 40,
         ]);
 
-        $this->scheduleDrafts($depok, $semester, $depokAssignment, $final->groups()->get(), $tutors);
+        $this->scheduleDrafts($depok, $semester, $programs['dasar'], $depokGroups, $tutors);
 
         $this->command?->info('Data demo Admin dibuat untuk tahun ajaran '.$this->year.' semester '.$semester->label().'.');
     }
@@ -143,40 +148,43 @@ class AdminDemoSeeder extends Seeder
     {
         $depok = Schools::create([
             'name' => self::MARKER, 'npsn' => '20401052', 'address' => 'Jl. Affandi No. 12, Caturtunggal, Kec. Depok',
-            'regency' => 'Kab. Sleman', 'contact_name' => 'Dra. Endang Wuryani', 'contact_phone' => '0812-7890-4321',
+            'regency' => 'Kab. Sleman', 'pic_name' => 'Dra. Endang Wuryani', 'contact_phone' => '0812-7890-4321',
             'latitude' => -7.768294, 'longitude' => 110.389142, 'geofence_radius_m' => 150,
-            'device_source' => DeviceSource::EdukomLaptop->value, 'requires_physical_sheet' => true,
+            'requires_physical_sheet' => true,
         ]);
 
         $kanisius = Schools::create([
             'name' => 'SD Kanisius Kalasan (demo)', 'npsn' => '20401107', 'address' => 'Jl. Raya Solo Km 13, Kalasan',
-            'regency' => 'Kab. Sleman', 'contact_name' => 'Yohanes Prasetyo', 'contact_phone' => '0813-2222-1100',
+            'regency' => 'Kab. Sleman', 'pic_name' => 'Yohanes Prasetyo', 'contact_phone' => '0813-2222-1100',
             'latitude' => -7.765110, 'longitude' => 110.471230, 'geofence_radius_m' => 120,
-            'device_source' => DeviceSource::SchoolComputer->value, 'requires_physical_sheet' => false,
+            'requires_physical_sheet' => false,
         ]);
 
         $inactive = Schools::create([
             'name' => 'SD Muhammadiyah Sapen (demo)', 'npsn' => '20403311', 'address' => 'Jl. Bimasakti No. 3, Yogyakarta',
-            'regency' => 'Kota Yogyakarta', 'contact_name' => 'Siti Aminah', 'contact_phone' => '0811-555-7788',
-            'latitude' => -7.786060, 'longitude' => 110.391540, 'device_source' => DeviceSource::EdukomLaptop->value,
+            'regency' => 'Kota Yogyakarta', 'pic_name' => 'Siti Aminah', 'contact_phone' => '0811-555-7788',
+            'latitude' => -7.786060, 'longitude' => 110.391540,
         ]);
         Schools::deactivate($inactive, 'Demo: kerja sama tidak dilanjutkan.');
 
-        // Kerja sama: satu berjalan untuk tiap sekolah aktif, satu lagi yang sudah berakhir untuk Depok.
+        // Kerja sama: satu berjalan untuk tiap sekolah aktif (Kanisius memakai komputer sekolah, tanpa MoU
+        // sehingga berpenanda MoU Belum Diunggah), satu lagi yang sudah berakhir untuk Depok.
         $yearStart = (int) substr($this->year, 0, 4);
-        foreach ([$depok, $kanisius] as $school) {
+        foreach ([[$depok, DeviceSource::EdukomLaptop, '014/EJA-MOU/VII/'.$yearStart], [$kanisius, DeviceSource::SchoolComputer, null]] as [$school, $device, $number]) {
             SchoolCooperations::create($school, [
-                'academic_year' => $this->year, 'semester_scope' => 'full',
+                'academic_year' => $this->year,
                 'start_date' => CarbonImmutable::create($yearStart, 7, 13)->toDateString(),
                 'end_date' => CarbonImmutable::create($yearStart + 1, 6, 20)->toDateString(),
-                'pic_name' => $school->contact_name, 'pic_phone' => $school->contact_phone,
+                'device_source' => $device->value,
+                'document_number' => $number,
             ]);
         }
         SchoolCooperations::create($depok, [
-            'academic_year' => ($yearStart - 1).'/'.$yearStart, 'semester_scope' => 'even',
+            'academic_year' => ($yearStart - 1).'/'.$yearStart,
             'start_date' => CarbonImmutable::create($yearStart, 1, 5)->toDateString(),
             'end_date' => CarbonImmutable::create($yearStart, 6, 20)->toDateString(),
-            'pic_name' => 'Dra. Endang Wuryani',
+            'device_source' => DeviceSource::EdukomLaptop->value,
+            'note' => 'Semester genap saja (demo).',
         ]);
 
         return [$depok, $kanisius];
@@ -201,7 +209,7 @@ class AdminDemoSeeder extends Seeder
         $tutors = [];
         foreach ($rows as [$code, $name, $phone, $lat, $lng]) {
             $tutors[] = Tutors::create([
-                'code' => $code, 'name' => $name, 'phone' => $phone,
+                'code' => $code, 'name' => $name, 'phone' => $phone, 'email' => strtolower(str_replace('-', '', $code)).'@edukom.test',
                 'address' => 'Domisili '.$name.', Kab. Sleman', 'latitude' => $lat, 'longitude' => $lng,
                 'bank_name' => 'BRI', 'bank_account_number' => '0123'.substr($code, -3).'4567', 'bank_account_holder' => $name,
             ]);
@@ -227,12 +235,12 @@ class AdminDemoSeeder extends Seeder
     private function calendar(School $school, Semester $semester): void
     {
         SchoolHours::replace($school, $this->year, $semester, [
-            ['weekday' => 1, 'starts_at' => '07.00', 'ends_at' => '09.30'],
-            ['weekday' => 1, 'starts_at' => '10.00', 'ends_at' => '12.00'],
+            ['weekday' => 1, 'starts_at' => '07.00', 'ends_at' => '12.00'],
             ['weekday' => 2, 'starts_at' => '07.00', 'ends_at' => '12.00'],
             ['weekday' => 3, 'starts_at' => '07.00', 'ends_at' => '12.00'],
             ['weekday' => 4, 'starts_at' => '07.00', 'ends_at' => '12.00'],
             ['weekday' => 5, 'starts_at' => '07.00', 'ends_at' => '10.30'],
+            ['weekday' => 6, 'starts_at' => '07.00', 'ends_at' => '11.00'],
         ]);
 
         $examStart = $this->semesterStart->addWeeks(9)->startOfWeek();
@@ -286,31 +294,17 @@ class AdminDemoSeeder extends Seeder
     }
 
     /**
-     * @param  list<SchoolClass>  $classes
+     * @param  list<array{program_id: int, learning_group_id: int, weekday: int, starts_at: string}>  $rows
      */
-    private function assignment(School $school, Program $program, Semester $semester, array $classes): ProgramAssignment
-    {
-        return ProgramAssignments::create($school, $program, [
-            'academic_year' => $this->year, 'semester' => $semester->value,
-            'class_ids' => array_map(fn (SchoolClass $c) => $c->id, $classes),
-            'effective_from' => $this->semesterStart->toDateString(),
-            'coordination_note' => 'Demo: disepakati dengan kepala sekolah.',
-        ]);
-    }
-
-    /**
-     * @param  list<SchoolClass>  $classes
-     * @param  list<array{0: int, 1: string}>  $slots  [hari ISO, jam mulai]
-     */
-    private function agreement(School $school, Semester $semester, array $classes, array $slots): void
+    private function agreement(School $school, Semester $semester, bool $withBlanko, array $rows): void
     {
         ScheduleAgreements::create($school, [
             'academic_year' => $this->year, 'semester' => $semester->value,
+            'starts_on' => $this->semesterStart->toDateString(),
             'agreed_on' => $this->semesterStart->subDays(5)->toDateString(),
-            'school_representative' => $school->contact_name, 'edukom_representative' => 'Admin Edukom',
-            'slots' => array_map(fn (array $s) => ['weekday' => $s[0], 'starts_at' => $s[1]], $slots),
-            'class_ids' => array_map(fn (SchoolClass $c) => $c->id, $classes),
-        ]);
+            'school_representative' => $school->pic_name, 'edukom_representative' => 'Admin Edukom',
+            'rows' => $rows,
+        ], $withBlanko ? UploadedFile::fake()->create('blanko-kesepakatan.pdf', 24, 'application/pdf') : null);
     }
 
     /**
@@ -320,7 +314,7 @@ class AdminDemoSeeder extends Seeder
      * @param  iterable<LearningGroup>  $groups
      * @param  list<Tutor>  $tutors
      */
-    private function scheduleDrafts(School $school, Semester $semester, ProgramAssignment $assignment, iterable $groups, array $tutors): void
+    private function scheduleDrafts(School $school, Semester $semester, Program $program, iterable $groups, array $tutors): void
     {
         $nextMonday = CarbonImmutable::today()->next(CarbonImmutable::MONDAY);
         $semesterEnd = $semester === Semester::Odd
@@ -338,7 +332,7 @@ class AdminDemoSeeder extends Seeder
             $tutor = $tutors[$i];
             ScheduleDrafts::create($school, [
                 'academic_year' => $this->year, 'semester' => $semester->value,
-                'program_assignment_id' => $assignment->id, 'learning_group_id' => $group->id,
+                'program_id' => $program->id, 'learning_group_id' => $group->id,
                 'tutor_id' => $tutor->id, 'starts_at' => $i === 0 ? '07.30' : '08.50',
                 'weekday' => 1, 'first_date' => $nextMonday->toDateString(), 'last_date' => $last->toDateString(),
                 'coordination_notes' => $i === 0 ? [$tutor->id => 'Demo: dikonfirmasi lewat telepon.'] : [],

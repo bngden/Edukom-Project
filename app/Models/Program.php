@@ -7,11 +7,10 @@ use App\Domain\Reference\TracksUsage;
 use Database\Factories\ProgramFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Katalog program pembelajaran (AD-03). Program dipilih dari katalog, tidak diketik ulang.
- * Program yang sudah dipakai hanya dapat dinonaktifkan (AC-ADM-03.1).
+ * Katalog program pembelajaran (AD-03). Program dipilih dari katalog pada baris kesepakatan, tidak diketik ulang.
+ * Program yang sudah dipakai kesepakatan atau jadwal hanya dapat dinonaktifkan (AC-AD-03.2).
  */
 class Program extends Model implements TracksUsage
 {
@@ -29,14 +28,6 @@ class Program extends Model implements TracksUsage
             'is_active' => 'boolean',
             'deactivated_at' => 'immutable_datetime',
         ];
-    }
-
-    /**
-     * @return HasMany<ProgramAssignment, $this>
-     */
-    public function assignments(): HasMany
-    {
-        return $this->hasMany(ProgramAssignment::class);
     }
 
     /**

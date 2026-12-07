@@ -1,10 +1,11 @@
 @php
-    use App\Enums\DeviceSource;
-    use App\Enums\SemesterScope;
+    use App\Support\Format;
 
     $edit = $errors->getBag('edit');
     $coop = $errors->getBag('cooperation');
+    $editCoop = $errors->getBag('editCooperation');
     $deactivate = $errors->getBag('deactivate');
+    $field = fn (string $name) => $edit->has($name) ? $edit->first($name) : null;
 @endphp
 <x-layouts.admin :title="$school->name">
     <nav aria-label="Jejak halaman" class="flex items-center gap-1.5 text-caption text-muted">
@@ -19,14 +20,12 @@
                 <h2 class="text-[18px] leading-[26px] font-semibold">{{ $school->name }}</h2>
                 <x-chip :tone="$school->is_active ? 'success' : 'neutral'">{{ $school->is_active ? 'Aktif' : 'Nonaktif' }}</x-chip>
             </div>
-            <p class="mt-1 text-caption text-muted">
-                {{ $school->regency }}@if ($school->npsn) · NPSN {{ $school->npsn }}@endif
-            </p>
+            <p class="mt-1 text-caption text-muted">{{ $school->regency }} · NPSN {{ $school->npsn }}</p>
         </div>
 
         <div class="flex flex-wrap gap-2">
             @if ($school->is_active)
-                <button type="button" data-dialog-open="nonaktifkan" class="btn btn-secondary">Nonaktifkan</button>
+                <button type="button" data-dialog-open="nonaktifkan" commandfor="nonaktifkan" command="show-modal" class="btn btn-secondary">Nonaktifkan</button>
             @else
                 <form method="POST" action="{{ route('admin.sekolah-mitra.activate', $school) }}">
                     @csrf
@@ -34,9 +33,9 @@
                 </form>
             @endif
 
-            {{-- Hapus hanya bila belum punya kerja sama atau data terkait (AC-AD-01.9). --}}
+            {{-- Hapus hanya bila belum punya siswa, Pertemuan, kerja sama, atau data terkait (AC-AD-01.12). --}}
             @if ($canDelete)
-                <button type="button" data-dialog-open="hapus-sekolah" class="btn btn-secondary text-danger">Hapus</button>
+                <button type="button" data-dialog-open="hapus-sekolah" commandfor="hapus-sekolah" command="show-modal" class="btn btn-secondary text-danger">Hapus</button>
             @else
                 <button type="button" disabled title="Sekolah sudah memiliki data terkait, hanya dapat dinonaktifkan"
                         class="btn btn-secondary text-muted/50">Hapus</button>
@@ -48,9 +47,8 @@
         <x-alert type="danger" class="mt-4">{{ $deactivate->first() }}</x-alert>
     @endif
 
-    {{-- Profil sekolah: form ubah langsung, agar perubahan lokasi tidak perlu halaman terpisah. --}}
     <section aria-labelledby="profil" class="mt-8">
-        <h3 id="profil" class="text-[16px] leading-6 font-semibold">Informasi sekolah</h3>
+        <h3 id="profil" class="text-[16px] leading-6 font-semibold">Profil sekolah</h3>
 
         <form method="POST" action="{{ route('admin.sekolah-mitra.update', $school) }}" class="mt-3 flex flex-col gap-4" novalidate>
             @csrf
@@ -62,52 +60,40 @@
                     <label class="flex flex-col gap-1.5">
                         <span class="font-medium">Nama sekolah</span>
                         <input name="name" required maxlength="150" value="{{ old('name', $school->name) }}" class="field">
-                        @if ($edit->has('name'))<span class="text-caption text-danger">{{ $edit->first('name') }}</span>@endif
+                        @if ($field('name'))<span class="text-caption text-danger">{{ $field('name') }}</span>@endif
                     </label>
                 </div>
 
                 <label class="flex flex-col gap-1.5">
                     <span class="font-medium">NPSN</span>
-                    <input name="npsn" maxlength="8" inputmode="numeric" value="{{ old('npsn', $school->npsn) }}" class="field">
-                    @if ($edit->has('npsn'))<span class="text-caption text-danger">{{ $edit->first('npsn') }}</span>@endif
+                    <input name="npsn" required maxlength="8" inputmode="numeric" value="{{ old('npsn', $school->npsn) }}" class="field">
+                    @if ($field('npsn'))<span class="text-caption text-danger">{{ $field('npsn') }}</span>@endif
                 </label>
 
                 <label class="flex flex-col gap-1.5">
                     <span class="font-medium">Kabupaten/kota</span>
                     <input name="regency" required maxlength="100" value="{{ old('regency', $school->regency) }}" class="field">
-                    @if ($edit->has('regency'))<span class="text-caption text-danger">{{ $edit->first('regency') }}</span>@endif
+                    @if ($field('regency'))<span class="text-caption text-danger">{{ $field('regency') }}</span>@endif
                 </label>
 
                 <div class="sm:col-span-2">
                     <label class="flex flex-col gap-1.5">
                         <span class="font-medium">Alamat</span>
                         <input name="address" required maxlength="255" value="{{ old('address', $school->address) }}" class="field">
-                        @if ($edit->has('address'))<span class="text-caption text-danger">{{ $edit->first('address') }}</span>@endif
+                        @if ($field('address'))<span class="text-caption text-danger">{{ $field('address') }}</span>@endif
                     </label>
                 </div>
 
                 <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nama kontak sekolah</span>
-                    <input name="contact_name" maxlength="150" value="{{ old('contact_name', $school->contact_name) }}" class="field">
+                    <span class="font-medium">Nama penanggung jawab</span>
+                    <input name="pic_name" required maxlength="150" value="{{ old('pic_name', $school->pic_name) }}" class="field">
+                    @if ($field('pic_name'))<span class="text-caption text-danger">{{ $field('pic_name') }}</span>@endif
                 </label>
 
                 <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nomor kontak</span>
-                    <input name="contact_phone" maxlength="30" value="{{ old('contact_phone', $school->contact_phone) }}" class="field">
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Sumber perangkat</span>
-                    <select name="device_source" class="field" required>
-                        @foreach (DeviceSource::cases() as $case)
-                            <option value="{{ $case->value }}" @selected(old('device_source', $school->device_source->value) === $case->value)>{{ $case->label() }}</option>
-                        @endforeach
-                    </select>
-                    <span class="text-caption text-muted">
-                        {{ $school->device_source->needsDeviceDelivery()
-                            ? 'Sekolah ini dihitung dalam kebutuhan laptop dan menghasilkan permintaan pengantaran.'
-                            : 'Memakai komputer sekolah: tidak dihitung kebutuhan laptop, tanpa permintaan pengantaran.' }}
-                    </span>
+                    <span class="font-medium">Nomor kontak sekolah</span>
+                    <input name="contact_phone" required maxlength="30" value="{{ old('contact_phone', $school->contact_phone) }}" class="field">
+                    @if ($field('contact_phone'))<span class="text-caption text-danger">{{ $field('contact_phone') }}</span>@endif
                 </label>
 
                 <label class="flex items-start gap-2.5 sm:col-span-2">
@@ -116,41 +102,23 @@
                            class="mt-0.5 size-4 rounded border-line text-royal focus:ring-royal">
                     <span>
                         <span class="block font-medium">Masih mewajibkan lembar presensi fisik</span>
-                        <span class="block text-caption text-muted">Tentor wajib menandatangani lembar presensi manual di sekolah.</span>
+                        <span class="block text-caption text-muted">Tentor wajib menyerahkan bukti lembar presensi manual yang ditandatangani di sekolah.</span>
                     </span>
                 </label>
-            </div>
 
-            <div class="rounded-card border border-line p-5">
-                <h4 class="font-semibold">Lokasi dan batas area presensi</h4>
-                <p class="mt-1 text-caption text-muted">
-                    Presensi tentor hanya sah bila berada dalam batas area sekolah. Perubahan di sini langsung
-                    menjadi acuan presensi dan serah terima perangkat, dan tercatat di riwayat perubahan.
-                </p>
-
-                <div class="mt-4 grid gap-4 sm:grid-cols-3">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Lintang</span>
-                        <input name="latitude" inputmode="decimal" value="{{ old('latitude', $school->latitude) }}" class="field">
-                        @if ($edit->has('latitude'))<span class="text-caption text-danger">{{ $edit->first('latitude') }}</span>@endif
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Bujur</span>
-                        <input name="longitude" inputmode="decimal" value="{{ old('longitude', $school->longitude) }}" class="field">
-                        @if ($edit->has('longitude'))<span class="text-caption text-danger">{{ $edit->first('longitude') }}</span>@endif
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Batas area (meter)</span>
-                        <input name="geofence_radius_m" inputmode="numeric" value="{{ old('geofence_radius_m', $school->geofence_radius_m) }}" class="field">
-                        @if ($edit->has('geofence_radius_m'))<span class="text-caption text-danger">{{ $edit->first('geofence_radius_m') }}</span>@endif
-                    </label>
+                <div class="rounded-card border border-line p-5 sm:col-span-2">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        @include('admin.sekolah-mitra._location', [
+                            'bag' => $edit,
+                            'values' => ['latitude' => $school->latitude, 'longitude' => $school->longitude, 'geofence_radius_m' => $school->geofence_radius_m],
+                            'defaultRadius' => $defaultRadius,
+                        ])
+                    </div>
+                    <p class="mt-3 text-caption text-muted">Perubahan titik dan radius langsung menjadi acuan presensi tentor dan serah terima perangkat, dan tercatat di riwayat perubahan.</p>
+                    @unless ($school->latitude && $school->longitude)
+                        <p class="mt-1 text-caption text-warning">Titik lokasi belum diisi. Presensi berbasis lokasi belum dapat diperiksa.</p>
+                    @endunless
                 </div>
-
-                @unless ($school->latitude && $school->longitude)
-                    <p class="mt-3 text-caption text-warning">Titik lokasi belum diisi. Presensi berbasis lokasi belum dapat diperiksa.</p>
-                @endunless
             </div>
 
             <div class="flex justify-end">
@@ -159,18 +127,18 @@
         </form>
     </section>
 
-    {{-- Catatan kerja sama per periode. Catatan lama tidak pernah ditimpa. --}}
+    {{-- Catatan kerja sama per tahun ajaran. Catatan lama tidak pernah ditimpa (AC-AD-01.6). --}}
     <section aria-labelledby="kerja-sama" class="mt-10 border-t border-line pt-8">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h3 id="kerja-sama" class="text-[16px] leading-6 font-semibold">Kerja sama</h3>
-                <p class="mt-1 text-caption text-muted">Satu catatan per periode. Tanggal antar periode tidak boleh beririsan.</p>
+                <p class="mt-1 text-caption text-muted">Satu catatan per tahun ajaran. Tanggal antarcatatan tidak boleh beririsan.</p>
             </div>
-            <button type="button" data-dialog-open="tambah-kerja-sama" class="btn btn-secondary">Tambah periode</button>
+            <button type="button" data-dialog-open="tambah-kerja-sama" commandfor="tambah-kerja-sama" command="show-modal" class="btn btn-secondary">Tambah kerja sama</button>
         </div>
 
-        @if ($coop->any())
-            <x-alert type="danger" class="mt-4">{{ $coop->first() }}</x-alert>
+        @if ($coop->any() || $editCoop->any())
+            <x-alert type="danger" class="mt-4">{{ $coop->any() ? $coop->first() : $editCoop->first() }}</x-alert>
         @endif
 
         <div class="mt-4 flex flex-col gap-3">
@@ -182,23 +150,27 @@
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <h4 class="font-semibold">{{ $cooperation->periodLabel() }}</h4>
                                 <x-chip :tone="$status->tone()">{{ $status->label() }}</x-chip>
+                                @if ($cooperation->mouMissing())
+                                    <x-chip tone="warning">MoU Belum Diunggah</x-chip>
+                                @endif
                             </div>
                             <p class="mt-1 text-caption text-muted">
-                                {{ \App\Support\Format::date($cooperation->start_date, short: true) }} – {{ \App\Support\Format::date($cooperation->end_date, short: true) }}
-                                @if ($cooperation->pic_name) · PIC {{ $cooperation->pic_name }}@endif
-                                @if ($cooperation->pic_phone) ({{ $cooperation->pic_phone }})@endif
+                                {{ Format::date($cooperation->start_date, short: true) }} – {{ Format::date($cooperation->end_date, short: true) }}
                             </p>
-                            @if ($cooperation->cancel_reason)
-                                <p class="mt-2 text-caption text-danger">Alasan pembatalan: {{ $cooperation->cancel_reason }}</p>
+                            <p class="mt-2 inline-flex items-center gap-2">
+                                <x-icon :name="$cooperation->device_source->icon()" class="size-[18px] text-muted" />
+                                {{ $cooperation->device_source->label() }}
+                            </p>
+                            @if ($cooperation->document_number || $cooperation->note)
+                                <p class="mt-1 text-caption text-muted">
+                                    @if ($cooperation->document_number)No. dokumen {{ $cooperation->document_number }}@endif
+                                    @if ($cooperation->document_number && $cooperation->note) · @endif
+                                    {{ $cooperation->note }}
+                                </p>
                             @endif
                         </div>
 
-                        @unless ($cooperation->cancelled_at)
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" data-dialog-open="ubah-ks-{{ $cooperation->id }}" class="btn btn-secondary h-9 px-3 text-caption">Ubah</button>
-                                <button type="button" data-dialog-open="batal-{{ $cooperation->id }}" class="btn btn-secondary h-9 px-3 text-caption">Batalkan</button>
-                            </div>
-                        @endunless
+                        <button type="button" data-dialog-open="ubah-ks-{{ $cooperation->id }}" commandfor="ubah-ks-{{ $cooperation->id }}" command="show-modal" class="btn btn-secondary h-9 px-3 text-caption">Ubah</button>
                     </div>
 
                     <div class="mt-4 border-t border-line pt-4">
@@ -211,7 +183,7 @@
                                         <x-chip tone="{{ $loop->first ? 'info' : 'neutral' }}">Versi {{ $mou->version }}</x-chip>
                                         <a href="{{ route('admin.sekolah-mitra.mous.download', [$school, $cooperation, $mou]) }}" class="link">{{ $mou->original_name }}</a>
                                         <span class="text-muted">
-                                            {{ $mou->created_at ? \App\Support\Format::date($mou->created_at, short: true) : '' }}
+                                            {{ $mou->created_at ? Format::date($mou->created_at, short: true) : '' }}
                                             @if ($mou->uploader) · {{ $mou->uploader->name }}@endif
                                             @if ($mou->note) · {{ $mou->note }}@endif
                                         </span>
@@ -227,7 +199,7 @@
                             @csrf
                             <input type="hidden" name="_bag" value="mou">
                             <label class="flex flex-col gap-1.5">
-                                <span class="text-caption font-medium">Unggah pembaruan MoU</span>
+                                <span class="text-caption font-medium">{{ $cooperation->mous->isEmpty() ? 'Unggah MoU' : 'Unggah ulang MoU' }}</span>
                                 <input type="file" name="mou" accept=".pdf,.jpg,.jpeg,.png" required
                                        class="text-caption file:mr-3 file:rounded-control file:border-0 file:bg-quiet file:px-3 file:py-2 file:text-caption file:font-medium">
                             </label>
@@ -235,7 +207,7 @@
                                 <span class="text-caption font-medium">Catatan <span class="font-normal text-muted">(opsional)</span></span>
                                 <input name="note" maxlength="255" class="field h-10">
                             </label>
-                            <button type="submit" class="btn btn-secondary h-10">Unggah versi baru</button>
+                            <button type="submit" class="btn btn-secondary h-10">{{ $cooperation->mous->isEmpty() ? 'Unggah' : 'Unggah versi baru' }}</button>
                         </form>
                         @if ($errors->getBag('mou')->any())
                             <p class="mt-2 text-caption text-danger">{{ $errors->getBag('mou')->first() }}</p>
@@ -243,77 +215,25 @@
                     </div>
                 </article>
 
-                @unless ($cooperation->cancelled_at)
-                    <dialog id="ubah-ks-{{ $cooperation->id }}" aria-labelledby="judul-ubah-ks-{{ $cooperation->id }}"
-                            class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                        <form method="POST" action="{{ route('admin.sekolah-mitra.cooperations.update', [$school, $cooperation]) }}" class="flex flex-col gap-4 p-6" novalidate>
-                            @csrf
-                            @method('PATCH')
-                            <input type="hidden" name="_bag" value="editCooperation">
-                            <h2 id="judul-ubah-ks-{{ $cooperation->id }}" class="text-[18px] leading-[26px] font-semibold">Ubah kerja sama {{ $cooperation->periodLabel() }}</h2>
-                            <p class="text-caption text-muted">Tanggal wajib berada dalam tahun ajarannya dan tidak beririsan dengan periode lain.</p>
+                <dialog id="ubah-ks-{{ $cooperation->id }}" aria-labelledby="judul-ubah-ks-{{ $cooperation->id }}"
+                        class="m-auto w-[min(560px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+                    <form method="POST" action="{{ route('admin.sekolah-mitra.cooperations.update', [$school, $cooperation]) }}"
+                          data-academic-year-dates class="flex flex-col gap-4 p-6" novalidate>
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="_bag" value="editCooperation">
+                        <h2 id="judul-ubah-ks-{{ $cooperation->id }}" class="text-[18px] leading-[26px] font-semibold">Ubah kerja sama {{ $cooperation->periodLabel() }}</h2>
 
-                            <div class="grid gap-4 sm:grid-cols-2">
-                                <label class="flex flex-col gap-1.5">
-                                    <span class="font-medium">Tahun ajaran</span>
-                                    <input name="academic_year" required value="{{ $cooperation->academic_year }}" class="field">
-                                </label>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            @include('admin.sekolah-mitra._cooperation-fields', ['bag' => null, 'cooperation' => $cooperation])
+                        </div>
 
-                                <label class="flex flex-col gap-1.5">
-                                    <span class="font-medium">Cakupan semester</span>
-                                    <select name="semester_scope" class="field" required>
-                                        @foreach (SemesterScope::cases() as $case)
-                                            <option value="{{ $case->value }}" @selected($cooperation->semester_scope === $case)>{{ $case->label() }}</option>
-                                        @endforeach
-                                    </select>
-                                </label>
-
-                                <label class="flex flex-col gap-1.5">
-                                    <span class="font-medium">Tanggal mulai</span>
-                                    <input type="date" name="start_date" required value="{{ $cooperation->start_date->toDateString() }}" class="field">
-                                </label>
-
-                                <label class="flex flex-col gap-1.5">
-                                    <span class="font-medium">Tanggal akhir</span>
-                                    <input type="date" name="end_date" required value="{{ $cooperation->end_date->toDateString() }}" class="field">
-                                </label>
-
-                                <label class="flex flex-col gap-1.5">
-                                    <span class="font-medium">Penanggung jawab sekolah</span>
-                                    <input name="pic_name" maxlength="150" value="{{ $cooperation->pic_name }}" class="field">
-                                </label>
-
-                                <label class="flex flex-col gap-1.5">
-                                    <span class="font-medium">Nomor penanggung jawab</span>
-                                    <input name="pic_phone" maxlength="30" value="{{ $cooperation->pic_phone }}" class="field">
-                                </label>
-                            </div>
-
-                            <div class="flex justify-end gap-2">
-                                <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                                <button type="submit" class="btn btn-primary">Simpan</button>
-                            </div>
-                        </form>
-                    </dialog>
-
-                    <dialog id="batal-{{ $cooperation->id }}" aria-labelledby="judul-batal-{{ $cooperation->id }}"
-                            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                        <form method="POST" action="{{ route('admin.sekolah-mitra.cooperations.cancel', [$school, $cooperation]) }}" class="flex flex-col gap-5 p-6" novalidate>
-                            @csrf
-                            <input type="hidden" name="_bag" value="cancel">
-                            <h2 id="judul-batal-{{ $cooperation->id }}" class="text-[18px] leading-[26px] font-semibold">Batalkan kerja sama {{ $cooperation->periodLabel() }}</h2>
-                            <p class="text-muted">Catatan kerja sama tetap tersimpan. Pertemuan yang sudah terbit di luar masa kerja sama perlu Anda tinjau sendiri.</p>
-                            <label class="flex flex-col gap-1.5">
-                                <span class="font-medium">Alasan</span>
-                                <input name="reason" required minlength="5" maxlength="255" class="field">
-                            </label>
-                            <div class="flex justify-end gap-2">
-                                <button type="button" data-dialog-close class="btn btn-secondary">Tutup</button>
-                                <button type="submit" class="btn btn-danger">Batalkan kerja sama</button>
-                            </div>
-                        </form>
-                    </dialog>
-                @endunless
+                        <div class="flex justify-end gap-2">
+                            <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                        </div>
+                    </form>
+                </dialog>
             @empty
                 <p class="rounded-card border border-line px-5 py-8 text-center text-muted">Belum ada catatan kerja sama.</p>
             @endforelse
@@ -323,48 +243,13 @@
     <dialog id="tambah-kerja-sama" aria-labelledby="judul-kerja-sama" @if ($coop->any()) data-open-on-load @endif
             class="m-auto w-[min(560px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
         <form method="POST" action="{{ route('admin.sekolah-mitra.cooperations.store', $school) }}"
-              enctype="multipart/form-data" class="flex flex-col gap-4 p-6" novalidate>
+              enctype="multipart/form-data" data-academic-year-dates class="flex flex-col gap-4 p-6" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="cooperation">
-            <h2 id="judul-kerja-sama" class="text-[18px] leading-[26px] font-semibold">Tambah periode kerja sama</h2>
+            <h2 id="judul-kerja-sama" class="text-[18px] leading-[26px] font-semibold">Tambah kerja sama</h2>
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tahun ajaran</span>
-                    <input name="academic_year" required placeholder="2026/2027" value="{{ $coop->any() ? old('academic_year') : '' }}" class="field">
-                    @if ($coop->has('academic_year'))<span class="text-caption text-danger">{{ $coop->first('academic_year') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Cakupan semester</span>
-                    <select name="semester_scope" class="field" required>
-                        @foreach (SemesterScope::cases() as $case)
-                            <option value="{{ $case->value }}" @selected($coop->any() && old('semester_scope') === $case->value)>{{ $case->label() }}</option>
-                        @endforeach
-                    </select>
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tanggal mulai</span>
-                    <input type="date" name="start_date" required value="{{ $coop->any() ? old('start_date') : '' }}" class="field">
-                    @if ($coop->has('start_date'))<span class="text-caption text-danger">{{ $coop->first('start_date') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tanggal akhir</span>
-                    <input type="date" name="end_date" required value="{{ $coop->any() ? old('end_date') : '' }}" class="field">
-                    @if ($coop->has('end_date'))<span class="text-caption text-danger">{{ $coop->first('end_date') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Penanggung jawab sekolah</span>
-                    <input name="pic_name" maxlength="150" value="{{ $coop->any() ? old('pic_name') : '' }}" class="field">
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nomor penanggung jawab</span>
-                    <input name="pic_phone" maxlength="30" value="{{ $coop->any() ? old('pic_phone') : '' }}" class="field">
-                </label>
+                @include('admin.sekolah-mitra._cooperation-fields', ['bag' => $coop, 'cooperation' => null])
 
                 <label class="flex flex-col gap-1.5 sm:col-span-2">
                     <span class="font-medium">Berkas MoU <span class="font-normal text-muted">(opsional, PDF atau gambar, maks. 10 MB)</span></span>
@@ -397,13 +282,32 @@
         </dialog>
     @endif
 
+    {{-- AC-AD-01.12: Admin melihat Pertemuan yang belum lewat sebelum menonaktifkan; Pertemuan tidak diubah. --}}
     <dialog id="nonaktifkan" aria-labelledby="judul-nonaktif" @if ($deactivate->any()) data-open-on-load @endif
-            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+            class="m-auto w-[min(560px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
         <form method="POST" action="{{ route('admin.sekolah-mitra.deactivate', $school) }}" class="flex flex-col gap-5 p-6" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="deactivate">
             <h2 id="judul-nonaktif" class="text-[18px] leading-[26px] font-semibold">Nonaktifkan {{ $school->name }}</h2>
-            <p class="text-muted">Data sekolah tidak dihapus agar riwayat pembelajaran tetap utuh. Periksa dahulu Pertemuan sekolah ini yang belum berlangsung.</p>
+            <p class="text-muted">Data sekolah tidak dihapus agar riwayat pembelajaran tetap utuh.</p>
+
+            <div>
+                <p class="font-medium">Pertemuan yang belum berlangsung ({{ $upcomingMeetings->count() }})</p>
+                @if ($upcomingMeetings->isEmpty())
+                    <p class="mt-1 text-caption text-muted">Tidak ada Pertemuan mendatang.</p>
+                @else
+                    <p class="mt-1 text-caption text-muted">Pertemuan ini tidak diubah otomatis. Tinjau dan jadwalkan ulang atau batalkan sendiri bila perlu.</p>
+                    <ul class="mt-2 max-h-[200px] overflow-y-auto rounded-[12px] border border-line divide-y divide-line">
+                        @foreach ($upcomingMeetings as $meeting)
+                            <li class="flex items-center justify-between gap-3 px-3 py-2 text-caption">
+                                <span>{{ Format::date($meeting->date, short: true) }} · {{ $meeting->timeLabel() }}@if ($meeting->group) · {{ $meeting->group->name }}@endif</span>
+                                <x-chip :tone="$meeting->status->tone()">{{ $meeting->status->label() }}</x-chip>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+
             <label class="flex flex-col gap-1.5">
                 <span class="font-medium">Alasan</span>
                 <input name="reason" required minlength="5" maxlength="255" value="{{ $deactivate->any() ? old('reason') : '' }}" class="field">

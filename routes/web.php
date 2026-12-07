@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Admin\AdminMenu;
+use App\Http\Controllers\Web\ActivationController;
 use App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Web\BerandaController;
 use App\Http\Controllers\Web\LoginController;
@@ -14,6 +15,9 @@ Route::redirect('/', '/beranda');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login')->name('login.store');
+    // Undangan aktivasi akun Tentor (AD-05).
+    Route::get('/aktivasi/{token}', [ActivationController::class, 'create'])->name('aktivasi');
+    Route::post('/aktivasi', [ActivationController::class, 'store'])->middleware('throttle:login')->name('aktivasi.store');
 });
 
 Route::middleware('auth')->group(function () {
@@ -77,7 +81,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{school}/aktifkan', 'activate')->name('.activate');
         Route::post('/{school}/kerja-sama', 'storeCooperation')->name('.cooperations.store');
         Route::patch('/{school}/kerja-sama/{cooperation}', 'updateCooperation')->name('.cooperations.update');
-        Route::post('/{school}/kerja-sama/{cooperation}/batal', 'cancelCooperation')->name('.cooperations.cancel');
         Route::post('/{school}/kerja-sama/{cooperation}/mou', 'storeMou')->name('.mous.store');
         Route::get('/{school}/kerja-sama/{cooperation}/mou/{mou}', 'downloadMou')->name('.mous.download');
         Route::delete('/{school}', 'destroy')->name('.destroy');
@@ -88,6 +91,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::get('/', 'index')->name('');
         Route::post('/{school}/kelas', 'storeClass')->name('.classes.store');
         Route::post('/{school}/formulir', 'storeForm')->name('.forms.store');
+        Route::get('/templat-siswa.csv', 'importTemplate')->name('.students.template');
+        Route::post('/{school}/siswa/impor', 'importStudents')->name('.students.import');
         Route::post('/{school}/siswa/{class}', 'storeStudent')->name('.students.store');
         Route::patch('/{school}/kelas/{class}', 'updateClass')->name('.classes.update');
         Route::delete('/{school}/kelas/{class}', 'destroyClass')->name('.classes.destroy');
@@ -104,11 +109,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/', 'store')->name('.store');
         Route::post('/{program}/nonaktifkan', 'deactivate')->name('.deactivate');
         Route::post('/{program}/aktifkan', 'activate')->name('.activate');
-        Route::post('/{school}/penetapan', 'storeAssignment')->name('.assignments.store');
         Route::patch('/{program}', 'update')->name('.update');
         Route::delete('/{program}', 'destroy')->name('.destroy');
-        // Kepemilikan penetapan diperiksa di Domain; grup ini scopeBindings tetapi School tidak punya relasi assignments.
-        Route::post('/{school}/penetapan/{assignment}/cakupan', 'changeCoverage')->withoutScopedBindings()->name('.assignments.coverage');
     });
 
     // Tentor (AD-05).
@@ -118,6 +120,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::get('/{tutor}', 'show')->name('.show');
         Route::patch('/{tutor}', 'update')->name('.update');
         Route::post('/{tutor}/status', 'changeStatus')->name('.status.store');
+        Route::post('/{tutor}/undangan', 'resendInvitation')->name('.invitation');
         Route::post('/{tutor}/jarak', 'setDistance')->name('.distances.store');
         Route::delete('/{tutor}', 'destroy')->name('.destroy');
     });
@@ -128,7 +131,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/libur', 'storeHoliday')->name('.holidays.store');
         Route::delete('/libur/{holiday}', 'destroyHoliday')->name('.holidays.destroy');
         Route::post('/{school}/kesepakatan', 'storeAgreement')->name('.agreements.store');
+        Route::patch('/{school}/kesepakatan/{agreement}', 'updateAgreement')->name('.agreements.update');
         Route::post('/{school}/kesepakatan/{agreement}/revisi', 'reviseAgreement')->name('.agreements.revise');
+        Route::get('/{school}/kesepakatan/{agreement}/blanko', 'downloadBlanko')->name('.agreements.blanko');
         Route::put('/{school}/jam-sekolah', 'replaceHours')->name('.hours.replace');
         Route::post('/{school}/tidak-efektif', 'storeNonEffective')->name('.non-effective.store');
         Route::delete('/{school}/tidak-efektif/{date}', 'destroyNonEffective')->name('.non-effective.destroy');

@@ -77,9 +77,9 @@ class SchoolClasses
                 throw ApiException::conflict('Kelas sudah memiliki siswa dan tidak dapat dihapus.', [], 'REFERENCE_IN_USE');
             }
 
-            // Kelas yang sudah dijadwalkan, dicakup tanggal tidak efektif (AD-06), atau dibagi ke kelompok (AD-04).
-            $scheduled = DB::table('schedule_agreement_classes')->where('school_class_id', $class->id)->exists()
-                || DB::table('non_effective_date_targets')->where('school_class_id', $class->id)->exists()
+            // Kelas yang dicakup tanggal tidak efektif (AD-06) atau dibagi ke kelompok (AD-04). Kesepakatan memakai
+            // kelompok, jadi kelas yang dijadwalkan sudah tercakup lewat pembagian kelompok.
+            $scheduled = DB::table('non_effective_date_targets')->where('school_class_id', $class->id)->exists()
                 || DB::table('group_division_classes')->where('school_class_id', $class->id)->exists();
 
             if ($scheduled) {

@@ -14,19 +14,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Rentang jam sekolah per hari, per sekolah per semester (AC-ADM-07.2). Satu hari boleh lebih dari
-        // satu rentang (ada istirahat); sesi harus muat utuh dalam satu rentang (AC-ADM-04.10c).
+        // Jam sekolah per hari Senin–Sabtu, per sekolah per semester: satu jam mulai dan jam selesai per hari
+        // (AC-AD-06.3).
         Schema::create('school_hours', function (Blueprint $table) {
             $table->id();
             $table->foreignId('school_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->char('academic_year', 9);
             $table->string('semester', 10);
-            $table->unsignedTinyInteger('weekday');        // ISO: 1 Senin … 7 Minggu
+            $table->unsignedTinyInteger('weekday');        // ISO: 1 Senin … 6 Sabtu
             $table->time('starts_at');
             $table->time('ends_at');
             $table->timestamps();
 
-            $table->index(['school_id', 'academic_year', 'semester', 'weekday'], 'school_hours_school_term_day_index');
+            $table->unique(['school_id', 'academic_year', 'semester', 'weekday'], 'school_hours_school_term_day_unique');
         });
 
         // Libur nasional per tahun, berlaku untuk seluruh sekolah (AC-ADM-07.2).
@@ -37,41 +37,27 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Kesepakatan jadwal (AC-ADM-07.1). Perubahan hari/jam/kelas = kesepakatan baru yang merujuk
-        // kesepakatan lama lewat supersedes_id; kesepakatan lama tidak diubah.
+        // Kesepakatan jadwal dari blangko (AC-AD-06.4). Boleh disimpan Belum Lengkap (kolom kosong); status Lengkap
+        // dihitung, tidak disimpan (AC-AD-06.8). Perubahan atas kesepakatan Lengkap = kesepakatan baru yang merujuk
+        // yang lama lewat supersedes_id; yang lama tidak diubah (AC-AD-06.9).
         Schema::create('schedule_agreements', function (Blueprint $table) {
             $table->id();
             $table->foreignId('school_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->char('academic_year', 9);
             $table->string('semester', 10);
-            $table->date('agreed_on');
-            $table->string('school_representative', 150);
-            $table->string('edukom_representative', 150);
+            $table->date('starts_on')->nullable();
+            $table->date('ends_on')->nullable();
+            $table->date('agreed_on')->nullable();
+            $table->string('school_representative', 150)->nullable();
+            $table->string('edukom_representative', 150)->nullable();
+            $table->string('blanko_path', 255)->nullable();
+            $table->string('blanko_name', 255)->nullable();
             $table->foreignId('supersedes_id')->nullable()->unique()->constrained('schedule_agreements')->nullOnDelete();
             $table->string('note', 255)->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
             $table->index(['school_id', 'academic_year', 'semester'], 'schedule_agreements_school_term_index');
-        });
-
-        // Hari dan jam mulai yang disepakati; satu kesepakatan boleh beberapa hari.
-        Schema::create('schedule_agreement_slots', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('schedule_agreement_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
-            $table->unsignedTinyInteger('weekday');
-            $table->time('starts_at');
-
-            $table->unique(['schedule_agreement_id', 'weekday', 'starts_at'], 'agreement_slots_unique');
-        });
-
-        Schema::create('schedule_agreement_classes', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('schedule_agreement_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
-            $table->foreignId('school_class_id')->constrained('school_classes')->cascadeOnUpdate()->restrictOnDelete();
-
-            $table->unique(['schedule_agreement_id', 'school_class_id'], 'agreement_classes_unique');
-            $table->index('school_class_id', 'agreement_classes_class_index');
         });
 
         // Tanggal tidak efektif per sekolah (AC-ADM-07.3). Jam kosong = sepanjang hari.
@@ -107,8 +93,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('non_effective_date_targets');
         Schema::dropIfExists('non_effective_dates');
-        Schema::dropIfExists('schedule_agreement_classes');
-        Schema::dropIfExists('schedule_agreement_slots');
         Schema::dropIfExists('schedule_agreements');
         Schema::dropIfExists('national_holidays');
         Schema::dropIfExists('school_hours');

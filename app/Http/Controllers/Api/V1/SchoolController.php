@@ -10,6 +10,7 @@ use App\Http\Requests\Api\V1\SchoolIndexRequest;
 use App\Http\Requests\Api\V1\StoreSchoolRequest;
 use App\Http\Requests\Api\V1\UpdateSchoolRequest;
 use App\Http\Resources\V1\SchoolResource;
+use App\Models\Meeting;
 use App\Models\School;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -25,7 +26,7 @@ class SchoolController extends Controller
     /**
      * Daftar sekolah
      *
-     * Saring `search` (nama, NPSN, wilayah), `regency`, `device_source`, dan
+     * Saring `search` (NPSN sama persis atau nama mengandung kata, AC-AD-01.1), `regency`, dan
      * `status=active|inactive|all` (default active). 20 per halaman, urut nama.
      */
     public function index(SchoolIndexRequest $request): AnonymousResourceCollection
@@ -36,7 +37,6 @@ class SchoolController extends Controller
             ->search($request->validated('search'))
             ->when($status !== 'all', fn ($q) => $q->where('is_active', $status === 'active'))
             ->when($request->validated('regency'), fn ($q, $r) => $q->where('regency', $r))
-            ->when($request->validated('device_source'), fn ($q, $d) => $q->where('device_source', $d))
             ->with(['cooperations' => fn ($q) => $q->withCount('mous')])
             ->orderBy('name')
             ->paginate(20)
@@ -111,9 +111,30 @@ class SchoolController extends Controller
     }
 
     /**
+     * Pertemuan mendatang sekolah
+     *
+     * Pertemuan yang tanggalnya belum lewat dan belum dibatalkan, untuk ditinjau Admin sebelum
+     * menonaktifkan sekolah (AC-AD-01.12). Maksimal 100, urut tanggal.
+     */
+    public function upcomingMeetings(School $school): JsonResponse
+    {
+        return response()->json([
+            'data' => Schools::upcomingMeetings($school)->map(fn (Meeting $m) => [
+                'id' => $m->id,
+                'date' => $m->date->toDateString(),
+                'time_label' => $m->timeLabel(),
+                'group_name' => $m->group?->name,
+                'status' => $m->status->value,
+                'status_label' => $m->status->label(),
+            ])->all(),
+        ]);
+    }
+
+    /**
      * Nonaktifkan sekolah
      *
-     * Alasan wajib. Sekolah tidak dihapus agar riwayat pembelajaran tetap utuh (AC-AD-01.9).
+     * Alasan wajib. Sekolah tidak dihapus agar riwayat pembelajaran tetap utuh, dan Pertemuan
+     * mendatang tidak diubah otomatis (AC-AD-01.12).
      */
     public function deactivate(DeactivateSchoolRequest $request, School $school): SchoolResource
     {

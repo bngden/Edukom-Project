@@ -1,0 +1,12 @@
+# TASK 2026-12-07 — TA-R1 Revisi AD-01 Sekolah Mitra dan Kerja Sama (SRS 07-12)
+
+- **Status:** sebagian (kode selesai; test ditulis, belum dijalankan — menunggu uji manual user)
+- **Tujuan:** Menyesuaikan Sekolah Mitra & Kerja Sama dengan SRS revisi dosen 2026-12-07 (PRD `docs/tasks/admin/AD-01-sekolah-mitra.md`).
+- **Perubahan:**
+  - Migration `2026_11_28_000001` diubah (D7): `schools` NPSN/kontak/PIC wajib, `device_source` pindah ke `school_cooperations`; kerja sama + `document_number`, `note`; hapus `semester_scope`, `pic_*`, `cancelled_*`.
+  - Hapus fitur batalkan kerja sama (Domain, rute API/web, request, UI), enum `SemesterScope`, status `Dibatalkan`.
+  - Pencarian NPSN sama persis / nama mengandung kata; tanggal terisi dari tahun ajaran (batas tahun ajaran di server dihapus); penanda MoU Belum Diunggah (`mouMissing`).
+  - `School::deviceSourceFor()` dipakai `SessionPlans`, `ScheduleChecks`, `KelompokController`; `Schools::upcomingMeetings()` + `GET /schools/{id}/upcoming-meetings` + daftar di dialog Nonaktifkan.
+  - Peta Leaflet (npm, devDependency baru) di form sekolah: `_location.blade.php`, `resources/js/location-picker.js` (lazy import dari app.js).
+- **File terkait:** database/migrations/2026_11_28_000001_create_school_tables.php; app/Models/{School,SchoolCooperation}.php; app/Enums/{CooperationStatus,Semester}.php (SemesterScope dihapus); app/Domain/School/{Schools,SchoolCooperations}.php; app/Domain/{Admin/AdminOverview,Grouping/SessionPlans,Scheduling/ScheduleChecks}.php; app/Http/Controllers/{Api/V1/School,Api/V1/SchoolCooperation,Web/Admin/SekolahMitra,Web/Admin/Kelompok}Controller.php; app/Http/Requests/Api/V1/{SchoolRules,CooperationRules,SchoolIndexRequest}.php; app/Http/Resources/V1/{School,SchoolCooperation}Resource.php; routes/{api,web}.php; resources/views/admin/sekolah-mitra/{index,show,_location,_cooperation-fields}.blade.php; resources/js/{app,location-picker}.js; resources/css/app.css; database/factories/{School,SchoolCooperation}Factory.php; database/seeders/AdminDemoSeeder.php; tests/Feature/{School/*,Admin/ScheduleDraftTest,Admin/GroupTest,Admin/AdminOverviewTest}.php; package.json; docs/tasks/admin/{README,AD-01-sekolah-mitra}.md; docs/PROGRESS.md
+- **Catatan lanjutan:** jalankan `php artisan migrate:fresh` + seeder sebelum uji manual; `php artisan test` belum dijalankan. Ditunda: AC-01.11 (TA-R7), AC-01.13 (TN-14/KR-02). Berikutnya TA-R2 (AD-02).

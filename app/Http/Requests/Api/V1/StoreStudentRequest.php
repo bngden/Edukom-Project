@@ -13,15 +13,15 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Nama dan kelas wajib; NIS dan NISN opsional (AC-ADM-02.4).
+            // Nama, kelas, dan tanggal mulai ikut wajib; NIS dan NISN opsional (AC-AD-02.2).
             'name' => ['required', 'string', 'min:2', 'max:150'],
             'school_class_id' => ['required', 'integer'],
             'academic_year' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
             // Teks, bukan angka, agar nol di depan tidak hilang (AC-ADM-02.4).
             'nis' => ['nullable', 'string', 'max:30'],
             'nisn' => ['nullable', 'string', 'max:30'],
-            'started_on' => ['nullable', 'date_format:Y-m-d'],
-            // Keputusan Admin atas baris yang ditahan (AC-ADM-02.7).
+            'started_on' => ['required', 'date_format:Y-m-d'],
+            // Keputusan Admin atas baris yang ditahan (AC-AD-02.3, 02.4).
             'decision' => ['nullable', Rule::in(['use_existing', 'create_new'])],
             'confirmation_source' => ['nullable', 'string', 'max:255'],
         ];

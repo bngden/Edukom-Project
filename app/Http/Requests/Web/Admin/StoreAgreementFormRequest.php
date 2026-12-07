@@ -12,7 +12,6 @@ class StoreAgreementFormRequest extends StoreScheduleAgreementRequest
 
     protected function prepareForValidation(): void
     {
-        $this->keepFilledRows('slots', ['weekday', 'starts_at']);
-        $this->castIdList('class_ids');
+        $this->keepFilledRows('rows', ['program_id', 'learning_group_id', 'weekday', 'starts_at']);
     }
 }

@@ -35,14 +35,14 @@ it('seeder idempoten, sesuai katalog, dan parameter tanpa nilai awal Belum Dikon
 
     $empty = array_keys(array_filter(ParameterCatalog::all(), fn (array $e) => $e['default'] === null));
 
-    expect(PolicyParameter::query()->count())->toBe(36)
-        ->and(PolicyParameterVersion::query()->count())->toBe(36 - count($empty))
+    expect(PolicyParameter::query()->count())->toBe(37)
+        ->and(PolicyParameterVersion::query()->count())->toBe(37 - count($empty))
         ->and(PolicyParameterVersion::query()->whereNotNull('created_by')->exists())->toBeFalse();
 
     actingAsRole(Role::Owner);
     $items = collect($this->getJson('/api/v1/policy-parameters')->assertOk()->json('data'))->keyBy('key');
 
-    expect($items)->toHaveCount(36)
+    expect($items)->toHaveCount(37)
         ->and($items->where('status', 'not_configured')->keys()->sort()->values()->all())->toBe(collect($empty)->sort()->values()->all())
         ->and($items['admin_service_hours']['status_label'])->toBe('Belum Dikonfigurasi')
         ->and($items['late_tolerance_minutes'])->toMatchArray([

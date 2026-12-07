@@ -15,8 +15,8 @@ Rules:
 
 Setiap task yang dikerjakan di project ini WAJIB dicatat ke graphify sebelum task dinyatakan selesai:
 
-1. **Sebelum mulai:** cek riwayat dengan `python -m graphify query "<topik task>"` dan lihat `docs/tasks/` untuk task terkait yang sudah pernah dikerjakan.
-2. **Buat file log** `docs/tasks/YYYY-MM-DD-<slug>.md` dengan format:
+1. **Sebelum mulai:** cek riwayat dengan `python -m graphify query "<topik task>"` dan lihat `docs/graphify/log/` serta `docs/<peran>/tasks/` untuk task terkait yang sudah pernah dikerjakan.
+2. **Buat file log** `docs/graphify/log/YYYY-MM-DD-<slug>.md` dengan format:
    ```
    # TASK YYYY-MM-DD — <judul>
    - **Status:** selesai | sebagian | gagal
@@ -26,7 +26,7 @@ Setiap task yang dikerjakan di project ini WAJIB dicatat ke graphify sebelum tas
    - **Catatan lanjutan:** hal yang belum selesai / perlu diperhatikan (opsional)
    ```
 3. **Simpan ke memori graphify:**
-   `python -m graphify save-result --question "TASK YYYY-MM-DD: <judul>" --answer "<ringkasan 1-3 kalimat>. Detail: docs/tasks/<file>.md" --nodes <Class/fungsi utama yang disentuh> --outcome useful`
+   `python -m graphify save-result --question "TASK YYYY-MM-DD: <judul>" --answer "<ringkasan 1-3 kalimat>. Detail: docs/graphify/log/<file>.md" --nodes <Class/fungsi utama yang disentuh> --outcome useful`
 4. **Perbarui graph:** `python -m graphify update .`
 5. Sesekali jalankan `python -m graphify reflect --graph graphify-out/graph.json` untuk merangkum pelajaran ke `graphify-out/reflections/LESSONS.md`.
 

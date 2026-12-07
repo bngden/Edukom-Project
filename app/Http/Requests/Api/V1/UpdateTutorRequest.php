@@ -11,7 +11,7 @@ class UpdateTutorRequest extends FormRequest
      */
     public function rules(): array
     {
-        return TutorRules::rules($this->route('tutor')?->id);
+        return TutorRules::rules($this->route('tutor'));
     }
 
     /**

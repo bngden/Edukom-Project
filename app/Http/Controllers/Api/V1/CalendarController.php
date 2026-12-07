@@ -17,6 +17,7 @@ use App\Http\Requests\Api\V1\StoreNationalHolidayRequest;
 use App\Http\Requests\Api\V1\StoreNonEffectiveDateRequest;
 use App\Http\Requests\Api\V1\StoreScheduleAgreementRequest;
 use App\Http\Requests\Api\V1\UpdateNationalHolidayRequest;
+use App\Http\Requests\Api\V1\UpdateScheduleAgreementRequest;
 use App\Http\Resources\V1\NonEffectiveDateResource;
 use App\Http\Resources\V1\ScheduleAgreementResource;
 use App\Models\NationalHoliday;
@@ -29,6 +30,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * @group Kesepakatan & Kalender (Admin)
@@ -37,10 +40,13 @@ use Illuminate\Http\Response;
  */
 class CalendarController extends Controller
 {
+    private const AGREEMENT_RELATIONS = ['rows.program:id,code,name,min_grade,max_grade,is_active', 'rows.group:id,name', 'supersededBy:id,supersedes_id'];
+
     /**
      * Daftar kesepakatan jadwal sekolah
      *
-     * Terbaru dulu; `is_current` = versi yang berlaku (belum diganti revisi).
+     * Terbaru dulu. `status` Lengkap/Belum Lengkap dihitung dari isinya; `is_current` = versi terbaru
+     * (belum diganti versi baru).
      */
     public function agreements(Request $request, School $school): AnonymousResourceCollection
     {
@@ -50,8 +56,7 @@ class CalendarController extends Controller
             ->where('school_id', $school->id)
             ->when($request->query('academic_year'), fn ($q, $y) => $q->where('academic_year', $y))
             ->when($request->query('semester'), fn ($q, $s) => $q->where('semester', $s))
-            ->with(['slots', 'classes', 'supersededBy:id,supersedes_id'])
-            ->orderByDesc('agreed_on')
+            ->with(self::AGREEMENT_RELATIONS)
             ->orderByDesc('id')
             ->paginate(20);
 
@@ -62,41 +67,64 @@ class CalendarController extends Controller
     {
         abort_unless($agreement->school_id === $school->id, 404);
 
-        return (new ScheduleAgreementResource($agreement->load(['slots', 'classes', 'supersededBy:id,supersedes_id'])))
-            ->withWarnings(ScheduleAgreements::warningsFor($agreement));
+        return new ScheduleAgreementResource($agreement->load(self::AGREEMENT_RELATIONS));
     }
 
     /**
      * Catat kesepakatan jadwal
      *
-     * Kelas wajib termasuk kelas yang ikut pada formulir sekolah (AC-AD-06.1). Jam di luar jam sekolah
-     * tidak ditolak, tetapi dikembalikan sebagai `warnings`.
+     * Boleh disimpan Belum Lengkap; hanya tahun ajaran dan semester yang wajib. Tahun ajaran tanpa catatan kerja
+     * sama ditolak 422 (AC-AD-06.5). `ends_on` kosong diisi tanggal akhir kerja sama. Setiap baris: program aktif,
+     * kelompok Final, tingkat sesuai sasaran program, dan sesi di dalam jam sekolah (AC-AD-06.6, 06.7).
+     * Kirim sebagai `multipart/form-data` bila menyertakan `blanko`.
      */
     public function storeAgreement(StoreScheduleAgreementRequest $request, School $school): JsonResponse
     {
-        ['agreement' => $agreement, 'warnings' => $warnings] = ScheduleAgreements::create($school, $request->validated());
+        $agreement = ScheduleAgreements::create($school, $request->safe()->except('blanko'), $request->file('blanko'));
 
-        return (new ScheduleAgreementResource($agreement->load('supersededBy:id,supersedes_id')))
-            ->withWarnings($warnings)
-            ->response()
-            ->setStatusCode(201);
+        return (new ScheduleAgreementResource($agreement->load(self::AGREEMENT_RELATIONS)))->response()->setStatusCode(201);
     }
 
     /**
-     * Revisi kesepakatan jadwal
+     * Lengkapi kesepakatan Belum Lengkap
      *
-     * Membuat kesepakatan baru yang merujuk kesepakatan ini; yang lama tetap tersimpan (AC-AD-06.2).
+     * Kunci yang tidak dikirim tidak berubah; `rows` mengganti seluruh baris. Kesepakatan Lengkap ditolak 409
+     * `AGREEMENT_COMPLETE` (pakai versi baru); versi yang sudah diganti 409 `AGREEMENT_SUPERSEDED`.
+     */
+    public function updateAgreement(UpdateScheduleAgreementRequest $request, School $school, ScheduleAgreement $agreement): ScheduleAgreementResource
+    {
+        abort_unless($agreement->school_id === $school->id, 404);
+
+        $updated = ScheduleAgreements::update($agreement, $request->safe()->except('blanko'), $request->file('blanko'));
+
+        return new ScheduleAgreementResource($updated->load(self::AGREEMENT_RELATIONS));
+    }
+
+    /**
+     * Versi baru kesepakatan Lengkap
+     *
+     * Membuat kesepakatan baru yang merujuk kesepakatan ini; yang lama tetap tersimpan (AC-AD-06.9). Isi yang tidak
+     * dikirim disalin dari versi lama. Kesepakatan Belum Lengkap ditolak 409 `AGREEMENT_INCOMPLETE`.
      */
     public function reviseAgreement(ReviseScheduleAgreementRequest $request, School $school, ScheduleAgreement $agreement): JsonResponse
     {
         abort_unless($agreement->school_id === $school->id, 404);
 
-        ['agreement' => $revised, 'warnings' => $warnings] = ScheduleAgreements::revise($agreement, $request->validated());
+        $revised = ScheduleAgreements::revise($agreement, $request->safe()->except('blanko'), $request->file('blanko'));
 
-        return (new ScheduleAgreementResource($revised->load('supersededBy:id,supersedes_id')))
-            ->withWarnings($warnings)
-            ->response()
-            ->setStatusCode(201);
+        return (new ScheduleAgreementResource($revised->load(self::AGREEMENT_RELATIONS)))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Unduh berkas blangko kesepakatan
+     */
+    public function downloadBlanko(School $school, ScheduleAgreement $agreement): StreamedResponse
+    {
+        abort_unless($agreement->school_id === $school->id, 404);
+
+        abort_unless($agreement->blanko_path !== null && Storage::exists($agreement->blanko_path), 404);
+
+        return Storage::download($agreement->blanko_path, $agreement->blanko_name);
     }
 
     /**
@@ -114,7 +142,8 @@ class CalendarController extends Controller
     /**
      * Ganti jam sekolah satu semester
      *
-     * Set lengkap; `ranges` kosong menghapus semua jam semester itu. Rentang satu hari tidak boleh beririsan.
+     * Set lengkap Senin–Sabtu (`weekday` 1–6), satu jam mulai dan selesai per hari (AC-AD-06.3). `ranges` kosong
+     * menghapus semua jam semester itu.
      */
     public function replaceSchoolHours(ReplaceSchoolHoursRequest $request, School $school): JsonResponse
     {

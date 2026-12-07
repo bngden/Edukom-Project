@@ -12,6 +12,6 @@ class ReplaceHoursFormRequest extends ReplaceSchoolHoursRequest
 
     protected function prepareForValidation(): void
     {
-        $this->keepFilledRows('ranges', ['weekday', 'starts_at', 'ends_at']);
+        $this->keepFilledRows('ranges', ['weekday', 'starts_at', 'ends_at'], keepKeys: true);
     }
 }

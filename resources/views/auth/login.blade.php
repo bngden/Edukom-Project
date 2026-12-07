@@ -14,6 +14,10 @@
                     <form method="POST" action="{{ route('login.store') }}" class="mt-8 flex flex-col gap-5" novalidate>
                         @csrf
 
+                        @if (session('status'))
+                            <x-alert type="success">{{ session('status') }}</x-alert>
+                        @endif
+
                         @if ($errors->has('auth'))
                             <x-alert>{{ $errors->first('auth') }}</x-alert>
                         @endif

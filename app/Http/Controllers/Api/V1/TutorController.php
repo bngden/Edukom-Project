@@ -102,6 +102,17 @@ class TutorController extends Controller
     }
 
     /**
+     * Kirim ulang undangan aktivasi
+     *
+     * Membuat tautan aktivasi baru (tautan lama tidak berlaku) dan mengirimnya ke surel tentor.
+     * Akun yang sudah aktif ditolak 409 `ACCOUNT_ALREADY_ACTIVATED` (AC-AD-05.2).
+     */
+    public function resendInvitation(Tutor $tutor): TutorResource
+    {
+        return new TutorResource(Tutors::resendInvitation($tutor));
+    }
+
+    /**
      * Jarak tentor ke seluruh sekolah aktif
      *
      * Jarak yang belum diisi ditampilkan sebagai `null` dengan `estimate_km` berupa perkiraan

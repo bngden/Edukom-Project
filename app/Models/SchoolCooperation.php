@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CooperationStatus;
-use App\Enums\SemesterScope;
+use App\Enums\DeviceSource;
 use Carbon\CarbonInterface;
 use Database\Factories\SchoolCooperationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Catatan kerja sama sekolah untuk satu periode (AD-01). Catatan lama tidak ditimpa saat
- * periode berikutnya ditambahkan (AC-AD-01.5).
+ * Catatan kerja sama sekolah untuk satu tahun ajaran (AD-01). Catatan lama tidak ditimpa saat
+ * tahun ajaran berikutnya ditambahkan (AC-AD-01.6).
  */
 class SchoolCooperation extends Model
 {
@@ -21,16 +21,15 @@ class SchoolCooperation extends Model
     use HasFactory;
 
     protected $fillable = [
-        'school_id', 'academic_year', 'semester_scope', 'start_date', 'end_date', 'pic_name', 'pic_phone',
+        'school_id', 'academic_year', 'start_date', 'end_date', 'device_source', 'document_number', 'note',
     ];
 
     protected function casts(): array
     {
         return [
-            'semester_scope' => SemesterScope::class,
+            'device_source' => DeviceSource::class,
             'start_date' => 'immutable_date',
             'end_date' => 'immutable_date',
-            'cancelled_at' => 'immutable_datetime',
         ];
     }
 
@@ -51,22 +50,10 @@ class SchoolCooperation extends Model
     }
 
     /**
-     * @return BelongsTo<User, $this>
-     */
-    public function canceller(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'cancelled_by');
-    }
-
-    /**
-     * Status dihitung dari tanggal; pembatalan menang atas perhitungan tanggal (AC-AD-01.6).
+     * Status dihitung dari tanggal (AC-AD-01.7).
      */
     public function status(?CarbonInterface $on = null): CooperationStatus
     {
-        if ($this->cancelled_at !== null) {
-            return CooperationStatus::Cancelled;
-        }
-
         $date = ($on ?? today())->toImmutable()->startOfDay();
 
         return match (true) {
@@ -76,8 +63,21 @@ class SchoolCooperation extends Model
         };
     }
 
+    /**
+     * Penanda MoU Belum Diunggah (AC-AD-01.8). Memakai `mous_count` bila sudah dihitung,
+     * relasi `mous` bila sudah dimuat, selain itu satu query exists.
+     */
+    public function mouMissing(): bool
+    {
+        if (array_key_exists('mous_count', $this->attributes)) {
+            return (int) $this->mous_count === 0;
+        }
+
+        return $this->relationLoaded('mous') ? $this->mous->isEmpty() : ! $this->mous()->exists();
+    }
+
     public function periodLabel(): string
     {
-        return "{$this->academic_year} · {$this->semester_scope->label()}";
+        return "Tahun ajaran {$this->academic_year}";
     }
 }

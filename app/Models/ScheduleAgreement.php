@@ -2,18 +2,19 @@
 
 namespace App\Models;
 
+use App\Enums\AgreementStatus;
 use App\Enums\Semester;
 use Database\Factories\ScheduleAgreementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * Kesepakatan hari dan jam pembelajaran dengan sekolah (AC-ADM-07.1). Revisi dibuat sebagai
- * kesepakatan baru yang merujuk kesepakatan lama (supersedes_id); yang lama tetap tersimpan.
+ * Kesepakatan jadwal dari blangko sekolah (AC-AD-06.4). Status Lengkap/Belum Lengkap dihitung dari isinya
+ * (AC-AD-06.8). Perubahan atas kesepakatan Lengkap dibuat sebagai kesepakatan baru yang merujuk yang lama
+ * (supersedes_id); yang lama tetap tersimpan (AC-AD-06.9).
  */
 class ScheduleAgreement extends Model
 {
@@ -24,7 +25,12 @@ class ScheduleAgreement extends Model
 
     protected function casts(): array
     {
-        return ['semester' => Semester::class, 'agreed_on' => 'immutable_date'];
+        return [
+            'semester' => Semester::class,
+            'starts_on' => 'immutable_date',
+            'ends_on' => 'immutable_date',
+            'agreed_on' => 'immutable_date',
+        ];
     }
 
     /**
@@ -36,21 +42,11 @@ class ScheduleAgreement extends Model
     }
 
     /**
-     * @return HasMany<ScheduleAgreementSlot, $this>
+     * @return HasMany<ScheduleAgreementRow, $this>
      */
-    public function slots(): HasMany
+    public function rows(): HasMany
     {
-        return $this->hasMany(ScheduleAgreementSlot::class)->orderBy('weekday')->orderBy('starts_at');
-    }
-
-    /**
-     * @return BelongsToMany<SchoolClass, $this>
-     */
-    public function classes(): BelongsToMany
-    {
-        return $this->belongsToMany(SchoolClass::class, 'schedule_agreement_classes', 'schedule_agreement_id', 'school_class_id')
-            ->orderBy('grade')
-            ->orderBy('name');
+        return $this->hasMany(ScheduleAgreementRow::class)->orderBy('weekday')->orderBy('starts_at')->orderBy('id');
     }
 
     /**
@@ -77,6 +73,52 @@ class ScheduleAgreement extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * Data blangko yang wajib terisi agar kesepakatan Lengkap (AC-AD-06.4), selain baris jadwal.
+     */
+    public const REQUIRED_FIELDS = [
+        'starts_on' => 'tanggal mulai pelaksanaan',
+        'ends_on' => 'tanggal akhir pelaksanaan',
+        'agreed_on' => 'tanggal kesepakatan',
+        'school_representative' => 'perwakilan sekolah',
+        'edukom_representative' => 'perwakilan Edukom',
+        'blanko_path' => 'berkas blangko',
+    ];
+
+    /**
+     * Data yang masih kosong (label). Baris jadwal dihitung dari relasi rows bila sudah dimuat.
+     *
+     * @return list<string>
+     */
+    public function missingFields(): array
+    {
+        $missing = [];
+
+        foreach (self::REQUIRED_FIELDS as $field => $label) {
+            if (blank($this->getAttribute($field))) {
+                $missing[] = $label;
+            }
+        }
+
+        $rowCount = $this->relationLoaded('rows') ? $this->rows->count() : ($this->rows_count ?? $this->rows()->count());
+
+        if ($rowCount === 0) {
+            $missing[] = 'baris jadwal';
+        }
+
+        return $missing;
+    }
+
+    public function status(): AgreementStatus
+    {
+        return $this->missingFields() === [] ? AgreementStatus::Complete : AgreementStatus::Incomplete;
+    }
+
+    public function isComplete(): bool
+    {
+        return $this->status() === AgreementStatus::Complete;
     }
 
     public function periodLabel(): string

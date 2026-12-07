@@ -6,7 +6,7 @@ use App\Enums\EnrollmentStatus;
 use App\Enums\PayrollPeriodStatus;
 use App\Enums\TutorStatus;
 use App\Models\PayrollPeriod;
-use App\Models\ProgramAssignment;
+use App\Models\ScheduleAgreement;
 use App\Models\School;
 use App\Models\SchoolCooperation;
 use App\Models\StudentEnrollment;
@@ -38,7 +38,6 @@ class AdminOverview
             ->first();
 
         $activeCooperations = SchoolCooperation::query()
-            ->whereNull('cancelled_at')
             ->where('start_date', '<=', $date)
             ->where('end_date', '>=', $date);
 
@@ -46,11 +45,10 @@ class AdminOverview
             'schools' => [
                 'active' => (int) $schools->active,
                 'inactive' => (int) $schools->total - (int) $schools->active,
-                // Sekolah aktif tanpa kerja sama yang sedang berjalan hari ini (AC-AD-01.6).
+                // Sekolah aktif tanpa kerja sama yang sedang berjalan hari ini (AC-AD-01.7).
                 'without_active_cooperation' => School::query()
                     ->where('is_active', true)
                     ->whereDoesntHave('cooperations', fn (Builder $q) => $q
-                        ->whereNull('cancelled_at')
                         ->where('start_date', '<=', $date)
                         ->where('end_date', '>=', $date))
                     ->count(),
@@ -61,7 +59,7 @@ class AdminOverview
                     ->with('school:id,name')
                     ->orderBy('end_date')
                     ->limit(self::ENDING_COOPERATIONS_LIMIT)
-                    ->get(['id', 'school_id', 'academic_year', 'semester_scope', 'start_date', 'end_date'])
+                    ->get(['id', 'school_id', 'academic_year', 'start_date', 'end_date'])
                     ->map(fn (SchoolCooperation $c) => [
                         'school_id' => $c->school_id,
                         'school_name' => $c->school?->name,
@@ -80,7 +78,7 @@ class AdminOverview
                     ->count(),
             ],
             'tutors' => self::tutorCounts($today),
-            'program_assignments' => self::assignmentCounts($today),
+            'schedule_agreements' => self::agreementCounts($today),
             'payroll_period' => self::currentPeriod($today),
             'unread_notifications' => $admin->unreadNotifications()->count(),
         ];
@@ -120,28 +118,29 @@ class AdminOverview
     }
 
     /**
-     * Penetapan program sekolah aktif pada tahun ajaran sekitar hari ini, dipisah Siap dan Belum Lengkap
-     * (AC-ADM-03.3). Siap = minimal satu kelas tercakup hari ini, aturan yang sama dengan
-     * ProgramAssignment::status() / ProgramAssignmentClass::isActiveOn(), dihitung di DB.
+     * Kesepakatan jadwal versi terbaru di sekolah aktif pada tahun ajaran sekitar hari ini, dipisah Lengkap dan
+     * Belum Lengkap (AC-AD-06.8). Aturan sama dengan ScheduleAgreement::missingFields(), dihitung di DB.
      *
-     * @return array{ready: int, incomplete: int}
+     * @return array{complete: int, incomplete: int}
      */
-    private static function assignmentCounts(CarbonInterface $today): array
+    private static function agreementCounts(CarbonInterface $today): array
     {
-        $date = $today->toDateString();
-
-        $assignments = ProgramAssignment::query()
+        $agreements = ScheduleAgreement::query()
             ->whereHas('school', fn (Builder $q) => $q->where('is_active', true))
-            ->whereIn('academic_year', self::academicYearsAround($today));
+            ->whereIn('academic_year', self::academicYearsAround($today))
+            ->whereDoesntHave('supersededBy');
 
-        $total = (clone $assignments)->count();
-        $ready = (clone $assignments)
-            ->whereHas('coverage', fn (Builder $q) => $q
-                ->where('effective_from', '<=', $date)
-                ->where(fn (Builder $r) => $r->whereNull('removed_from')->orWhere('removed_from', '>', $date)))
+        $total = (clone $agreements)->count();
+        $complete = (clone $agreements)
+            ->where(function (Builder $q) {
+                foreach (array_keys(ScheduleAgreement::REQUIRED_FIELDS) as $field) {
+                    $q->whereNotNull($field);
+                }
+            })
+            ->whereHas('rows')
             ->count();
 
-        return ['ready' => $ready, 'incomplete' => $total - $ready];
+        return ['complete' => $complete, 'incomplete' => $total - $complete];
     }
 
     /**

@@ -23,17 +23,31 @@
                 @if ($tutor->phone) · {{ $tutor->phone }}@endif
                 @if ($tutor->email) · {{ $tutor->email }}@endif
             </p>
+            <p class="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted">
+                <x-chip :tone="$account['tone']">{{ $account['label'] }}</x-chip>
+                @if ($tutor->activated_at)
+                    <span>Diaktifkan {{ \App\Support\Format::date($tutor->activated_at, short: true) }}</span>
+                @elseif ($tutor->invited_at)
+                    <span>Undangan terakhir dikirim {{ \App\Support\Format::date($tutor->invited_at, short: true) }}</span>
+                @endif
+            </p>
             @unless ($status->canBeAssigned())
                 <p class="mt-2 text-caption text-warning">Tentor nonaktif hari ini, jadi tidak dapat ditugaskan pada pertemuan hari ini.</p>
             @endunless
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <button type="button" data-dialog-open="catat-status" class="btn btn-secondary">Catat perubahan status</button>
+            @unless ($tutor->activated_at)
+                <form method="POST" action="{{ route('admin.tentor.invitation', $tutor) }}">
+                    @csrf
+                    <button type="submit" data-pending-label="Mengirim…" class="btn btn-secondary">Kirim ulang undangan</button>
+                </form>
+            @endunless
+            <button type="button" data-dialog-open="catat-status" commandfor="catat-status" command="show-modal" class="btn btn-secondary">Catat perubahan status</button>
 
             {{-- Hapus hanya bila belum punya riwayat apa pun; selain itu cukup catat nonaktif. --}}
             @if ($canDelete)
-                <button type="button" data-dialog-open="hapus-tentor" class="btn btn-secondary text-danger">Hapus</button>
+                <button type="button" data-dialog-open="hapus-tentor" commandfor="hapus-tentor" command="show-modal" class="btn btn-secondary text-danger">Hapus</button>
             @else
                 <button type="button" disabled title="Tentor sudah memiliki riwayat; catat status nonaktif"
                         class="btn btn-secondary text-muted/50">Hapus</button>
@@ -73,8 +87,8 @@
                 </label>
 
                 <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Email</span>
-                    <input type="email" name="email" maxlength="150" value="{{ old('email', $tutor->email) }}" class="field">
+                    <span class="font-medium">Surel</span>
+                    <input type="email" name="email" required maxlength="150" value="{{ old('email', $tutor->email) }}" class="field">
                     @if ($edit->has('email'))<span class="text-caption text-danger">{{ $edit->first('email') }}</span>@endif
                 </label>
 

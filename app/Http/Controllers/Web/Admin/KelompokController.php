@@ -37,7 +37,7 @@ class KelompokController extends Controller
 {
     public function index(Request $request): View
     {
-        $schools = School::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'device_source']);
+        $schools = School::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
         $school = $schools->firstWhere('id', $request->integer('sekolah')) ?? $schools->first();
         $year = $this->academicYear($request);
         $semester = Semester::tryFrom((string) $request->query('semester')) ?? (today()->month >= 7 ? Semester::Odd : Semester::Even);
@@ -53,7 +53,7 @@ class KelompokController extends Controller
             'division' => null,
             'freeClasses' => collect(),
             'plan' => null,
-            'schoolComputers' => $school?->device_source === DeviceSource::SchoolComputer,
+            'schoolComputers' => $school?->deviceSourceFor($year) === DeviceSource::SchoolComputer,
         ];
 
         if ($school === null) {

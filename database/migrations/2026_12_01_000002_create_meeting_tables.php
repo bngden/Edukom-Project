@@ -14,14 +14,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Satu draf = satu kelompok + satu penetapan program + tentor + tanggal/pola. Diterbitkan sebagai satu kesatuan
+        // Satu draf = satu kelompok + satu program + tentor + tanggal/pola. Diterbitkan sebagai satu kesatuan
         // (AC-ADM-08.10).
         Schema::create('schedule_drafts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('school_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->char('academic_year', 9);
             $table->string('semester', 10);
-            $table->foreignId('program_assignment_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
+            $table->foreignId('program_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignId('learning_group_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignId('tutor_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignId('second_tutor_id')->nullable()->constrained('tutors')->cascadeOnUpdate()->restrictOnDelete();
@@ -46,7 +46,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('schedule_draft_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignId('school_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
-            $table->foreignId('program_assignment_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
+            $table->foreignId('program_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->foreignId('learning_group_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->date('date');
             $table->time('starts_at');

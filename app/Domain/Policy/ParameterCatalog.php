@@ -58,6 +58,9 @@ class ParameterCatalog
         'export_row_limit' => ['group' => G::Operational, 'label' => 'Batas ekspor langsung', 'type' => T::Integer, 'unit' => 'baris', 'default' => null],
         'procurement_reminder_workdays' => ['group' => G::Operational, 'label' => 'Pengingat keputusan pengadaan', 'type' => T::Integer, 'unit' => 'hari kerja', 'default' => 3],
         'damage_report_verification_workdays' => ['group' => G::Operational, 'label' => 'Batas verifikasi laporan kendala', 'type' => T::Integer, 'unit' => 'hari kerja', 'default' => 2],
+        // Masa tentor Nonaktif masih boleh masuk untuk menyelesaikan laporan Pertemuan lama (AC-AD-05.8, AC-TN-19.4).
+        'inactive_tutor_access_days' => ['group' => G::Operational, 'label' => 'Akses tentor nonaktif', 'type' => T::Integer, 'unit' => 'hari', 'default' => 30,
+            'description' => 'Dihitung sejak tanggal berlaku status Nonaktif. Setelah itu tentor tidak dapat masuk.'],
         'evidence_file_rule' => ['group' => G::Operational, 'label' => 'Aturan berkas bukti', 'type' => T::FileRule, 'default' => ['extensions' => ['jpg', 'png', 'pdf'], 'max_size_mb' => 5, 'max_files' => 5]],
 
         // Masa simpan per jenis data (OW-15); dibaca RetentionCatalog.

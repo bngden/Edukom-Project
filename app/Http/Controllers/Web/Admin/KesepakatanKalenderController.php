@@ -7,6 +7,7 @@ use App\Domain\Calendar\NonEffectiveDates;
 use App\Domain\Calendar\ScheduleAgreements;
 use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\Calendar\SchoolHours;
+use App\Enums\GroupDivisionStatus;
 use App\Enums\NonEffectiveScope;
 use App\Enums\Semester;
 use App\Enums\Weekday;
@@ -16,16 +17,22 @@ use App\Http\Requests\Web\Admin\ReviseAgreementFormRequest;
 use App\Http\Requests\Web\Admin\StoreAgreementFormRequest;
 use App\Http\Requests\Web\Admin\StoreHolidayFormRequest;
 use App\Http\Requests\Web\Admin\StoreNonEffectiveFormRequest;
+use App\Http\Requests\Web\Admin\UpdateAgreementFormRequest;
+use App\Models\LearningGroup;
 use App\Models\NationalHoliday;
 use App\Models\NonEffectiveDate;
+use App\Models\Program;
 use App\Models\ScheduleAgreement;
 use App\Models\School;
 use App\Models\SchoolClass;
+use App\Models\SchoolCooperation;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Halaman Kesepakatan & Kalender (AD-06): kesepakatan jadwal, jam sekolah, libur nasional, dan tanggal
@@ -52,7 +59,8 @@ class KesepakatanKalenderController extends Controller
             'year' => $year,
             'semester' => $semester,
             'semesters' => Semester::cases(),
-            'weekdays' => Weekday::cases(),
+            // Jam sekolah dan kesepakatan hanya Senin–Sabtu (AC-AD-06.3).
+            'weekdays' => array_values(array_filter(Weekday::cases(), fn (Weekday $d) => $d !== Weekday::Sunday)),
             'scopes' => NonEffectiveScope::cases(),
             'month' => $month,
             'holidayYear' => (int) ($request->query('tahun_libur') ?: today()->year),
@@ -72,45 +80,50 @@ class KesepakatanKalenderController extends Controller
 
         $data['classes'] = SchoolClass::query()->where('school_id', $school->id)->where('academic_year', $year)
             ->orderBy('grade')->orderBy('name')->get(['id', 'name', 'grade']);
-        $data['participating'] = SchoolCalendar::participatingClassIds($school, $year);
 
         match ($tab) {
-            'kesepakatan' => $data['agreements'] = ScheduleAgreement::query()
-                ->where('school_id', $school->id)->where('academic_year', $year)->where('semester', $semester)
-                ->with(['slots', 'classes', 'supersededBy:id,supersedes_id', 'supersedes:id,agreed_on'])
-                ->orderByDesc('agreed_on')->orderByDesc('id')->limit(50)->get(),
+            'kesepakatan' => $data += $this->agreementData($school, $year, $semester),
             'jam' => $data['hours'] = SchoolCalendar::hours($school, $year, $semester),
             'tidak-efektif' => $data['calendar'] = SchoolCalendar::between($school, $month->startOfMonth(), $month->endOfMonth()),
             default => null,
         };
-
-        if ($tab === 'kesepakatan') {
-            $data['warnings'] = $data['agreements']
-                ->filter(fn (ScheduleAgreement $a) => $a->supersededBy === null)
-                ->mapWithKeys(fn (ScheduleAgreement $a) => [$a->id => ScheduleAgreements::warningsFor($a)]);
-        }
 
         return view('admin.kesepakatan-kalender', $data);
     }
 
     public function storeAgreement(StoreAgreementFormRequest $request, School $school): RedirectResponse
     {
-        ['agreement' => $agreement, 'warnings' => $warnings] = ScheduleAgreements::create($school, $request->validated());
+        $agreement = ScheduleAgreements::create($school, $request->safe()->except('blanko'), $request->file('blanko'));
 
         return $this->back($school, 'kesepakatan', $agreement->academic_year, $agreement->semester)
-            ->with('status', 'Kesepakatan jadwal dicatat.')
-            ->with('warnings', $warnings);
+            ->with('status', 'Kesepakatan jadwal dicatat ('.$agreement->status()->label().').');
+    }
+
+    public function updateAgreement(UpdateAgreementFormRequest $request, School $school, ScheduleAgreement $agreement): RedirectResponse
+    {
+        abort_unless($agreement->school_id === $school->id, 404);
+
+        $updated = ScheduleAgreements::update($agreement, $request->safe()->except('blanko'), $request->file('blanko'));
+
+        return $this->back($school, 'kesepakatan', $updated->academic_year, $updated->semester)
+            ->with('status', 'Kesepakatan disimpan ('.$updated->status()->label().').');
     }
 
     public function reviseAgreement(ReviseAgreementFormRequest $request, School $school, ScheduleAgreement $agreement): RedirectResponse
     {
         abort_unless($agreement->school_id === $school->id, 404);
 
-        ['agreement' => $revised, 'warnings' => $warnings] = ScheduleAgreements::revise($agreement, $request->validated());
+        $revised = ScheduleAgreements::revise($agreement, $request->safe()->except('blanko'), $request->file('blanko'));
 
         return $this->back($school, 'kesepakatan', $revised->academic_year, $revised->semester)
-            ->with('status', 'Kesepakatan baru dicatat; kesepakatan lama tetap tersimpan.')
-            ->with('warnings', $warnings);
+            ->with('status', 'Versi baru kesepakatan dicatat; versi lama tetap tersimpan.');
+    }
+
+    public function downloadBlanko(School $school, ScheduleAgreement $agreement): StreamedResponse
+    {
+        abort_unless($agreement->school_id === $school->id && $agreement->blanko_path !== null && Storage::exists($agreement->blanko_path), 404);
+
+        return Storage::download($agreement->blanko_path, $agreement->blanko_name);
     }
 
     public function replaceHours(ReplaceHoursFormRequest $request, School $school): RedirectResponse
@@ -158,6 +171,33 @@ class KesepakatanKalenderController extends Controller
         return to_route('admin.kesepakatan-kalender', [
             ...$this->termQuery($request), 'sekolah' => $school->id, 'tab' => 'tidak-efektif', 'bulan' => $month,
         ])->with('status', 'Tanggal tidak efektif dihapus.');
+    }
+
+    /**
+     * Data tab Kesepakatan: kesepakatan semester ini, program aktif dari katalog, kelompok Final tahun ajaran ini,
+     * dan tanggal akhir kerja sama untuk isian otomatis tanggal akhir pelaksanaan.
+     *
+     * @return array<string, mixed>
+     */
+    private function agreementData(School $school, string $year, Semester $semester): array
+    {
+        return [
+            'agreements' => ScheduleAgreement::query()
+                ->where('school_id', $school->id)->where('academic_year', $year)->where('semester', $semester)
+                ->with(['rows.program:id,code,name,min_grade,max_grade', 'rows.group:id,name', 'supersededBy:id,supersedes_id'])
+                ->orderByDesc('id')->limit(50)->get(),
+            'programs' => Program::query()->where('is_active', true)->orderBy('code')->limit(200)
+                ->get(['id', 'code', 'name', 'min_grade', 'max_grade']),
+            'groups' => LearningGroup::query()
+                ->whereHas('division', fn ($q) => $q->where('school_id', $school->id)->where('academic_year', $year)->where('status', GroupDivisionStatus::Final))
+                ->with('division:id,grade')
+                ->orderBy('group_division_id')->orderBy('sort_order')->orderBy('name')
+                ->limit(200)
+                ->get(['id', 'group_division_id', 'name']),
+            'cooperationEnd' => SchoolCooperation::query()
+                ->where('school_id', $school->id)->where('academic_year', $year)
+                ->max('end_date'),
+        ];
     }
 
     /**

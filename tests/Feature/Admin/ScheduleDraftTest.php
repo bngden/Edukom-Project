@@ -16,9 +16,8 @@ use App\Models\MeetingTutor;
 use App\Models\NationalHoliday;
 use App\Models\NonEffectiveDate;
 use App\Models\Program;
-use App\Models\ProgramAssignment;
-use App\Models\ProgramAssignmentClass;
 use App\Models\ScheduleAgreement;
+use App\Models\ScheduleAgreementRow;
 use App\Models\ScheduleDraft;
 use App\Models\School;
 use App\Models\SchoolClass;
@@ -40,16 +39,16 @@ beforeEach(function () {
 });
 
 /**
- * Sekolah lengkap dengan semua prasyarat jadwal terpenuhi: kerja sama berjalan, kesepakatan, jam sekolah Senin–Jumat
- * 07.00–12.00, kelas 4A dengan 3 siswa dalam kelompok Final, penetapan program yang mencakup kelas, dan dua tentor.
+ * Sekolah lengkap dengan semua prasyarat jadwal terpenuhi: kerja sama berjalan, kesepakatan Lengkap, jam sekolah Senin–Jumat
+ * 07.00–12.00, kelas 4A dengan 3 siswa dalam kelompok Final, program kelas 1–4 dari katalog, dan dua tentor.
  *
  * @return array<string, mixed>
  */
 function scheduleWorld(?School $school = null): array
 {
-    $school ??= School::factory()->create(['name' => 'SD Negeri 2 Depok', 'device_source' => DeviceSource::SchoolComputer]);
-    SchoolCooperation::factory()->for($school)->create(['academic_year' => '2026/2027', 'start_date' => '2026-07-13', 'end_date' => '2026-12-18']);
-    ScheduleAgreement::factory()->for($school)->create();
+    $school ??= School::factory()->create(['name' => 'SD Negeri 2 Depok']);
+    SchoolCooperation::factory()->for($school)->schoolComputer()->create(['academic_year' => '2026/2027', 'start_date' => '2026-07-13', 'end_date' => '2026-12-18']);
+    $agreement = ScheduleAgreement::factory()->for($school)->filled()->create();
     SchoolHours::replace($school, '2026/2027', Semester::Odd, collect(range(1, 5))->map(fn ($d) => ['weekday' => $d, 'starts_at' => '07.00', 'ends_at' => '12.00'])->all());
 
     $class = SchoolClass::factory()->for($school)->create(['name' => '4A', 'grade' => 4, 'academic_year' => '2026/2027']);
@@ -64,11 +63,15 @@ function scheduleWorld(?School $school = null): array
         GroupMembership::query()->create(['learning_group_id' => $group->id, 'student_id' => $student->id, 'effective_from' => '2026-07-13']);
     }
 
-    $assignment = ProgramAssignment::factory()->for($school)->for(Program::factory()->grades(1, 6))->create(['academic_year' => '2026/2027', 'semester' => Semester::Odd]);
-    ProgramAssignmentClass::query()->create(['program_assignment_id' => $assignment->id, 'school_class_id' => $class->id, 'effective_from' => '2026-07-13']);
+    // Satu program katalog dipakai bersama bila scheduleWorld dipanggil untuk sekolah kedua.
+    $program = Program::query()->firstWhere('code', 'TIK-DASAR') ?? Program::factory()->grades(1, 4)->create(['code' => 'TIK-DASAR']);
+    ScheduleAgreementRow::query()->create([
+        'schedule_agreement_id' => $agreement->id, 'program_id' => $program->id, 'learning_group_id' => $group->id,
+        'weekday' => 1, 'starts_at' => '07:30:00',
+    ]);
 
     return [
-        'school' => $school, 'class' => $class, 'group' => $group, 'assignment' => $assignment,
+        'school' => $school, 'class' => $class, 'group' => $group, 'program' => $program,
         'tutor' => Tutor::factory()->create(['name' => 'Rizky Pratama']),
         'tutor2' => Tutor::factory()->create(['name' => 'Nadia Putri']),
     ];
@@ -84,7 +87,7 @@ function draftPayload(array $w, array $overrides = []): array
 {
     return [
         'academic_year' => '2026/2027', 'semester' => 'odd',
-        'program_assignment_id' => $w['assignment']->id, 'learning_group_id' => $w['group']->id,
+        'program_id' => $w['program']->id, 'learning_group_id' => $w['group']->id,
         'tutor_id' => $w['tutor']->id, 'starts_at' => '07.30',
         'weekday' => 1, 'first_date' => '2026-11-30', 'last_date' => '2026-12-14',
         'coordination_notes' => [$w['tutor']->id => 'Dikonfirmasi lewat telepon 24 Nov.'],
@@ -121,11 +124,11 @@ function publishedMeeting(array $w, Tutor $tutor, string $date, string $start, s
     $school ??= $w['school'];
     $draft = ScheduleDraft::query()->create([
         'school_id' => $school->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd,
-        'program_assignment_id' => $w['assignment']->id, 'learning_group_id' => ($group ?? $w['group'])->id,
+        'program_id' => $w['program']->id, 'learning_group_id' => ($group ?? $w['group'])->id,
         'tutor_id' => $tutor->id, 'starts_at' => $start, 'first_date' => $date, 'last_date' => $date, 'status' => 'published',
     ]);
     $meeting = Meeting::query()->create([
-        'schedule_draft_id' => $draft->id, 'school_id' => $school->id, 'program_assignment_id' => $w['assignment']->id,
+        'schedule_draft_id' => $draft->id, 'school_id' => $school->id, 'program_id' => $w['program']->id,
         'learning_group_id' => ($group ?? $w['group'])->id, 'date' => $date, 'starts_at' => $start, 'ends_at' => $end,
         'status' => MeetingStatus::Published,
     ]);
@@ -225,19 +228,30 @@ it('a. kelompok dari pembagian Draf ditolak', function () {
     expect($check['messages'])->toContain('Pembagian kelompok masih Draf; tetapkan Final terlebih dahulu.');
 });
 
-it('b. anggota kelompok di luar cakupan program ditampilkan namanya', function () {
+it('a. program nonaktif ditolak', function () {
+    actingAsRole(Role::Admin);
+    $data = storeDraft($this->world);
+    $this->world['program']->forceFill(['is_active' => false])->save();
+
+    $check = checkOf($this->getJson("/api/v1/schools/{$this->world['school']->id}/schedule-drafts/{$data['id']}")->json('data'), 'scope');
+
+    expect($check['result'])->toBe('failed');
+    expect($check['messages'])->toContain('Program TIK-DASAR sudah nonaktif.');
+});
+
+it('b. anggota kelompok di luar tingkat sasaran program ditampilkan namanya', function () {
     actingAsRole(Role::Admin);
     $w = $this->world;
-    // Siswa dari kelas 4B yang tidak tercakup program masuk ke kelompok.
-    $c4b = SchoolClass::factory()->for($w['school'])->create(['name' => '4B', 'grade' => 4, 'academic_year' => '2026/2027']);
+    // Siswa kelas 5B masuk kelompok, padahal program hanya untuk kelas 1–4.
+    $c5b = SchoolClass::factory()->for($w['school'])->create(['name' => '5B', 'grade' => 5, 'academic_year' => '2026/2027']);
     $outsider = Student::factory()->named('Budi Luar')->create();
-    StudentEnrollment::factory()->for($w['school'])->for($c4b, 'schoolClass')->for($outsider)->create(['academic_year' => '2026/2027', 'started_on' => '2026-07-13']);
+    StudentEnrollment::factory()->for($w['school'])->for($c5b, 'schoolClass')->for($outsider)->create(['academic_year' => '2026/2027', 'started_on' => '2026-07-13']);
     GroupMembership::query()->create(['learning_group_id' => $w['group']->id, 'student_id' => $outsider->id, 'effective_from' => '2026-07-13']);
 
     $check = checkOf(storeDraft($w), 'coverage');
 
     expect($check['result'])->toBe('failed');
-    expect($check['messages'][0])->toBe('Siswa di luar cakupan program: Budi Luar.');
+    expect($check['messages'][0])->toBe('Siswa di luar sasaran TIK-DASAR (Kelas 1–4): Budi Luar.');
 });
 
 it('c. tanggal di luar masa kerja sama ditolak', function () {
@@ -249,11 +263,17 @@ it('c. tanggal di luar masa kerja sama ditolak', function () {
     expect(checkOf($data, 'agreement')['messages'])->toBe(['Tanggal di luar masa kerja sama sekolah.']);
 });
 
-it('c. kesepakatan jadwal belum dicatat ditolak', function () {
+it('c. kesepakatan Belum Lengkap atau belum dicatat ditolak', function () {
     actingAsRole(Role::Admin);
-    ScheduleAgreement::query()->delete();
+    $message = 'Belum ada kesepakatan jadwal berstatus Lengkap untuk semester ini.';
 
-    expect(checkOf(storeDraft($this->world), 'agreement')['messages'])->toContain('Kesepakatan jadwal untuk semester ini belum dicatat.');
+    // Blangko belum diunggah → Belum Lengkap (AC-AD-06.8).
+    ScheduleAgreement::query()->update(['blanko_path' => null]);
+    expect(checkOf(storeDraft($this->world), 'agreement')['messages'])->toContain($message);
+
+    ScheduleAgreementRow::query()->delete();
+    ScheduleAgreement::query()->delete();
+    expect(checkOf(storeDraft($this->world, ['first_date' => '2026-12-07', 'last_date' => '2026-12-07']), 'agreement')['messages'])->toContain($message);
 });
 
 it('d. jam mulai yang sudah lewat ditolak', function () {
@@ -338,13 +358,37 @@ it('i–j. tentor tanpa dasar koordinasi ditolak (ketersediaan Belum Mengisi)', 
 
 it('k. kebutuhan laptop Belum Diperiksa untuk sekolah berlaptop Edukom', function () {
     actingAsRole(Role::Admin);
-    $this->world['school']->update(['device_source' => DeviceSource::EdukomLaptop]);
+    $this->world['school']->cooperations()->update(['device_source' => DeviceSource::EdukomLaptop->value]);
 
     $data = storeDraft($this->world);
 
     expect(checkOf($data, 'laptops')['result'])->toBe('unchecked');
     expect($data['summary']['unchecked'])->toBe(3);
     expect($data['summary']['publishable'])->toBeTrue();
+});
+
+// --- Nonaktif sekolah (AC-AD-01.12) ---
+
+it('sebelum nonaktif Admin melihat Pertemuan yang belum lewat, dan penonaktifan tidak mengubahnya', function () {
+    actingAsRole(Role::Admin);
+    $school = $this->world['school'];
+    $data = storeDraft($this->world);
+
+    // Pertemuan pertama (30 Nov) dibuat sudah lewat dengan memajukan waktu ke 1 Des.
+    $this->travelTo('2026-12-01 08:00:00');
+
+    $this->getJson("/api/v1/schools/{$school->id}/upcoming-meetings")
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.date', '2026-12-07')
+        ->assertJsonPath('data.0.group_name', 'Kelompok A')
+        ->assertJsonPath('data.0.status', MeetingStatus::Draft->value);
+
+    $before = Meeting::query()->where('schedule_draft_id', $data['id'])->orderBy('id')->get(['id', 'date', 'status', 'starts_at'])->toArray();
+
+    $this->postJson("/api/v1/schools/{$school->id}/deactivate", ['reason' => 'Kerja sama tidak dilanjutkan.'])->assertOk();
+
+    expect(Meeting::query()->where('schedule_draft_id', $data['id'])->orderBy('id')->get(['id', 'date', 'status', 'starts_at'])->toArray())->toBe($before);
 });
 
 // --- Akses dan kepemilikan ---

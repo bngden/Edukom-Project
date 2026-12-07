@@ -11,7 +11,7 @@
 @endphp
 <x-layouts.owner title="Komponen Honor">
     <div class="flex justify-end">
-        <button type="button" class="btn btn-primary" data-dialog-open="tambah-komponen">Tambah komponen</button>
+        <button type="button" class="btn btn-primary" data-dialog-open="tambah-komponen" commandfor="tambah-komponen" command="show-modal">Tambah komponen</button>
     </div>
 
     <ul class="mt-6 divide-y divide-line rounded-card border border-line">

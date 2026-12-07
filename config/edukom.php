@@ -28,9 +28,10 @@ return [
     */
     'reference_usage' => [
         LeaveRejectionReason::class => [],
-        // Program yang sudah ditetapkan hanya dapat dinonaktifkan (AC-ADM-03.1).
+        // Program yang sudah dipilih pada kesepakatan atau jadwal hanya dapat dinonaktifkan (AC-AD-03.2).
         Program::class => [
-            ['program_assignments', 'program_id'],
+            ['schedule_agreement_rows', 'program_id'],
+            ['schedule_drafts', 'program_id'],
         ],
         // Tentor: modul penugasan (AD-07), izin, dan honorarium menambah [tabel, kolom]-nya di sini.
         Tutor::class => [],

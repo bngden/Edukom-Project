@@ -38,7 +38,7 @@ class MeetingResource extends JsonResource
             'schedule_draft_id' => $this->schedule_draft_id,
             'school_id' => $this->school_id,
             'learning_group_id' => $this->learning_group_id,
-            'program_assignment_id' => $this->program_assignment_id,
+            'program_id' => $this->program_id,
             'date' => $this->date->toDateString(),
             'starts_at' => ClockTime::format($this->starts_at),
             'ends_at' => ClockTime::format($this->ends_at),

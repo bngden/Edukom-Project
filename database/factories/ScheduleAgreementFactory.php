@@ -26,4 +26,17 @@ class ScheduleAgreementFactory extends Factory
             'edukom_representative' => fake()->name(),
         ];
     }
+
+    /**
+     * Semua data blangko terisi. Kesepakatan baru berstatus Lengkap setelah minimal satu baris jadwal ditambahkan.
+     */
+    public function filled(): static
+    {
+        return $this->state([
+            'starts_on' => '2026-07-13',
+            'ends_on' => '2026-12-18',
+            'blanko_path' => 'blanko/contoh.pdf',
+            'blanko_name' => 'blanko.pdf',
+        ]);
+    }
 }

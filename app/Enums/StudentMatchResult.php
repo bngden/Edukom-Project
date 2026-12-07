@@ -3,10 +3,10 @@
 namespace App\Enums;
 
 /**
- * Hasil pencocokan satu baris data siswa dengan identitas tersimpan (AC-ADM-02.6).
+ * Hasil pencocokan satu baris data siswa dengan identitas tersimpan (AC-AD-02.3, 02.4).
  *
- * Matched memakai identitas yang sudah ada, New membuat identitas baru, dan Held tidak diproses
- * sampai Admin memutuskan (AC-ADM-02.7).
+ * Matched memakai identitas yang sudah ada, New membuat identitas baru, Held tidak diproses sampai
+ * Admin memutuskan, dan Rejected ditolak tanpa pilihan (NIS dipakai siswa lain di sekolah yang sama).
  */
 enum StudentMatchResult: string
 {
@@ -14,6 +14,7 @@ enum StudentMatchResult: string
     case New = 'new';
     case Held = 'held';
     case AlreadyEnrolled = 'already_enrolled';
+    case Rejected = 'rejected';
 
     public function label(): string
     {
@@ -22,6 +23,7 @@ enum StudentMatchResult: string
             self::New => 'Siswa Baru',
             self::Held => 'Ditahan',
             self::AlreadyEnrolled => 'Sudah Terdaftar',
+            self::Rejected => 'Ditolak',
         };
     }
 
@@ -32,6 +34,7 @@ enum StudentMatchResult: string
             self::New => 'info',
             self::Held => 'warning',
             self::AlreadyEnrolled => 'neutral',
+            self::Rejected => 'danger',
         };
     }
 
@@ -40,6 +43,6 @@ enum StudentMatchResult: string
      */
     public function isProblem(): bool
     {
-        return $this === self::Held;
+        return $this === self::Held || $this === self::Rejected;
     }
 }

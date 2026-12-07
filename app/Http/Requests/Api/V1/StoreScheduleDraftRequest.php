@@ -21,7 +21,7 @@ class StoreScheduleDraftRequest extends FormRequest
         return [
             'academic_year' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
             'semester' => ['required', new Enum(Semester::class)],
-            'program_assignment_id' => ['required', 'integer'],
+            'program_id' => ['required', 'integer'],
             'learning_group_id' => ['required', 'integer'],
             'tutor_id' => ['required', 'integer'],
             'second_tutor_id' => ['nullable', 'integer', 'different:tutor_id'],
@@ -42,7 +42,7 @@ class StoreScheduleDraftRequest extends FormRequest
         return [
             'academic_year' => 'tahun ajaran',
             'semester' => 'semester',
-            'program_assignment_id' => 'penetapan program',
+            'program_id' => 'program',
             'learning_group_id' => 'kelompok',
             'tutor_id' => 'tentor',
             'second_tutor_id' => 'tentor kedua',

@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Profil sekolah mitra (AD-01). Satu sekolah satu profil; riwayat kerja sama disimpan per periode.
- * Sekolah yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan (AC-AD-01.9).
+ * Profil sekolah mitra (AD-01). Satu sekolah satu profil; riwayat kerja sama disimpan per tahun ajaran.
+ * Sekolah yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan (AC-AD-01.12).
  */
 class School extends Model implements TracksUsage
 {
@@ -21,14 +21,13 @@ class School extends Model implements TracksUsage
     use HasFactory;
 
     protected $fillable = [
-        'name', 'npsn', 'address', 'regency', 'contact_name', 'contact_phone',
-        'latitude', 'longitude', 'geofence_radius_m', 'device_source', 'requires_physical_sheet',
+        'name', 'npsn', 'address', 'regency', 'contact_phone', 'pic_name',
+        'latitude', 'longitude', 'geofence_radius_m', 'requires_physical_sheet',
     ];
 
     protected function casts(): array
     {
         return [
-            'device_source' => DeviceSource::class,
             'requires_physical_sheet' => 'boolean',
             'is_active' => 'boolean',
             'geofence_radius_m' => 'integer',
@@ -44,6 +43,16 @@ class School extends Model implements TracksUsage
     public function cooperations(): HasMany
     {
         return $this->hasMany(SchoolCooperation::class)->orderByDesc('start_date');
+    }
+
+    /**
+     * Sumber perangkat dari catatan kerja sama tahun ajaran tersebut (AC-AD-01.5, AC-AD-01.10).
+     * Bila satu tahun ajaran punya beberapa catatan, yang dipakai catatan yang mulai paling akhir.
+     * Null bila sekolah belum punya kerja sama pada tahun ajaran itu.
+     */
+    public function deviceSourceFor(string $academicYear): ?DeviceSource
+    {
+        return $this->cooperations()->where('academic_year', $academicYear)->first(['device_source'])?->device_source;
     }
 
     /**
@@ -66,8 +75,8 @@ class School extends Model implements TracksUsage
     }
 
     /**
-     * Pencarian untuk mencegah duplikasi (AC-ADM-01.1): nama sekolah, NPSN, kabupaten/kota,
-     * atau nomor telepon kontak.
+     * Pencarian sebelum mencatat sekolah baru (AC-AD-01.1): NPSN sama persis dengan yang diketik,
+     * atau nama mengandung kata yang diketik.
      *
      * @param  Builder<School>  $query
      */
@@ -77,13 +86,12 @@ class School extends Model implements TracksUsage
             return;
         }
 
-        $like = '%'.addcslashes(trim($term), '%_\\').'%';
+        $term = trim($term);
+        $like = '%'.addcslashes($term, '%_\\').'%';
 
         $query->where(fn (Builder $q) => $q
-            ->where('name', 'like', $like)
-            ->orWhere('npsn', 'like', $like)
-            ->orWhere('regency', 'like', $like)
-            ->orWhere('contact_phone', 'like', $like));
+            ->where('npsn', $term)
+            ->orWhere('name', 'like', $like));
     }
 
     public function isUsed(): bool

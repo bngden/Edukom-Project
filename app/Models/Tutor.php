@@ -34,6 +34,8 @@ class Tutor extends Model implements TracksUsage
         return [
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'invited_at' => 'immutable_datetime',
+            'activated_at' => 'immutable_datetime',
         ];
     }
 

@@ -62,7 +62,7 @@ class Programs
     }
 
     /**
-     * Program yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan (AC-ADM-03.1).
+     * Program yang sudah dipakai kesepakatan atau jadwal tidak dapat dihapus, hanya dinonaktifkan (AC-AD-03.2).
      */
     public static function delete(Program $program): void
     {
@@ -71,7 +71,7 @@ class Programs
 
             if ($program->isUsed()) {
                 throw ApiException::conflict(
-                    'Program sudah dipakai pada penetapan, hanya dapat dinonaktifkan.',
+                    'Program sudah dipakai pada kesepakatan atau jadwal, hanya dapat dinonaktifkan.',
                     [],
                     'REFERENCE_IN_USE',
                 );

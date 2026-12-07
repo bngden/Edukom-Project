@@ -54,7 +54,7 @@ it('menyimpan nilai parameter dari form (angka sebagai teks) dan menolak tanggal
         ->assertSessionHas('status');
 
     expect(PolicyParameterVersion::query()->whereRelation('parameter', 'key', 'admin_service_hours')->sole()->value)
-        ->toBe(['days' => [1, 2, 3, 4, 5], 'start' => '08:00', 'end' => '16:00']);
+        ->toEqual(['days' => [1, 2, 3, 4, 5], 'start' => '08:00', 'end' => '16:00']);
 
     $this->get('/owner/kebijakan/parameter/admin_service_hours')->assertSee('Senin–Jumat 08.00–16.00');
 

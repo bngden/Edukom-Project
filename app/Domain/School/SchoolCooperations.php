@@ -7,7 +7,6 @@ use App\Exceptions\ApiException;
 use App\Models\School;
 use App\Models\SchoolCooperation;
 use App\Models\SchoolCooperationMou;
-use App\Support\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -18,20 +17,19 @@ use Illuminate\Support\Facades\Storage;
  */
 class SchoolCooperations
 {
-    private const AUDITED = ['academic_year', 'semester_scope', 'start_date', 'end_date', 'pic_name', 'pic_phone'];
+    private const AUDITED = ['academic_year', 'start_date', 'end_date', 'device_source', 'document_number', 'note'];
 
     /** Folder penyimpanan berkas MoU di disk bawaan. */
     private const MOU_DIR = 'mou';
 
     /**
-     * Tambah catatan kerja sama baru tanpa mengubah catatan lama (AC-AD-01.5).
+     * Tambah catatan kerja sama baru tanpa mengubah catatan lama (AC-AD-01.6).
      *
      * @param  array<string, mixed>  $data
      */
     public static function create(School $school, array $data, ?UploadedFile $mou = null, ?string $mouNote = null): SchoolCooperation
     {
         return DB::transaction(function () use ($school, $data, $mou, $mouNote) {
-            self::assertWithinAcademicYear($data['academic_year'], $data['start_date'], $data['end_date']);
             self::assertNoOverlap($school, $data['start_date'], $data['end_date']);
 
             $cooperation = SchoolCooperation::query()->forceCreate([...$data, 'school_id' => $school->id]);
@@ -47,8 +45,8 @@ class SchoolCooperations
     }
 
     /**
-     * Ubah catatan kerja sama. Memperpendek masa kerja sama memberi penanda Perlu Ditinjau pada
-     * Pertemuan di luar masa baru (AC-AD-01.8) — dicatat sebagai tindak lanjut saat modul Penjadwalan ada.
+     * Ubah catatan kerja sama. Penanda Perlu Ditinjau untuk Pertemuan Terbit di luar masa baru
+     * (AC-AD-01.11) menyusul bersama Daftar Tindak Lanjut (TA-R7).
      *
      * @param  array<string, mixed>  $data
      */
@@ -56,11 +54,9 @@ class SchoolCooperations
     {
         return DB::transaction(function () use ($cooperation, $data) {
             $cooperation = self::locked($cooperation);
-            self::assertNotCancelled($cooperation);
 
             $start = $data['start_date'] ?? $cooperation->start_date->toDateString();
             $end = $data['end_date'] ?? $cooperation->end_date->toDateString();
-            self::assertWithinAcademicYear($data['academic_year'] ?? $cooperation->academic_year, $start, $end);
             self::assertNoOverlap($cooperation->school, $start, $end, $cooperation->id);
 
             $before = $cooperation->only(array_keys($data));
@@ -74,32 +70,7 @@ class SchoolCooperations
     }
 
     /**
-     * Batalkan kerja sama dengan alasan (AC-AD-01.6). Catatan tidak dihapus.
-     */
-    public static function cancel(SchoolCooperation $cooperation, string $reason): void
-    {
-        DB::transaction(function () use ($cooperation, $reason) {
-            $cooperation = self::locked($cooperation);
-            self::assertNotCancelled($cooperation);
-
-            $cooperation->forceFill([
-                'cancelled_at' => now(),
-                'cancelled_by' => auth()->id(),
-                'cancel_reason' => $reason,
-            ])->save();
-
-            Audit::record(
-                'school_cooperation.cancelled',
-                self::subject($cooperation),
-                ['cancelled_at' => null],
-                ['cancelled_at' => $cooperation->cancelled_at?->toDateTimeString()],
-                $reason,
-            );
-        });
-    }
-
-    /**
-     * Unggah pembaruan MoU sebagai versi baru; versi lama tetap dapat dibuka (AC-AD-01.7).
+     * Unggah ulang MoU sebagai versi baru; versi lama tetap dapat dibuka (AC-AD-01.9).
      */
     public static function addMou(SchoolCooperation $cooperation, UploadedFile $file, ?string $note = null): SchoolCooperationMou
     {
@@ -108,6 +79,19 @@ class SchoolCooperations
 
             return self::storeMou($cooperation, $file, $note);
         });
+    }
+
+    /**
+     * Tanggal awal dan akhir tahun ajaran, untuk mengisi otomatis tanggal kerja sama (AC-AD-01.5).
+     * Tahun ajaran "2026/2027" dianggap 1 Juli 2026 sampai 30 Juni 2027 (asumsi, sama dengan SRS lama).
+     *
+     * @return array{0: CarbonImmutable, 1: CarbonImmutable}
+     */
+    public static function academicYearBounds(string $academicYear): array
+    {
+        [$first, $second] = array_map('intval', explode('/', $academicYear));
+
+        return [CarbonImmutable::create($first, 7, 1)->startOfDay(), CarbonImmutable::create($second, 6, 30)->startOfDay()];
     }
 
     private static function storeMou(SchoolCooperation $cooperation, UploadedFile $file, ?string $note): SchoolCooperationMou
@@ -143,43 +127,12 @@ class SchoolCooperations
     }
 
     /**
-     * Tanggal kerja sama wajib berada di dalam tahun ajarannya (AC-ADM-01.8).
-     *
-     * Tahun ajaran "2026/2027" dianggap mulai 1 Juli 2026 dan berakhir 30 Juni 2027. Batas
-     * semester yang sesungguhnya berasal dari kalender akademik (AD-06) yang belum dibangun,
-     * jadi untuk sekarang yang ditegakkan baru batas tahun ajarannya.
-     */
-    private static function assertWithinAcademicYear(string $academicYear, mixed $start, mixed $end): void
-    {
-        [$firstYear, $secondYear] = array_map('intval', explode('/', $academicYear));
-
-        $from = CarbonImmutable::create($firstYear, 7, 1)->startOfDay();
-        $until = CarbonImmutable::create($secondYear, 6, 30)->startOfDay();
-
-        $startDate = CarbonImmutable::parse($start)->startOfDay();
-        $endDate = CarbonImmutable::parse($end)->startOfDay();
-
-        if ($startDate->lt($from) || $endDate->gt($until)) {
-            throw ApiException::validation(
-                sprintf(
-                    'Tanggal kerja sama harus berada dalam tahun ajaran %s (%s sampai %s).',
-                    $academicYear,
-                    Format::date($from, short: true),
-                    Format::date($until, short: true),
-                ),
-                ['start_date' => ['Tanggal kerja sama di luar tahun ajaran yang dipilih.']],
-            );
-        }
-    }
-
-    /**
-     * Tanggal kerja sama tidak boleh beririsan untuk sekolah yang sama (AC-AD-01.5).
-     * Catatan yang dibatalkan tidak dihitung.
+     * Tanggal kerja sama tidak boleh beririsan sebagian atau seluruhnya dengan catatan lain
+     * pada sekolah yang sama (AC-AD-01.6).
      */
     private static function assertNoOverlap(School $school, mixed $start, mixed $end, ?int $exceptId = null): void
     {
         $overlap = $school->cooperations()
-            ->whereNull('cancelled_at')
             ->when($exceptId !== null, fn ($q) => $q->whereKeyNot($exceptId))
             ->where('start_date', '<=', $end)
             ->where('end_date', '>=', $start)
@@ -187,17 +140,10 @@ class SchoolCooperations
 
         if ($overlap !== null) {
             throw ApiException::conflict(
-                "Tanggal kerja sama beririsan dengan periode {$overlap->periodLabel()}.",
-                ['start_date' => ['Tanggal kerja sama tidak boleh beririsan dengan periode lain.']],
+                "Tanggal kerja sama beririsan dengan catatan {$overlap->periodLabel()}.",
+                ['start_date' => ['Tanggal kerja sama tidak boleh beririsan dengan catatan lain.']],
                 'COOPERATION_OVERLAP',
             );
-        }
-    }
-
-    private static function assertNotCancelled(SchoolCooperation $cooperation): void
-    {
-        if ($cooperation->cancelled_at !== null) {
-            throw ApiException::conflict('Kerja sama sudah dibatalkan.');
         }
     }
 

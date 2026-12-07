@@ -3,8 +3,7 @@
 namespace App\Enums;
 
 /**
- * Semester dalam satu tahun ajaran (AD-03). Berbeda dari SemesterScope yang dipakai catatan
- * kerja sama: di sini satu penetapan program selalu untuk satu semester.
+ * Semester dalam satu tahun ajaran (AD-03): satu penetapan program selalu untuk satu semester.
  */
 enum Semester: string
 {

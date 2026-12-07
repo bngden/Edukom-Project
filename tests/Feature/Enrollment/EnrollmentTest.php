@@ -12,6 +12,7 @@ use App\Models\StudentEnrollment;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
     $this->withHeaders(spaHeaders());
@@ -172,125 +173,153 @@ it('formulir menolak kelas milik sekolah atau tahun ajaran lain', function () {
 
 // --- Pendaftaran siswa (AC-ADM-02.4, 02.7, 02.10, 02.12) ---
 
-it('mendaftarkan siswa baru dengan nama dan kelas saja', function () {
+/**
+ * Kirim pendaftaran satu siswa ke kelas lewat API. Tanggal mulai ikut wajib (AC-AD-02.2).
+ */
+function enrollStudent(School $school, SchoolClass $class, array $data): TestResponse
+{
+    return test()->postJson("/api/v1/schools/{$school->id}/classes/{$class->id}/students", [
+        'school_class_id' => $class->id, 'academic_year' => $class->academic_year, 'started_on' => '2026-07-13',
+        ...$data,
+    ]);
+}
+
+it('mendaftarkan siswa baru dengan nama, kelas, dan tanggal mulai ikut', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Rizky Pratama', 'school_class_id' => $class->id, 'academic_year' => '2026/2027',
-    ])->assertCreated()->assertJsonPath('data.result', 'matched');
+    enrollStudent($this->school, $class, ['name' => 'Rizky Pratama'])->assertCreated()->assertJsonPath('data.result', 'matched');
 
     expect(Student::query()->where('name', 'Rizky Pratama')->exists())->toBeTrue();
     expect(StudentEnrollment::query()->where('school_class_id', $class->id)->count())->toBe(1);
     expect(AuditLog::query()->where('action', 'student_enrollment.created')->exists())->toBeTrue();
 });
 
-it('nama siswa wajib, NIS dan NISN opsional', function () {
+it('nama dan tanggal mulai ikut wajib, NIS dan NISN opsional', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'school_class_id' => $class->id, 'academic_year' => '2026/2027',
-    ])->assertStatus(422)->assertJsonPath('code', 'VALIDATION_ERROR');
+    enrollStudent($this->school, $class, ['name' => null, 'started_on' => null])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['name', 'started_on']);
 });
 
 it('NIS dan NISN disimpan sebagai teks sehingga nol di depan tidak hilang', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Siti Nurhaliza', 'school_class_id' => $class->id, 'academic_year' => '2026/2027',
-        'nis' => '0042', 'nisn' => '0012345678',
-    ])->assertCreated();
+    enrollStudent($this->school, $class, ['name' => 'Siti Nurhaliza', 'nis' => '0042', 'nisn' => '0012345678'])->assertCreated();
 
     $student = Student::query()->where('name', 'Siti Nurhaliza')->firstOrFail();
     expect($student->nis)->toBe('0042');
     expect($student->nisn)->toBe('0012345678');
 });
 
-it('pendaftaran berulang pada kelas yang sama tidak membuat data ganda', function () {
+it('pendaftaran berulang dengan NISN yang sama pada kelas yang sama tidak membuat data ganda', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
-    $payload = ['name' => 'Dewi Lestari', 'school_class_id' => $class->id, 'academic_year' => '2026/2027', 'nisn' => '0012345678'];
+    $payload = ['name' => 'Dewi Lestari', 'nisn' => '0012345678'];
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", $payload)->assertCreated();
-
-    // Pengiriman ulang: Sudah Terdaftar, bukan kesalahan (AC-ADM-02.10).
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", $payload)
-        ->assertOk()
-        ->assertJsonPath('data.result', 'already_enrolled');
+    enrollStudent($this->school, $class, $payload)->assertCreated();
+    enrollStudent($this->school, $class, $payload)->assertOk()->assertJsonPath('data.result', 'already_enrolled');
 
     expect(Student::query()->count())->toBe(1);
     expect(StudentEnrollment::query()->count())->toBe(1);
 });
 
-it('baris yang ditahan tidak membuat data dan mengembalikan 409 beserta alasannya', function () {
+it('NISN yang sudah terdaftar ditolak dengan 409 beserta data siswa lama', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
     Student::factory()->named('Rizky Pratama')->create(['nisn' => '0012345678', 'nis' => null]);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Siti Nurhaliza', 'school_class_id' => $class->id, 'academic_year' => '2026/2027', 'nisn' => '0012345678',
-    ])
+    enrollStudent($this->school, $class, ['name' => 'Siti Nurhaliza', 'nisn' => '0012345678'])
         ->assertStatus(409)
-        ->assertJsonPath('code', 'STUDENT_HELD')
-        ->assertJsonPath('data.hold_reason', 'conflicting_identity')
-        ->assertJsonPath('data.hold_reason_label', 'Identitas Bertentangan');
+        ->assertJsonPath('code', 'STUDENT_NISN_EXISTS')
+        ->assertJsonPath('data.hold_reason', 'nisn_registered')
+        ->assertJsonPath('data.allows_new_student', false)
+        ->assertJsonPath('data.student.name', 'Rizky Pratama');
+
+    // Membuat siswa baru dengan NISN itu tetap ditolak walau Admin memilihnya.
+    enrollStudent($this->school, $class, ['name' => 'Siti Nurhaliza', 'nisn' => '0012345678', 'decision' => 'create_new', 'confirmation_source' => 'Konfirmasi sekolah'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('decision');
 
     expect(StudentEnrollment::query()->count())->toBe(0);
+    expect(Student::query()->count())->toBe(1);
 });
 
-it('keputusan admin atas baris ditahan wajib menyertakan sumber konfirmasi', function () {
-    actingAsRole(Role::Admin);
-    $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
-    Student::factory()->named('Rizky Pratama')->create(['nisn' => '0012345678', 'nis' => null]);
-
-    $base = ['name' => 'Siti Nurhaliza', 'school_class_id' => $class->id, 'academic_year' => '2026/2027', 'nisn' => '0012345678'];
-
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [...$base, 'decision' => 'create_new'])
-        ->assertStatus(422)
-        ->assertJsonPath('errors.confirmation_source.0', 'Isi sumber konfirmasi sekolah.');
-
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        ...$base, 'decision' => 'create_new', 'confirmation_source' => 'Konfirmasi WA dari PIC sekolah 2026-07-05',
-    ])->assertCreated();
-
-    expect(StudentEnrollment::query()->count())->toBe(1);
-    $audit = AuditLog::query()->where('action', 'student_enrollment.created')->firstOrFail();
-    expect($audit->reason)->toBe('Konfirmasi WA dari PIC sekolah 2026-07-05');
-});
-
-it('keputusan pakai siswa yang ada tidak membuat identitas baru', function () {
+it('memakai data siswa lama dengan NISN terdaftar tidak membuat identitas baru', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
     // Siswa yang sama tercatat di sekolah ini pada tahun ajaran sebelumnya.
-    $existing = Student::factory()->named('Budi Santoso')->withoutNumbers()->create();
+    $existing = Student::factory()->named('Budi Santoso')->create(['nisn' => '0011111111', 'nis' => null]);
     StudentEnrollment::factory()->for($existing)->for($this->school)
         ->for(SchoolClass::factory()->for($this->school)->create(['name' => '3A', 'academic_year' => '2025/2026']), 'schoolClass')
         ->create(['academic_year' => '2025/2026', 'nis' => null]);
 
-    // Nama beda tipis tanpa NIS/NISN -> Ditahan, lalu Admin memilih memakai siswa yang ada.
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Budi Santosa', 'school_class_id' => $class->id, 'academic_year' => '2026/2027',
-        'decision' => 'use_existing', 'confirmation_source' => 'Konfirmasi sekolah',
+    enrollStudent($this->school, $class, [
+        'name' => 'Budi Santoso', 'nisn' => '0011111111', 'decision' => 'use_existing', 'confirmation_source' => 'Konfirmasi sekolah',
     ])->assertCreated();
 
     expect(Student::query()->count())->toBe(1);
     expect(StudentEnrollment::query()->where('student_id', $existing->id)->count())->toBe(2);
 });
 
+it('NIS yang dipakai siswa lain di sekolah yang sama ditolak 422', function () {
+    actingAsRole(Role::Admin);
+    $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
+    enrollStudent($this->school, $class, ['name' => 'Dimas Saputra', 'nis' => '1021'])->assertCreated();
+
+    enrollStudent($this->school, $class, ['name' => 'Bayu Pratama', 'nis' => '1021'])
+        ->assertStatus(422)
+        ->assertJsonPath('code', 'STUDENT_NIS_TAKEN')
+        ->assertJsonValidationErrors('nis');
+
+    // Di sekolah lain NIS yang sama boleh.
+    $otherSchool = School::factory()->create();
+    $otherClass = SchoolClass::factory()->for($otherSchool)->create(['academic_year' => '2026/2027']);
+    enrollStudent($otherSchool, $otherClass, ['name' => 'Bayu Pratama', 'nis' => '1021'])->assertCreated();
+});
+
+it('nama dan kelas sama: kemungkinan ganda, keputusan wajib menyertakan sumber konfirmasi', function () {
+    actingAsRole(Role::Admin);
+    $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
+    enrollStudent($this->school, $class, ['name' => 'Budi Santoso'])->assertCreated();
+
+    enrollStudent($this->school, $class, ['name' => 'Budi Santoso'])
+        ->assertStatus(409)
+        ->assertJsonPath('code', 'STUDENT_POSSIBLE_DUPLICATE')
+        ->assertJsonPath('data.allows_new_student', true);
+
+    enrollStudent($this->school, $class, ['name' => 'Budi Santoso', 'decision' => 'create_new'])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.confirmation_source.0', 'Isi sumber konfirmasi sekolah.');
+
+    // Pakai data lama: siswa itu sudah di kelas ini, jadi tidak ada data baru.
+    enrollStudent($this->school, $class, ['name' => 'Budi Santoso', 'decision' => 'use_existing', 'confirmation_source' => 'Konfirmasi PIC'])
+        ->assertOk()
+        ->assertJsonPath('data.result', 'already_enrolled');
+    expect(Student::query()->count())->toBe(1);
+
+    // Simpan sebagai siswa baru: dua siswa berbeda dengan nama sama.
+    enrollStudent($this->school, $class, ['name' => 'Budi Santoso', 'decision' => 'create_new', 'confirmation_source' => 'Kembar nama, dikonfirmasi wali kelas'])
+        ->assertCreated();
+    expect(Student::query()->count())->toBe(2);
+    expect(AuditLog::query()->where('action', 'student_enrollment.created')->latest('id')->firstOrFail()->reason)
+        ->toBe('Kembar nama, dikonfirmasi wali kelas');
+});
+
 it('memakai siswa yang ada tetap ditahan bila siswa itu sudah di kelas lain tahun ajaran ini', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
-    $existing = Student::factory()->named('Budi Santoso')->withoutNumbers()->create();
+    $existing = Student::factory()->named('Budi Santoso')->create(['nisn' => '0011111111', 'nis' => null]);
     StudentEnrollment::factory()->for($existing)->for($this->school)
         ->for(SchoolClass::factory()->for($this->school)->create(['name' => '5A', 'academic_year' => '2026/2027']), 'schoolClass')
         ->create(['academic_year' => '2026/2027', 'nis' => null]);
 
     // Tidak dipindahkan otomatis dan tidak membuat keikutsertaan kedua (AC-ADM-02.10, 02.11).
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Budi Santosa', 'school_class_id' => $class->id, 'academic_year' => '2026/2027',
-        'decision' => 'use_existing', 'confirmation_source' => 'Konfirmasi sekolah',
+    enrollStudent($this->school, $class, [
+        'name' => 'Budi Santoso', 'nisn' => '0011111111', 'decision' => 'use_existing', 'confirmation_source' => 'Konfirmasi sekolah',
     ])->assertStatus(409)->assertJsonPath('data.hold_reason', 'class_mismatch');
 
     expect(StudentEnrollment::query()->where('student_id', $existing->id)->count())->toBe(1);
@@ -300,9 +329,7 @@ it('keikutsertaan baru berstatus tervalidasi dan memakai tanggal mulai yang dibe
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Nadia Putri', 'school_class_id' => $class->id, 'academic_year' => '2026/2027', 'started_on' => '2027-01-05',
-    ])->assertCreated();
+    enrollStudent($this->school, $class, ['name' => 'Nadia Putri', 'started_on' => '2027-01-05'])->assertCreated();
 
     $enrollment = StudentEnrollment::query()->firstOrFail();
     expect($enrollment->status)->toBe(EnrollmentStatus::Validated);
@@ -314,9 +341,9 @@ it('menolak kelas yang bukan milik tahun ajaran yang dikirim', function () {
     actingAsRole(Role::Admin);
     $class = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/classes/{$class->id}/students", [
-        'name' => 'Rizky Pratama', 'school_class_id' => $class->id, 'academic_year' => '2027/2028',
-    ])->assertStatus(422)->assertJsonPath('errors.school_class_id.0', 'Pilih kelas milik sekolah dan tahun ajaran yang sama.');
+    enrollStudent($this->school, $class, ['name' => 'Rizky Pratama', 'academic_year' => '2027/2028'])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.school_class_id.0', 'Pilih kelas milik sekolah dan tahun ajaran yang sama.');
 });
 
 // --- Jendela aktif siswa (AC-AD-02.7, AC-ADM-02.15) ---

@@ -87,7 +87,7 @@ it('revisi tarif menutup versi lama H-1 dan flatAmountFor mengikuti tanggal', fu
 
     expect(HonorRates::flatAmountFor('attendance', Carbon::parse('2026-11-30')))->toBe(10000)
         ->and(HonorRates::flatAmountFor('attendance', Carbon::parse('2026-12-01')))->toBe(12000)
-        ->and(HonorComponentRate::query()->where('amount', 10000)->where('honor_component_id', $id)->value('effective_to'))->toBe('2026-11-30');
+        ->and(HonorComponentRate::query()->where('amount', 10000)->where('honor_component_id', $id)->value('effective_to')?->toDateString())->toBe('2026-11-30');
 
     $this->getJson('/api/v1/honor-components?date=2026-12-01')
         ->assertJsonPath('data.0.current_amount', 12000)

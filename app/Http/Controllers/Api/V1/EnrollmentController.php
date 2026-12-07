@@ -6,8 +6,11 @@ use App\Domain\Enrollment\EnrollmentChanges;
 use App\Domain\Enrollment\EnrollmentForms;
 use App\Domain\Enrollment\SchoolClasses;
 use App\Domain\Enrollment\StudentEnrollments;
+use App\Domain\Enrollment\StudentImport;
+use App\Domain\School\Schools;
 use App\Enums\StudentMatchResult;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\ImportStudentsRequest;
 use App\Http\Requests\Api\V1\ReactivateStudentRequest;
 use App\Http\Requests\Api\V1\StoreEnrollmentFormRequest;
 use App\Http\Requests\Api\V1\StoreSchoolClassRequest;
@@ -148,11 +151,14 @@ class EnrollmentController extends Controller
     /**
      * Daftarkan siswa
      *
-     * Nama dan kelas wajib; NIS dan NISN opsional (AC-ADM-02.4). Sistem mencocokkan dengan
-     * identitas tersimpan (AC-ADM-02.6): hasil Cocok memakai identitas lama, Siswa Baru membuat
-     * identitas baru, dan baris Ditahan dikembalikan dengan status 409 beserta alasannya agar
-     * Admin memutuskan lewat `decision` + `confirmation_source` (AC-ADM-02.7).
-     * Pendaftaran berulang pada kelas yang sama tidak membuat data ganda (AC-ADM-02.10).
+     * Nama, kelas, dan tanggal mulai ikut wajib; NIS dan NISN opsional (AC-AD-02.2). Pencocokan identitas
+     * (AC-AD-02.3, 02.4):
+     * - NISN sudah terdaftar → 409 `STUDENT_NISN_EXISTS` berisi siswa lama; kirim ulang dengan
+     *   `decision=use_existing` + `confirmation_source`. `create_new` ditolak 422.
+     * - NIS dipakai siswa lain di sekolah ini → 422 `STUDENT_NIS_TAKEN`.
+     * - Nama + kelas sama → 409 `STUDENT_POSSIBLE_DUPLICATE`; `decision` = `use_existing` atau `create_new`.
+     * - Sudah di kelas lain tahun ajaran ini → 409 `STUDENT_CLASS_MISMATCH` (tidak dipindahkan otomatis).
+     * Pendaftaran berulang pada kelas yang sama → 200 `already_enrolled`, tanpa data ganda.
      */
     public function storeStudent(StoreStudentRequest $request, School $school, SchoolClass $class): JsonResponse
     {
@@ -166,24 +172,28 @@ class EnrollmentController extends Controller
             $data['decision'] ?? null,
         );
 
-        if ($match->isHeld()) {
+        if ($match->needsAttention()) {
+            $rejected = $match->result === StudentMatchResult::Rejected;
+
             return response()->json([
                 'message' => $match->message(),
-                'code' => 'STUDENT_HELD',
-                'errors' => [],
+                'code' => $match->holdReason->code(),
+                'errors' => $rejected ? ['nis' => [$match->message()]] : [],
                 'data' => [
                     'result' => $match->result->value,
                     'result_label' => $match->result->label(),
-                    'hold_reason' => $match->holdReason?->value,
-                    'hold_reason_label' => $match->holdReason?->label(),
+                    'hold_reason' => $match->holdReason->value,
+                    'hold_reason_label' => $match->holdReason->label(),
+                    'allows_new_student' => $match->allowsNewStudent(),
                     'student' => $match->student === null ? null : [
                         'id' => $match->student->id,
                         'name' => $match->student->name,
                         'nis' => $match->student->nis,
                         'nisn' => $match->student->nisn,
                     ],
+                    'class' => $match->enrollment?->schoolClass?->name,
                 ],
-            ], 409);
+            ], $rejected ? 422 : 409);
         }
 
         return response()->json([
@@ -193,6 +203,33 @@ class EnrollmentController extends Controller
                 'student_id' => $match->student?->id,
             ],
         ], $match->result === StudentMatchResult::AlreadyEnrolled ? 200 : 201);
+    }
+
+    /**
+     * Unggah berkas siswa
+     *
+     * Berkas CSV sesuai templat (kolom `nama;kelas;tanggal_mulai;nis;nisn`, pemisah `;` atau `,`, maks. 500 baris).
+     * Baris yang benar tersimpan; baris yang ditolak atau perlu keputusan Admin dikembalikan di `rejected`
+     * beserta nomor baris dan alasannya (AC-AD-02.5). Baris Sudah Terdaftar dihitung di `already`.
+     */
+    public function importStudents(ImportStudentsRequest $request, School $school): JsonResponse
+    {
+        Schools::assertActive($school);
+
+        return response()->json([
+            'data' => StudentImport::run($school, $request->validated('academic_year'), $request->file('file')),
+        ]);
+    }
+
+    /**
+     * Unduh templat unggah siswa
+     */
+    public function importTemplate(): Response
+    {
+        return response(StudentImport::template(), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="templat-siswa.csv"',
+        ]);
     }
 
     /**

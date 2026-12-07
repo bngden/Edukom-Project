@@ -14,7 +14,7 @@ use App\Models\LearningGroup;
 use App\Models\Meeting;
 use App\Models\MeetingTutor;
 use App\Models\NationalHoliday;
-use App\Models\ProgramAssignment;
+use App\Models\Program;
 use App\Models\ScheduleDraft;
 use App\Models\School;
 use App\Models\Tutor;
@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
 class ScheduleDrafts
 {
     /**
-     * @param  array{academic_year: string, semester: string, program_assignment_id: int, learning_group_id: int, tutor_id: int, second_tutor_id?: int|null, starts_at: string, weekday?: int|null, first_date: string, last_date?: string|null, coordination_notes?: array<int, string|null>}  $data
+     * @param  array{academic_year: string, semester: string, program_id: int, learning_group_id: int, tutor_id: int, second_tutor_id?: int|null, starts_at: string, weekday?: int|null, first_date: string, last_date?: string|null, coordination_notes?: array<int, string|null>}  $data
      */
     public static function create(School $school, array $data): ScheduleDraft
     {
@@ -164,7 +164,7 @@ class ScheduleDrafts
 
             $meeting->fill([
                 'school_id' => $draft->school_id,
-                'program_assignment_id' => $draft->program_assignment_id,
+                'program_id' => $draft->program_id,
                 'learning_group_id' => $draft->learning_group_id,
                 'starts_at' => ClockTime::toStorage($draft->starts_at),
                 'ends_at' => $endsAt,
@@ -191,7 +191,7 @@ class ScheduleDrafts
     }
 
     /**
-     * Validasi isi draf terhadap data: semester, penetapan program, kelompok, tentor, jam, dan rentang pola.
+     * Validasi isi draf terhadap data: semester, program dari katalog, kelompok, tentor, jam, dan rentang pola.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -199,11 +199,11 @@ class ScheduleDrafts
     private static function validated(School $school, array $data): array
     {
         $semester = Semester::from($data['semester']);
-        $assignment = ProgramAssignment::query()->find($data['program_assignment_id']);
+        $program = Program::query()->find($data['program_id']);
         $group = LearningGroup::query()->with('division')->find($data['learning_group_id']);
 
-        if ($assignment === null || $assignment->school_id !== $school->id) {
-            throw ApiException::validation('Pilih penetapan program milik sekolah ini.', ['program_assignment_id' => ['Pilih penetapan program milik sekolah ini.']]);
+        if ($program === null || ! $program->is_active) {
+            throw ApiException::validation('Pilih program aktif dari katalog.', ['program_id' => ['Pilih program aktif dari katalog.']]);
         }
 
         if ($group === null || $group->division->school_id !== $school->id) {
@@ -239,7 +239,7 @@ class ScheduleDrafts
         return [
             'academic_year' => $data['academic_year'],
             'semester' => $semester,
-            'program_assignment_id' => $assignment->id,
+            'program_id' => $program->id,
             'learning_group_id' => $group->id,
             'tutor_id' => (int) $data['tutor_id'],
             'second_tutor_id' => $second === null ? null : (int) $second,

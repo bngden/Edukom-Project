@@ -19,9 +19,9 @@
         ['label' => 'Tentor aktif', 'value' => $overview['tutors']['active'], 'route' => 'admin.tentor',
             'note' => $overview['tutors']['inactive'] ? $overview['tutors']['inactive'].' nonaktif' : null,
             'warn' => false],
-        ['label' => 'Penetapan program siap', 'value' => $overview['program_assignments']['ready'], 'route' => 'admin.program',
-            'note' => $overview['program_assignments']['incomplete'] ? $overview['program_assignments']['incomplete'].' belum lengkap' : null,
-            'warn' => $overview['program_assignments']['incomplete'] > 0],
+        ['label' => 'Kesepakatan Lengkap', 'value' => $overview['schedule_agreements']['complete'], 'route' => 'admin.kesepakatan-kalender',
+            'note' => $overview['schedule_agreements']['incomplete'] ? $overview['schedule_agreements']['incomplete'].' belum lengkap' : null,
+            'warn' => $overview['schedule_agreements']['incomplete'] > 0],
     ];
 
     $period = $overview['payroll_period'];

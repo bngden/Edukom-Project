@@ -8,7 +8,7 @@ use App\Models\Student;
 use App\Models\StudentEnrollment;
 
 /**
- * Hasil pencocokan satu baris data siswa (AC-ADM-02.6, 02.7). Nilai, bukan model.
+ * Hasil pencocokan satu baris data siswa (AC-AD-02.3, 02.4). Nilai, bukan model.
  */
 readonly class StudentMatch
 {
@@ -34,6 +34,11 @@ readonly class StudentMatch
         return new self(StudentMatchResult::Held, $student, $reason, $enrollment);
     }
 
+    public static function rejected(StudentHoldReason $reason, Student $student): self
+    {
+        return new self(StudentMatchResult::Rejected, $student, $reason);
+    }
+
     public static function alreadyEnrolled(Student $student, StudentEnrollment $enrollment): self
     {
         return new self(StudentMatchResult::AlreadyEnrolled, $student, null, $enrollment);
@@ -48,15 +53,32 @@ readonly class StudentMatch
     }
 
     /**
+     * Baris belum tersimpan: ditahan untuk diputuskan atau ditolak.
+     */
+    public function needsAttention(): bool
+    {
+        return $this->result->isProblem();
+    }
+
+    /**
+     * Admin boleh memilih "Simpan sebagai siswa baru" hanya untuk kemungkinan ganda (nama + kelas sama).
+     * NISN yang sudah terdaftar tidak boleh dipakai siswa baru (AC-AD-02.3).
+     */
+    public function allowsNewStudent(): bool
+    {
+        return $this->holdReason === StudentHoldReason::PossibleDuplicate;
+    }
+
+    /**
      * Pesan untuk Admin: alasan ditahan beserta siswa yang bertabrakan.
      */
     public function message(): string
     {
-        if (! $this->isHeld()) {
+        if (! $this->needsAttention()) {
             return $this->result->label();
         }
 
-        $message = $this->holdReason->label().' — '.$this->holdReason->explanation();
+        $message = $this->holdReason->label().': '.$this->holdReason->explanation();
 
         if ($this->student !== null) {
             $message .= ' Siswa terkait: '.$this->student->name;

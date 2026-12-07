@@ -21,7 +21,7 @@ Status: ⏳ Menunggu konfirmasi (default dipakai) · ✅ Dikonfirmasi · ✏️ 
 |---|---|---|
 | D1 | Backend Laravel (sudah terpasang), API JSON `/api/v1`, Sanctum SPA | Permintaan user, BAB V |
 | D2 | Frontend React + TypeScript + Vite + Tailwind di repo yang sama | BAB V (React SPA) |
-| D3 | Desain dari Stitch "Owner Dashboard - Edukom ERP" (id 199635054751937416); SRS menang atas desain | Review Stitch, `docs/TASK_OWNER.md` bagian 4 |
+| D3 | Desain dari Stitch "Owner Dashboard - Edukom ERP" (id 199635054751937416); SRS menang atas desain | Review Stitch, `docs/tasks/owner/TASK_OWNER.md` bagian 4 |
 | D4 | MySQL 8 InnoDB, uang integer rupiah, zona waktu Asia/Jakarta | BAB V, INT-03, USA-10 |
 | D5 | Notifikasi hanya di dalam sistem (web) | Lampiran E no. 5 |
 | D6 | Satu akun Owner dan satu akun Admin, tanpa peran Keuangan | KU-09.2 |
@@ -29,3 +29,11 @@ Status: ⏳ Menunggu konfirmasi (default dipakai) · ✅ Dikonfirmasi · ✏️ 
 ## Keputusan baru
 
 <!-- Tambahkan di sini: tanggal, keputusan, alasan, task yang terdampak. -->
+
+| No | Tanggal | Keputusan | Alasan | Terdampak |
+|---|---|---|---|---|
+| D7 | 2026-12-07 | SRS revisi dosen 2026-12-07 menjadi acuan Admin (AD-01–AD-40). `migrate:fresh` diizinkan untuk mengubah struktur tabel Admin (isi DB hanya data demo) | Revisi dosen; arahan user | TA-R1–TA-R9 |
+| D8 | 2026-12-07 | Bagian kebutuhan yang butuh modul peran lain (laporan Pertemuan, distribusi, Kasus Penggantian, presensi) **ditunda** dan dicatat di PRD; fondasi dibangun bertahap | Arahan user | AD-05, AD-08, AD-09 dst. |
+| D9 | 2026-12-07 | Baris kesepakatan di luar jam sekolah **ditolak** (menggantikan persetujuan 2026-11-30 "hanya peringatan") | AC-AD-06.7 revisi | TA-R4 |
+| D10 | 2026-12-07 | Penetapan program (program_assignments) dihapus; program dipilih pada baris kesepakatan | AD-03/AD-06 revisi | TA-R4 |
+| D11 | 2026-12-07 | Dokumen dipusatkan di `docs/tasks/<peran>/`; Admin memakai satu PRD per kode AD | Arahan user | semua |

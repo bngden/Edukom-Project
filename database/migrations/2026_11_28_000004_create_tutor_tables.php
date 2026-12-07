@@ -20,7 +20,8 @@ return new class extends Migration
             $table->string('code', 30)->unique();
             $table->string('name', 150);
             $table->string('phone', 30)->nullable();
-            $table->string('email', 150)->nullable();
+            // Surel wajib dan unik: dipakai sebagai alamat undangan aktivasi dan nama masuk akun Tentor (AC-AD-05.2).
+            $table->string('email', 150)->unique();
             $table->string('address', 255);
             // Koordinat domisili: hanya Admin yang boleh melihat/mengubah (AC-ADM-05.3).
             $table->decimal('latitude', 10, 7)->nullable();
@@ -29,9 +30,10 @@ return new class extends Migration
             $table->string('bank_name', 100)->nullable();
             $table->string('bank_account_number', 50)->nullable();
             $table->string('bank_account_holder', 150)->nullable();
-            // Akun Tentor ditunda (disetujui user); kolom disiapkan agar penautan nanti tidak perlu
-            // mengubah tabel ini.
+            // Akun Tentor dibuat otomatis saat tentor disimpan (AC-AD-05.2). Satu tentor satu akun.
             $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
+            $table->dateTime('invited_at', 6)->nullable();
+            $table->dateTime('activated_at', 6)->nullable();
             $table->timestamps();
 
             $table->index('name');

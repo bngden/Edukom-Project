@@ -1,0 +1,102 @@
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+// Pemilih titik lokasi dan radius area sekolah (AC-AD-01.4). Isian lintang/bujur/radius tetap
+// menjadi sumber data yang dikirim; peta hanya cara lain untuk mengisinya.
+
+const FALLBACK_CENTER = [-7.7956, 110.3695];
+const FALLBACK_ZOOM = 11;
+const POINT_ZOOM = 17;
+
+function parse(input) {
+    const value = Number.parseFloat(String(input.value).replace(',', '.'));
+    return Number.isFinite(value) ? value : null;
+}
+
+function setup(root) {
+    const lat = root.querySelector('[data-location-lat]');
+    const lng = root.querySelector('[data-location-lng]');
+    const radius = root.querySelector('[data-location-radius]');
+    const canvas = root.querySelector('[data-location-map]');
+    let map = null;
+    let marker = null;
+    let circle = null;
+
+    const point = () => {
+        const a = parse(lat);
+        const b = parse(lng);
+        return a === null || b === null ? null : [a, b];
+    };
+
+    const radiusMeters = () => {
+        const r = Number.parseInt(radius.value, 10);
+        return Number.isFinite(r) && r > 0 ? r : Number.parseInt(radius.dataset.default ?? '0', 10) || 0;
+    };
+
+    const draw = (pan = false) => {
+        const p = point();
+
+        if (p === null) {
+            marker?.remove();
+            circle?.remove();
+            marker = circle = null;
+            return;
+        }
+
+        if (marker === null) {
+            marker = L.marker(p, {
+                draggable: true,
+                keyboard: true,
+                title: 'Titik lokasi sekolah',
+                icon: L.divIcon({ className: 'location-pin', iconSize: [20, 20], iconAnchor: [10, 10] }),
+            }).addTo(map);
+            marker.on('dragend', () => write(marker.getLatLng()));
+            circle = L.circle(p, { radius: radiusMeters(), color: '#2b5fd9', weight: 2, fillOpacity: 0.12 }).addTo(map);
+        } else {
+            marker.setLatLng(p);
+            circle.setLatLng(p);
+        }
+
+        circle.setRadius(radiusMeters());
+
+        if (pan) {
+            map.setView(p, Math.max(map.getZoom(), POINT_ZOOM));
+        }
+    };
+
+    const write = (latlng) => {
+        lat.value = latlng.lat.toFixed(7);
+        lng.value = latlng.lng.toFixed(7);
+        draw();
+    };
+
+    const init = () => {
+        const p = point();
+        map = L.map(canvas, { scrollWheelZoom: false }).setView(p ?? FALLBACK_CENTER, p ? POINT_ZOOM : FALLBACK_ZOOM);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map);
+        map.on('click', (e) => write(e.latlng));
+        draw();
+    };
+
+    // Peta di dalam <dialog> berukuran nol saat halaman dimuat: buat peta saat kanvas mulai terlihat,
+    // dan hitung ulang ukurannya setiap kali dialog dibuka lagi.
+    new ResizeObserver(() => {
+        if (canvas.offsetWidth === 0) {
+            return;
+        }
+
+        if (map === null) {
+            init();
+        } else {
+            map.invalidateSize();
+        }
+    }).observe(canvas);
+
+    [lat, lng].forEach((input) => input.addEventListener('change', () => map && draw(true)));
+    radius.addEventListener('input', () => map && draw());
+}
+
+document.querySelectorAll('[data-location-picker]').forEach(setup);

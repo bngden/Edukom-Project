@@ -5,21 +5,15 @@
 
     $agreementBag = $errors->getBag('agreement');
     $reviseBag = $errors->getBag('revise');
+    $editBag = $errors->getBag('agreementEdit');
     $hoursBag = $errors->getBag('hours');
     $holidayBag = $errors->getBag('holiday');
     $nonEffectiveBag = $errors->getBag('nonEffective');
-    $flashWarnings = session('warnings', []);
     $sourceSuggestions = ['Kalender Akademik Resmi', 'Surat Edaran Sekolah', 'Instruksi Kepala Sekolah'];
     $fieldError = fn ($bag, string $key) => $bag->first($key) ?: $bag->first($key.'.*');
 @endphp
 <x-layouts.admin title="Kesepakatan & Kalender">
     <p class="text-muted">Kesepakatan hari dan jam dengan sekolah, jam sekolah, libur nasional, dan tanggal tidak efektif per sekolah.</p>
-
-    @foreach ($flashWarnings as $warning)
-        <p role="status" class="mt-4 flex items-start gap-2.5 rounded-control bg-warning-bg px-3.5 py-3 font-medium text-warning">
-            <x-icon name="warning" class="mt-px size-5" />{{ $warning }}
-        </p>
-    @endforeach
 
     {{-- Pemilih sekolah, tahun ajaran, dan semester (tidak dipakai tab Libur Nasional, yang berlaku untuk seluruh sekolah). --}}
     @if ($tab !== 'libur')
@@ -66,15 +60,15 @@
         </nav>
         <div class="flex gap-2 pb-2">
             @if ($tab === 'kesepakatan' && $school)
-                <button type="button" data-dialog-open="tambah-kesepakatan" class="btn btn-primary">
+                <button type="button" data-dialog-open="tambah-kesepakatan" commandfor="tambah-kesepakatan" command="show-modal" class="btn btn-primary">
                     <x-icon name="add" class="size-[18px]" />Tambah Kesepakatan
                 </button>
             @elseif ($tab === 'libur')
-                <button type="button" data-dialog-open="tambah-libur" class="btn btn-primary">
+                <button type="button" data-dialog-open="tambah-libur" commandfor="tambah-libur" command="show-modal" class="btn btn-primary">
                     <x-icon name="add" class="size-[18px]" />Tambah Libur
                 </button>
             @elseif ($tab === 'tidak-efektif' && $school)
-                <button type="button" data-dialog-open="tambah-tidak-efektif" class="btn btn-primary">
+                <button type="button" data-dialog-open="tambah-tidak-efektif" commandfor="tambah-tidak-efektif" command="show-modal" class="btn btn-primary">
                     <x-icon name="add" class="size-[18px]" />Tambah Tanggal Tidak Efektif
                 </button>
             @endif
@@ -88,10 +82,10 @@
 
     {{-- ============ Tab Kesepakatan ============ --}}
     @elseif ($tab === 'kesepakatan')
-        @if ($participating === [])
+        @if ($cooperationEnd === null)
             <p role="status" class="mt-5 rounded-control bg-warning-bg px-3.5 py-3 font-medium text-warning">
-                Belum ada formulir sekolah untuk {{ $year }}. Kelas yang dijadwalkan harus termasuk kelas pada formulir;
-                catat formulir di <a href="{{ route('admin.peserta-kelas', ['sekolah' => $school->id, 'tahun' => $year, 'tab' => 'formulir']) }}" class="link">Peserta &amp; Kelas</a>.
+                Sekolah belum memiliki catatan kerja sama tahun ajaran {{ $year }}. Kesepakatan baru dapat dicatat setelah kerja sama dicatat di
+                <a href="{{ route('admin.sekolah-mitra.show', $school) }}" class="link">Sekolah Mitra</a>.
             </p>
         @endif
 
@@ -102,61 +96,106 @@
                 @foreach ($agreements as $agreement)
                     @php
                         $current = $agreement->supersededBy === null;
+                        $status = $agreement->status();
+                        $missing = $agreement->missingFields();
                     @endphp
                     <li @class(['rounded-card border border-line px-5 py-4', 'opacity-70' => ! $current])>
                         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <x-chip :tone="$status->tone()">{{ $status->label() }}</x-chip>
                             <x-chip :tone="$current ? 'info' : 'neutral'">{{ $current ? 'Berlaku' : 'Diganti' }}</x-chip>
-                            <span class="text-muted">{{ $agreement->periodLabel() }} · Disepakati {{ Format::date($agreement->agreed_on, short: true) }}</span>
-                            @if ($agreement->supersedes)
-                                <span class="text-caption text-muted">menggantikan kesepakatan {{ Format::date($agreement->supersedes->agreed_on, short: true) }}</span>
+                            <span class="text-muted">
+                                {{ $agreement->periodLabel() }}
+                                @if ($agreement->agreed_on) · Disepakati {{ Format::date($agreement->agreed_on, short: true) }} @endif
+                            </span>
+                            @if ($agreement->supersedes_id)
+                                <span class="text-caption text-muted">versi baru dari kesepakatan #{{ $agreement->supersedes_id }}</span>
                             @endif
-                            @if ($current)
-                                <button type="button" data-dialog-open="revisi-{{ $agreement->id }}" class="link ml-auto">Ubah (catat kesepakatan baru)</button>
+                            @if ($current && $status === \App\Enums\AgreementStatus::Incomplete)
+                                <button type="button" data-dialog-open="lengkapi-{{ $agreement->id }}" commandfor="lengkapi-{{ $agreement->id }}" command="show-modal" class="link ml-auto">Lengkapi</button>
+                            @elseif ($current)
+                                <button type="button" data-dialog-open="revisi-{{ $agreement->id }}" commandfor="revisi-{{ $agreement->id }}" command="show-modal" class="link ml-auto">Ubah (catat versi baru)</button>
                             @endif
                         </div>
-                        <p class="mt-3">
-                            <span class="text-muted">Wakil sekolah:</span> {{ $agreement->school_representative }}
-                            <span class="text-muted">· Wakil Edukom:</span> {{ $agreement->edukom_representative }}
-                        </p>
-                        <div class="mt-3 flex flex-wrap items-center gap-2">
-                            @foreach ($agreement->slots as $slot)
-                                <span class="inline-flex items-center gap-1.5 rounded-control border border-line px-3 py-1.5 tabular-nums">
-                                    <x-icon name="history" class="size-4 text-muted" />{{ $slot->label() }}@if ($sessionMinutes)–{{ ClockTime::format($slot->startMinutes() + $sessionMinutes) }}@endif
-                                </span>
-                            @endforeach
-                            <span class="ml-auto text-caption font-semibold text-muted">KELAS:</span>
-                            @foreach ($agreement->classes as $class)
-                                <span class="rounded-control bg-royal-50 px-2.5 py-1 text-caption font-medium text-royal">Kelas {{ $class->name }}</span>
-                            @endforeach
-                        </div>
+
+                        <dl class="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
+                            <dt class="text-muted">Pelaksanaan</dt>
+                            <dd class="tabular-nums">{{ $agreement->starts_on ? Format::date($agreement->starts_on, short: true) : '—' }} s.d. {{ $agreement->ends_on ? Format::date($agreement->ends_on, short: true) : '—' }}</dd>
+                            <dt class="text-muted">Perwakilan</dt>
+                            <dd>{{ $agreement->school_representative ?? '—' }} (sekolah) · {{ $agreement->edukom_representative ?? '—' }} (Edukom)</dd>
+                            <dt class="text-muted">Blangko</dt>
+                            <dd>
+                                @if ($agreement->blanko_path)
+                                    <a href="{{ route('admin.kesepakatan-kalender.agreements.blanko', [$school, $agreement]) }}" class="link">{{ $agreement->blanko_name }}</a>
+                                @else
+                                    —
+                                @endif
+                            </dd>
+                        </dl>
+
+                        @if ($agreement->rows->isNotEmpty())
+                            <div class="mt-3 overflow-x-auto rounded-control border border-line">
+                                <table class="w-full">
+                                    <thead class="bg-quiet text-left text-caption text-muted">
+                                        <tr><th class="px-3 py-2 font-semibold">Program</th><th class="px-3 py-2 font-semibold">Kelompok</th><th class="px-3 py-2 font-semibold">Hari</th><th class="px-3 py-2 font-semibold">Jam</th></tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-line">
+                                        @foreach ($agreement->rows as $row)
+                                            <tr>
+                                                <td class="px-3 py-2"><span class="font-medium">{{ $row->program->code }}</span> <span class="text-muted">{{ $row->program->name }}</span></td>
+                                                <td class="px-3 py-2">{{ $row->group->name }}</td>
+                                                <td class="px-3 py-2">{{ $row->weekday->label() }}</td>
+                                                <td class="px-3 py-2 tabular-nums">{{ ClockTime::format($row->starts_at) }}@if ($sessionMinutes)–{{ ClockTime::format($row->startMinutes() + $sessionMinutes) }}@endif</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+
+                        @if ($missing !== [])
+                            <p class="mt-2 text-caption font-medium text-warning">Belum diisi: {{ implode(', ', $missing) }}. Kesepakatan Belum Lengkap tidak dapat dipakai menyusun jadwal.</p>
+                        @endif
                         @if ($agreement->note)
                             <p class="mt-2 text-caption text-muted">Catatan: {{ $agreement->note }}</p>
                         @endif
-                        @foreach ($warnings[$agreement->id] ?? [] as $warning)
-                            <p class="mt-2 text-caption font-medium text-warning">{{ $warning }}</p>
-                        @endforeach
                     </li>
                 @endforeach
             </ul>
         @endif
 
+        @php
+            $dialogData = compact('programs', 'groups', 'cooperationEnd');
+        @endphp
         @include('admin.partials.agreement-dialog', [
+            ...$dialogData,
             'id' => 'tambah-kesepakatan', 'title' => 'Tambah kesepakatan jadwal', 'bag' => $agreementBag, 'bagName' => 'agreement',
             'action' => route('admin.kesepakatan-kalender.agreements.store', $school), 'agreement' => null,
         ])
         @foreach ($agreements->filter(fn ($a) => $a->supersededBy === null) as $agreement)
-            @include('admin.partials.agreement-dialog', [
-                'id' => 'revisi-'.$agreement->id, 'title' => 'Ubah kesepakatan', 'bag' => $reviseBag, 'bagName' => 'revise',
-                'action' => route('admin.kesepakatan-kalender.agreements.revise', [$school, $agreement]), 'agreement' => $agreement,
-                'openOnLoad' => $reviseBag->any() && (int) old('agreement_id') === $agreement->id,
-            ])
+            @if ($agreement->isComplete())
+                @include('admin.partials.agreement-dialog', [
+                    ...$dialogData,
+                    'id' => 'revisi-'.$agreement->id, 'title' => 'Ubah kesepakatan', 'subtitle' => ' · disimpan sebagai versi baru, versi lama tetap tersimpan',
+                    'bag' => $reviseBag, 'bagName' => 'revise', 'submit' => 'Simpan sebagai versi baru',
+                    'action' => route('admin.kesepakatan-kalender.agreements.revise', [$school, $agreement]), 'agreement' => $agreement,
+                    'openOnLoad' => $reviseBag->any() && (int) old('agreement_id') === $agreement->id,
+                ])
+            @else
+                @include('admin.partials.agreement-dialog', [
+                    ...$dialogData,
+                    'id' => 'lengkapi-'.$agreement->id, 'title' => 'Lengkapi kesepakatan', 'method' => 'PATCH',
+                    'bag' => $editBag, 'bagName' => 'agreementEdit',
+                    'action' => route('admin.kesepakatan-kalender.agreements.update', [$school, $agreement]), 'agreement' => $agreement,
+                    'openOnLoad' => $editBag->any() && (int) old('agreement_id') === $agreement->id,
+                ])
+            @endif
         @endforeach
 
     {{-- ============ Tab Jam Sekolah ============ --}}
     @elseif ($tab === 'jam')
         @php
             $rows = $hoursBag->any() ? collect(old('ranges', [])) : $hours->map(fn ($h) => ['weekday' => $h->weekday->value, 'starts_at' => ClockTime::format($h->starts_at), 'ends_at' => ClockTime::format($h->ends_at)]);
-            $rows = $rows->values()->concat(array_fill(0, max(3, 12 - $rows->count()), ['weekday' => '', 'starts_at' => '', 'ends_at' => '']))->take(max(12, $rows->count() + 3));
+            $byDay = $rows->keyBy(fn ($r) => (string) ($r['weekday'] ?? ''));
         @endphp
         <form method="POST" action="{{ route('admin.kesepakatan-kalender.hours.replace', $school) }}" class="mt-5 flex max-w-2xl flex-col gap-4" novalidate>
             @csrf
@@ -166,11 +205,11 @@
             <input type="hidden" name="semester" value="{{ $semester->value }}">
 
             <p class="text-muted">
-                Rentang jam belajar per hari untuk {{ $year }} semester {{ $semester->label() }}. Bila ada istirahat, isi dua rentang pada hari yang sama.
+                Jam sekolah Senin sampai Sabtu untuk {{ $year }} semester {{ $semester->label() }}.
                 @if ($sessionMinutes)
-                    Satu sesi ({{ $sessionMinutes }} menit) harus muat utuh dalam satu rentang.
+                    Setiap baris kesepakatan harus muat utuh, satu sesi {{ $sessionMinutes }} menit, di dalam jam sekolah harinya.
                 @endif
-                Kosongkan baris yang tidak dipakai.
+                Kosongkan hari tanpa kegiatan sekolah.
             </p>
 
             @if ($error = $fieldError($hoursBag, 'ranges') ?: $hoursBag->first('general'))
@@ -183,22 +222,22 @@
                         <tr><th class="px-4 py-2.5 font-semibold">Hari</th><th class="px-4 py-2.5 font-semibold">Mulai</th><th class="px-4 py-2.5 font-semibold">Selesai</th></tr>
                     </thead>
                     <tbody class="divide-y divide-line">
-                        @foreach ($rows as $i => $row)
+                        @foreach ($weekdays as $i => $day)
+                            @php
+                                $row = $byDay->get((string) $day->value, []);
+                            @endphp
                             <tr>
+                                <th scope="row" class="px-4 py-2 text-left font-medium">
+                                    {{ $day->label() }}
+                                    <input type="hidden" name="ranges[{{ $i }}][weekday]" value="{{ $day->value }}">
+                                    @if ($hoursBag->has("ranges.$i.weekday"))<span class="block text-caption text-danger">{{ $hoursBag->first("ranges.$i.weekday") }}</span>@endif
+                                </th>
                                 <td class="px-4 py-2">
-                                    <select name="ranges[{{ $i }}][weekday]" class="field h-10" aria-label="Hari baris {{ $i + 1 }}">
-                                        <option value="">—</option>
-                                        @foreach ($weekdays as $day)
-                                            <option value="{{ $day->value }}" @selected((string) ($row['weekday'] ?? '') === (string) $day->value)>{{ $day->label() }}</option>
-                                        @endforeach
-                                    </select>
-                                </td>
-                                <td class="px-4 py-2">
-                                    <input name="ranges[{{ $i }}][starts_at]" value="{{ $row['starts_at'] ?? '' }}" placeholder="07.30" inputmode="numeric" class="field h-10 w-24" aria-label="Jam mulai baris {{ $i + 1 }}">
+                                    <input name="ranges[{{ $i }}][starts_at]" value="{{ $row['starts_at'] ?? '' }}" placeholder="07.00" inputmode="numeric" class="field h-10 w-24" aria-label="Jam mulai {{ $day->label() }}">
                                     @if ($hoursBag->has("ranges.$i.starts_at"))<span class="block text-caption text-danger">{{ $hoursBag->first("ranges.$i.starts_at") }}</span>@endif
                                 </td>
                                 <td class="px-4 py-2">
-                                    <input name="ranges[{{ $i }}][ends_at]" value="{{ $row['ends_at'] ?? '' }}" placeholder="11.30" inputmode="numeric" class="field h-10 w-24" aria-label="Jam selesai baris {{ $i + 1 }}">
+                                    <input name="ranges[{{ $i }}][ends_at]" value="{{ $row['ends_at'] ?? '' }}" placeholder="12.00" inputmode="numeric" class="field h-10 w-24" aria-label="Jam selesai {{ $day->label() }}">
                                     @if ($hoursBag->has("ranges.$i.ends_at"))<span class="block text-caption text-danger">{{ $hoursBag->first("ranges.$i.ends_at") }}</span>@endif
                                 </td>
                             </tr>

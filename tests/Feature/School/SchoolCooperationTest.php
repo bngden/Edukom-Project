@@ -1,8 +1,8 @@
 <?php
 
 use App\Enums\CooperationStatus;
+use App\Enums\DeviceSource;
 use App\Enums\Role;
-use App\Enums\SemesterScope;
 use App\Models\AuditLog;
 use App\Models\School;
 use App\Models\SchoolCooperation;
@@ -20,11 +20,9 @@ function cooperationPayload(array $overrides = []): array
 {
     return [
         'academic_year' => '2026/2027',
-        'semester_scope' => SemesterScope::Odd->value,
         'start_date' => '2026-07-13',
         'end_date' => '2026-12-18',
-        'pic_name' => 'Dra. Endang Wuryani',
-        'pic_phone' => '0812-7890-4321',
+        'device_source' => DeviceSource::EdukomLaptop->value,
         ...$overrides,
     ];
 }
@@ -37,8 +35,9 @@ it('admin menambah kerja sama tanpa mengubah catatan lama', function () {
     $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload())
         ->assertCreated()
         ->assertJsonPath('data.academic_year', '2026/2027')
-        ->assertJsonPath('data.semester_scope_label', 'Ganjil')
-        ->assertJsonPath('data.period_label', '2026/2027 · Ganjil');
+        ->assertJsonPath('data.period_label', 'Tahun ajaran 2026/2027')
+        ->assertJsonPath('data.device_source_label', 'Laptop Edukom')
+        ->assertJsonPath('data.needs_device_delivery', true);
 
     expect($school->cooperations()->count())->toBe(2);
     expect($old->refresh()->academic_year)->toBe('2025/2026');
@@ -66,7 +65,6 @@ it('mengizinkan periode berurutan yang tidak beririsan', function () {
     SchoolCooperation::factory()->for($school)->create(['start_date' => '2026-07-13', 'end_date' => '2026-12-18']);
 
     $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload([
-        'semester_scope' => SemesterScope::Even->value,
         'start_date' => '2026-12-19',
         'end_date' => '2027-06-20',
     ]))->assertCreated();
@@ -74,12 +72,67 @@ it('mengizinkan periode berurutan yang tidak beririsan', function () {
     expect($school->cooperations()->count())->toBe(2);
 });
 
-it('kerja sama yang dibatalkan tidak dihitung saat memeriksa irisan tanggal', function () {
+it('menolak irisan tanggal saat mengubah catatan kerja sama', function () {
     actingAsRole(Role::Admin);
     $school = School::factory()->create();
-    SchoolCooperation::factory()->for($school)->cancelled()->create(['start_date' => '2026-07-13', 'end_date' => '2026-12-18']);
+    SchoolCooperation::factory()->for($school)->create(['start_date' => '2026-07-13', 'end_date' => '2026-12-18']);
+    $next = SchoolCooperation::factory()->for($school)->create(['start_date' => '2027-01-04', 'end_date' => '2027-06-20']);
 
-    $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload())->assertCreated();
+    $this->patchJson("/api/v1/schools/{$school->id}/cooperations/{$next->id}", cooperationPayload(['start_date' => '2026-12-18', 'end_date' => '2027-06-20']))
+        ->assertStatus(409)
+        ->assertJsonPath('code', 'COOPERATION_OVERLAP');
+});
+
+it('sumber perangkat wajib per catatan kerja sama; komputer sekolah tanpa pengantaran perangkat', function () {
+    actingAsRole(Role::Admin);
+    $school = School::factory()->create();
+
+    $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload(['device_source' => null]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('device_source');
+
+    $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload(['device_source' => DeviceSource::SchoolComputer->value]))
+        ->assertCreated()
+        ->assertJsonPath('data.device_source_label', 'Komputer Sekolah')
+        ->assertJsonPath('data.needs_device_delivery', false);
+
+    expect($school->deviceSourceFor('2026/2027'))->toBe(DeviceSource::SchoolComputer);
+    expect($school->deviceSourceFor('2027/2028'))->toBeNull();
+});
+
+it('tanggal kerja sama boleh di luar batas tahun ajaran bila MoU mencantumkan tanggal berbeda', function () {
+    actingAsRole(Role::Admin);
+    $school = School::factory()->create();
+
+    $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload(['start_date' => '2026-06-15', 'end_date' => '2027-07-10']))
+        ->assertCreated();
+});
+
+it('nomor dokumen dan catatan opsional; tanpa MoU berpenanda MoU Belum Diunggah', function () {
+    Storage::fake();
+    actingAsRole(Role::Admin);
+    $school = School::factory()->create();
+
+    $id = $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload())
+        ->assertCreated()
+        ->assertJsonPath('data.document_number', null)
+        ->assertJsonPath('data.mou_missing', true)
+        ->json('data.id');
+
+    $this->patchJson("/api/v1/schools/{$school->id}/cooperations/{$id}", cooperationPayload(['document_number' => '014/EJA-MOU/VII/2026', 'note' => 'Ditandatangani kepala sekolah.']))
+        ->assertOk()
+        ->assertJsonPath('data.document_number', '014/EJA-MOU/VII/2026')
+        ->assertJsonPath('data.note', 'Ditandatangani kepala sekolah.');
+
+    $this->post(
+        "/api/v1/schools/{$school->id}/cooperations/{$id}/mous",
+        ['mou' => UploadedFile::fake()->create('mou.pdf', 50, 'application/pdf')],
+        spaHeaders(),
+    )->assertCreated();
+
+    $this->getJson("/api/v1/schools/{$school->id}/cooperations")
+        ->assertOk()
+        ->assertJsonPath('data.0.mou_missing', false);
 });
 
 it('status kerja sama dihitung dari tanggal', function () {
@@ -88,44 +141,6 @@ it('status kerja sama dihitung dari tanggal', function () {
     expect(SchoolCooperation::factory()->for($school)->planned()->make()->status())->toBe(CooperationStatus::Planned);
     expect(SchoolCooperation::factory()->for($school)->active()->make()->status())->toBe(CooperationStatus::Active);
     expect(SchoolCooperation::factory()->for($school)->ended()->make()->status())->toBe(CooperationStatus::Ended);
-    expect(SchoolCooperation::factory()->for($school)->cancelled()->make()->status())->toBe(CooperationStatus::Cancelled);
-});
-
-it('pembatalan menang atas perhitungan tanggal', function () {
-    $school = School::factory()->create();
-    $cooperation = SchoolCooperation::factory()->for($school)->active()->cancelled()->make();
-
-    expect($cooperation->status())->toBe(CooperationStatus::Cancelled);
-});
-
-it('membatalkan kerja sama dengan alasan wajib', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $cooperation = SchoolCooperation::factory()->for($school)->create();
-
-    $this->postJson("/api/v1/schools/{$school->id}/cooperations/{$cooperation->id}/cancel", [])
-        ->assertStatus(422);
-
-    $this->postJson("/api/v1/schools/{$school->id}/cooperations/{$cooperation->id}/cancel", ['reason' => 'Sekolah mundur dari kerja sama.'])
-        ->assertOk()
-        ->assertJsonPath('data.status', 'cancelled')
-        ->assertJsonPath('data.status_label', 'Dibatalkan')
-        ->assertJsonPath('data.cancel_reason', 'Sekolah mundur dari kerja sama.');
-
-    $this->postJson("/api/v1/schools/{$school->id}/cooperations/{$cooperation->id}/cancel", ['reason' => 'Dibatalkan lagi.'])
-        ->assertStatus(409);
-
-    $audit = AuditLog::query()->where('action', 'school_cooperation.cancelled')->firstOrFail();
-    expect($audit->reason)->toBe('Sekolah mundur dari kerja sama.');
-});
-
-it('kerja sama yang dibatalkan tidak dapat diubah', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $cooperation = SchoolCooperation::factory()->for($school)->cancelled()->create();
-
-    $this->patchJson("/api/v1/schools/{$school->id}/cooperations/{$cooperation->id}", cooperationPayload())
-        ->assertStatus(409);
 });
 
 it('tanggal akhir harus setelah tanggal mulai dan tahun ajaran berformat baku', function () {
@@ -217,7 +232,7 @@ it('owner dapat melihat kerja sama tetapi tidak mengubahnya', function () {
 
     $this->getJson("/api/v1/schools/{$school->id}/cooperations")->assertOk();
     $this->postJson("/api/v1/schools/{$school->id}/cooperations", cooperationPayload())->assertForbidden();
-    $this->postJson("/api/v1/schools/{$school->id}/cooperations/{$cooperation->id}/cancel", ['reason' => 'Coba batalkan.'])->assertForbidden();
+    $this->patchJson("/api/v1/schools/{$school->id}/cooperations/{$cooperation->id}", cooperationPayload())->assertForbidden();
 });
 
 it('kerja sama milik sekolah lain tidak dapat diakses lewat sekolah ini', function () {

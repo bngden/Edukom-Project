@@ -2,7 +2,6 @@
 
 use App\Domain\Calendar\SchoolHours;
 use App\Domain\Grouping\GroupMath;
-use App\Enums\DeviceSource;
 use App\Enums\EnrollmentStatus;
 use App\Enums\Role;
 use App\Enums\Semester;
@@ -22,7 +21,8 @@ beforeEach(function () {
     // Hanya parameter yang dipakai (durasi sesi 70 menit); seluruh katalog terlalu lambat pada DB daring.
     (new PolicyParameterSeeder)->run(['session_duration_minutes']);
 
-    $this->school = School::factory()->create(['device_source' => DeviceSource::EdukomLaptop]);
+    // Tanpa kerja sama tahun ajaran ini, sekolah dianggap memakai laptop Edukom (jumlah laptop wajib diisi).
+    $this->school = School::factory()->create();
     $this->c4a = SchoolClass::factory()->for($this->school)->create(['name' => '4A', 'grade' => 4, 'academic_year' => '2026/2027']);
 });
 

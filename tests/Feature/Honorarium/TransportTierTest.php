@@ -94,7 +94,7 @@ it('set baru menggantikan set lama pada tanggal berlaku dan tercatat di audit', 
     $log = AuditLog::query()->where('action', 'transport_tier_set.version_created')->where('actor_id', $owner->id)->sole();
     expect($log->subject_label)->toBe('Uang Transportasi')
         ->and($log->reason)->toBe('Kenaikan BBM')
-        ->and($log->before['tiers'])->toBe([['max_km' => '10.0', 'amount' => 10000], ['max_km' => null, 'amount' => 15000]])
+        ->and($log->before['tiers'])->toEqual([['max_km' => '10.0', 'amount' => 10000], ['max_km' => null, 'amount' => 15000]])
         ->and($log->after['tiers'])->toHaveCount(3);
 });
 

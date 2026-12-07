@@ -4,8 +4,11 @@ namespace App\Domain\School;
 
 use App\Domain\Audit\Audit;
 use App\Domain\Policy\PolicyParameters;
+use App\Enums\MeetingStatus;
 use App\Exceptions\ApiException;
+use App\Models\Meeting;
 use App\Models\School;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,11 +17,14 @@ use Illuminate\Support\Facades\DB;
 class Schools
 {
     private const AUDITED = [
-        'name', 'npsn', 'address', 'regency', 'contact_name', 'contact_phone',
-        'latitude', 'longitude', 'geofence_radius_m', 'device_source', 'requires_physical_sheet', 'is_active',
+        'name', 'npsn', 'address', 'regency', 'contact_phone', 'pic_name',
+        'latitude', 'longitude', 'geofence_radius_m', 'requires_physical_sheet', 'is_active',
     ];
 
-    /** Kolom yang perubahannya langsung menjadi acuan presensi dan serah terima (AC-AD-01.3). */
+    /** Batas Pertemuan mendatang yang ditampilkan sebelum menonaktifkan sekolah. */
+    private const UPCOMING_MEETINGS_LIMIT = 100;
+
+    /** Kolom yang perubahannya langsung menjadi acuan presensi dan serah terima (AC-AD-01.4). */
     private const LOCATION = ['latitude', 'longitude', 'geofence_radius_m'];
 
     /**
@@ -59,8 +65,8 @@ class Schools
 
             Audit::record('school.updated', $school, $before, $school->only(array_keys($data)));
 
-            // Perubahan titik lokasi atau batas area dicatat terpisah karena langsung dipakai
-            // pemeriksaan presensi tentor dan serah terima perangkat (AC-AD-01.3).
+            // Perubahan titik lokasi atau radius area dicatat terpisah karena langsung dipakai
+            // pemeriksaan presensi tentor dan serah terima perangkat (AC-AD-01.4).
             $locationBefore = array_intersect_key($before, array_flip(self::LOCATION));
 
             if ($locationBefore !== [] && $locationBefore != array_intersect_key($school->only(self::LOCATION), $locationBefore)) {
@@ -82,8 +88,26 @@ class Schools
     }
 
     /**
+     * Pertemuan sekolah yang tanggalnya belum lewat (hari ini termasuk) dan belum dibatalkan, ditampilkan
+     * kepada Admin sebelum menonaktifkan sekolah (AC-AD-01.12). Penonaktifan tidak mengubah Pertemuan ini.
+     *
+     * @return Collection<int, Meeting>
+     */
+    public static function upcomingMeetings(School $school): Collection
+    {
+        return Meeting::query()
+            ->where('school_id', $school->id)
+            ->where('date', '>=', today()->toDateString())
+            ->where('status', '!=', MeetingStatus::Cancelled)
+            ->with('group:id,name')
+            ->orderBy('date')->orderBy('starts_at')
+            ->limit(self::UPCOMING_MEETINGS_LIMIT)
+            ->get(['id', 'school_id', 'learning_group_id', 'date', 'starts_at', 'ends_at', 'status']);
+    }
+
+    /**
      * Nonaktifkan sekolah. Sekolah yang sudah dipakai tetap boleh dinonaktifkan; yang dilarang adalah
-     * menghapusnya (AC-AD-01.9).
+     * menghapusnya (AC-AD-01.12). Pertemuan mendatang tidak diubah otomatis.
      */
     public static function deactivate(School $school, string $reason): void
     {
@@ -96,7 +120,7 @@ class Schools
     }
 
     /**
-     * Hapus hanya bila belum dipakai sama sekali (AC-AD-01.9).
+     * Hapus hanya bila belum dipakai sama sekali (AC-AD-01.12).
      */
     public static function delete(School $school): void
     {
@@ -117,7 +141,7 @@ class Schools
     }
 
     /**
-     * Hanya sekolah yang belum dipakai yang boleh dihapus (AC-AD-01.9). Kerja sama sudah terdaftar di
+     * Hanya sekolah yang belum dipakai yang boleh dihapus (AC-AD-01.12). Kerja sama sudah terdaftar di
      * registry `edukom.reference_usage`, jadi cukup isUsed(). Dipakai juga halaman detail untuk tombol hapus.
      */
     public static function canDelete(School $school): bool

@@ -3,9 +3,12 @@
 use App\Enums\EnrollmentStatus;
 use App\Enums\PayrollPeriodStatus;
 use App\Enums\Role;
+use App\Models\GroupDivision;
+use App\Models\LearningGroup;
 use App\Models\PayrollPeriod;
-use App\Models\ProgramAssignment;
-use App\Models\ProgramAssignmentClass;
+use App\Models\Program;
+use App\Models\ScheduleAgreement;
+use App\Models\ScheduleAgreementRow;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\SchoolCooperation;
@@ -26,8 +29,8 @@ it('meringkas sekolah dan kerja sama yang berjalan hari ini', function () {
     $soonest = School::factory()->create(['name' => 'SD Kanisius Sleman']);
     SchoolCooperation::factory()->for($soonest)->create(['start_date' => '2026-07-13', 'end_date' => '2026-11-30']);
 
-    // Tidak dihitung berjalan: dibatalkan, sudah berakhir, belum mulai.
-    SchoolCooperation::factory()->cancelled()->for(School::factory())->create(['start_date' => '2026-07-13', 'end_date' => '2026-12-18']);
+    // Tidak dihitung berjalan: belum mulai, sudah berakhir.
+    SchoolCooperation::factory()->for(School::factory())->create(['start_date' => '2027-01-04', 'end_date' => '2027-06-20']);
     SchoolCooperation::factory()->ended()->for(School::factory())->create();
     School::factory()->inactive()->create();
 
@@ -79,19 +82,25 @@ it('status tentor mengikuti perubahan terakhir yang berlaku, dan cuti berakhir p
     expect($data['tutors']['inactive'])->toBe($expected);
 });
 
-it('memisahkan penetapan program Siap dan Belum Lengkap untuk sekolah aktif', function () {
+it('memisahkan kesepakatan Lengkap dan Belum Lengkap (versi terbaru, sekolah aktif)', function () {
     actingAsRole(Role::Admin);
     $school = School::factory()->create();
-    $class = SchoolClass::factory()->for($school)->create(['academic_year' => '2026/2027']);
+    $group = LearningGroup::query()->create(['group_division_id' => GroupDivision::factory()->for($school)->create()->id, 'name' => 'Kelompok A']);
+    $withRow = function (ScheduleAgreement $a) use ($group) {
+        ScheduleAgreementRow::query()->create(['schedule_agreement_id' => $a->id, 'program_id' => Program::factory()->create()->id, 'learning_group_id' => $group->id, 'weekday' => 1, 'starts_at' => '07:30:00']);
 
-    $ready = ProgramAssignment::factory()->for($school)->create();
-    ProgramAssignmentClass::query()->create(['program_assignment_id' => $ready->id, 'school_class_id' => $class->id, 'effective_from' => '2026-07-13']);
-    ProgramAssignment::factory()->for($school)->create();
-    ProgramAssignment::factory()->for(School::factory()->inactive())->create();
+        return $a;
+    };
+
+    $old = $withRow(ScheduleAgreement::factory()->for($school)->filled()->create());
+    $withRow(ScheduleAgreement::factory()->for($school)->filled()->create(['supersedes_id' => $old->id]));  // Lengkap, terbaru
+    ScheduleAgreement::factory()->for($school)->filled()->create();                                     // tanpa baris
+    $withRow(ScheduleAgreement::factory()->for($school)->create());                                      // tanpa blangko
+    $withRow(ScheduleAgreement::factory()->for(School::factory()->inactive())->filled()->create());      // sekolah nonaktif
 
     $data = $this->getJson('/api/v1/admin/overview')->assertOk()->json('data');
 
-    expect($data['program_assignments'])->toBe(['ready' => 1, 'incomplete' => 1]);
+    expect($data['schedule_agreements'])->toBe(['complete' => 1, 'incomplete' => 2]);
 });
 
 it('bulan tanpa periode penggajian dianggap terbuka, periode yang ada memakai statusnya', function () {

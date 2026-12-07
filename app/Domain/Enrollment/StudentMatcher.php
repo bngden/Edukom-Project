@@ -4,23 +4,23 @@ namespace App\Domain\Enrollment;
 
 use App\Domain\Matching\NameNormalizer;
 use App\Enums\StudentHoldReason;
+use App\Enums\StudentMatchResult;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 
 /**
- * Pencocokan satu baris data siswa dengan identitas yang sudah tersimpan (AC-ADM-02.6).
+ * Pencocokan satu baris data siswa dengan identitas yang sudah tersimpan (SRS revisi 2026-12-07).
  *
  * Aturan diperiksa berurutan dan berhenti pada aturan pertama yang terpenuhi:
- *   a. NISN sama + nama sama                                   -> Cocok
- *   b. NISN sama + nama berbeda                                 -> Ditahan (Identitas Bertentangan)
- *   c. NIS sama di sekolah ini + NISN sama/tak dibanding + nama sama -> Cocok
- *   d. NIS sama di sekolah ini + nama atau NISN berbeda         -> Ditahan (Identitas Bertentangan)
- *   e. Tanpa NIS/NISN, sekolah sama, nama beda tipis            -> Ditahan (Kemungkinan Duplikasi)
- *   f. Selain itu                                               -> Siswa Baru
+ *   1. NISN sudah terdaftar (sekolah mana pun)    -> siswa baru ditolak; Admin memakai data siswa lama (AC-AD-02.3)
+ *   2. NIS dipakai siswa lain di sekolah ini       -> Ditolak tanpa pilihan (AC-AD-02.3)
+ *   3. Nama dan kelas sama dengan siswa yang ada   -> Kemungkinan Ganda; Admin memilih (AC-AD-02.4)
+ *   4. Selain itu                                  -> Siswa Baru
  *
- * NIS atau NISN yang kosong di salah satu sisi tidak dibandingkan.
+ * Siswa yang sudah terdaftar tahun ajaran ini di kelas yang sama berstatus Sudah Terdaftar, di kelas lain
+ * ditahan dan tidak dipindahkan otomatis. NIS atau NISN yang kosong (atau "-") tidak dibandingkan.
  */
 class StudentMatcher
 {
@@ -33,47 +33,42 @@ class StudentMatcher
         $nis = NameNormalizer::blankToNull($row['nis'] ?? null);
         $nisn = NameNormalizer::blankToNull($row['nisn'] ?? null);
 
-        // a & b: NISN bersifat nasional, jadi dicari tanpa dibatasi sekolah.
+        // 1. NISN bersifat nasional, jadi dicari tanpa dibatasi sekolah.
         if ($nisn !== null && ($byNisn = Student::query()->where('nisn', $nisn)->first()) !== null) {
-            return $byNisn->normalized_name === $name
-                ? self::resolveEnrollment($byNisn, $school, $academicYear, $class)
-                : StudentMatch::held(StudentHoldReason::ConflictingIdentity, $byNisn);
+            $enrolled = self::resolveEnrollment($byNisn, $school, $academicYear, $class);
+
+            return $enrolled->result === StudentMatchResult::Matched
+                ? StudentMatch::held(StudentHoldReason::NisnRegistered, $byNisn)
+                : $enrolled;
         }
 
-        // c & d: NIS hanya unik dalam satu sekolah, jadi dicari lewat keikutsertaan di sekolah ini.
+        // 2. NIS hanya unik dalam satu sekolah, jadi dicari lewat keikutsertaan di sekolah ini.
         if ($nis !== null) {
             $byNis = Student::query()
                 ->whereHas('enrollments', fn ($q) => $q->where('school_id', $school->id)->where('nis', $nis))
-                ->first();
+                ->first(['id', 'name', 'nis', 'nisn']);
 
             if ($byNis !== null) {
-                $nameMatches = $byNis->normalized_name === $name;
-                // NISN hanya dibandingkan bila keduanya terisi.
-                $nisnConflicts = $nisn !== null && $byNis->nisn !== null && $byNis->nisn !== $nisn;
-
-                return $nameMatches && ! $nisnConflicts
-                    ? self::resolveEnrollment($byNis, $school, $academicYear, $class)
-                    : StudentMatch::held(StudentHoldReason::ConflictingIdentity, $byNis);
+                return StudentMatch::rejected(StudentHoldReason::NisTaken, $byNis);
             }
         }
 
-        // e: tanpa identitas angka yang bisa dibandingkan, nama yang beda tipis ditahan agar
-        // Admin memutuskan; hanya di sekolah yang sama.
-        if ($nis === null && $nisn === null) {
-            $similar = self::findSimilarInSchool($name, $school);
+        // 3. Nama yang sama (setelah disamakan penulisannya) di kelas yang sama.
+        $sameName = Student::query()
+            ->where('normalized_name', $name)
+            ->whereHas('enrollments', fn ($q) => $q->where('school_class_id', $class->id))
+            ->first(['id', 'name', 'nis', 'nisn']);
 
-            if ($similar !== null) {
-                return StudentMatch::held(StudentHoldReason::PossibleDuplicate, $similar);
-            }
+        if ($sameName !== null) {
+            return StudentMatch::held(StudentHoldReason::PossibleDuplicate, $sameName, self::enrollmentOf($sameName, $class));
         }
 
         return StudentMatch::new();
     }
 
     /**
-     * Siswa yang cocok sudah punya keikutsertaan di tahun ajaran ini: kelas sama berarti
-     * Sudah Terdaftar (bukan kesalahan, AC-ADM-02.10), kelas lain ditahan dan tidak dipindahkan
-     * otomatis (AC-ADM-02.11).
+     * Siswa yang dipakai sudah punya keikutsertaan di tahun ajaran ini: kelas sama berarti
+     * Sudah Terdaftar (bukan kesalahan), kelas lain ditahan dan tidak dipindahkan otomatis.
      */
     public static function resolveEnrollment(Student $student, School $school, string $academicYear, SchoolClass $class): StudentMatch
     {
@@ -81,6 +76,7 @@ class StudentMatcher
             ->where('student_id', $student->id)
             ->where('school_id', $school->id)
             ->where('academic_year', $academicYear)
+            ->with('schoolClass:id,name')
             ->first();
 
         if ($enrollment === null) {
@@ -92,19 +88,12 @@ class StudentMatcher
             : StudentMatch::held(StudentHoldReason::ClassMismatch, $student, $enrollment);
     }
 
-    /**
-     * Nama yang beda paling banyak 1 huruf (nama <= 10 huruf) atau 2 huruf (lebih panjang).
-     * Dibatasi siswa yang punya keikutsertaan di sekolah ini.
-     */
-    private static function findSimilarInSchool(string $name, School $school): ?Student
+    private static function enrollmentOf(Student $student, SchoolClass $class): ?StudentEnrollment
     {
-        $candidates = Student::query()
-            ->whereHas('enrollments', fn ($q) => $q->where('school_id', $school->id))
-            // Saringan awal di DB: nama dengan awalan sama, agar tabel tidak dimuat seluruhnya.
-            ->where('normalized_name', 'like', mb_substr($name, 0, 3).'%')
-            ->limit(50)
-            ->get(['id', 'name', 'normalized_name', 'nis', 'nisn']);
-
-        return $candidates->first(fn (Student $s) => NameNormalizer::differsSlightly($s->normalized_name, $name));
+        return StudentEnrollment::query()
+            ->where('student_id', $student->id)
+            ->where('school_class_id', $class->id)
+            ->with('schoolClass:id,name')
+            ->first();
     }
 }

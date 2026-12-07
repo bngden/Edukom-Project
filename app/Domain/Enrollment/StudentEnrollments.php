@@ -16,17 +16,17 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Pendaftaran siswa pada satu kelas (AD-02). Satu baris sekaligus; impor berkas memakai
- * aksi yang sama per baris nanti.
+ * Pendaftaran siswa pada satu kelas (AD-02). Satu baris sekaligus; unggah berkas (StudentImport)
+ * memakai aksi yang sama per baris.
  */
 class StudentEnrollments
 {
     /**
-     * Daftarkan satu siswa. Bila barisnya ditahan (AC-ADM-02.6, 02.11), tidak ada data yang dibuat
+     * Daftarkan satu siswa. Bila barisnya ditolak atau ditahan (AC-AD-02.3, 02.4), tidak ada data yang dibuat
      * dan pemanggil menerima hasil pencocokannya untuk ditampilkan ke Admin.
      *
-     * @param  array{name: string, nis?: string|null, nisn?: string|null, started_on?: string|null, confirmation_source?: string|null}  $row
-     * @param  'use_existing'|'create_new'|null  $decision  keputusan Admin atas baris yang ditahan (AC-ADM-02.7)
+     * @param  array{name: string, nis?: string|null, nisn?: string|null, started_on: string, confirmation_source?: string|null}  $row
+     * @param  'use_existing'|'create_new'|null  $decision  keputusan Admin atas baris yang ditahan
      */
     public static function enroll(
         School $school,
@@ -39,6 +39,11 @@ class StudentEnrollments
             self::assertClassBelongs($school, $academicYear, $class);
 
             $match = StudentMatcher::match($row, $school, $academicYear, $class);
+
+            // NIS yang dipakai siswa lain di sekolah ini ditolak tanpa pilihan (AC-AD-02.3).
+            if ($match->result === StudentMatchResult::Rejected) {
+                return $match;
+            }
 
             // Baris ditahan hanya diproses bila Admin sudah memutuskan dan mengisi sumber konfirmasi.
             if ($match->isHeld()) {
@@ -54,13 +59,20 @@ class StudentEnrollments
 
                 if ($decision === 'use_existing' && $match->student === null) {
                     throw ApiException::validation('Tidak ada siswa yang dapat dipakai untuk baris ini.', [
-                        'decision' => ['Pilih buat siswa baru.'],
+                        'decision' => ['Pilih simpan sebagai siswa baru.'],
+                    ]);
+                }
+
+                // NISN yang sudah terdaftar tidak boleh dipakai siswa baru (AC-AD-02.3).
+                if ($decision === 'create_new' && ! $match->allowsNewStudent()) {
+                    throw ApiException::validation('Siswa baru tidak dapat dibuat untuk baris ini.', [
+                        'decision' => [$match->holdReason->label().'. Pakai data siswa yang ada atau periksa ulang datanya.'],
                     ]);
                 }
             }
 
             // Admin memilih memakai siswa yang ada: keikutsertaannya diperiksa lagi, karena siswa itu
-            // bisa sudah terdaftar tahun ajaran ini (AC-ADM-02.10, 02.11).
+            // bisa sudah terdaftar tahun ajaran ini (kelas sama → Sudah Terdaftar, kelas lain → ditahan).
             if ($match->isHeld() && $decision === 'use_existing') {
                 $match = StudentMatcher::resolveEnrollment($match->student, $school, $academicYear, $class);
 
@@ -141,8 +153,8 @@ class StudentEnrollments
         Student $student,
         array $row,
     ): StudentEnrollment {
-        // Tanggal mulai ikut wajib ada; bila tidak diisi dipakai hari ini (AC-ADM-02.12).
-        $startedOn = $row['started_on'] ?? today()->toDateString();
+        // Tanggal mulai ikut wajib (AC-AD-02.2); divalidasi FormRequest dan StudentImport.
+        $startedOn = $row['started_on'];
 
         return StudentEnrollment::query()->forceCreate([
             'student_id' => $student->id,

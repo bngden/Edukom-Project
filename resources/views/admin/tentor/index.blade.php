@@ -4,7 +4,7 @@
 <x-layouts.admin title="Tentor">
     <div class="flex flex-wrap items-start justify-between gap-4">
         <p class="text-muted">{{ $tutors->total() }} tentor terdaftar. Satu identitas tentor dipakai seluruh modul.</p>
-        <button type="button" data-dialog-open="tambah-tentor" class="btn btn-primary">Tambah tentor</button>
+        <button type="button" data-dialog-open="tambah-tentor" commandfor="tambah-tentor" command="show-modal" class="btn btn-primary">Tambah tentor</button>
     </div>
 
     @if ($tutorBag->any())
@@ -93,8 +93,9 @@
                 </label>
 
                 <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Email</span>
-                    <input type="email" name="email" maxlength="150" value="{{ $tutorBag->any() ? old('email') : '' }}" class="field">
+                    <span class="font-medium">Surel</span>
+                    <input type="email" name="email" required maxlength="150" value="{{ $tutorBag->any() ? old('email') : '' }}" class="field">
+                    <span class="text-caption text-muted">Akun tentor dibuat dan undangan aktivasi dikirim ke surel ini.</span>
                     @if ($tutorBag->has('email'))<span class="text-caption text-danger">{{ $tutorBag->first('email') }}</span>@endif
                 </label>
 

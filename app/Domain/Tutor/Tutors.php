@@ -8,6 +8,7 @@ use App\Enums\TutorStatus;
 use App\Exceptions\ApiException;
 use App\Models\Tutor;
 use App\Models\TutorStatusChange;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,11 +27,13 @@ class Tutors
     public static function create(array $data): Tutor
     {
         return DB::transaction(function () use ($data) {
-            self::assertHasContact($data);
-
             $tutor = Tutor::query()->forceCreate($data);
 
             Audit::record('tutor.created', $tutor, null, $tutor->only(self::AUDITED));
+
+            // Satu akun Tentor + undangan aktivasi (AC-AD-05.2).
+            TutorAccounts::ensureAccount($tutor);
+            TutorAccounts::sendInvitation($tutor);
 
             if (self::hasBankData($data)) {
                 self::recordBankChange($tutor, null);
@@ -46,8 +49,6 @@ class Tutors
     public static function update(Tutor $tutor, array $data): Tutor
     {
         return DB::transaction(function () use ($tutor, $data) {
-            self::assertHasContact([...$tutor->only(['phone', 'email']), ...$data]);
-
             $bankBefore = $tutor->only(self::BANK);
             $before = $tutor->only(array_diff(array_keys($data), self::BANK));
 
@@ -58,6 +59,12 @@ class Tutors
 
             if ($before != $after) {
                 Audit::record('tutor.updated', $tutor, $before, $after);
+            }
+
+            // Simpan ulang tidak membuat akun kedua; nama dan surel akun ikut disamakan. Tentor lama
+            // yang belum punya akun langsung dibuatkan akun dan undangan.
+            if (TutorAccounts::ensureAccount($tutor)) {
+                TutorAccounts::sendInvitation($tutor);
             }
 
             // Nomor rekening tidak dimasukkan ke before/after: hanya dicatat bahwa datanya berubah.
@@ -119,7 +126,22 @@ class Tutors
     }
 
     /**
-     * Tentor yang sudah dipakai tidak dapat dihapus (pola T1.4).
+     * Kirim ulang undangan aktivasi; tautan sebelumnya tidak berlaku lagi.
+     */
+    public static function resendInvitation(Tutor $tutor): Tutor
+    {
+        return DB::transaction(function () use ($tutor) {
+            $tutor = $tutor->newQuery()->lockForUpdate()->findOrFail($tutor->id);
+            TutorAccounts::ensureAccount($tutor);
+            TutorAccounts::sendInvitation($tutor);
+
+            return $tutor;
+        });
+    }
+
+    /**
+     * Tentor yang sudah dipakai tidak dapat dihapus (pola T1.4). Akun Tentor yang belum
+     * diaktifkan ikut dihapus; tentor yang akunnya sudah aktif tidak dapat dihapus.
      */
     public static function delete(Tutor $tutor): void
     {
@@ -135,7 +157,12 @@ class Tutors
             }
 
             Audit::record('tutor.deleted', $tutor, $tutor->only(self::AUDITED), null);
+            $userId = $tutor->user_id;
             $tutor->delete();
+
+            if ($userId !== null) {
+                User::query()->whereKey($userId)->delete();
+            }
         });
     }
 
@@ -144,21 +171,7 @@ class Tutors
      */
     public static function canDelete(Tutor $tutor): bool
     {
-        return ! $tutor->statusChanges()->exists() && ! $tutor->isUsed();
-    }
-
-    /**
-     * Minimal satu kontak wajib ada (AC-ADM-05.1).
-     *
-     * @param  array<string, mixed>  $data
-     */
-    private static function assertHasContact(array $data): void
-    {
-        if (blank($data['phone'] ?? null) && blank($data['email'] ?? null)) {
-            throw ApiException::validation('Tentor wajib memiliki minimal satu kontak.', [
-                'phone' => ['Isi nomor telepon atau email.'],
-            ]);
-        }
+        return $tutor->activated_at === null && ! $tutor->statusChanges()->exists() && ! $tutor->isUsed();
     }
 
     /**

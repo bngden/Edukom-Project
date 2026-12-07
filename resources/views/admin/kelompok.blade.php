@@ -59,7 +59,7 @@
                 @endforeach
             </nav>
             <div class="pb-2">
-                <button type="button" data-dialog-open="tambah-pembagian" class="btn btn-primary" @disabled($freeClasses->isEmpty())>
+                <button type="button" data-dialog-open="tambah-pembagian" commandfor="tambah-pembagian" command="show-modal" class="btn btn-primary" @disabled($freeClasses->isEmpty())>
                     <x-icon name="add" class="size-[18px]" />Bagi kelompok
                 </button>
             </div>
@@ -135,7 +135,7 @@
                             @endphp
                             <li @class(['rounded-control border px-3 py-1.5 text-caption', 'border-danger bg-danger-bg text-danger' => $over, 'border-line' => ! $over])>
                                 <span class="font-medium">{{ $group->name }}</span> · {{ $members }}/{{ $check['capacity'] }}@if ($over) (melebihi kapasitas)@endif
-                                <button type="button" data-dialog-open="ganti-nama-{{ $group->id }}" class="link ml-1">ubah nama</button>
+                                <button type="button" data-dialog-open="ganti-nama-{{ $group->id }}" commandfor="ganti-nama-{{ $group->id }}" command="show-modal" class="link ml-1">ubah nama</button>
                             </li>
                         @endforeach
                     </ul>
@@ -173,7 +173,7 @@
                             </table>
                         </div>
                         <div class="mt-4 flex justify-end">
-                            <button type="button" data-dialog-open="ubah-anggota" class="btn btn-secondary">Ubah keanggotaan</button>
+                            <button type="button" data-dialog-open="ubah-anggota" commandfor="ubah-anggota" command="show-modal" class="btn btn-secondary">Ubah keanggotaan</button>
                         </div>
                     @else
                         {{-- Draf: satu pilihan kelompok per siswa (pengganti seret-dan-lepas di desain). --}}
@@ -206,7 +206,7 @@
                             </div>
                             <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
                                 <button type="submit" class="btn btn-secondary">Simpan Draf</button>
-                                <button type="button" data-dialog-open="tetapkan-final" class="btn btn-primary" @disabled($problems !== [])
+                                <button type="button" data-dialog-open="tetapkan-final" commandfor="tetapkan-final" command="show-modal" class="btn btn-primary" @disabled($problems !== [])
                                         @if ($problems !== []) title="Selesaikan dulu: {{ implode(' ', $problems) }}" @endif>Tetapkan Final</button>
                             </div>
                         </form>

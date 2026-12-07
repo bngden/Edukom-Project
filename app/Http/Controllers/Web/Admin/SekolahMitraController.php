@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Domain\Policy\PolicyParameters;
 use App\Domain\School\SchoolCooperations;
 use App\Domain\School\SchoolDuplicates;
 use App\Domain\School\Schools;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\SchoolIndexRequest;
-use App\Http\Requests\Web\Admin\CancelCooperationFormRequest;
 use App\Http\Requests\Web\Admin\DeactivateSchoolFormRequest;
 use App\Http\Requests\Web\Admin\StoreCooperationFormRequest;
 use App\Http\Requests\Web\Admin\StoreMouFormRequest;
@@ -37,8 +37,7 @@ class SekolahMitraController extends Controller
             ->search($search)
             ->when($status !== 'all', fn ($q) => $q->where('is_active', $status === 'active'))
             ->when(filled($regency), fn ($q) => $q->where('regency', $regency))
-            // Halaman hanya menampilkan status dan periode kerja sama; jumlah MoU cukup di API.
-            ->with('cooperations')
+            ->with(['cooperations' => fn ($q) => $q->withCount('mous')])
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
@@ -54,6 +53,7 @@ class SekolahMitraController extends Controller
             'duplicates' => filled($search) ? SchoolDuplicates::candidatesFor($search, $regency) : collect(),
             // Tombol tambah baru aktif setelah pencarian dijalankan (AC-ADM-01.1).
             'hasSearched' => $request->has('search'),
+            'defaultRadius' => self::defaultRadius(),
         ]);
     }
 
@@ -62,6 +62,10 @@ class SekolahMitraController extends Controller
         return view('admin.sekolah-mitra.show', [
             'school' => $school->load(['cooperations.mous.uploader']),
             'canDelete' => Schools::canDelete($school),
+            // Ditinjau Admin sebelum menonaktifkan sekolah (AC-AD-01.12).
+            'upcomingMeetings' => $school->is_active ? Schools::upcomingMeetings($school) : collect(),
+            'academicYears' => self::academicYearOptions(),
+            'defaultRadius' => self::defaultRadius(),
         ]);
     }
 
@@ -123,13 +127,6 @@ class SekolahMitraController extends Controller
         return back()->with('status', 'Catatan kerja sama disimpan.');
     }
 
-    public function cancelCooperation(CancelCooperationFormRequest $request, School $school, SchoolCooperation $cooperation): RedirectResponse
-    {
-        SchoolCooperations::cancel($cooperation, (string) $request->validated('reason'));
-
-        return back()->with('status', 'Kerja sama dibatalkan.');
-    }
-
     public function storeMou(StoreMouFormRequest $request, School $school, SchoolCooperation $cooperation): RedirectResponse
     {
         $mou = SchoolCooperations::addMou($cooperation, $request->file('mou'), $request->validated('note'));
@@ -143,5 +140,35 @@ class SekolahMitraController extends Controller
         abort_unless(Storage::exists($mou->file_path), 404);
 
         return Storage::download($mou->file_path, $mou->original_name);
+    }
+
+    /**
+     * Radius awal dari parameter Owner, ditampilkan di peta bila Admin belum mengisi radius (AC-AD-01.4).
+     */
+    private static function defaultRadius(): ?int
+    {
+        $value = app(PolicyParameters::class)->getOrNull('default_school_radius_meters');
+
+        return $value === null ? null : (int) $value;
+    }
+
+    /**
+     * Pilihan tahun ajaran beserta tanggal awal dan akhirnya, untuk mengisi otomatis tanggal
+     * kerja sama di form (AC-AD-01.5): tahun ajaran lalu, berjalan, dan dua berikutnya.
+     *
+     * @return array<string, array{start: string, end: string}>
+     */
+    private static function academicYearOptions(): array
+    {
+        $current = today()->month >= 7 ? today()->year : today()->year - 1;
+
+        return collect(range($current - 1, $current + 2))
+            ->mapWithKeys(function (int $year) {
+                $label = $year.'/'.($year + 1);
+                [$start, $end] = SchoolCooperations::academicYearBounds($label);
+
+                return [$label => ['start' => $start->toDateString(), 'end' => $end->toDateString()]];
+            })
+            ->all();
     }
 }

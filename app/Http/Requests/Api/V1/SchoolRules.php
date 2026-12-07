@@ -2,9 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Enums\DeviceSource;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Enum;
 
 /**
  * Aturan validasi profil sekolah mitra, dipakai bersama request tambah dan ubah (AD-01).
@@ -18,17 +16,16 @@ class SchoolRules
     {
         return [
             'name' => ['required', 'string', 'min:3', 'max:150'],
-            // NPSN 8 digit; profil baru dengan NPSN terdaftar ditolak (AC-AD-01.2).
-            'npsn' => ['nullable', 'digits:8', Rule::unique('schools', 'npsn')->ignore($exceptId)],
+            // NPSN 8 digit wajib; profil baru dengan NPSN terdaftar ditolak (AC-AD-01.2, AC-AD-01.3).
+            'npsn' => ['required', 'digits:8', Rule::unique('schools', 'npsn')->ignore($exceptId)],
             'address' => ['required', 'string', 'max:255'],
             'regency' => ['required', 'string', 'max:100'],
-            'contact_name' => ['nullable', 'string', 'max:150'],
-            'contact_phone' => ['nullable', 'string', 'max:30'],
-            // Titik lokasi dan batas area presensi (AC-AD-01.3); boleh kosong sampai diukur di lapangan.
+            'contact_phone' => ['required', 'string', 'max:30'],
+            'pic_name' => ['required', 'string', 'max:150'],
+            // Titik lokasi dan radius area sekolah (AC-AD-01.4); boleh kosong sampai diukur di lapangan.
             'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
             'geofence_radius_m' => ['nullable', 'integer', 'min:10', 'max:2000'],
-            'device_source' => ['required', new Enum(DeviceSource::class)],
             'requires_physical_sheet' => ['boolean'],
         ];
     }
@@ -43,12 +40,11 @@ class SchoolRules
             'npsn' => 'NPSN',
             'address' => 'alamat',
             'regency' => 'kabupaten/kota',
-            'contact_name' => 'nama kontak',
-            'contact_phone' => 'nomor kontak',
+            'contact_phone' => 'nomor kontak sekolah',
+            'pic_name' => 'nama penanggung jawab',
             'latitude' => 'lintang',
             'longitude' => 'bujur',
-            'geofence_radius_m' => 'batas area',
-            'device_source' => 'sumber perangkat',
+            'geofence_radius_m' => 'radius area',
             'requires_physical_sheet' => 'wajib lembar presensi fisik',
         ];
     }

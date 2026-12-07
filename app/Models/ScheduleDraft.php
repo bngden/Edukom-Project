@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Draf jadwal: satu kelompok, satu penetapan program, satu atau dua tentor, jam mulai, dan satu tanggal atau
+ * Draf jadwal: satu kelompok, satu program dari katalog, satu atau dua tentor, jam mulai, dan satu tanggal atau
  * pola mingguan (ADM-08). Diterbitkan sebagai satu kesatuan (AC-ADM-08.10).
  */
 class ScheduleDraft extends Model
@@ -47,11 +47,11 @@ class ScheduleDraft extends Model
     }
 
     /**
-     * @return BelongsTo<ProgramAssignment, $this>
+     * @return BelongsTo<Program, $this>
      */
-    public function assignment(): BelongsTo
+    public function program(): BelongsTo
     {
-        return $this->belongsTo(ProgramAssignment::class, 'program_assignment_id');
+        return $this->belongsTo(Program::class);
     }
 
     /**

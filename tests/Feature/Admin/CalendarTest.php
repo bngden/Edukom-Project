@@ -2,21 +2,29 @@
 
 use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\Calendar\SchoolHours;
+use App\Enums\GroupDivisionStatus;
 use App\Enums\Role;
 use App\Enums\Semester;
 use App\Models\AuditLog;
 use App\Models\EnrollmentForm;
+use App\Models\GroupDivision;
+use App\Models\LearningGroup;
 use App\Models\NationalHoliday;
 use App\Models\NonEffectiveDate;
+use App\Models\Program;
 use App\Models\ScheduleAgreement;
 use App\Models\School;
 use App\Models\SchoolClass;
+use App\Models\SchoolCooperation;
 use Carbon\CarbonImmutable;
 use Database\Seeders\PolicyParameterSeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->travelTo('2026-11-25 10:00:00');
     $this->withHeaders(spaHeaders());
+    Storage::fake();
     // Hanya parameter yang dipakai (durasi sesi 70 menit); seluruh katalog terlalu lambat pada DB daring.
     (new PolicyParameterSeeder)->run(['session_duration_minutes']);
 
@@ -25,192 +33,278 @@ beforeEach(function () {
     $this->c4b = SchoolClass::factory()->for($this->school)->create(['name' => '4B', 'grade' => 4, 'academic_year' => '2026/2027']);
     $this->c5a = SchoolClass::factory()->for($this->school)->create(['name' => '5A', 'grade' => 5, 'academic_year' => '2026/2027']);
 
-    // Formulir sekolah: kelas 4A dan 4B ikut, 5A tidak (AC-AD-06.1).
     $form = EnrollmentForm::factory()->for($this->school)->create();
-    $form->classes()->attach([$this->c4a->id, $this->c4b->id]);
+    $form->classes()->attach([$this->c4a->id, $this->c4b->id, $this->c5a->id]);
 });
 
+/**
+ * Prasyarat kesepakatan: kerja sama 2026/2027 (berakhir 20 Jun 2027), jam sekolah Senin–Jumat 07.00–12.00,
+ * kelompok Final kelas 4 (4A + 4B) dan kelompok Draf kelas 5, program kelas 1–4 dan 5–6.
+ */
+function agreementWorld(): void
+{
+    $t = test();
+    SchoolCooperation::factory()->for($t->school)->create(['academic_year' => '2026/2027', 'start_date' => '2026-07-13', 'end_date' => '2027-06-20']);
+    SchoolHours::replace($t->school, '2026/2027', Semester::Odd, collect(range(1, 5))->map(fn ($d) => ['weekday' => $d, 'starts_at' => '07.00', 'ends_at' => '12.00'])->all());
+
+    $final = GroupDivision::factory()->for($t->school)->create(['grade' => 4, 'status' => GroupDivisionStatus::Final, 'finalized_on' => '2026-07-13']);
+    $final->classes()->attach([$t->c4a->id, $t->c4b->id]);
+    $t->groupA = LearningGroup::query()->create(['group_division_id' => $final->id, 'name' => 'Kelompok A']);
+
+    $draft = GroupDivision::factory()->for($t->school)->create(['grade' => 5]);
+    $draft->classes()->attach($t->c5a->id);
+    $t->groupDraft = LearningGroup::query()->create(['group_division_id' => $draft->id, 'name' => 'Kelompok 5']);
+
+    $t->dasar = Program::factory()->grades(1, 4)->create(['code' => 'TIK-DASAR', 'name' => 'Dasar Komputer']);
+    $t->lanjut = Program::factory()->grades(5, 6)->create(['code' => 'TIK-LANJUT', 'name' => 'Pemrograman Dasar']);
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function agreementRow(array $overrides = []): array
+{
+    return ['program_id' => test()->dasar->id, 'learning_group_id' => test()->groupA->id, 'weekday' => 1, 'starts_at' => '07.30', ...$overrides];
+}
+
+/**
+ * Kesepakatan berisi seluruh data blangko (berstatus Lengkap).
+ *
+ * @return array<string, mixed>
+ */
 function agreementPayload(array $overrides = []): array
 {
     return [
         'academic_year' => '2026/2027',
         'semester' => 'odd',
+        'starts_on' => '2026-07-20',
+        'ends_on' => '2026-12-18',
         'agreed_on' => '2026-07-15',
         'school_representative' => 'Dra. Endang Wuryani',
         'edukom_representative' => 'Siti Nurhaliza',
-        'slots' => [['weekday' => 1, 'starts_at' => '07.30'], ['weekday' => 3, 'starts_at' => '08:50']],
-        'class_ids' => [test()->c4a->id, test()->c4b->id],
+        'blanko' => UploadedFile::fake()->create('blanko.pdf', 40, 'application/pdf'),
+        'rows' => [agreementRow(), agreementRow(['program_id' => test()->dasar->id, 'weekday' => 3, 'starts_at' => '08:50'])],
         ...$overrides,
     ];
 }
 
-// --- Kesepakatan jadwal (AC-AD-06.1, 06.2) ---
+function agreementsUrl(?School $school = null): string
+{
+    return '/api/v1/schools/'.($school ?? test()->school)->id.'/schedule-agreements';
+}
 
-it('mencatat kesepakatan jadwal lengkap dan tercatat di riwayat sekolah', function () {
+// --- Kesepakatan jadwal (AC-AD-06.4–06.9) ---
+
+it('mencatat kesepakatan Lengkap dari blangko dan tercatat di riwayat sekolah', function () {
     actingAsRole(Role::Admin);
+    agreementWorld();
 
-    $data = $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload())
+    $data = $this->postJson(agreementsUrl(), agreementPayload())
         ->assertCreated()
-        ->assertJsonPath('data.semester_label', 'Ganjil')
+        ->assertJsonPath('data.status', 'complete')
+        ->assertJsonPath('data.status_label', 'Lengkap')
+        ->assertJsonPath('data.missing', [])
         ->assertJsonPath('data.is_current', true)
+        ->assertJsonPath('data.blanko_name', 'blanko.pdf')
         ->json('data');
 
-    expect(array_column($data['slots'], 'starts_at'))->toBe(['07.30', '08.50']);
-    expect(array_column($data['classes'], 'name'))->toBe(['4A', '4B']);
+    expect(array_column($data['rows'], 'starts_at'))->toBe(['07.30', '08.50']);
+    expect($data['rows'][0]['program']['code'])->toBe('TIK-DASAR');
+    expect($data['rows'][0]['learning_group']['name'])->toBe('Kelompok A');
+    Storage::assertExists(ScheduleAgreement::query()->value('blanko_path'));
     expect(AuditLog::query()->where('action', 'schedule_agreement.created')->where('subject_type', 'school')->where('subject_id', $this->school->id)->exists())->toBeTrue();
+
+    $this->get(agreementsUrl()."/{$data['id']}/blanko")->assertOk()->assertDownload('blanko.pdf');
 });
 
-it('kesepakatan wajib memuat seluruh data', function () {
+it('kesepakatan boleh disimpan Belum Lengkap dan tanggal akhir terisi dari kerja sama', function () {
     actingAsRole(Role::Admin);
+    agreementWorld();
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", [])
-        ->assertStatus(422)
-        ->assertJsonValidationErrors(['academic_year', 'semester', 'agreed_on', 'school_representative', 'edukom_representative', 'slots', 'class_ids']);
+    $this->postJson(agreementsUrl(), [])->assertStatus(422)->assertJsonValidationErrors(['academic_year', 'semester']);
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload(['slots' => [['weekday' => 1, 'starts_at' => '7.30']]]))
+    $this->postJson(agreementsUrl(), ['academic_year' => '2026/2027', 'semester' => 'odd', 'school_representative' => 'Dra. Endang Wuryani'])
+        ->assertCreated()
+        ->assertJsonPath('data.status', 'incomplete')
+        ->assertJsonPath('data.status_label', 'Belum Lengkap')
+        ->assertJsonPath('data.ends_on', '2027-06-20')
+        ->assertJsonPath('data.missing', ['tanggal mulai pelaksanaan', 'tanggal kesepakatan', 'perwakilan Edukom', 'berkas blangko', 'baris jadwal']);
+
+    // Tanpa blangko saja sudah Belum Lengkap.
+    $this->postJson(agreementsUrl(), agreementPayload(['blanko' => null]))
+        ->assertCreated()
+        ->assertJsonPath('data.missing', ['berkas blangko']);
+
+    $this->postJson(agreementsUrl(), agreementPayload(['starts_on' => '2026-12-20']))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['slots.0.starts_at' => 'Jam harus berformat 07.30.']);
+        ->assertJsonValidationErrors(['ends_on']);
 });
 
-it('menolak kelas yang tidak termasuk kelas pada formulir sekolah', function () {
+it('menolak kesepakatan pada tahun ajaran tanpa catatan kerja sama', function () {
     actingAsRole(Role::Admin);
+    agreementWorld();
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload(['class_ids' => [$this->c4a->id, $this->c5a->id]]))
+    $this->postJson(agreementsUrl(), ['academic_year' => '2027/2028', 'semester' => 'odd'])
         ->assertStatus(422)
-        ->assertJsonPath('message', 'Kelas 5A tidak termasuk kelas yang ikut pada formulir sekolah.');
+        ->assertJsonPath('errors.academic_year.0', 'Tahun ajaran ini belum memiliki catatan kerja sama.');
 
     expect(ScheduleAgreement::query()->count())->toBe(0);
 });
 
-it('formulir perbaikan menggantikan daftar kelas yang ikut', function () {
+it('menolak baris jadwal yang tidak memenuhi aturan', function (string $case, string $field, string $message) {
     actingAsRole(Role::Admin);
-    $old = EnrollmentForm::query()->firstOrFail();
-    $correction = EnrollmentForm::factory()->for($this->school)->create(['received_at' => '2026-08-01', 'supersedes_id' => $old->id]);
-    $correction->classes()->attach([$this->c5a->id]);
+    agreementWorld();
 
-    expect(SchoolCalendar::participatingClassIds($this->school, '2026/2027'))->toBe([$this->c5a->id]);
+    $row = match ($case) {
+        'draft' => agreementRow(['learning_group_id' => $this->groupDraft->id, 'program_id' => $this->lanjut->id]),
+        'grade' => agreementRow(['program_id' => $this->lanjut->id]),
+        'inactive' => tap(agreementRow(), fn () => $this->dasar->forceFill(['is_active' => false])->save()),
+        'other_school' => agreementRow(['learning_group_id' => LearningGroup::query()->create([
+            'group_division_id' => GroupDivision::factory()->create(['status' => GroupDivisionStatus::Final])->id, 'name' => 'Luar',
+        ])->id]),
+        'outside' => agreementRow(['starts_at' => '11.00']),
+        'unrecorded' => agreementRow(['weekday' => 6]),
+        'sunday' => agreementRow(['weekday' => 7]),
+    };
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload(['class_ids' => [$this->c4a->id]]))
-        ->assertStatus(422);
+    $errors = $this->postJson(agreementsUrl(), agreementPayload(['rows' => [$row]]))->assertStatus(422)->json('errors');
+
+    expect($errors["rows.0.{$field}"][0] ?? null)->toBe($message);
+
+    expect(ScheduleAgreement::query()->count())->toBe(0);
+})->with([
+    'kelompok Draf' => ['draft', 'learning_group_id', 'Kelompok 5 masih Draf. Tetapkan pembagian kelompok Final terlebih dahulu.'],
+    'tingkat di luar sasaran' => ['grade', 'learning_group_id', 'Kelompok A memuat siswa kelas 4, di luar sasaran TIK-LANJUT (Kelas 5–6).'],
+    'program nonaktif' => ['inactive', 'program_id', 'Pilih program aktif dari katalog.'],
+    'kelompok sekolah lain' => ['other_school', 'learning_group_id', 'Pilih kelompok milik sekolah dan tahun ajaran ini.'],
+    'sebagian di luar jam sekolah' => ['outside', 'starts_at', 'Sesi 11.00–12.10 di luar jam sekolah hari Senin.'],
+    'jam sekolah hari itu belum dicatat' => ['unrecorded', 'weekday', 'Jam sekolah hari Sabtu belum dicatat. Catat di tab Jam Sekolah terlebih dahulu.'],
+    'hari Minggu' => ['sunday', 'weekday', 'Hari harus Senin sampai Sabtu.'],
+]);
+
+it('kesepakatan Belum Lengkap dilengkapi langsung; yang sudah Lengkap tidak dapat diubah langsung', function () {
+    actingAsRole(Role::Admin);
+    agreementWorld();
+    $id = $this->postJson(agreementsUrl(), agreementPayload(['blanko' => null]))->json('data.id');
+
+    $this->patch(agreementsUrl()."/{$id}", ['blanko' => UploadedFile::fake()->create('blanko-final.pdf', 30, 'application/pdf')], ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertJsonPath('data.status', 'complete')
+        ->assertJsonPath('data.supersedes_id', null)
+        ->assertJsonPath('data.rows.0.starts_at', '07.30');
+
+    expect(ScheduleAgreement::query()->count())->toBe(1);
+    expect(AuditLog::query()->where('action', 'schedule_agreement.updated')->exists())->toBeTrue();
+
+    $this->patchJson(agreementsUrl()."/{$id}", ['school_representative' => 'Pak Bambang'])
+        ->assertStatus(409)
+        ->assertJsonPath('code', 'AGREEMENT_COMPLETE');
 });
 
-it('menolak kelas milik sekolah lain', function () {
+it('perubahan kesepakatan Lengkap disimpan sebagai versi baru yang merujuk versi lama', function () {
     actingAsRole(Role::Admin);
-    $other = SchoolClass::factory()->create(['academic_year' => '2026/2027']);
+    agreementWorld();
+    $oldId = $this->postJson(agreementsUrl(), agreementPayload())->json('data.id');
+    $oldBlanko = ScheduleAgreement::query()->value('blanko_path');
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload(['class_ids' => [$other->id]]))
-        ->assertStatus(422)
-        ->assertJsonPath('message', 'Ada kelas yang tidak terdaftar pada sekolah dan tahun ajaran ini.');
-});
-
-it('perubahan hari atau jam disimpan sebagai kesepakatan baru yang merujuk yang lama', function () {
-    actingAsRole(Role::Admin);
-    $oldId = $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload())->json('data.id');
-
-    $newId = $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements/{$oldId}/revisions", [
-        ...collect(agreementPayload())->except(['academic_year', 'semester'])->all(),
+    $new = $this->postJson(agreementsUrl()."/{$oldId}/revisions", [
         'agreed_on' => '2026-09-01',
-        'slots' => [['weekday' => 2, 'starts_at' => '09.00']],
+        'rows' => [agreementRow(['weekday' => 2, 'starts_at' => '09.00'])],
         'note' => 'Sekolah memindahkan jam olahraga.',
-    ])->assertCreated()->assertJsonPath('data.supersedes_id', $oldId)->json('data.id');
+    ])->assertCreated()
+        ->assertJsonPath('data.supersedes_id', $oldId)
+        ->assertJsonPath('data.status', 'complete')
+        ->assertJsonPath('data.school_representative', 'Dra. Endang Wuryani')
+        ->json('data');
 
-    $old = ScheduleAgreement::with(['slots', 'supersededBy'])->findOrFail($oldId);
-    expect($old->slots->map->label()->all())->toBe(['Senin · 07.30', 'Rabu · 08.50']);
-    expect($old->supersededBy->id)->toBe($newId);
+    $old = ScheduleAgreement::with(['rows', 'supersededBy'])->findOrFail($oldId);
+    expect($old->rows->map->label()->all())->toBe(['Senin · 07.30', 'Rabu · 08.50']);
+    expect($old->agreed_on->toDateString())->toBe('2026-07-15');
+    expect($old->supersededBy->id)->toBe($new['id']);
+    expect(ScheduleAgreement::query()->findOrFail($new['id'])->blanko_path)->toBe($oldBlanko);
     expect(AuditLog::query()->where('action', 'schedule_agreement.revised')->value('reason'))->toBe('Sekolah memindahkan jam olahraga.');
 
-    // Kesepakatan yang sudah diganti tidak dapat direvisi lagi.
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements/{$oldId}/revisions", collect(agreementPayload())->except(['academic_year', 'semester'])->all())
-        ->assertStatus(409)
-        ->assertJsonPath('code', 'AGREEMENT_SUPERSEDED');
+    $this->getJson(agreementsUrl())->assertOk()->assertJsonPath('data.0.is_current', true)->assertJsonPath('data.1.is_current', false);
+
+    // Versi yang sudah diganti tidak dapat diubah lagi.
+    $this->postJson(agreementsUrl()."/{$oldId}/revisions", ['note' => 'lagi'])->assertStatus(409)->assertJsonPath('code', 'AGREEMENT_SUPERSEDED');
+    $this->patchJson(agreementsUrl()."/{$oldId}", ['note' => 'lagi'])->assertStatus(409)->assertJsonPath('code', 'AGREEMENT_SUPERSEDED');
+
+    // Kesepakatan Belum Lengkap tidak memakai versi baru.
+    $incomplete = $this->postJson(agreementsUrl(), ['academic_year' => '2026/2027', 'semester' => 'odd'])->json('data.id');
+    $this->postJson(agreementsUrl()."/{$incomplete}/revisions", ['note' => 'x'])->assertStatus(409)->assertJsonPath('code', 'AGREEMENT_INCOMPLETE');
 });
 
-it('kesepakatan sekolah lain tidak dapat dibuka lewat sekolah ini', function () {
+it('kesepakatan sekolah lain tidak dapat dibuka atau diubah lewat sekolah ini', function () {
     actingAsRole(Role::Admin);
     $agreement = ScheduleAgreement::factory()->create();
 
-    $this->getJson("/api/v1/schools/{$this->school->id}/schedule-agreements/{$agreement->id}")->assertNotFound();
+    $this->getJson(agreementsUrl()."/{$agreement->id}")->assertNotFound();
+    $this->patchJson(agreementsUrl()."/{$agreement->id}", ['note' => 'x'])->assertNotFound();
+    $this->postJson(agreementsUrl()."/{$agreement->id}/revisions", ['note' => 'x'])->assertNotFound();
+    $this->getJson(agreementsUrl()."/{$agreement->id}/blanko")->assertNotFound();
 });
 
 it('sekolah nonaktif tidak dapat dibuatkan kesepakatan', function () {
     actingAsRole(Role::Admin);
+    agreementWorld();
     $this->school->forceFill(['is_active' => false, 'deactivated_at' => now()])->save();
 
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload())
+    $this->postJson(agreementsUrl(), agreementPayload())
         ->assertStatus(409)
         ->assertJsonPath('code', 'SCHOOL_INACTIVE');
 });
 
-// --- Jam sekolah dan peringatan kesepakatan ---
-
-it('menyimpan jam sekolah satu semester dan mencatat nilai sebelum-sesudah', function () {
+it('program yang sudah dipilih pada kesepakatan tidak dapat dihapus, hanya dinonaktifkan', function () {
     actingAsRole(Role::Admin);
+    agreementWorld();
+    $this->postJson(agreementsUrl(), agreementPayload())->assertCreated();
 
-    $this->putJson("/api/v1/schools/{$this->school->id}/school-hours", [
-        'academic_year' => '2026/2027', 'semester' => 'odd',
-        'ranges' => [
-            ['weekday' => 1, 'starts_at' => '10.00', 'ends_at' => '12.00'],
-            ['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30'],
-        ],
-    ])->assertOk()->assertJsonPath('data.0.starts_at', '07.30')->assertJsonPath('data.1.starts_at', '10.00');
-
-    $this->putJson("/api/v1/schools/{$this->school->id}/school-hours", [
-        'academic_year' => '2026/2027', 'semester' => 'odd',
-        'ranges' => [['weekday' => 1, 'starts_at' => '07.00', 'ends_at' => '12.00']],
-    ])->assertOk();
-
-    $audit = AuditLog::query()->where('action', 'school_hours.replaced')->latest('id')->firstOrFail();
-    expect($audit->before['hours'])->toBe(['Senin 07.30–09.30', 'Senin 10.00–12.00']);
-    expect($audit->after['hours'])->toBe(['Senin 07.00–12.00']);
+    expect($this->dasar->isUsed())->toBeTrue();
+    $this->deleteJson("/api/v1/programs/{$this->dasar->id}")->assertStatus(409)->assertJsonPath('code', 'REFERENCE_IN_USE');
+    $this->deleteJson("/api/v1/programs/{$this->lanjut->id}")->assertNoContent();
 });
 
-it('menolak rentang jam sekolah yang beririsan, tetapi rentang yang bersentuhan boleh', function () {
+// --- Jam sekolah Senin–Sabtu (AC-AD-06.3) ---
+
+it('menyimpan jam sekolah Senin sampai Sabtu dan mencatat nilai sebelum-sesudah', function () {
     actingAsRole(Role::Admin);
     $put = fn (array $ranges) => $this->putJson("/api/v1/schools/{$this->school->id}/school-hours", ['academic_year' => '2026/2027', 'semester' => 'odd', 'ranges' => $ranges]);
 
-    $put([['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30'], ['weekday' => 1, 'starts_at' => '09.00', 'ends_at' => '10.00']])
-        ->assertStatus(422)->assertJsonPath('message', 'Rentang jam sekolah hari Senin beririsan.');
+    $put([
+        ['weekday' => 6, 'starts_at' => '07.00', 'ends_at' => '11.00'],
+        ['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '12.00'],
+    ])->assertOk()->assertJsonPath('data.0.weekday', 1)->assertJsonPath('data.1.weekday', 6);
+
+    $put([['weekday' => 1, 'starts_at' => '07.00', 'ends_at' => '12.00']])->assertOk();
+
+    $audit = AuditLog::query()->where('action', 'school_hours.replaced')->latest('id')->firstOrFail();
+    expect($audit->before['hours'])->toBe(['Senin 07.30–12.00', 'Sabtu 07.00–11.00']);
+    expect($audit->after['hours'])->toBe(['Senin 07.00–12.00']);
+});
+
+it('jam sekolah hanya satu rentang per hari dan tanpa hari Minggu', function () {
+    actingAsRole(Role::Admin);
+    $put = fn (array $ranges) => $this->putJson("/api/v1/schools/{$this->school->id}/school-hours", ['academic_year' => '2026/2027', 'semester' => 'odd', 'ranges' => $ranges]);
+
+    $put([['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30'], ['weekday' => 1, 'starts_at' => '10.00', 'ends_at' => '12.00']])
+        ->assertStatus(422)->assertJsonPath('message', 'Jam sekolah hari Senin diisi lebih dari sekali.');
+
+    $put([['weekday' => 7, 'starts_at' => '07.30', 'ends_at' => '09.30']])
+        ->assertStatus(422)->assertJsonPath('errors', ['ranges.0.weekday' => ['Jam sekolah hanya untuk Senin sampai Sabtu.']]);
 
     $put([['weekday' => 1, 'starts_at' => '09.30', 'ends_at' => '07.30']])
         ->assertStatus(422)->assertJsonPath('message', 'Jam selesai harus setelah jam mulai.');
-
-    // [mulai, selesai): 07.30–09.30 dan 09.30–10.00 hanya bersentuhan (AC-ADM-08.6).
-    $put([['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30'], ['weekday' => 1, 'starts_at' => '09.30', 'ends_at' => '10.00']])
-        ->assertOk();
 });
 
-it('sesi harus muat utuh dalam satu rentang jam sekolah, tidak terpotong istirahat', function () {
-    // Contoh SRS AC-ADM-04.10c: 07.30–09.30 dan 10.00–12.00, sesi 70 menit.
-    SchoolHours::replace($this->school, '2026/2027', Semester::Odd, [
-        ['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30'],
-        ['weekday' => 1, 'starts_at' => '10.00', 'ends_at' => '12.00'],
-    ]);
+it('sesi harus muat utuh di dalam jam sekolah hari itu', function () {
+    SchoolHours::replace($this->school, '2026/2027', Semester::Odd, [['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30']]);
     $hours = SchoolCalendar::hours($this->school, '2026/2027', Semester::Odd);
 
-    expect(SchoolCalendar::checkSessionWithinHours($hours, 1, 7 * 60 + 30, 70))->toBe(SchoolCalendar::WITHIN);   // 07.30–08.40
-    expect(SchoolCalendar::checkSessionWithinHours($hours, 1, 8 * 60 + 30, 70))->toBe(SchoolCalendar::OUTSIDE);  // 08.30–09.40
-    expect(SchoolCalendar::checkSessionWithinHours($hours, 1, 9 * 60, 70))->toBe(SchoolCalendar::OUTSIDE);       // terpotong istirahat
+    expect(SchoolCalendar::checkSessionWithinHours($hours, 1, 7 * 60 + 30, 70))->toBe(SchoolCalendar::WITHIN);    // 07.30–08.40
+    expect(SchoolCalendar::checkSessionWithinHours($hours, 1, 8 * 60 + 30, 70))->toBe(SchoolCalendar::OUTSIDE);   // 08.30–09.40
     expect(SchoolCalendar::checkSessionWithinHours($hours, 2, 7 * 60 + 30, 70))->toBe(SchoolCalendar::UNCHECKED); // Selasa belum diisi
 });
-
-it('kesepakatan di luar jam sekolah tetap disimpan dengan peringatan', function () {
-    actingAsRole(Role::Admin);
-    $this->putJson("/api/v1/schools/{$this->school->id}/school-hours", [
-        'academic_year' => '2026/2027', 'semester' => 'odd',
-        'ranges' => [['weekday' => 1, 'starts_at' => '07.30', 'ends_at' => '09.30']],
-    ])->assertOk();
-
-    $warnings = $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload([
-        'slots' => [['weekday' => 1, 'starts_at' => '08.30'], ['weekday' => 3, 'starts_at' => '08.00']],
-    ]))->assertCreated()->json('data.warnings');
-
-    expect($warnings)->toBe([
-        'Senin · 08.30–09.40 tidak muat dalam satu rentang jam sekolah hari Senin.',
-        'Jam sekolah hari Rabu belum dicatat, jadi Rabu · 08.00 belum diperiksa.',
-    ]);
-});
-
-// --- Libur nasional (AC-AD-06.3) ---
 
 it('mengelola libur nasional per tahun dan menolak tanggal ganda', function () {
     actingAsRole(Role::Admin);
@@ -301,9 +395,10 @@ it('kalender sekolah memuat libur dan tanggal tidak efektif dalam rentang', func
 
 // --- Pemakaian data induk ---
 
-it('sekolah dan kelas yang sudah dijadwalkan tidak dapat dihapus', function () {
+it('sekolah yang punya kesepakatan dan kelas yang dibagi ke kelompok tidak dapat dihapus', function () {
     actingAsRole(Role::Admin);
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload(['class_ids' => [$this->c4a->id]]))->assertCreated();
+    agreementWorld();
+    $this->postJson(agreementsUrl(), agreementPayload())->assertCreated();
     $unused = SchoolClass::factory()->for($this->school)->create(['academic_year' => '2026/2027']);
 
     expect($this->school->isUsed())->toBeTrue();
@@ -323,35 +418,67 @@ it('admin membuka keempat tab Kesepakatan & Kalender', function (string $tab, st
         ->assertSee($text);
 })->with([
     'kesepakatan' => ['kesepakatan', 'Belum ada kesepakatan jadwal'],
-    'jam sekolah' => ['jam', 'Simpan jam sekolah'],
+    'jam sekolah' => ['jam', 'Sabtu'],
     'libur' => ['libur', 'Hari Kemerdekaan'],
     'tidak efektif' => ['tidak-efektif', 'November 2026'],
 ]);
 
-it('admin mencatat kesepakatan lewat halaman dan melihat peringatan jam', function () {
+it('admin mencatat kesepakatan lewat halaman lalu melengkapinya', function () {
     $this->withoutVite();
     actingAsRole(Role::Admin);
+    agreementWorld();
 
     $this->post(route('admin.kesepakatan-kalender.agreements.store', $this->school), [
-        ...agreementPayload(),
-        'slots' => [['weekday' => '1', 'starts_at' => '07.30'], ['weekday' => '', 'starts_at' => '']],
-        'class_ids' => [(string) $this->c4a->id],
-    ])->assertRedirect()->assertSessionHas('status', 'Kesepakatan jadwal dicatat.');
+        ...agreementPayload(['blanko' => null]),
+        'rows' => [
+            ['program_id' => (string) $this->dasar->id, 'learning_group_id' => (string) $this->groupA->id, 'weekday' => '1', 'starts_at' => '07.30'],
+            ['program_id' => '', 'learning_group_id' => '', 'weekday' => '', 'starts_at' => ''],
+        ],
+    ])->assertRedirect()->assertSessionHas('status', 'Kesepakatan jadwal dicatat (Belum Lengkap).');
 
-    $this->get(route('admin.kesepakatan-kalender', ['sekolah' => $this->school->id, 'tahun' => '2026/2027', 'semester' => 'odd']))
-        ->assertOk()
-        ->assertSee('Berlaku')
-        ->assertSee('Senin · 07.30–08.40')
-        ->assertSee('Jam sekolah hari Senin belum dicatat');
+    $agreement = ScheduleAgreement::query()->sole();
+    $page = fn () => $this->get(route('admin.kesepakatan-kalender', ['sekolah' => $this->school->id, 'tahun' => '2026/2027', 'semester' => 'odd']));
+
+    $page()->assertOk()
+        ->assertSee('Belum Lengkap')
+        ->assertSee('Belum diisi: berkas blangko')
+        ->assertSee('07.30–08.40')
+        ->assertSee('Lengkapi');
+
+    $this->patch(route('admin.kesepakatan-kalender.agreements.update', [$this->school, $agreement]), [
+        '_bag' => 'agreementEdit', 'agreement_id' => $agreement->id,
+        ...collect(agreementPayload())->except(['academic_year', 'semester', 'rows'])->all(),
+        'rows' => [['program_id' => (string) $this->dasar->id, 'learning_group_id' => (string) $this->groupA->id, 'weekday' => '1', 'starts_at' => '07.30']],
+    ])->assertRedirect()->assertSessionHas('status', 'Kesepakatan disimpan (Lengkap).');
+
+    $page()->assertOk()->assertSee('Ubah (catat versi baru)')->assertSee('blanko.pdf');
+});
+
+it('galat baris jadwal di halaman tampil pada dialog', function () {
+    $this->withoutVite();
+    actingAsRole(Role::Admin);
+    agreementWorld();
+
+    $this->withHeaders(['Accept' => 'text/html'])
+        ->from(route('admin.kesepakatan-kalender', ['sekolah' => $this->school->id]))
+        ->post(route('admin.kesepakatan-kalender.agreements.store', $this->school), [
+            '_bag' => 'agreement', 'academic_year' => '2026/2027', 'semester' => 'odd',
+            'rows' => [['program_id' => (string) $this->dasar->id, 'learning_group_id' => (string) $this->groupDraft->id, 'weekday' => '1', 'starts_at' => '07.30']],
+        ])->assertRedirect()->assertSessionHasErrors(['rows.0.learning_group_id'], null, 'agreement');
 });
 
 // --- Hak akses ---
 
 it('peran selain admin tidak dapat mengakses Kesepakatan & Kalender', function (Role $role) {
     actingAsRole($role);
+    $agreement = ScheduleAgreement::factory()->for($this->school)->create();
 
     $this->getJson('/api/v1/national-holidays?year=2026')->assertForbidden();
-    $this->postJson("/api/v1/schools/{$this->school->id}/schedule-agreements", agreementPayload())->assertForbidden();
+    $this->getJson(agreementsUrl())->assertForbidden();
+    $this->postJson(agreementsUrl(), ['academic_year' => '2026/2027', 'semester' => 'odd'])->assertForbidden();
+    $this->patchJson(agreementsUrl()."/{$agreement->id}", ['note' => 'x'])->assertForbidden();
+    $this->postJson(agreementsUrl()."/{$agreement->id}/revisions", ['note' => 'x'])->assertForbidden();
+    $this->getJson(agreementsUrl()."/{$agreement->id}/blanko")->assertForbidden();
     $this->get('/admin/kesepakatan-kalender')->assertForbidden();
 })->with('all_roles_except_admin');
 

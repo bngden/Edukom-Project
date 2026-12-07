@@ -5,7 +5,7 @@ namespace App\Domain\Scheduling;
 use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\Policy\PolicyParameters;
-use App\Enums\CooperationStatus;
+use App\Enums\DeviceSource;
 use App\Enums\GroupDivisionStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\ScheduleCheckResult as R;
@@ -29,9 +29,9 @@ class ScheduleChecks
 {
     /** Urutan dan judul pemeriksaan, sesuai huruf AC-ADM-08.5. */
     public const TITLES = [
-        'scope' => 'a. Kelompok dan program sesuai sekolah dan semester',
-        'coverage' => 'b. Program mencakup seluruh anggota kelompok',
-        'agreement' => 'c. Kesepakatan jadwal dan masa kerja sama',
+        'scope' => 'a. Program aktif dan kelompok Final sesuai sekolah dan tahun ajaran',
+        'coverage' => 'b. Tingkat kelas anggota sesuai sasaran program',
+        'agreement' => 'c. Kesepakatan jadwal Lengkap dan masa kerja sama',
         'not_past' => 'd. Jam mulai belum lewat',
         'tutor_active' => 'e. Tentor aktif',
         'conflict' => 'f. Tidak bentrok dengan Pertemuan terbit lain',
@@ -48,7 +48,7 @@ class ScheduleChecks
      */
     public static function forDraft(ScheduleDraft $draft): array
     {
-        $draft->loadMissing(['school', 'assignment.program', 'assignment.coverage', 'group.division.classes', 'meetings.tutors.tutor.statusChanges']);
+        $draft->loadMissing(['school', 'program', 'group.division.classes', 'meetings.tutors.tutor.statusChanges']);
         $context = self::context($draft);
         $results = [];
 
@@ -118,15 +118,21 @@ class ScheduleChecks
             'hours' => SchoolCalendar::hours($draft->school, $draft->academic_year, $semester),
             'holidays' => $calendar['holidays']->keyBy(fn ($h) => $h->date->toDateString()),
             'non_effective' => $calendar['non_effective'],
-            'agreement_exists' => ScheduleAgreement::query()
+            // Hanya versi terbaru yang Lengkap yang dapat dipakai menyusun jadwal (AC-AD-06.8).
+            'agreement_complete' => ScheduleAgreement::query()
                 ->where('school_id', $draft->school_id)
                 ->where('academic_year', $draft->academic_year)
                 ->where('semester', $semester)
-                ->exists(),
+                ->whereDoesntHave('supersededBy')
+                ->withCount('rows')
+                ->limit(20)
+                ->get()
+                ->contains(fn (ScheduleAgreement $a) => $a->isComplete()),
             'cooperations' => SchoolCooperation::query()
                 ->where('school_id', $draft->school_id)
-                ->whereNull('cancelled_at')
-                ->get(['id', 'start_date', 'end_date', 'cancelled_at']),
+                ->get(['id', 'start_date', 'end_date']),
+            // Sumber perangkat dari kerja sama tahun ajaran draf (AC-AD-01.5, AC-AD-01.10).
+            'device_source' => $draft->school->deviceSourceFor($draft->academic_year),
             'gap_minutes' => app(PolicyParameters::class)->getOrNull('inter_school_gap_warning_minutes'),
             'group_classes' => $draft->group->division->classes,
         ];
@@ -149,23 +155,22 @@ class ScheduleChecks
             'school_hours' => self::schoolHours($meeting, $c),
             'availability' => self::availability($meeting),
             // k: laptop layak pakai berasal dari modul Aset (AD-29), belum tersedia → Belum Diperiksa (AC-ADM-08.7).
-            'laptops' => $c['draft']->school->device_source?->value === 'school_computer'
+            'laptops' => $c['device_source'] === DeviceSource::SchoolComputer
                 ? self::pass()
                 : self::unchecked('Jumlah laptop layak pakai belum tersedia (modul Aset belum aktif).'),
         ];
     }
 
     /**
-     * a. Kelompok dan penetapan program dari sekolah dan semester jadwal; kelompok dari pembagian Final.
+     * a. Program aktif dari katalog; kelompok dari pembagian Final sekolah dan tahun ajaran jadwal.
      */
     private static function scope(ScheduleDraft $draft): array
     {
         $messages = [];
-        $assignment = $draft->assignment;
         $division = $draft->group->division;
 
-        if ($assignment->school_id !== $draft->school_id || $assignment->academic_year !== $draft->academic_year || $assignment->semester !== $draft->semester) {
-            $messages[] = 'Penetapan program bukan milik sekolah atau semester jadwal ini.';
+        if (! $draft->program->is_active) {
+            $messages[] = "Program {$draft->program->code} sudah nonaktif.";
         }
         if ($division->school_id !== $draft->school_id || $division->academic_year !== $draft->academic_year) {
             $messages[] = 'Kelompok bukan milik sekolah atau tahun ajaran jadwal ini.';
@@ -173,20 +178,18 @@ class ScheduleChecks
         if ($division->status !== GroupDivisionStatus::Final) {
             $messages[] = 'Pembagian kelompok masih Draf; tetapkan Final terlebih dahulu.';
         }
-        if ($assignment->coverage->isEmpty()) {
-            $messages[] = 'Penetapan program berstatus Belum Lengkap (belum mencakup kelas).';
-        }
 
         return $messages === [] ? self::pass() : self::fail($messages);
     }
 
     /**
-     * b. Penetapan program mencakup seluruh anggota kelompok pada tanggal Pertemuan; siswa penyebab ditampilkan.
+     * b. Tingkat kelas seluruh anggota kelompok pada tanggal Pertemuan di dalam tingkat sasaran program
+     * (AC-AD-06.7); siswa penyebab ditampilkan.
      */
     private static function coverage(Meeting $meeting, ScheduleDraft $draft): array
     {
         $date = $meeting->date;
-        $coveredClassIds = $draft->assignment->coverage->filter(fn ($c) => $c->isActiveOn($date))->pluck('school_class_id')->all();
+        $program = $draft->program;
 
         $memberIds = GroupMembership::query()
             ->where('learning_group_id', $draft->learning_group_id)
@@ -201,7 +204,7 @@ class ScheduleChecks
             ->whereIn('student_id', $memberIds)
             ->where('school_id', $draft->school_id)
             ->where('academic_year', $draft->academic_year)
-            ->whereNotIn('school_class_id', $coveredClassIds)
+            ->whereHas('schoolClass', fn ($q) => $q->whereNotBetween('grade', [$program->min_grade, $program->max_grade]))
             ->with('student:id,name')
             ->get()
             ->map(fn ($e) => $e->student?->name)
@@ -210,11 +213,11 @@ class ScheduleChecks
 
         return $outside->isEmpty()
             ? self::pass()
-            : self::fail(['Siswa di luar cakupan program: '.$outside->take(5)->join(', ').($outside->count() > 5 ? ' dan '.($outside->count() - 5).' lainnya' : '').'.']);
+            : self::fail(["Siswa di luar sasaran {$program->code} ({$program->gradeLabel()}): ".$outside->take(5)->join(', ').($outside->count() > 5 ? ' dan '.($outside->count() - 5).' lainnya' : '').'.']);
     }
 
     /**
-     * c. Kesepakatan jadwal tercatat untuk semester ini, dan tanggal di dalam masa kerja sama yang tidak dibatalkan.
+     * c. Kesepakatan jadwal Lengkap (versi terbaru) untuk semester ini, dan tanggal di dalam masa kerja sama.
      *
      * @param  array<string, mixed>  $c
      */
@@ -222,13 +225,12 @@ class ScheduleChecks
     {
         $messages = [];
 
-        if (! $c['agreement_exists']) {
-            $messages[] = 'Kesepakatan jadwal untuk semester ini belum dicatat.';
+        if (! $c['agreement_complete']) {
+            $messages[] = 'Belum ada kesepakatan jadwal berstatus Lengkap untuk semester ini.';
         }
 
         $day = $meeting->date;
-        $within = $c['cooperations']->contains(fn (SchoolCooperation $co) => $co->status($day) !== CooperationStatus::Cancelled
-            && $day->gte($co->start_date) && $day->lte($co->end_date));
+        $within = $c['cooperations']->contains(fn (SchoolCooperation $co) => $day->gte($co->start_date) && $day->lte($co->end_date));
 
         if (! $within) {
             $messages[] = 'Tanggal di luar masa kerja sama sekolah.';

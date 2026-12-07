@@ -9,4 +9,4 @@ Isi yang diharapkan setelah T2.1:
 - `DESIGN.md` — design system dari Stitch
 - `INDEX.md` — daftar layar → rute FE → kebutuhan SRS
 
-Teks contoh, angka, dan aturan di desain **bukan** acuan aturan bisnis. Lihat bagian 4 `docs/TASK_OWNER.md`.
+Teks contoh, angka, dan aturan di desain **bukan** acuan aturan bisnis. Lihat bagian 4 `docs/tasks/owner/TASK_OWNER.md`.

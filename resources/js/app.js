@@ -1,4 +1,9 @@
+// Tombol kirim berubah menjadi "Menyimpan…" agar tidak terkirim dua kali. Simpan label aslinya supaya
+// bisa dipulihkan saat halaman dibuka lagi lewat tombol Back (bfcache), karena tanpa itu tombol tetap terkunci.
 document.addEventListener('submit', (event) => {
+    if (event.defaultPrevented) {
+        return;
+    }
     const button = event.target.querySelector('[data-pending-label]');
     if (!button) {
         return;
@@ -7,9 +12,23 @@ document.addEventListener('submit', (event) => {
         event.preventDefault();
         return;
     }
+    button.dataset.idleLabel ??= button.innerHTML;
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.textContent = button.dataset.pendingLabel;
+});
+
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) {
+        return;
+    }
+    document.querySelectorAll('[data-pending-label][aria-busy="true"]').forEach((button) => {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        if (button.dataset.idleLabel !== undefined) {
+            button.innerHTML = button.dataset.idleLabel;
+        }
+    });
 });
 
 document.addEventListener('click', (event) => {
@@ -86,23 +105,57 @@ document.querySelector('#owner-sidebar [aria-current="page"]')?.scrollIntoView({
 document.querySelector('#admin-sidebar [aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
 
 // Dialog bawaan: tombol [data-dialog-open="id"], tutup lewat [data-dialog-close]; [data-open-on-load] dibuka saat ada galat.
+// Tombol pembuka juga diberi atribut bawaan browser `commandfor` + `command="show-modal"` (lihat x-dialog-button),
+// jadi di browser yang mendukung dialog tetap terbuka walaupun JS ini gagal dimuat. openDialog aman dipanggil dua kali.
+const openDialog = (id) => {
+    const dialog = document.getElementById(id);
+    if (!(dialog instanceof HTMLDialogElement)) {
+        console.warn(`[edukom] dialog #${id} tidak ditemukan di halaman ini`);
+        return false;
+    }
+    if (!dialog.open) {
+        dialog.showModal();
+    }
+    dialog.querySelector('[autofocus], input:not([type=hidden]), select, textarea')?.focus();
+    return true;
+};
+
 document.addEventListener('click', (event) => {
     const opener = event.target.closest('[data-dialog-open]');
     if (opener) {
-        document.getElementById(opener.dataset.dialogOpen)?.showModal();
-    } else if (event.target.closest('[data-dialog-close]')) {
+        event.preventDefault();
+        openDialog(opener.dataset.dialogOpen);
+        return;
+    }
+    if (event.target.closest('[data-dialog-close]')) {
         event.target.closest('dialog')?.close();
+        return;
+    }
+    // Tautan "Buat Baru" ke halaman yang sedang dibuka (hanya #id berubah): browser tidak memuat ulang
+    // halaman, jadi dialognya dibuka langsung di sini. Juga berlaku bila #id-nya sama dengan sebelumnya.
+    const link = event.target.closest('a[href*="#"]');
+    if (link && link.origin === window.location.origin && link.pathname === window.location.pathname && link.hash.length > 1) {
+        if (openDialog(link.hash.slice(1))) {
+            event.preventDefault();
+            closePopovers();
+            setDrawer(false);
+        }
     }
 });
-document.querySelectorAll('dialog[data-open-on-load]').forEach((dialog) => dialog.showModal());
-
-// Tautan "Buat Baru" mengarah ke halaman + #id-dialog, jadi dialognya dibuka setelah halaman siap.
-if (window.location.hash.length > 1) {
-    const target = document.getElementById(window.location.hash.slice(1));
-    if (target instanceof HTMLDialogElement) {
-        target.showModal();
+document.querySelectorAll('dialog[data-open-on-load]').forEach((dialog) => {
+    if (!dialog.open) {
+        dialog.showModal();
     }
-}
+});
+
+// Tautan "Buat Baru" dari halaman lain mengarah ke halaman + #id-dialog, jadi dialognya dibuka setelah halaman siap.
+const openHashDialog = () => {
+    if (window.location.hash.length > 1 && document.getElementById(window.location.hash.slice(1)) instanceof HTMLDialogElement) {
+        openDialog(window.location.hash.slice(1));
+    }
+};
+openHashDialog();
+window.addEventListener('hashchange', openHashDialog);
 
 // Editor tingkatan jarak: baris "sampai X km" + baris terakhir "di atas X km" (tanpa batas atas).
 const km = (value) => value.replace(/\.0$/, '').replace('.', ',');
@@ -180,4 +233,23 @@ document.querySelectorAll('[data-tier-editor]').forEach((editor) => {
         }
     });
     refreshTierEditor(editor);
+});
+
+// Peta pemilih lokasi sekolah dimuat hanya di halaman yang memakainya (Leaflet cukup besar).
+if (document.querySelector('[data-location-picker]')) {
+    import('./location-picker.js').catch((error) => console.error('[edukom] peta lokasi gagal dimuat', error));
+}
+
+// Tanggal kerja sama terisi otomatis dari tahun ajaran yang dipilih dan tetap dapat diubah (AC-AD-01.5).
+document.querySelectorAll('[data-academic-year-dates]').forEach((form) => {
+    const select = form.querySelector('[data-academic-year]');
+    const start = form.querySelector('[name="start_date"]');
+    const end = form.querySelector('[name="end_date"]');
+    select?.addEventListener('change', () => {
+        const option = select.selectedOptions[0];
+        if (option?.dataset.start) {
+            start.value = option.dataset.start;
+            end.value = option.dataset.end;
+        }
+    });
 });

@@ -185,3 +185,11 @@
         @apply font-medium text-royal hover:text-royal-700;
     }
 }
+
+/* Penanda titik lokasi sekolah di peta (Leaflet divIcon). */
+.location-pin {
+    border: 3px solid #fff;
+    border-radius: 9999px;
+    background: var(--color-royal);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}

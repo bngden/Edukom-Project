@@ -1,22 +1,18 @@
 @php
-    use App\Enums\Semester;
-
     $programBag = $errors->getBag('program');
-    $assignmentBag = $errors->getBag('assignment');
 @endphp
 <x-layouts.admin title="Program">
-    <p class="text-muted">Katalog program dan penetapannya per sekolah dan semester. Program dipilih dari katalog, tidak diketik ulang.</p>
+    <p class="text-muted">Katalog program Edukom. Program dipilih dari katalog saat mencatat baris kesepakatan jadwal, tidak diketik ulang.</p>
 
     <section aria-labelledby="katalog" class="mt-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h2 id="katalog" class="text-[16px] leading-6 font-semibold">Katalog program</h2>
-                <p class="mt-1 text-caption text-muted">Program yang sudah ditetapkan hanya dapat dinonaktifkan.</p>
+                <p class="mt-1 text-caption text-muted">Program yang sudah dipilih pada kesepakatan hanya dapat dinonaktifkan.</p>
             </div>
 
             <div class="flex flex-wrap items-end gap-2">
                 <form method="GET">
-                    <input type="hidden" name="sekolah" value="{{ $school?->id }}">
                     <label class="flex flex-col gap-1.5">
                         <span class="text-caption font-medium">Status</span>
                         <select name="status" class="field" onchange="this.form.submit()">
@@ -26,7 +22,7 @@
                         </select>
                     </label>
                 </form>
-                <button type="button" data-dialog-open="tambah-program" class="btn btn-primary">Tambah program</button>
+                <button type="button" data-dialog-open="tambah-program" commandfor="tambah-program" command="show-modal" class="btn btn-primary">Tambah program</button>
             </div>
         </div>
 
@@ -59,7 +55,7 @@
                                 <x-chip :tone="$program->is_active ? 'success' : 'neutral'">{{ $program->is_active ? 'Aktif' : 'Nonaktif' }}</x-chip>
                             </td>
                             <td class="px-5 py-3 text-right whitespace-nowrap">
-                                <button type="button" data-dialog-open="ubah-program-{{ $program->id }}"
+                                <button type="button" data-dialog-open="ubah-program-{{ $program->id }}" commandfor="ubah-program-{{ $program->id }}" command="show-modal"
                                         class="btn h-9 px-3 text-caption text-muted hover:bg-quiet hover:text-ink">Ubah</button>
 
                                 @if ($program->is_active)
@@ -74,12 +70,12 @@
                                     </form>
                                 @endif
 
-                                {{-- Program yang sudah dipakai hanya dapat dinonaktifkan (AC-ADM-03.1). --}}
+                                {{-- Program yang sudah dipakai hanya dapat dinonaktifkan (AC-AD-03.2). --}}
                                 @if ($program->usage_count === 0)
-                                    <button type="button" data-dialog-open="hapus-program-{{ $program->id }}"
+                                    <button type="button" data-dialog-open="hapus-program-{{ $program->id }}" commandfor="hapus-program-{{ $program->id }}" command="show-modal"
                                             class="btn h-9 px-3 text-caption text-danger hover:bg-danger-bg">Hapus</button>
                                 @else
-                                    <button type="button" disabled title="Program sudah dipakai pada penetapan"
+                                    <button type="button" disabled title="Program sudah dipakai pada kesepakatan atau jadwal"
                                             class="btn h-9 px-3 text-caption text-muted/50">Hapus</button>
                                 @endif
                             </td>
@@ -90,145 +86,6 @@
                 </tbody>
             </table>
         </div>
-    </section>
-
-    <section aria-labelledby="penetapan" class="mt-10 border-t border-line pt-8">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h2 id="penetapan" class="text-[16px] leading-6 font-semibold">Penetapan program</h2>
-                <p class="mt-1 text-caption text-muted">Satu penetapan dipakai bersama seluruh peserta, tanpa input per siswa.</p>
-            </div>
-
-            <div class="flex flex-wrap items-end gap-2">
-                <form method="GET">
-                    <input type="hidden" name="status" value="{{ $status }}">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="text-caption font-medium">Sekolah</span>
-                        <select name="sekolah" class="field min-w-[200px]" onchange="this.form.submit()" @disabled($schools->isEmpty())>
-                            @forelse ($schools as $option)
-                                <option value="{{ $option->id }}" @selected($school?->id === $option->id)>{{ $option->name }}</option>
-                            @empty
-                                <option value="">Belum ada sekolah</option>
-                            @endforelse
-                        </select>
-                    </label>
-                </form>
-
-                @if ($school && $activePrograms->isNotEmpty() && $classes->isNotEmpty())
-                    <button type="button" data-dialog-open="tetapkan-program" class="btn btn-secondary">Tetapkan program</button>
-                @endif
-            </div>
-        </div>
-
-        @if ($assignmentBag->any())
-            <x-alert type="danger" class="mt-4">{{ $assignmentBag->first() }}</x-alert>
-        @endif
-
-        @if ($school === null)
-            <p class="mt-4 rounded-card border border-line px-5 py-8 text-center text-muted">
-                Belum ada sekolah aktif. Tambahkan lewat <a href="{{ route('admin.sekolah-mitra') }}" class="link">Sekolah Mitra</a>.
-            </p>
-        @elseif ($classes->isEmpty())
-            <p class="mt-4 rounded-card border border-line px-5 py-8 text-center text-muted">
-                Sekolah ini belum punya kelas. Tambahkan lewat <a href="{{ route('admin.peserta-kelas', ['sekolah' => $school->id]) }}" class="link">Peserta &amp; Kelas</a>.
-            </p>
-        @else
-            <div class="mt-4 flex flex-col gap-3">
-                @forelse ($assignments as $assignment)
-                    @php($assignmentStatus = $assignment->status())
-                    <article class="rounded-card border border-line p-5">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="flex flex-wrap items-center gap-2.5">
-                                    <h3 class="font-semibold">{{ $assignment->program->code }} · {{ $assignment->program->name }}</h3>
-                                    <x-chip :tone="$assignmentStatus->tone()">{{ $assignmentStatus->label() }}</x-chip>
-                                </div>
-                                <p class="mt-1 text-caption text-muted">
-                                    {{ $assignment->periodLabel() }} · {{ $assignment->program->gradeLabel() }}
-                                    · target {{ $assignment->program->planned_meetings }} pertemuan
-                                </p>
-                            </div>
-
-                            <div class="flex items-start gap-4">
-                                <div class="text-right">
-                                    <p class="text-[26px] leading-8 font-semibold tabular-nums">{{ $participantCounts[$assignment->id] ?? 0 }}</p>
-                                    <p class="text-caption text-muted">peserta hari ini</p>
-                                </div>
-                                <button type="button" data-dialog-open="cakupan-{{ $assignment->id }}" class="btn btn-secondary h-9 px-3 text-caption">Ubah cakupan</button>
-                            </div>
-                        </div>
-
-                        <div class="mt-4 border-t border-line pt-4">
-                            <p class="text-caption font-medium">Cakupan kelas</p>
-                            @php($covered = $assignment->classesOn())
-                            @if ($covered->isNotEmpty())
-                                <div class="mt-2 flex flex-wrap gap-1.5">
-                                    @foreach ($covered as $class)
-                                        <x-chip tone="info">{{ $class->name }}</x-chip>
-                                    @endforeach
-                                </div>
-                            @else
-                                <p class="mt-2 text-caption text-warning">Belum ada kelas dalam cakupan, jadi penetapan ini belum dapat dipakai menyusun jadwal.</p>
-                            @endif
-
-                            @if ($assignment->coordination_note)
-                                <p class="mt-3 text-caption text-muted">Hasil koordinasi: {{ $assignment->coordination_note }}</p>
-                            @endif
-                        </div>
-                    </article>
-
-                    {{--
-                        Ubah cakupan: kelas yang dilepas ditutup sejak tanggal berlaku, bukan dihapus,
-                        sehingga cakupan sebelum tanggal itu tetap terbaca. Tanggal boleh mundur (AC-ADM-03.6).
-                    --}}
-                    <dialog id="cakupan-{{ $assignment->id }}" aria-labelledby="judul-cakupan-{{ $assignment->id }}"
-                            class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                        <form method="POST" action="{{ route('admin.program.assignments.coverage', [$school, $assignment]) }}" class="flex flex-col gap-4 p-6" novalidate>
-                            @csrf
-                            <input type="hidden" name="_bag" value="coverage">
-                            <h2 id="judul-cakupan-{{ $assignment->id }}" class="text-[18px] leading-[26px] font-semibold">
-                                Ubah cakupan {{ $assignment->program->code }}
-                            </h2>
-                            <p class="text-caption text-muted">
-                                Hanya kelas dalam tingkat sasaran {{ $assignment->program->gradeLabel() }}. Cakupan lama tetap tersimpan sebagai riwayat.
-                            </p>
-
-                            <fieldset class="flex flex-col gap-1.5">
-                                <legend class="font-medium">Kelas tercakup</legend>
-                                @php($currentIds = $assignment->classesOn()->modelKeys())
-                                <div class="mt-1 grid gap-2 sm:grid-cols-3">
-                                    @foreach ($classes as $option)
-                                        <label class="flex items-center gap-2.5">
-                                            <input type="checkbox" name="class_ids[]" value="{{ $option->id }}"
-                                                   @checked(in_array($option->id, $currentIds, true))
-                                                   class="size-4 rounded border-line text-royal focus:ring-royal">
-                                            <span>{{ $option->name }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            </fieldset>
-
-                            <label class="flex flex-col gap-1.5">
-                                <span class="font-medium">Tanggal berlaku</span>
-                                <input type="date" name="effective_from" required class="field">
-                            </label>
-
-                            <label class="flex flex-col gap-1.5">
-                                <span class="font-medium">Alasan <span class="font-normal text-muted">(opsional)</span></span>
-                                <input name="reason" maxlength="255" class="field">
-                            </label>
-
-                            <div class="flex justify-end gap-2">
-                                <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                                <button type="submit" class="btn btn-primary">Simpan cakupan</button>
-                            </div>
-                        </form>
-                    </dialog>
-                @empty
-                    <p class="rounded-card border border-line px-5 py-8 text-center text-muted">Belum ada penetapan program untuk sekolah ini.</p>
-                @endforelse
-            </div>
-        @endif
     </section>
 
     {{-- Dialog ubah dan hapus program. --}}
@@ -297,7 +154,7 @@
                     @csrf
                     @method('DELETE')
                     <h2 id="judul-hapus-program-{{ $program->id }}" class="text-[18px] leading-[26px] font-semibold">Hapus program {{ $program->code }}?</h2>
-                    <p class="text-muted">Program ini belum pernah dipakai pada penetapan, jadi dapat dihapus permanen.</p>
+                    <p class="text-muted">Program ini belum pernah dipakai pada kesepakatan atau jadwal, jadi dapat dihapus permanen.</p>
                     <div class="flex justify-end gap-2">
                         <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
                         <button type="submit" class="btn btn-danger">Hapus</button>
@@ -364,73 +221,4 @@
             </div>
         </form>
     </dialog>
-
-    @if ($school && $activePrograms->isNotEmpty() && $classes->isNotEmpty())
-        <dialog id="tetapkan-program" aria-labelledby="judul-tetapkan" @if ($assignmentBag->any()) data-open-on-load @endif
-                class="m-auto w-[min(560px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-            <form method="POST" action="{{ route('admin.program.assignments.store', $school) }}" class="flex flex-col gap-4 p-6" novalidate>
-                @csrf
-                <input type="hidden" name="_bag" value="assignment">
-                <h2 id="judul-tetapkan" class="text-[18px] leading-[26px] font-semibold">Tetapkan program di {{ $school->name }}</h2>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Program</span>
-                    <select name="program_id" class="field" required>
-                        @foreach ($activePrograms as $option)
-                            <option value="{{ $option->id }}" @selected($assignmentBag->any() && (int) old('program_id') === $option->id)>
-                                {{ $option->code }} · {{ $option->name }} ({{ $option->gradeLabel() }})
-                            </option>
-                        @endforeach
-                    </select>
-                    @if ($assignmentBag->has('program_id'))<span class="text-caption text-danger">{{ $assignmentBag->first('program_id') }}</span>@endif
-                </label>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Tahun ajaran</span>
-                        <select name="academic_year" class="field" required>
-                            @foreach ($classes->pluck('academic_year')->unique()->sortDesc() as $year)
-                                <option value="{{ $year }}" @selected($assignmentBag->any() && old('academic_year') === $year)>{{ $year }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Semester</span>
-                        <select name="semester" class="field" required>
-                            @foreach (Semester::cases() as $case)
-                                <option value="{{ $case->value }}" @selected($assignmentBag->any() && old('semester') === $case->value)>{{ $case->label() }}</option>
-                            @endforeach
-                        </select>
-                    </label>
-                </div>
-
-                <fieldset class="flex flex-col gap-1.5">
-                    <legend class="font-medium">Cakupan kelas</legend>
-                    <span class="text-caption text-muted">Hanya kelas yang tingkatnya termasuk sasaran program dapat dipilih.</span>
-                    <div class="mt-1 grid gap-2 sm:grid-cols-3">
-                        @foreach ($classes as $class)
-                            <label class="flex items-center gap-2.5">
-                                <input type="checkbox" name="class_ids[]" value="{{ $class->id }}"
-                                       @checked($assignmentBag->any() && in_array((string) $class->id, (array) old('class_ids', []), true))
-                                       class="size-4 rounded border-line text-royal focus:ring-royal">
-                                <span>{{ $class->name }}</span>
-                            </label>
-                        @endforeach
-                    </div>
-                    @if ($assignmentBag->has('class_ids'))<span class="text-caption text-danger">{{ $assignmentBag->first('class_ids') }}</span>@endif
-                </fieldset>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Hasil koordinasi dengan sekolah</span>
-                    <textarea name="coordination_note" rows="2" maxlength="1000" class="field">{{ $assignmentBag->any() ? old('coordination_note') : '' }}</textarea>
-                </label>
-
-                <div class="flex justify-end gap-2">
-                    <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                    <button type="submit" class="btn btn-primary">Tetapkan</button>
-                </div>
-            </form>
-        </dialog>
-    @endif
 </x-layouts.admin>

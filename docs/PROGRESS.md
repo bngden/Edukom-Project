@@ -30,6 +30,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 | TA2.1 | Kesepakatan & Kalender (AD-06 / ADM-07) | 🟡 | feat/ui-admin | 2026-11-30 | API + halaman 4 tab; migration terpasang; test **lulus** (29/29); belum di-commit |
 | TA2.2 | Kelompok dan Rencana Sesi (AD-04 / ADM-04) | 🟡 | feat/ui-admin | 2026-12-01 | API + halaman; migration terpasang; test **lulus** (24/24); belum di-commit |
 | TA2.3a | Jadwal: draf, Pertemuan, dan pemeriksaan publikasi (AD-07 / ADM-08) | 🟡 | feat/ui-admin | 2026-12-01 | API; migration terpasang; test **lulus** (26/26); halaman + penerbitan → TA2.3b |
+| TA-R0 | Revisi SRS 07-12: docs, 40 PRD Admin, perbaikan tombol dialog | 🟡 | feat/admin-revisi-srs-0712 | 2026-12-07 | Menunggu review |
+| TA-R1 | Revisi AD-01 Sekolah Mitra & Kerja Sama (SRS 07-12) | 🟡 | feat/ui-admin | 2026-12-07 | Kode selesai; pint + `php artisan test` (fitur terkait) lulus; **menunggu uji manual user**; belum di-commit |
+| TA-R2 | Revisi AD-02 Formulir, Kelas, dan Peserta (SRS 07-12) | 🟡 | feat/ui-admin | 2026-12-07 | Kode selesai; pint + `php artisan test` (fitur terkait) lulus; **menunggu uji manual user**; belum di-commit |
+| TA-R3 | Revisi AD-05 Tentor: akun + undangan aktivasi (SRS 07-12) | 🟡 | feat/ui-admin | 2026-12-07 | Kode selesai; pint + test terkait lulus (Tutor, Login, PolicyParameter, OwnerOverview); **menunggu uji manual user**; belum di-commit |
+| TA-R4 | Kesepakatan per kelompok Final + program dari katalog; hapus penetapan program; jam sekolah Sen–Sab (AD-06, AD-03.2) | 🟡 | feat/ui-admin | 2026-12-07 | Kode selesai; pint lulus; `php artisan test` 702/703 lulus (1 gagal sudah ada sebelumnya, lihat log); **menunggu uji manual user**; belum di-commit |
 | ADM-DEMO | Seeder data contoh Admin (`AdminDemoSeeder`) | 🟡 | feat/ui-admin | 2026-12-01 | Seeder **dijalankan** ke `db_edukom` (berhasil); 2 test belum dijalankan |
 | UI-AD | (Di luar rencana Owner) Halaman Blade Admin — layout, Beranda, kerangka 29 menu | 🟡 | feat/ui-admin | 2026-11-29 | Layout + kerangka menu; AdminPagesTest **lulus**; Beranda masih statis; belum di-commit |
 | AD-01 | Sekolah Mitra dan Kerja Sama (modul Administrasi Pembelajaran) | 🟡 | feat/ui-admin | 2026-11-29 | API + UI; test **lulus**; tabel terpasang di `db_edukom` lewat `migrate:fresh` test; belum di-commit |
@@ -40,6 +45,67 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 ## Log per task
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
+
+### TA-R4 — Kesepakatan per kelompok Final + program dari katalog (2026-12-07)
+
+- **Data (D7, migration Admin diubah langsung → `migrate:fresh`):** `program_assignments` + `_classes` dihapus (D10); `schedule_agreement_slots` + `_classes` diganti `schedule_agreement_rows` (program, kelompok, hari 1–6, jam mulai; migration baru `2026_12_01_000003` karena merujuk `learning_groups`); `schedule_agreements` + `starts_on`, `ends_on`, `blanko_path/name`, isian lain boleh kosong; `school_hours` unik per hari; `schedule_drafts`/`meetings` merujuk `program_id`.
+- **Domain:** `ScheduleAgreements::create/update/revise`. Status Lengkap/Belum Lengkap dihitung (`AgreementStatus`, `missingFields()`). Belum Lengkap diubah langsung (PATCH); Lengkap hanya lewat versi baru (409 `AGREEMENT_COMPLETE` / `AGREEMENT_INCOMPLETE` / `AGREEMENT_SUPERSEDED`). Tahun ajaran tanpa kerja sama → 422; `ends_on` kosong diisi akhir kerja sama. Baris ditolak (D9): program nonaktif, kelompok sekolah/tahun lain, pembagian Draf, tingkat di luar sasaran, sesi di luar jam sekolah, jam sekolah hari itu belum dicatat. Audit `schedule_agreement.created/updated/revised`.
+- **Jadwal draf:** pemeriksaan (a) program aktif + kelompok Final, (b) tingkat vs sasaran program, (c) wajib kesepakatan Lengkap versi terbaru.
+- **API:** `PATCH /schools/{s}/schedule-agreements/{a}`, `GET …/{a}/blanko`; rute penetapan program dihapus. Program "dipakai" = baris kesepakatan atau draf jadwal.
+- **Web:** dialog kesepakatan (Tambah / Lengkapi / Ubah versi baru, tabel baris, unggah blangko), kartu status + daftar isian kosong, tab Jam Sekolah tabel Sen–Sab; bagian penetapan dihapus dari halaman Program; Beranda menampilkan "Kesepakatan Lengkap".
+- **Seeder demo:** Depok Lengkap (2 baris), Kanisius Belum Lengkap (tanpa blangko); jam sekolah satu rentang per hari Sen–Sab.
+- **Test:** `CalendarTest` ditulis ulang, `ScheduleDraftTest`, `ProgramTest`, `AdminOverviewTest`, `AdminDemoSeederTest` disesuaikan. **DB test dipindah ke MySQL lokal Laragon `db_edukom_test`** (keputusan user 2026-12-07; `phpunit.xml`), seluruh suite ±70 detik. Penyesuaian karena pindah DB: `actingAsRole` memanggil `auth()->forgetGuards()` (guard sanctum menahan user pertama saat ganti peran dalam satu test); 4 test owner tidak lagi bergantung urutan key JSON (MySQL mengurutkan ulang key JSON); dua query `distinct()` + relasi ber-`orderBy` di `PesertaKelasController` diberi `reorder()` (ditolak MySQL 8). Hasil: **702 lulus, 1 gagal** — `OwnerPhase1AccessTest › setiap rute api/v1 tercantum di matriks akses`. Kegagalan ini sudah ada sejak rute Admin ditambahkan, bukan dari TA-R4: matriks Owner belum memuat rute Admin.
+- **Perlu dikonfirmasi:** masa simpan berkas blangko (belum didaftarkan di `retention_targets`); daftar program resmi untuk katalog; test pengaman matriks: batasi ke rute Owner, atau tambahkan rute Admin ke matriks.
+
+### TA-R3 — Revisi AD-05 Tentor (2026-12-07)
+
+- **Data:** `tutors.email` NOT NULL unik; `tutors.invited_at`, `activated_at` (migration Admin diubah langsung, D7 → perlu `migrate:fresh`).
+- **Domain:** `App\Domain\Tutor\TutorAccounts` — `ensureAccount` (satu akun Tentor per tentor, nama/surel disamakan), `sendInvitation` (token broker `invitations` di `config/auth.php`, berlaku 7 hari / `AUTH_INVITATION_EXPIRE_MINUTES`; surel `TutorInvitationMail` setelah commit, gagal kirim hanya di-log), `activate`, `allowsLogin`. `Tutors::create/update` memanggilnya; `resendInvitation`; hapus tentor ikut menghapus akun yang belum aktif, tentor berakun aktif tidak dapat dihapus. Aturan "minimal satu kontak" diganti surel wajib.
+- **Login:** `LoginUser` menolak tentor Nonaktif setelah `inactive_tutor_access_days` sejak tanggal berlaku (403 `TUTOR_ACCESS_ENDED`).
+- **Parameter baru** (katalog Owner): `inactive_tutor_access_days`, grup Operasional, bawaan **30 hari (asumsi, perlu konfirmasi Owner)**. Jumlah parameter katalog 36 → 37 (`PolicyParameterTest` disesuaikan).
+- **API:** `POST /api/v1/tutors/{tutor}/invitation` (admin; 409 `ACCOUNT_ALREADY_ACTIVATED`); `TutorResource.account` (admin, owner).
+- **Web:** `/aktivasi/{token}?email=` + `POST /aktivasi` (tamu); detail tentor menampilkan status akun + tombol "Kirim ulang undangan"; pesan sukses di halaman login.
+- **Seeder demo:** surel tentor `tnt001@edukom.test` … `tnt005@edukom.test`; undangan ditulis ke `storage/logs/laravel.log` (`MAIL_MAILER=log`).
+- **Test:** `TutorAccountTest` (baru), `TutorTest` disesuaikan. Run: TutorTest + LoginTest lulus; TutorAccountTest 11/12 (1 gagal karena test masih login saat membuka halaman tamu — diperbaiki); PolicyParameterTest 1 gagal (jumlah katalog — diperbaiki). Run dihentikan sistem (memori) sebelum OwnerOverviewTest. Ulang 2026-12-07: PolicyParameterTest + OwnerOverviewTest 41 lulus + 1 diperbaiki lalu lulus (jumlah katalog 37); test kirim ulang undangan lulus saat diulang. Semua test terkait TA-R3 lulus.
+- **Ditunda:** AC-05.6 (AD-16), AC-05.7 Kasus Penggantian (AD-17), pembatasan "hanya kirim laporan" (TN-07). Sesi tentor yang sudah login tidak diputus saat masa akses habis (hanya dicek saat login).
+- **Perlu dikonfirmasi:** lama masa akses tentor nonaktif (bawaan 30 hari); SMTP untuk surel undangan.
+
+### Uji otomatis TA-R1 + TA-R2 (2026-12-07)
+
+- Run 1 (School, Enrollment, ScheduleDraft, Group, AdminOverview, AdminPages): 319 lulus, 9 gagal.
+- Perbaikan: (1) `peserta-kelas.blade.php` galat 500 — `@php(...)` sebaris di antara blok `@php` membuat Blade salah memasangkan `@endphp`, diganti bentuk blok; (2) `StudentImport` membaca ulang baris judul sebagai data (SplFileObject memutar ulang saat foreach) sehingga nomor baris bergeser dan berkas kosong lolos; (3) `SchoolController::deactivate` hilang karena docblock tak tertutup; (4) test lokasi sekolah masih mengirim NPSN kosong.
+- Run 2 (SchoolTest, StudentImportTest, AdminPagesTest, AdminDemoSeederTest, CalendarTest, ProgramTest, TutorTest + test jadwal yang gagal): 272 lulus, 0 gagal. Semua view Blade dikompilasi dan di-lint: bersih.
+- Data demo diisi ulang setelah test.
+
+### TA-R2 — Revisi AD-02 Formulir, Kelas, dan Peserta (2026-12-07)
+- **Acuan:** `docs/tasks/admin/AD-02-formulir-kelas-peserta.md`. Keputusan user: unggah berkas **CSV saja** (tanpa paket baru).
+- **Aturan identitas** (`StudentMatcher`, berurutan): (1) NISN sudah terdaftar di sekolah mana pun → siswa baru ditolak, Admin hanya dapat "Pakai data siswa yang ada" (`create_new` → 422); bila siswa itu sudah terdaftar tahun ini → Sudah Terdaftar / Kelas Tidak Sesuai seperti sebelumnya; (2) NIS dipakai siswa lain di sekolah yang sama → **Ditolak** tanpa pilihan (hasil baru `Rejected`); (3) nama (disamakan penulisannya) + kelas sama → Kemungkinan Ganda, Admin pilih pakai data lama (= Sudah Terdaftar) atau simpan baru. Aturan lama "nama beda tipis" dan alasan "Identitas Bertentangan" dihapus.
+- **API:** kode galat per alasan `STUDENT_NISN_EXISTS`, `STUDENT_POSSIBLE_DUPLICATE`, `STUDENT_CLASS_MISMATCH` (409) dan `STUDENT_NIS_TAKEN` (422), data berisi siswa lama + `allows_new_student`. `started_on` wajib.
+- **Unggah CSV:** `StudentImport` + `POST /api/v1/schools/{id}/students/import`, `GET /api/v1/students/import-template`, versi web `POST /admin/peserta-kelas/{id}/siswa/impor` dan `GET /admin/peserta-kelas/templat-siswa.csv`. Kolom `nama;kelas;tanggal_mulai;nis;nisn` (pemisah `;` atau `,`, BOM dibuang), tanggal `2026-07-13`/`13/07/2026`/`13/7/2026`, maks. 500 baris & 2 MB; satu transaksi per baris; audit ringkasan `student_import.completed`.
+- **Halaman** (skill `frontend-design`, token Stitch yang ada): dialog Tambah siswa menampilkan perbandingan "Data yang Anda isi" vs "Siswa yang sudah terdaftar" dengan baris penyebab ditandai, tombol sesuai alasan (NISN: hanya pakai data lama; Kelas Tidak Sesuai: tanpa tombol keputusan); dialog Unggah berkas 3 langkah; blok "Hasil unggah" dengan tabel Baris | Nama | Alasan. Ikon baru `upload_file.svg`, `download.svg`.
+- **Test:** `StudentMatcherTest` ditulis ulang, `EnrollmentTest` bagian pendaftaran ditulis ulang, `StudentImportTest` baru (impor campuran, unggah ulang, berkas salah, templat, akses, halaman, dialog perbandingan). **Belum dijalankan**. Pint, `view:cache`, `route:list` lulus; cek baca saja di data demo: nama+kelas sama → Kemungkinan Ganda, NIS terpakai → Ditolak.
+- **Asumsi:** baris impor yang perlu keputusan (NISN terdaftar, kemungkinan ganda, kelas lain) tidak diputuskan otomatis, dilaporkan agar didaftarkan lewat "Tambah siswa"; sumber konfirmasi tetap wajib untuk keputusan (dari SRS lama AC-ADM-02.7).
+- **Ditunda:** AC-02.9 Perlu Ditinjau (TA-R7).
+- **Catatan:** seeder demo sempat gagal karena bug `School::deviceSourceFor()` (TA-R1) — sudah diperbaiki, `migrate:fresh` + `db:seed` + `AdminDemoSeeder` dijalankan ulang dan berhasil.
+
+### TA-R1 — Revisi AD-01 Sekolah Mitra dan Kerja Sama (2026-12-07)
+- **Acuan:** `docs/tasks/admin/AD-01-sekolah-mitra.md` (SRS revisi 2026-12-07). Keputusan user: peta pakai **Leaflet lewat npm**, kabupaten/kota tetap **teks bebas**.
+- **Data** (migration `2026_11_28_000001` diubah langsung, D7 → wajib `migrate:fresh`): `schools.npsn` wajib, `contact_name` → `pic_name` (wajib), `contact_phone` wajib, `device_source` dipindah ke `school_cooperations`; `school_cooperations` + `device_source`, `document_number`, `note`; dihapus `semester_scope`, `pic_name/pic_phone`, `cancelled_*`. Enum `SemesterScope` dan status `Dibatalkan` dihapus.
+- **Aturan:** pencarian NPSN sama persis atau nama mengandung kata (AC-01.1); tanggal kerja sama terisi otomatis dari tahun ajaran 1 Jul–30 Jun dan boleh diubah, batas "harus di dalam tahun ajaran" **dihapus** karena revisi mengizinkan tanggal MoU berbeda (AC-01.5); penanda **MoU Belum Diunggah** (`mou_missing`, AC-01.8); fitur **batalkan kerja sama dihapus** (rute API `…/cancel` dan web `…/batal`); sumber perangkat dibaca per tahun ajaran lewat `School::deviceSourceFor()` di `SessionPlans`, `ScheduleChecks` (k), dan halaman Kelompok (AC-01.10); `GET /api/v1/schools/{id}/upcoming-meetings` + daftar di dialog Nonaktifkan, Pertemuan tidak diubah (AC-01.12).
+- **Halaman:** form tambah/ubah sekolah memakai peta (`_location.blade.php` + `resources/js/location-picker.js`, dimuat hanya bila ada peta; klik/geser penanda, lingkaran radius), kerja sama memakai `_cooperation-fields.blade.php` (pilih tahun ajaran → tanggal terisi), kolom daftar sekolah menampilkan tahun ajaran + sumber perangkat kerja sama aktif.
+- **Paket baru:** `leaflet` ^1.9.4 (devDependency, atas persetujuan user). Ubin peta dari OpenStreetMap (butuh internet).
+- **Test:** `SchoolTest`, `SchoolCooperationTest` ditulis ulang (+NPSN wajib, kontak/PIC wajib, pencarian, sumber perangkat per kerja sama, MoU Belum Diunggah, tanggal di luar tahun ajaran, halaman web); `ScheduleDraftTest` (+Pertemuan mendatang sebelum nonaktif), `GroupTest`, `AdminOverviewTest` disesuaikan. **Belum dijalankan** — diuji manual oleh user. Pint lulus, `view:cache` lulus, `npm run build` lulus.
+- **Langkah uji manual:** `php artisan migrate:fresh` → `php artisan db:seed` → `php artisan db:seed --class=AdminDemoSeeder` → `npm run build` → `php artisan serve` → masuk admin@edukom.test → `/admin/sekolah-mitra`.
+- **Asumsi:** tahun ajaran 1 Juli–30 Juni (sama dengan SRS lama); Pertemuan mendatang = tanggal ≥ hari ini dan status bukan Dibatalkan, maks. 100; sekolah tanpa kerja sama pada tahun ajaran itu dianggap memakai laptop Edukom saat menghitung rencana sesi.
+- **Ditunda:** AC-01.11 Perlu Ditinjau (TA-R7), AC-01.13 pemeriksaan lokasi (TN-14/KR-02).
+
+### TA-R0 — Revisi SRS 2026-12-07: struktur docs, PRD AD-01–AD-40, perbaikan tombol dialog (2026-12-07)
+- **Permintaan user:** dosen merevisi SRS (AD-01–AD-09); buat folder docs per peran, pisahkan task Owner, satu PRD jelas per fitur Admin (AD-01–AD-40), perbaiki tombol FE yang tidak merespons.
+- **Docs:** `docs/tasks/owner/` (TASK_OWNER, T*.md, API_OWNER dipindah), `docs/tasks/admin/README.md` (rencana + peta penomoran arsip → revisi + indeks), 40 PRD `docs/tasks/admin/AD-xx-*.md` (narasi, user story, AC dari SRS + status per AC; AD-01–AD-09 berisi analisis kode, pekerjaan, rancangan data/API, test, pertanyaan). SRS revisi 07-12 → `docs/srs/SRS_Edukom_Revisi.md` (+`media/`), versi 2026-11 → `docs/srs/arsip/`. `docs/README.md`, `CLAUDE.md` (peta dokumen), `DECISIONS.md` D7–D11.
+- **Tombol FE:** semua tombol dialog bergantung JS; bila `public/hot` sisa `npm run dev` mati, JS tidak termuat → tombol diam. Perbaikan: atribut bawaan `commandfor` + `command="show-modal"` pada 35 tombol pembuka (tetap bekerja tanpa JS di browser baru), "Buat Baru" di halaman yang sama kini membuka dialog (hashchange), tombol "Menyimpan…" dipulihkan setelah Back (bfcache), peringatan Console bila dialog tidak ditemukan. Catatan troubleshooting di `CLAUDE.md`.
+- **Test:** tidak dijalankan (lingkungan agent tanpa `vendor`/DB). `node --check resources/js/app.js` lulus.
+- **Perlu dikonfirmasi:** pertanyaan terbuka di PRD AD-01, AD-02, AD-03, AD-05 (kab/kota, peta, format impor, daftar program blangko, SMTP).
+- **Berikutnya:** TA-R1 (AD-01).
 
 ### Perbaikan: Sekolah Mitra galat 500 karena ikon hilang (2026-12-01)
 - **Dilaporkan user:** `/admin/sekolah-mitra` galat `file_get_contents(...resources/svg/icons/desktop_windows.svg): Failed to open stream`.

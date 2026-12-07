@@ -1,7 +1,7 @@
 # SIM-Edukom
 
 ERP untuk CV Edukom Jaya Abadi. Backend Laravel 13 (API JSON `/api/v1`, Sanctum SPA); frontend React menyusul di repo yang sama.
-Panduan kerja dan konvensi: [`CLAUDE.md`](CLAUDE.md) · daftar task: [`docs/tasks/README.md`](docs/tasks/README.md).
+Panduan kerja dan konvensi: [`CLAUDE.md`](CLAUDE.md) · daftar task: [`docs/tasks/owner/README.md`](docs/tasks/owner/README.md).
 
 ## Kebutuhan
 

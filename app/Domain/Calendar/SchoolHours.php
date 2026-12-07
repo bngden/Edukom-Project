@@ -12,14 +12,14 @@ use App\Models\SchoolHour;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Rentang jam sekolah per hari, per sekolah per semester (AC-ADM-07.2). Satu set jam satu semester
+ * Jam sekolah per hari Senin–Sabtu, per sekolah per semester (AC-AD-06.3). Satu set jam satu semester
  * diganti utuh; nilai sebelum dan sesudahnya tercatat di riwayat agar perubahan jam sekolah dapat
  * memicu penanda Perlu Ditinjau pada TA2.3 (AC-KU-07.1).
  */
 class SchoolHours
 {
     /**
-     * @param  list<array{weekday: int, starts_at: string, ends_at: string}>  $ranges  set lengkap; kosong = hapus semua
+     * @param  array<int, array{weekday: int, starts_at: string, ends_at: string}>  $ranges  set lengkap; kosong = hapus semua
      */
     public static function replace(School $school, string $academicYear, Semester $semester, array $ranges): void
     {
@@ -62,16 +62,16 @@ class SchoolHours
     }
 
     /**
-     * Jam selesai setelah jam mulai, dan rentang satu hari tidak beririsan ([mulai, selesai), AC-ADM-08.6).
+     * Jam selesai setelah jam mulai, dan satu rentang per hari.
      *
-     * @param  list<array{weekday: int, starts_at: string, ends_at: string}>  $ranges
+     * @param  array<int, array{weekday: int, starts_at: string, ends_at: string}>  $ranges
      * @return list<array{weekday: int, starts_at: string, ends_at: string, start: int, end: int}>
      */
     private static function normalize(array $ranges): array
     {
         $rows = [];
 
-        foreach (array_values($ranges) as $i => $range) {
+        foreach ($ranges as $i => $range) {
             $start = ClockTime::toMinutes($range['starts_at']);
             $end = ClockTime::toMinutes($range['ends_at']);
 
@@ -86,14 +86,13 @@ class SchoolHours
 
         usort($rows, fn ($a, $b) => [$a['weekday'], $a['start']] <=> [$b['weekday'], $b['start']]);
 
+        // Satu jam mulai dan jam selesai per hari Senin–Sabtu (AC-AD-06.3).
         for ($k = 1; $k < count($rows); $k++) {
-            [$prev, $row] = [$rows[$k - 1], $rows[$k]];
+            if ($rows[$k - 1]['weekday'] === $rows[$k]['weekday']) {
+                $day = Weekday::from($rows[$k]['weekday'])->label();
 
-            if ($prev['weekday'] === $row['weekday'] && ClockTime::overlaps($prev['start'], $prev['end'], $row['start'], $row['end'])) {
-                $day = Weekday::from($row['weekday'])->label();
-
-                throw ApiException::validation("Rentang jam sekolah hari {$day} beririsan.", [
-                    "ranges.{$row['index']}.starts_at" => ["Beririsan dengan rentang {$day} ".ClockTime::format($prev['start']).'–'.ClockTime::format($prev['end']).'.'],
+                throw ApiException::validation("Jam sekolah hari {$day} diisi lebih dari sekali.", [
+                    "ranges.{$rows[$k]['index']}.weekday" => ["Hari {$day} hanya boleh memiliki satu jam mulai dan jam selesai."],
                 ]);
             }
         }

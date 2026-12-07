@@ -35,6 +35,8 @@ function actingAsRole(Role $role): User
 {
     $user = User::factory()->role($role)->create();
 
+    // Guard sanctum menyimpan user yang sudah ditemukan; dilupakan agar ganti peran dalam satu test terbaca.
+    auth()->forgetGuards();
     test()->actingAs($user, 'web');
 
     return $user;

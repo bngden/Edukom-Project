@@ -23,6 +23,7 @@ function tutorPayload(array $overrides = []): array
         'code' => 'TNT-001',
         'name' => 'Andi Firmansyah',
         'phone' => '0812-3456-7890',
+        'email' => 'andi@edukom.test',
         'address' => 'Jl. Kaliurang KM 5, Kab. Sleman',
         'latitude' => -7.7600000,
         'longitude' => 110.3800000,
@@ -39,22 +40,29 @@ it('admin menambah tentor dan kodenya wajib unik', function () {
         ->assertJsonPath('data.status', 'active')
         ->assertJsonPath('data.can_be_assigned', true);
 
-    $this->postJson('/api/v1/tutors', tutorPayload(['name' => 'Lain']))
+    $this->postJson('/api/v1/tutors', tutorPayload(['name' => 'Lain', 'email' => 'lain@edukom.test']))
         ->assertStatus(422)
         ->assertJsonPath('errors.code.0', 'Kode tentor sudah dipakai.');
 
     expect(AuditLog::query()->where('action', 'tutor.created')->exists())->toBeTrue();
 });
 
-it('tentor wajib punya minimal satu kontak', function () {
+it('surel tentor wajib dan tidak boleh dipakai tentor atau akun lain', function () {
     actingAsRole(Role::Admin);
 
-    $this->postJson('/api/v1/tutors', tutorPayload(['phone' => null, 'email' => null]))
+    $this->postJson('/api/v1/tutors', tutorPayload(['email' => null]))
         ->assertStatus(422)
-        ->assertJsonPath('errors.phone.0', 'Isi nomor telepon atau email.');
+        ->assertJsonValidationErrors('email');
 
-    $this->postJson('/api/v1/tutors', tutorPayload(['phone' => null, 'email' => 'andi@edukom.test']))
-        ->assertCreated();
+    // Surel akun Admin yang sedang login.
+    $this->postJson('/api/v1/tutors', tutorPayload(['email' => auth()->user()->email]))
+        ->assertStatus(422)
+        ->assertJsonPath('errors.email.0', 'Surel sudah dipakai tentor atau akun lain.');
+
+    $this->postJson('/api/v1/tutors', tutorPayload())->assertCreated();
+    $this->postJson('/api/v1/tutors', tutorPayload(['code' => 'TNT-002']))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('email');
 });
 
 it('titik lokasi domisili tentor wajib diisi', function () {

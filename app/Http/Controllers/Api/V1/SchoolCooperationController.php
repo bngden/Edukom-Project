@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\School\SchoolCooperations;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\CancelSchoolCooperationRequest;
 use App\Http\Requests\Api\V1\StoreSchoolCooperationRequest;
 use App\Http\Requests\Api\V1\StoreSchoolMouRequest;
 use App\Http\Requests\Api\V1\UpdateSchoolCooperationRequest;
@@ -21,14 +20,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * @group Kerja Sama Sekolah
  *
- * Catatan kerja sama per periode dan versi berkas MoU (AD-01). Admin mengelola; Owner melihat.
+ * Catatan kerja sama per tahun ajaran dan versi berkas MoU (AD-01). Admin mengelola; Owner melihat.
  */
 class SchoolCooperationController extends Controller
 {
     /**
      * Daftar kerja sama satu sekolah
      *
-     * Urut tanggal mulai terbaru. Status dihitung dari tanggal (AC-AD-01.6).
+     * Urut tanggal mulai terbaru. Status dihitung dari tanggal (AC-AD-01.7); `mou_missing` = penanda MoU Belum Diunggah (AC-AD-01.8).
      */
     public function index(School $school): AnonymousResourceCollection
     {
@@ -40,8 +39,9 @@ class SchoolCooperationController extends Controller
     /**
      * Tambah catatan kerja sama
      *
-     * Catatan lama tidak diubah (AC-AD-01.5). Tanggal tidak boleh beririsan dengan periode lain
-     * pada sekolah yang sama; bila beririsan → 409 `COOPERATION_OVERLAP`. Berkas MoU opsional.
+     * Catatan lama tidak diubah (AC-AD-01.6). Wajib: tahun ajaran, tanggal mulai/akhir, sumber perangkat
+     * (`edukom_laptop`/`school_computer`). Opsional: berkas MoU, `document_number` (teks bebas), `note`.
+     * Tanggal beririsan dengan catatan lain pada sekolah yang sama → 409 `COOPERATION_OVERLAP`.
      */
     public function store(StoreSchoolCooperationRequest $request, School $school): JsonResponse
     {
@@ -60,7 +60,7 @@ class SchoolCooperationController extends Controller
     /**
      * Ubah catatan kerja sama
      *
-     * Kerja sama yang sudah dibatalkan tidak dapat diubah (409).
+     * Tanggal tetap tidak boleh beririsan dengan catatan lain (409 `COOPERATION_OVERLAP`).
      */
     public function update(UpdateSchoolCooperationRequest $request, School $school, SchoolCooperation $cooperation): SchoolCooperationResource
     {
@@ -70,21 +70,9 @@ class SchoolCooperationController extends Controller
     }
 
     /**
-     * Batalkan kerja sama
-     *
-     * Alasan wajib (AC-AD-01.6). Catatan tetap tersimpan.
-     */
-    public function cancel(CancelSchoolCooperationRequest $request, School $school, SchoolCooperation $cooperation): SchoolCooperationResource
-    {
-        SchoolCooperations::cancel($cooperation, (string) $request->validated('reason'));
-
-        return new SchoolCooperationResource($cooperation->refresh()->load('mous'));
-    }
-
-    /**
      * Unggah pembaruan MoU
      *
-     * Disimpan sebagai versi baru; versi lama tetap dapat dibuka (AC-AD-01.7).
+     * Disimpan sebagai versi baru; versi lama tetap dapat dibuka (AC-AD-01.9).
      */
     public function storeMou(StoreSchoolMouRequest $request, School $school, SchoolCooperation $cooperation): JsonResponse
     {

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
-use App\Enums\SemesterScope;
+use App\Enums\DeviceSource;
 use Illuminate\Validation\Rules\Enum;
 
 /**
@@ -18,11 +18,13 @@ class CooperationRules
     {
         return [
             'academic_year' => ['required', 'regex:/^\d{4}\/\d{4}$/'],
-            'semester_scope' => ['required', new Enum(SemesterScope::class)],
             'start_date' => ['required', 'date_format:Y-m-d'],
             'end_date' => ['required', 'date_format:Y-m-d', 'after:start_date'],
-            'pic_name' => ['nullable', 'string', 'max:150'],
-            'pic_phone' => ['nullable', 'string', 'max:30'],
+            // Sumber perangkat dicatat per kerja sama (AC-AD-01.5).
+            'device_source' => ['required', new Enum(DeviceSource::class)],
+            // Nomor dokumen teks bebas dan catatan opsional; isi MoU tidak disimpan (AC-AD-01.8).
+            'document_number' => ['nullable', 'string', 'max:100'],
+            'note' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -33,11 +35,11 @@ class CooperationRules
     {
         return [
             'academic_year' => 'tahun ajaran',
-            'semester_scope' => 'cakupan semester',
             'start_date' => 'tanggal mulai',
             'end_date' => 'tanggal akhir',
-            'pic_name' => 'penanggung jawab sekolah',
-            'pic_phone' => 'nomor penanggung jawab',
+            'device_source' => 'sumber perangkat',
+            'document_number' => 'nomor dokumen',
+            'note' => 'catatan',
             'mou' => 'berkas MoU',
         ];
     }

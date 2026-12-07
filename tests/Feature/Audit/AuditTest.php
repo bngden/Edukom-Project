@@ -30,8 +30,8 @@ it('menyimpan hanya atribut yang berubah, pelaku, alasan, dan menyamarkan field 
         ->and($log->subject_type)->toBe($subject->getMorphClass())
         ->and($log->subject_id)->toBe((string) $subject->id)
         ->and($log->subject_label)->toBe('Budi')
-        ->and($log->before)->toBe(['phone' => '0811', 'password' => '***', 'meta' => ['api_token' => '***']])
-        ->and($log->after)->toBe(['phone' => '0812', 'password' => '***', 'meta' => ['api_token' => '***']])
+        ->and($log->before)->toEqual(['phone' => '0811', 'password' => '***', 'meta' => ['api_token' => '***']])
+        ->and($log->after)->toEqual(['phone' => '0812', 'password' => '***', 'meta' => ['api_token' => '***']])
         ->and($log->reason)->toBe('Salah ketik nomor');
 });
 

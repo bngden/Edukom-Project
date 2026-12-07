@@ -1,18 +1,13 @@
 <?php
 
-use App\Domain\Program\ProgramAssignments;
-use App\Enums\EnrollmentStatus;
-use App\Enums\ProgramAssignmentStatus;
 use App\Enums\Role;
-use App\Enums\Semester;
 use App\Models\AuditLog;
+use App\Models\GroupDivision;
+use App\Models\LearningGroup;
 use App\Models\Program;
-use App\Models\ProgramAssignment;
+use App\Models\ScheduleAgreement;
+use App\Models\ScheduleAgreementRow;
 use App\Models\School;
-use App\Models\SchoolClass;
-use App\Models\Student;
-use App\Models\StudentEnrollment;
-use Carbon\CarbonImmutable;
 
 beforeEach(function () {
     $this->withHeaders(spaHeaders());
@@ -49,14 +44,17 @@ it('jumlah pertemuan wajib bilangan bulat positif', function () {
         ->assertStatus(422);
 });
 
-it('program yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan', function () {
+it('program yang sudah dipilih pada kesepakatan tidak dapat dihapus, hanya dinonaktifkan', function () {
     actingAsRole(Role::Admin);
 
     $unused = Program::factory()->create();
     $this->deleteJson("/api/v1/programs/{$unused->id}")->assertNoContent();
 
+    // Dipakai pada baris kesepakatan jadwal (AC-AD-03.2).
     $used = Program::factory()->create();
-    ProgramAssignment::factory()->for($used)->create();
+    $agreement = ScheduleAgreement::factory()->create();
+    $group = LearningGroup::query()->create(['group_division_id' => GroupDivision::factory()->for($agreement->school)->create()->id, 'name' => 'Kelompok A']);
+    ScheduleAgreementRow::query()->create(['schedule_agreement_id' => $agreement->id, 'program_id' => $used->id, 'learning_group_id' => $group->id, 'weekday' => 1, 'starts_at' => '07:30:00']);
 
     $this->deleteJson("/api/v1/programs/{$used->id}")
         ->assertStatus(409)
@@ -67,173 +65,16 @@ it('program yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan', functi
         ->assertJsonPath('data.is_active', false);
 });
 
-it('program nonaktif tidak dapat ditetapkan', function () {
+it('penetapan program per sekolah sudah dihapus; program dipilih pada kesepakatan', function () {
     actingAsRole(Role::Admin);
     $school = School::factory()->create();
-    $program = Program::factory()->inactive()->create();
 
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-    ])->assertStatus(409)->assertJsonPath('code', 'PROGRAM_INACTIVE');
-});
+    // D10: rute penetapan lama tidak ada lagi.
+    $this->getJson("/api/v1/schools/{$school->id}/program-assignments")->assertNotFound();
+    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", ['program_id' => 1])->assertNotFound();
 
-it('sekolah nonaktif tidak dapat dipilih pada penetapan program baru', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->inactive()->create();
-    $program = Program::factory()->create();
-
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-    ])->assertStatus(409)->assertJsonPath('code', 'SCHOOL_INACTIVE');
-
-    expect(ProgramAssignment::query()->count())->toBe(0);
-});
-
-it('menetapkan program beserta cakupan kelas', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->grades(4, 6)->create();
-    $class = SchoolClass::factory()->for($school)->create(['grade' => 4, 'academic_year' => '2026/2027']);
-
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-        'class_ids' => [$class->id], 'effective_from' => '2026-07-13', 'coordination_note' => 'Disepakati.',
-    ])
-        ->assertCreated()
-        ->assertJsonPath('data.status', 'ready')
-        ->assertJsonPath('data.can_be_scheduled', true);
-
-    expect(AuditLog::query()->where('action', 'program_assignment.created')->exists())->toBeTrue();
-});
-
-it('penetapan tanpa kelas berstatus belum lengkap dan tidak dapat dijadwalkan', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->create();
-
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-    ])
-        ->assertCreated()
-        ->assertJsonPath('data.status', 'incomplete')
-        ->assertJsonPath('data.can_be_scheduled', false);
-});
-
-it('menolak kelas di luar tingkat sasaran program', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->grades(4, 6)->create();
-    $class = SchoolClass::factory()->for($school)->create(['name' => '2A', 'grade' => 2, 'academic_year' => '2026/2027']);
-
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-        'class_ids' => [$class->id],
-    ])->assertStatus(422)->assertJsonPath('errors.class_ids.0', 'Tingkat kelas harus berada dalam tingkat sasaran program.');
-});
-
-it('menolak kelas milik sekolah atau tahun ajaran lain', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->create();
-    $otherClass = SchoolClass::factory()->create();
-
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-        'class_ids' => [$otherClass->id],
-    ])->assertStatus(422);
-});
-
-it('menolak penetapan ganda untuk program, sekolah, dan semester yang sama', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->create();
-    $payload = ['program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value];
-
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", $payload)->assertCreated();
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments", $payload)
-        ->assertStatus(409)
-        ->assertJsonPath('code', 'ASSIGNMENT_EXISTS');
-});
-
-it('perubahan cakupan menutup kelas lama tanpa menghapus riwayatnya', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->grades(1, 6)->create();
-    $a = SchoolClass::factory()->for($school)->create(['name' => '4A', 'grade' => 4, 'academic_year' => '2026/2027']);
-    $b = SchoolClass::factory()->for($school)->create(['name' => '4B', 'grade' => 4, 'academic_year' => '2026/2027']);
-
-    $id = $this->postJson("/api/v1/schools/{$school->id}/program-assignments", [
-        'program_id' => $program->id, 'academic_year' => '2026/2027', 'semester' => Semester::Odd->value,
-        'class_ids' => [$a->id, $b->id], 'effective_from' => '2026-07-13',
-    ])->assertCreated()->json('data.id');
-
-    // Kelas 4B dikeluarkan sejak 1 Sep; cakupan sebelum tanggal itu tidak berubah.
-    $this->postJson("/api/v1/schools/{$school->id}/program-assignments/{$id}/coverage", [
-        'class_ids' => [$a->id], 'effective_from' => '2026-09-01', 'reason' => 'Kelas 4B pindah program.',
-    ])->assertOk();
-
-    $assignment = ProgramAssignment::with('coverage.schoolClass')->findOrFail($id);
-
-    expect($assignment->classesOn(CarbonImmutable::parse('2026-08-01'))->pluck('name')->sort()->values()->all())->toBe(['4A', '4B']);
-    expect($assignment->classesOn(CarbonImmutable::parse('2026-09-01'))->pluck('name')->all())->toBe(['4A']);
-    expect($assignment->coverage)->toHaveCount(2);
-    expect(AuditLog::query()->where('action', 'program_assignment.coverage_changed')->exists())->toBeTrue();
-});
-
-it('menghitung peserta dari kelas tercakup dan tidak menghitung siswa dua kali', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->grades(1, 6)->create();
-    $a = SchoolClass::factory()->for($school)->create(['name' => '4A', 'grade' => 4, 'academic_year' => '2026/2027']);
-    $b = SchoolClass::factory()->for($school)->create(['name' => '4B', 'grade' => 4, 'academic_year' => '2026/2027']);
-
-    foreach ([$a, $a, $b] as $class) {
-        StudentEnrollment::factory()->for($school)->for($class, 'schoolClass')->for(Student::factory())
-            ->create(['academic_year' => '2026/2027', 'started_on' => '2026-07-13', 'status' => EnrollmentStatus::Validated]);
-    }
-
-    // Siswa yang masih menunggu validasi tidak dihitung sebagai peserta.
-    StudentEnrollment::factory()->for($school)->for($a, 'schoolClass')->for(Student::factory())
-        ->create(['academic_year' => '2026/2027', 'started_on' => '2026-07-13', 'status' => EnrollmentStatus::PendingValidation]);
-
-    $assignment = ProgramAssignment::factory()->for($school)->for($program)->create(['academic_year' => '2026/2027']);
-    $assignment->coverage()->createMany([
-        ['school_class_id' => $a->id, 'effective_from' => '2026-07-13'],
-        ['school_class_id' => $b->id, 'effective_from' => '2026-07-13'],
-    ]);
-    $assignment->load('coverage.schoolClass');
-
-    expect(ProgramAssignments::participantCountOn($assignment, CarbonImmutable::parse('2026-09-01')))->toBe(3);
-});
-
-it('peserta dihitung menurut tanggal yang dinilai', function () {
-    actingAsRole(Role::Admin);
-    $school = School::factory()->create();
-    $program = Program::factory()->grades(1, 6)->create();
-    $class = SchoolClass::factory()->for($school)->create(['grade' => 4, 'academic_year' => '2026/2027']);
-
-    StudentEnrollment::factory()->for($school)->for($class, 'schoolClass')->for(Student::factory())
-        ->create(['academic_year' => '2026/2027', 'started_on' => '2027-01-05']);
-
-    $assignment = ProgramAssignment::factory()->for($school)->for($program)->create(['academic_year' => '2026/2027']);
-    $assignment->coverage()->create(['school_class_id' => $class->id, 'effective_from' => '2026-07-13']);
-    $assignment->load('coverage.schoolClass');
-
-    expect(ProgramAssignments::participantCountOn($assignment, CarbonImmutable::parse('2026-09-01')))->toBe(0);
-    expect(ProgramAssignments::participantCountOn($assignment, CarbonImmutable::parse('2027-02-01')))->toBe(1);
-});
-
-it('status penetapan dihitung dari cakupan pada tanggal tertentu', function () {
-    $school = School::factory()->create();
-    $program = Program::factory()->grades(1, 6)->create();
-    $class = SchoolClass::factory()->for($school)->create(['grade' => 4, 'academic_year' => '2026/2027']);
-
-    $assignment = ProgramAssignment::factory()->for($school)->for($program)->create(['academic_year' => '2026/2027']);
-    $assignment->coverage()->create(['school_class_id' => $class->id, 'effective_from' => '2026-09-01']);
-    $assignment->load('coverage.schoolClass');
-
-    expect($assignment->status(CarbonImmutable::parse('2026-08-01')))->toBe(ProgramAssignmentStatus::Incomplete);
-    expect($assignment->status(CarbonImmutable::parse('2026-09-01')))->toBe(ProgramAssignmentStatus::Ready);
+    $this->withoutVite();
+    $this->get('/admin/program')->assertOk()->assertSee('Katalog program')->assertDontSee('Tetapkan program');
 });
 
 it('owner melihat program tetapi tidak mengubahnya', function () {

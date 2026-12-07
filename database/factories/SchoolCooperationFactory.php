@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\SemesterScope;
+use App\Enums\DeviceSource;
 use App\Models\School;
 use App\Models\SchoolCooperation;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,24 +20,29 @@ class SchoolCooperationFactory extends Factory
         return [
             'school_id' => School::factory(),
             'academic_year' => '2026/2027',
-            'semester_scope' => SemesterScope::Odd,
             'start_date' => '2026-07-13',
             'end_date' => '2026-12-18',
-            'pic_name' => fake()->name(),
-            'pic_phone' => fake()->numerify('08##-####-####'),
+            'device_source' => DeviceSource::EdukomLaptop,
+            'document_number' => null,
+            'note' => null,
         ];
     }
 
-    /**
-     * Periode yang sudah lewat (status Berakhir).
-     */
-    public function ended(): static
+    public function schoolComputer(): static
     {
-        return $this->state(['academic_year' => '2025/2026', 'semester_scope' => SemesterScope::Even, 'start_date' => '2026-01-05', 'end_date' => '2026-06-20']);
+        return $this->state(['device_source' => DeviceSource::SchoolComputer]);
     }
 
     /**
-     * Periode yang belum mulai (status Direncanakan).
+     * Masa kerja sama yang sudah lewat (status Berakhir).
+     */
+    public function ended(): static
+    {
+        return $this->state(['academic_year' => '2025/2026', 'start_date' => '2026-01-05', 'end_date' => '2026-06-20']);
+    }
+
+    /**
+     * Masa kerja sama yang belum mulai (status Direncanakan).
      */
     public function planned(): static
     {
@@ -49,7 +54,7 @@ class SchoolCooperationFactory extends Factory
     }
 
     /**
-     * Periode yang sedang berjalan hari ini (status Aktif).
+     * Masa kerja sama yang sedang berjalan hari ini (status Aktif).
      */
     public function active(): static
     {
@@ -57,10 +62,5 @@ class SchoolCooperationFactory extends Factory
             'start_date' => today()->subMonth()->toDateString(),
             'end_date' => today()->addMonths(4)->toDateString(),
         ]);
-    }
-
-    public function cancelled(string $reason = 'Sekolah membatalkan kerja sama.'): static
-    {
-        return $this->state(fn () => ['cancelled_at' => now(), 'cancel_reason' => $reason]);
     }
 }

@@ -2,19 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Domain\Program\ProgramAssignments;
 use App\Domain\Program\Programs;
 use App\Domain\Reference\ReferenceUsage;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Api\V1\ChangeCoverageRequest;
-use App\Http\Requests\Api\V1\StoreProgramAssignmentRequest;
 use App\Http\Requests\Api\V1\StoreProgramRequest;
 use App\Http\Requests\Api\V1\UpdateProgramRequest;
-use App\Http\Resources\V1\ProgramAssignmentResource;
 use App\Http\Resources\V1\ProgramResource;
 use App\Models\Program;
-use App\Models\ProgramAssignment;
-use App\Models\School;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -104,58 +98,5 @@ class ProgramController extends Controller
         Programs::delete($program);
 
         return response()->noContent();
-    }
-
-    /**
-     * Daftar penetapan program satu sekolah
-     *
-     * Saring `academic_year` dan `semester`. Dengan `?on=YYYY-MM-DD`, cakupan, status, dan
-     * jumlah peserta dihitung pada tanggal itu.
-     */
-    public function assignments(Request $request, School $school): AnonymousResourceCollection
-    {
-        $assignments = ProgramAssignment::query()
-            ->where('school_id', $school->id)
-            ->when($request->query('academic_year'), fn ($q, $y) => $q->where('academic_year', $y))
-            ->when($request->query('semester'), fn ($q, $s) => $q->where('semester', $s))
-            ->with(['program', 'coverage.schoolClass'])
-            ->orderByDesc('academic_year')
-            ->orderBy('semester')
-            ->get();
-
-        return ProgramAssignmentResource::collection($assignments);
-    }
-
-    /**
-     * Tetapkan program pada sekolah dan semester
-     *
-     * Menolak program nonaktif (409 `PROGRAM_INACTIVE`), penetapan ganda (409 `ASSIGNMENT_EXISTS`),
-     * serta kelas dari sekolah/tahun ajaran lain atau di luar tingkat sasaran (422) — AC-ADM-03.2.
-     */
-    public function storeAssignment(StoreProgramAssignmentRequest $request, School $school): JsonResponse
-    {
-        $program = Program::query()->findOrFail($request->validated('program_id'));
-        $assignment = ProgramAssignments::create($school, $program, $request->validated());
-
-        return (new ProgramAssignmentResource($assignment->load('program')))->response()->setStatusCode(201);
-    }
-
-    /**
-     * Ubah cakupan kelas penetapan
-     *
-     * Cakupan lama ditutup sejak tanggal berlaku, tidak dihapus, sehingga riwayatnya tetap
-     * terbaca. Tanggal berlaku boleh mundur (AC-ADM-03.6).
-     */
-    public function changeCoverage(ChangeCoverageRequest $request, School $school, ProgramAssignment $assignment): ProgramAssignmentResource
-    {
-        $updated = ProgramAssignments::changeCoverage(
-            $school,
-            $assignment,
-            $request->validated('class_ids'),
-            (string) $request->validated('effective_from'),
-            $request->validated('reason'),
-        );
-
-        return new ProgramAssignmentResource($updated->load('program'));
     }
 }

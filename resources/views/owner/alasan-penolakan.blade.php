@@ -20,7 +20,7 @@
                 <input type="search" name="search" value="{{ $search }}" placeholder="Cari alasan" class="field h-10 w-60 pl-10">
             </label>
         </form>
-        <button type="button" class="btn btn-primary" data-dialog-open="tambah-alasan">Tambah alasan</button>
+        <button type="button" class="btn btn-primary" data-dialog-open="tambah-alasan" commandfor="tambah-alasan" command="show-modal">Tambah alasan</button>
     </div>
 
     @if ($errors->any())
@@ -62,13 +62,13 @@
                     <x-chip :tone="$reason->is_active ? 'success' : 'neutral'" class="w-20 justify-center">{{ $reason->is_active ? 'Aktif' : 'Nonaktif' }}</x-chip>
 
                     <div class="flex shrink-0 items-center gap-1">
-                        <button type="button" data-dialog-open="ubah-{{ $reason->id }}" class="btn h-9 px-3 text-muted hover:bg-quiet hover:text-ink">Ubah</button>
+                        <button type="button" data-dialog-open="ubah-{{ $reason->id }}" commandfor="ubah-{{ $reason->id }}" command="show-modal" class="btn h-9 px-3 text-muted hover:bg-quiet hover:text-ink">Ubah</button>
                         <form method="POST" action="{{ route('owner.alasan-penolakan.'.($reason->is_active ? 'deactivate' : 'activate'), $reason) }}">
                             @csrf
                             <button type="submit" class="btn h-9 w-28 px-3 text-muted hover:bg-quiet hover:text-ink">{{ $reason->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                         </form>
                         <span title="{{ $used ? 'Sudah pernah dipakai, hanya dapat dinonaktifkan' : '' }}">
-                            <button type="button" data-dialog-open="hapus-{{ $reason->id }}" aria-label="Hapus {{ $reason->name }}" @disabled($used)
+                            <button type="button" data-dialog-open="hapus-{{ $reason->id }}" commandfor="hapus-{{ $reason->id }}" command="show-modal" aria-label="Hapus {{ $reason->name }}" @disabled($used)
                                     class="flex size-9 items-center justify-center rounded-full text-muted hover:bg-danger-bg hover:text-danger disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted">
                                 <x-icon name="delete" class="size-5" />
                             </button>

@@ -3,6 +3,7 @@
 namespace App\Domain\Auth\Actions;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Tutor\TutorAccounts;
 use App\Exceptions\ApiException;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -71,6 +72,12 @@ class LoginUser
                 return ['inactive', $user, 'inactive'];
             }
 
+            if (! TutorAccounts::allowsLogin($user)) {
+                $user->save();
+
+                return ['tutor_access_ended', $user, 'tutor_access_ended'];
+            }
+
             $user->forceFill([
                 'failed_login_attempts' => 0,
                 'locked_until' => null,
@@ -100,6 +107,7 @@ class LoginUser
                 'ACCOUNT_LOCKED',
             ),
             'inactive' => throw ApiException::forbidden('Akun Anda nonaktif. Hubungi Owner.', 'ACCOUNT_INACTIVE'),
+            'tutor_access_ended' => throw ApiException::forbidden('Status tentor Anda nonaktif dan masa aksesnya sudah berakhir. Hubungi Admin.', 'TUTOR_ACCESS_ENDED'),
             default => throw ApiException::validation(self::INVALID_MESSAGE, ['email' => [self::INVALID_MESSAGE]]),
         };
     }

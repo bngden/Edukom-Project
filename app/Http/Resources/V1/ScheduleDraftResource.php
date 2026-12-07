@@ -39,7 +39,7 @@ class ScheduleDraftResource extends JsonResource
             'academic_year' => $this->academic_year,
             'semester' => $this->semester->value,
             'semester_label' => $this->semester->label(),
-            'program_assignment_id' => $this->program_assignment_id,
+            'program_id' => $this->program_id,
             'learning_group_id' => $this->learning_group_id,
             'tutor_id' => $this->tutor_id,
             'second_tutor_id' => $this->second_tutor_id,

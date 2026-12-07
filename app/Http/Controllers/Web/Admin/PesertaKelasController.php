@@ -6,8 +6,12 @@ use App\Domain\Enrollment\EnrollmentChanges;
 use App\Domain\Enrollment\EnrollmentForms;
 use App\Domain\Enrollment\SchoolClasses;
 use App\Domain\Enrollment\StudentEnrollments;
+use App\Domain\Enrollment\StudentImport;
+use App\Domain\School\Schools;
 use App\Enums\EnrollmentStatus;
+use App\Enums\StudentHoldReason;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\Admin\ImportStudentsFormRequest;
 use App\Http\Requests\Web\Admin\ReactivateStudentFormRequest;
 use App\Http\Requests\Web\Admin\StoreClassFormRequest;
 use App\Http\Requests\Web\Admin\StoreEnrollmentFormFormRequest;
@@ -21,6 +25,7 @@ use App\Models\SchoolClass;
 use App\Models\StudentEnrollment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 /**
@@ -58,8 +63,8 @@ class PesertaKelasController extends Controller
         }
 
         // Tahun ajaran diambil dari data yang ada (kelas dan kerja sama), bukan daftar tetap.
-        $years = $school->classes()->distinct()->orderByDesc('academic_year')->pluck('academic_year')
-            ->merge($school->cooperations()->distinct()->pluck('academic_year'))
+        $years = $school->classes()->reorder()->distinct()->orderByDesc('academic_year')->pluck('academic_year')
+            ->merge($school->cooperations()->reorder()->distinct()->pluck('academic_year'))
             ->unique()
             ->sortDesc()
             ->values();
@@ -137,15 +142,49 @@ class PesertaKelasController extends Controller
 
         $redirect = $this->backToTab($school, $data['academic_year'], 'siswa');
 
-        if ($match->isHeld()) {
-            // Baris ditahan: tampilkan alasannya agar Admin memutuskan (AC-ADM-02.7).
-            return $redirect->withInput()->withErrors(['held' => $match->message()], 'student');
+        if ($match->needsAttention()) {
+            // Ditolak atau perlu keputusan: dialog dibuka lagi dengan siswa lama untuk dibandingkan (AC-AD-02.3, 02.4).
+            return $redirect->withInput()
+                ->withErrors(['held' => $match->message()], 'student')
+                ->with('studentMatch', [
+                    'reason' => $match->holdReason->value,
+                    'title' => $match->holdReason->label(),
+                    'explanation' => $match->holdReason->explanation(),
+                    // Kelas Tidak Sesuai diselesaikan lewat Pindah kelas, bukan keputusan di dialog ini.
+                    'decidable' => $match->isHeld() && $match->holdReason !== StudentHoldReason::ClassMismatch,
+                    'allows_new' => $match->allowsNewStudent(),
+                    'student' => $match->student?->only(['name', 'nis', 'nisn']),
+                    'class' => $match->enrollment?->schoolClass?->name,
+                ]);
         }
 
         return $redirect->with('status', match ($match->result->value) {
             'already_enrolled' => 'Siswa sudah terdaftar di kelas ini.',
             default => 'Siswa didaftarkan.',
         });
+    }
+
+    /**
+     * Unggah berkas CSV siswa (AC-AD-02.5). Hasilnya (jumlah tersimpan dan baris ditolak) ditampilkan di tab Siswa.
+     */
+    public function importStudents(ImportStudentsFormRequest $request, School $school): RedirectResponse
+    {
+        Schools::assertActive($school);
+        $year = (string) $request->validated('academic_year');
+        $result = StudentImport::run($school, $year, $request->file('file'));
+
+        return $this->backToTab($school, $year, 'siswa')->with('importResult', [
+            ...$result,
+            'file' => $request->file('file')->getClientOriginalName(),
+        ]);
+    }
+
+    public function importTemplate(): Response
+    {
+        return response(StudentImport::template(), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="templat-siswa.csv"',
+        ]);
     }
 
     public function transferClass(TransferClassFormRequest $request, StudentEnrollment $enrollment): RedirectResponse

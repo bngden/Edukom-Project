@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Domain\Tutor\TutorAccounts;
 use App\Enums\Role;
 use App\Models\Tutor;
 use Illuminate\Http\Request;
@@ -41,6 +42,14 @@ class TutorResource extends JsonResource
                     'name' => $this->bank_name,
                     'account_number' => $this->bank_account_number,
                     'account_holder' => $this->bank_account_holder,
+                ],
+            ),
+            'account' => $this->when(
+                in_array($role, [Role::Admin, Role::Owner], true),
+                fn () => [
+                    ...TutorAccounts::status($this->resource),
+                    'invited_at' => $this->invited_at?->toIso8601String(),
+                    'activated_at' => $this->activated_at?->toIso8601String(),
                 ],
             ),
             'status_changes' => TutorStatusChangeResource::collection($this->whenLoaded('statusChanges')),
