@@ -110,6 +110,32 @@ class FollowUps
     }
 
     /**
+     * Pertemuan dibatalkan (AD-09): seluruh butir yang masih Terbuka pada Pertemuan itu selesai otomatis.
+     */
+    public static function resolveForMeeting(Meeting $meeting, string $note): void
+    {
+        FollowUp::query()->where('meeting_id', $meeting->id)->where('status', FollowUpStatus::Open)->update([
+            'status' => FollowUpStatus::Resolved,
+            'open_key' => null,
+            'resolved_at' => now(),
+            'resolved_by' => null,
+            'resolved_automatically' => true,
+            'resolution_note' => $note,
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * Pertemuan dijadwalkan ulang (AD-09): butir yang masih Terbuka mengikuti tanggal Pertemuan yang baru agar urutan
+     * mendesak tetap benar. Butir tidak dibuka atau diselesaikan, karena sepuluh pemeriksaan sudah dijalankan.
+     */
+    public static function followMeetingDate(Meeting $meeting): void
+    {
+        FollowUp::query()->where('meeting_id', $meeting->id)->where('status', FollowUpStatus::Open)
+            ->update(['meeting_date' => $meeting->date->toDateString(), 'updated_at' => now()]);
+    }
+
+    /**
      * Tandai selesai oleh Admin dengan catatan wajib (AC-AD-15.4). Butir tetap tersimpan sebagai riwayat.
      */
     public static function resolve(FollowUp $item, string $note): FollowUp

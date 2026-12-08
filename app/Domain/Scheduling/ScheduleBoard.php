@@ -31,7 +31,7 @@ class ScheduleBoard
         $schedule->loadMissing(['school', 'agreement.rows.program:id,code,name', 'agreement.rows.group:id,name']);
         $rows = ScheduleRow::query()->where('schedule_id', $schedule->id)->with(['tutor:id,name', 'secondTutor:id,name'])->get()
             ->keyBy('schedule_agreement_row_id');
-        $meetings = $schedule->meetings()->with('tutors.tutor:id,name')->get();
+        $meetings = $schedule->meetings()->with(['tutors.tutor:id,name', 'reschedules'])->get();
         $results = ScheduleChecks::forSchedule($schedule);
         $byRow = $meetings->groupBy('schedule_row_id');
 

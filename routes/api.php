@@ -144,6 +144,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
         Route::post('/schedules/{schedule}/confirm-laptop-check', 'confirmLaptopCheck')->name('schedules.confirm-laptop-check');
         Route::post('/schedules/{schedule}/return-to-draft', 'returnToDraft')->name('schedules.return-to-draft');
         Route::post('/schedules/{schedule}/publish', 'publish')->name('schedules.publish');
+        Route::post('/schedules/{schedule}/meetings/{meeting}/reschedule', 'rescheduleMeeting')->name('schedules.meetings.reschedule');
+        Route::post('/schedules/{schedule}/meetings/{meeting}/cancel', 'cancelMeeting')->name('schedules.meetings.cancel');
     });
 
     // Pemantauan target program (AD-03).

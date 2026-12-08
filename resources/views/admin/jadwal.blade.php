@@ -102,7 +102,7 @@
                                 Terbit {{ Format::dateTime($schedule->published_at) }} oleh {{ $schedule->publisher?->name ?? 'sistem' }}.
                                 {{ $board['meetings']->count() }} Pertemuan, {{ $assignedTutors }} tentor dengan Penugasan Sah.
                             </p>
-                            <p class="mt-1 text-caption text-muted">Jadwal terbit tidak diubah lagi. Pertemuan tertentu dijadwalkan ulang atau dibatalkan per Pertemuan.</p>
+                            <p class="mt-1 text-caption text-muted">Jadwal terbit tidak diubah lagi. Pertemuan tertentu dijadwalkan ulang atau dibatalkan per Pertemuan di bagian <a href="#pertemuan-terbit" class="link">Pertemuan</a>.</p>
                         @else
                             <p class="mt-1">
                                 {{ $board['meetings']->count() }} Pertemuan disusun.
@@ -210,6 +210,10 @@
                 </section>
             </aside>
         </div>
+
+        @if ($schedule->isPublished())
+            @include('admin.partials.published-meetings')
+        @endif
 
         {{-- Pertemuan Tidak Lolos --}}
         <section id="tidak-lolos" aria-labelledby="judul-tidak-lolos" class="mt-8 scroll-mt-6">

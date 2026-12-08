@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Calendar\ClockTime;
+use App\Enums\MeetingCancelCategory;
 use App\Enums\MeetingStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ class Meeting extends Model
             'date' => 'immutable_date',
             'status' => MeetingStatus::class,
             'published_at' => 'immutable_datetime',
+            'cancel_category' => MeetingCancelCategory::class,
+            'cancelled_at' => 'immutable_datetime',
         ];
     }
 
@@ -70,6 +73,21 @@ class Meeting extends Model
     public function tutors(): HasMany
     {
         return $this->hasMany(MeetingTutor::class)->orderBy('position');
+    }
+
+    /**
+     * Riwayat penjadwalan ulang, terbaru dulu (AC-AD-09.1).
+     *
+     * @return HasMany<MeetingReschedule, $this>
+     */
+    public function reschedules(): HasMany
+    {
+        return $this->hasMany(MeetingReschedule::class)->orderByDesc('rescheduled_at')->orderByDesc('id');
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === MeetingStatus::Cancelled;
     }
 
     public function startMinutes(): int

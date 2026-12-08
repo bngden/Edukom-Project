@@ -2,13 +2,19 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Scheduling\MeetingChanges;
 use App\Domain\Scheduling\ScheduleBoard;
 use App\Domain\Scheduling\Schedules;
+use App\Enums\MeetingCancelCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\AssignScheduleRowRequest;
+use App\Http\Requests\Api\V1\CancelMeetingRequest;
+use App\Http\Requests\Api\V1\RescheduleMeetingRequest;
 use App\Http\Requests\Api\V1\ReturnScheduleRequest;
 use App\Http\Requests\Api\V1\StoreScheduleRequest;
+use App\Http\Resources\V1\MeetingResource;
 use App\Http\Resources\V1\ScheduleResource;
+use App\Models\Meeting;
 use App\Models\Schedule;
 use App\Models\ScheduleAgreement;
 use App\Models\ScheduleAgreementRow;
@@ -161,6 +167,46 @@ class ScheduleController extends Controller
         $request->validate(['confirm_laptop_check' => ['sometimes', 'boolean']]);
 
         return (new ScheduleResource(Schedules::publish($schedule, $request->boolean('confirm_laptop_check'))))->withBoard();
+    }
+
+    /**
+     * Jadwalkan ulang Pertemuan
+     *
+     * Hanya Pertemuan Terbit yang belum dimulai, ke tanggal dan jam mulai baru di dalam masa kesepakatan. Sepuluh
+     * pemeriksaan dijalankan pada tanggal dan jam baru; gagal → 409 `RESCHEDULE_FAILED` (errors.checks) dan tidak ada
+     * yang berubah. Pertemuan tetap yang sama (hitungan target tidak berkurang); tanggal dan jam lama masuk riwayat
+     * (`reschedules`). 409 `MEETING_NOT_PUBLISHED`, `MEETING_CANCELLED`, `MEETING_PAST`.
+     */
+    public function rescheduleMeeting(RescheduleMeetingRequest $request, School $school, Schedule $schedule, Meeting $meeting): MeetingResource
+    {
+        $this->assertOwned($school, $schedule);
+        abort_unless($meeting->schedule_id === $schedule->id, 404);
+
+        $changed = MeetingChanges::reschedule($meeting, $request->validated('date'), $request->validated('starts_at'), $request->validated('reason'));
+
+        return new MeetingResource($changed->load(['tutors.tutor:id,name', 'reschedules']));
+    }
+
+    /**
+     * Batalkan Pertemuan
+     *
+     * Kategori (`cancelled_by_school`, `holiday`, `cancelled_by_edukom`), uraian alasan, dan hasil koordinasi dengan
+     * sekolah wajib (422). Pertemuan Dibatalkan tidak dihitung terhadap target dan tidak dapat diterbitkan kembali
+     * (409 `MEETING_CANCELLED`). Tentor yang ditugaskan menerima pemberitahuan.
+     */
+    public function cancelMeeting(CancelMeetingRequest $request, School $school, Schedule $schedule, Meeting $meeting): MeetingResource
+    {
+        $this->assertOwned($school, $schedule);
+        abort_unless($meeting->schedule_id === $schedule->id, 404);
+
+        $changed = MeetingChanges::cancel(
+            $meeting,
+            MeetingCancelCategory::from($request->validated('category')),
+            $request->validated('reason'),
+            $request->validated('coordination_result'),
+        );
+
+        return new MeetingResource($changed->load(['tutors.tutor:id,name', 'reschedules']));
     }
 
     private function assertOwned(School $school, Schedule $schedule): void

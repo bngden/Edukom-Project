@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Domain\Scheduling\MeetingChanges;
 use App\Domain\Scheduling\ScheduleBoard;
 use App\Domain\Scheduling\ScheduleChecks;
 use App\Domain\Scheduling\Schedules;
+use App\Enums\MeetingCancelCategory;
 use App\Enums\Semester;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\Admin\AssignScheduleRowFormRequest;
+use App\Http\Requests\Web\Admin\CancelMeetingFormRequest;
+use App\Http\Requests\Web\Admin\RescheduleMeetingFormRequest;
 use App\Http\Requests\Web\Admin\ReturnScheduleFormRequest;
 use App\Http\Requests\Web\Admin\StoreScheduleFormRequest;
+use App\Models\Meeting;
 use App\Models\Schedule;
 use App\Models\ScheduleAgreement;
 use App\Models\ScheduleAgreementRow;
@@ -137,6 +142,37 @@ class JadwalController extends Controller
         }
 
         return $this->back($schedule)->with('status', 'Jadwal terbit. Tentor yang ditugaskan menerima pemberitahuan.');
+    }
+
+    public function rescheduleMeeting(RescheduleMeetingFormRequest $request, School $school, Schedule $schedule, Meeting $meeting): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id && $meeting->schedule_id === $schedule->id, 404);
+
+        try {
+            MeetingChanges::reschedule($meeting, $request->validated('date'), $request->validated('starts_at'), $request->validated('reason'));
+        } catch (ApiException $e) {
+            return $this->back($schedule)->withInput()->withErrors(['general' => $e->getMessage(), 'meeting_id' => $meeting->id], 'reschedule')->withFragment('pertemuan-terbit');
+        }
+
+        return $this->back($schedule)->with('status', 'Pertemuan dijadwalkan ulang. Tentor yang ditugaskan menerima pemberitahuan.')->withFragment('pertemuan-terbit');
+    }
+
+    public function cancelMeeting(CancelMeetingFormRequest $request, School $school, Schedule $schedule, Meeting $meeting): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id && $meeting->schedule_id === $schedule->id, 404);
+
+        try {
+            MeetingChanges::cancel(
+                $meeting,
+                MeetingCancelCategory::from($request->validated('category')),
+                $request->validated('reason'),
+                $request->validated('coordination_result'),
+            );
+        } catch (ApiException $e) {
+            return $this->back($schedule)->withInput()->withErrors(['general' => $e->getMessage(), 'meeting_id' => $meeting->id], 'cancel')->withFragment('pertemuan-terbit');
+        }
+
+        return $this->back($schedule)->with('status', 'Pertemuan dibatalkan. Tentor yang ditugaskan menerima pemberitahuan.')->withFragment('pertemuan-terbit');
     }
 
     private function academicYear(Request $request): string

@@ -66,7 +66,7 @@ Bagian yang butuh modul peran lain **ditunda** dan dicatat di PRD (keputusan D8)
 | TA-R6 | Penerbitan jadwal: pratinjau, konfirmasi laptop, Kembalikan ke Draf, terbit atomik, Penugasan Sah, notifikasi | AD-08 | [AD-08](AD-08-penerbitan-jadwal.md) | 🟡 |
 | TA-R7 | Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar | AD-15 (dipakai AD-01.11, 02.9, 04.7, 06.10, 07.7) | AD-01/02/04/06/07 | 🟡 |
 | TA-R8 | Pemantauan target per kelompok × program × semester | AD-03.3–03.5 | [AD-03](AD-03-program.md) | 🟡 kode + test selesai 2026-12-08; Terlaksana ⏸ TN-07, kurikulum ⏸ TN-04 |
-| TA-R9 | Penjadwalan ulang dan pembatalan Pertemuan | AD-09 | [AD-09](AD-09-jadwal-ulang-pembatalan.md) | ⬜ |
+| TA-R9 | Penjadwalan ulang dan pembatalan Pertemuan | AD-09 | [AD-09](AD-09-jadwal-ulang-pembatalan.md) | 🟡 kode + test selesai 2026-12-08; presensi/laporan ⏸ TN-14/TN-07, pengganti ⏸, Kurir ⏸ AD-31 |
 
 AD-04 hanya butuh penyesuaian kecil (lihat [PRD AD-04](AD-04-kelompok-sesi.md)); dikerjakan di TA-R4 (masukan) dan TA-R7 (penanda).
 
@@ -103,7 +103,7 @@ AD-04 hanya butuh penyesuaian kecil (lihat [PRD AD-04](AD-04-kelompok-sesi.md));
 | AD-06 | ✅ | Kesepakatan per kelompok Final, blangko, Lengkap/Belum Lengkap, jam sekolah Sen–Sab (TA-R4) |
 | AD-07 | 🟡 | TA-R5: jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman (menunggu uji). Tindak Lanjut laptop ✅ (TA-R7). Ditunda: ketersediaan TN-01, laptop AD-30 |
 | AD-08 | 🟡 | TA-R6 selesai; laporan kosong (TN-07), dashboard tentor, kebutuhan distribusi (AD-31) ⏸ |
-| AD-09 | ⬜ | TA-R9; presensi & Kasus Penggantian ⏸ |
+| AD-09 | 🟡 | TA-R9 selesai di kode: jadwal ulang (10 pemeriksaan, riwayat), pembatalan (kategori, alasan, koordinasi), notifikasi tentor. Ditunda: presensi/laporan (TN-14/TN-07), Pertemuan pengganti, Kasus Penggantian (AD-17), Kurir (AD-31) |
 | AD-10–AD-40 | ⬜ | Lihat bagian 4 |
 
 ## 6. Cara kerja
@@ -132,7 +132,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-06 | [Pencatatan Kesepakatan Jadwal dan Kalender Sekolah](AD-06-kesepakatan-kalender.md) | TA-R4 | ✅ |
 | AD-07 | [Penyusunan Jadwal](AD-07-penyusunan-jadwal.md) | TA-R5 | 🟡 |
 | AD-08 | [Penerbitan Jadwal](AD-08-penerbitan-jadwal.md) | TA-R6 | 🟡 |
-| AD-09 | [Penjadwalan Ulang dan Pembatalan Pertemuan](AD-09-jadwal-ulang-pembatalan.md) | TA-R9 | ⬜ |
+| AD-09 | [Penjadwalan Ulang dan Pembatalan Pertemuan](AD-09-jadwal-ulang-pembatalan.md) | TA-R9 | 🟡 |
 | AD-10 | [Pemantauan Kesiapan Operasional](AD-10-kesiapan-operasional.md) | TA2.5 | ⬜ |
 | AD-11 | [Pengaturan Kewajiban Dokumen dan Status Kelengkapan Administrasi](AD-11-kewajiban-dokumen.md) | TA4.1 | ⬜ |
 | AD-12 | [Verifikasi Dokumen Administrasi Tentor](AD-12-verifikasi-dokumen.md) | TA4.3 | ⬜ |

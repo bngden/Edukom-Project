@@ -7,6 +7,7 @@ use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
 use App\Models\LeaveRejectionReason;
+use App\Models\Meeting;
 use App\Models\PayrollPeriod;
 use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
@@ -57,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
             'program' => Program::class,
             'tutor' => Tutor::class,
             'follow_up' => FollowUp::class,
+            'meeting' => Meeting::class,
         ]);
 
         // Kolom standar tabel versi (lihat App\Domain\Versioning\HasEffectiveDating).

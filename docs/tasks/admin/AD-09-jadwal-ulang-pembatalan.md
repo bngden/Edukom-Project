@@ -6,9 +6,9 @@
 | Peran | Admin |
 | Menu | `/admin/jadwal` |
 | Task | TA-R9 |
-| Status | ⬜ |
+| Status | 🟡 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-09 |
-| Diperbarui | 2026-12-07 |
+| Diperbarui | 2026-12-08 |
 
 ## 1. Tujuan dan kebutuhan fungsional
 
@@ -34,25 +34,29 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-09.1 | Penjadwalan ulang hanya memengaruhi Pertemuan yang dipilih. Tanggal dan jam baru wajib lolos sepuluh pemeriksaan yang sama seperti pada penyusunan jadwal (AD-07), dan tanggal serta jam lama disimpan sebagai riwayat. | ⬜ | Jadwal ulang satu Pertemuan, lolos 10 hal, riwayat tanggal lama. |
-| AC-AD-09.2 | Pertemuan yang dijadwalkan ulang tetap menjadi Pertemuan yang sama, sehingga jumlahnya terhadap target tidak berkurang. Pertemuan yang sudah memiliki presensi atau laporan Pertemuan yang sudah dikirim tidak dapat dijadwalkan ulang. | 🟡 | Tetap Pertemuan yang sama ✅ (desain); cek presensi ⏸, cek laporan ⏸. |
-| AC-AD-09.3 | Pembatalan wajib memuat kategori (Dibatalkan Sekolah, Libur, atau Dibatalkan Edukom), uraian alasan, dan hasil koordinasi dengan sekolah. Pertemuan yang laporannya sudah dikirim tidak dapat dibatalkan. | ⬜ | Kategori Dibatalkan Sekolah/Libur/Dibatalkan Edukom + uraian + hasil koordinasi. |
+| AC-AD-09.1 | Penjadwalan ulang hanya memengaruhi Pertemuan yang dipilih. Tanggal dan jam baru wajib lolos sepuluh pemeriksaan yang sama seperti pada penyusunan jadwal (AD-07), dan tanggal serta jam lama disimpan sebagai riwayat. | ✅ | TA-R9: `MeetingChanges::reschedule`; 10 pemeriksaan dijalankan pada tanggal dan jam baru di dalam transaksi (gagal → 409 `RESCHEDULE_FAILED`, tidak ada yang berubah); tanggal baru wajib di dalam masa kesepakatan; riwayat di `meeting_reschedules`. |
+| AC-AD-09.2 | Pertemuan yang dijadwalkan ulang tetap menjadi Pertemuan yang sama, sehingga jumlahnya terhadap target tidak berkurang. Pertemuan yang sudah memiliki presensi atau laporan Pertemuan yang sudah dikirim tidak dapat dijadwalkan ulang. | 🟡 | Tetap Pertemuan yang sama ✅ (id, tentor, Penugasan Sah tidak berubah; hitungan target tidak berkurang, diuji). Pertemuan yang jam mulainya sudah lewat ditolak (`MEETING_PAST`) sampai cek presensi (TN-14) dan laporan (TN-07) ada ⏸. |
+| AC-AD-09.3 | Pembatalan wajib memuat kategori (Dibatalkan Sekolah, Libur, atau Dibatalkan Edukom), uraian alasan, dan hasil koordinasi dengan sekolah. Pertemuan yang laporannya sudah dikirim tidak dapat dibatalkan. | 🟡 | TA-R9: kategori, uraian alasan, dan hasil koordinasi wajib (422) ✅. Pembatalan Pertemuan yang laporannya sudah dikirim ⏸ (TN-07); yang sudah lewat ditolak `MEETING_PAST`. |
 | AC-AD-09.4 | Pertemuan yang tentornya sudah melakukan presensi masuk hanya dapat dibatalkan dengan kategori Dibatalkan Sekolah, dan presensinya tetap tersimpan. | ⏸ | Butuh presensi (TN-14). |
 | AC-AD-09.5 | Untuk Pertemuan yang dibatalkan setelah presensi, Admin membuat satu Pertemuan pengganti berstatus Terbit pada tanggal lain yang lolos sepuluh pemeriksaan, merujuk Pertemuan yang dibatalkan. Pertemuan pengganti dihitung terhadap target menggantikan Pertemuan yang dibatalkan. | ⏸ | Pertemuan pengganti setelah presensi (butuh presensi). |
 | AC-AD-09.6 | Penerbitan Pertemuan pengganti membentuk Penugasan Sah, laporan kosong, dan kebutuhan distribusi perangkat dengan cara yang sama seperti pada penerbitan jadwal (AD-08). | 🟡 | Penugasan Sah ✅; laporan kosong & distribusi ⏸. |
-| AC-AD-09.7 | Pertemuan berstatus Dibatalkan tidak dapat diterbitkan kembali atau dilaporkan. Kasus Penggantian pada Pertemuan tersebut yang belum diputuskan ditutup. | 🟡 | Tidak dapat diterbitkan ulang ✅; tutup Kasus Penggantian ⏸ AD-17. |
-| AC-AD-09.8 | Tentor yang ditugaskan dan Kurir yang memiliki tugas distribusi pada Pertemuan tersebut menerima pemberitahuan atas penjadwalan ulang atau pembatalan. | 🟡 | Notifikasi tentor ✅; Kurir ⏸ (AD-31). |
+| AC-AD-09.7 | Pertemuan berstatus Dibatalkan tidak dapat diterbitkan kembali atau dilaporkan. Kasus Penggantian pada Pertemuan tersebut yang belum diputuskan ditutup. | 🟡 | Dibatalkan tidak dapat dibatalkan, dijadwalkan ulang, atau diterbitkan kembali (409 `MEETING_CANCELLED`) ✅; butir Perlu Ditinjau pada Pertemuan itu selesai otomatis ✅. Tutup Kasus Penggantian ⏸ AD-17; "dilaporkan" ⏸ TN-07. |
+| AC-AD-09.8 | Tentor yang ditugaskan dan Kurir yang memiliki tugas distribusi pada Pertemuan tersebut menerima pemberitahuan atas penjadwalan ulang atau pembatalan. | 🟡 | Notifikasi tentor yang ditugaskan ✅ (`meeting.rescheduled`, `meeting.cancelled`; akun aktif saja, tanpa data siswa); Kurir ⏸ (AD-31). |
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
-Belum ada.
+- Migration `2026_12_08_000002_create_meeting_changes`: tabel `meeting_reschedules`; kolom `meetings.cancel_category`, `cancel_reason`, `coordination_result`, `cancelled_at/by`, `replaces_meeting_id` (kerangka, belum dipakai).
+- Enum `MeetingCancelCategory`; model `MeetingReschedule`; `Meeting::reschedules()`; morph alias `meeting`.
+- `App\Domain\Scheduling\MeetingChanges` (`reschedule`, `cancel`); `FollowUps::resolveForMeeting` dan `followMeetingDate`.
+- API (admin): `POST /schools/{school}/schedules/{schedule}/meetings/{meeting}/reschedule|cancel`.
+- Halaman `/admin/jadwal` (jadwal Terbit): bagian Pertemuan dengan Jadwalkan ulang dan Batalkan per Pertemuan, riwayat "Semula", kategori dan koordinasi pada Pertemuan Dibatalkan.
 
 ## 5. Pekerjaan (celah terhadap revisi)
 
-- [ ] `meeting_reschedules` (meeting_id, old_date, old_starts_at, new_date, new_starts_at, reason, by).
-- [ ] Pembatalan: `meetings.cancel_category`, `cancel_reason`, `coordination_result`, `cancelled_at/by`.
-- [ ] Pertemuan pengganti (`replaces_meeting_id`) — kerangka siap, dipakai setelah presensi ada.
-- [ ] Aksi di halaman `/admin/jadwal` (menu per Pertemuan Terbit).
+- [x] `meeting_reschedules` (meeting_id, old_date, old_starts_at, new_date, new_starts_at, reason, by).
+- [x] Pembatalan: `meetings.cancel_category`, `cancel_reason`, `coordination_result`, `cancelled_at/by`.
+- [x] Pertemuan pengganti (`replaces_meeting_id`): hanya kolom kerangka; logikanya dipakai setelah presensi ada (TN-14).
+- [x] Aksi di halaman `/admin/jadwal` (per Pertemuan Terbit).
 
 ## 6. Rancangan data
 
@@ -60,7 +64,7 @@ Lihat celah.
 
 ## 7. API dan halaman
 
-`POST /meetings/{id}/reschedule`, `POST /meetings/{id}/cancel`, `POST /meetings/{id}/replacement`.
+`POST /schools/{school}/schedules/{schedule}/meetings/{meeting}/reschedule` dan `.../cancel` (per sekolah dan jadwal agar kepemilikan diperiksa 404, mengikuti rute jadwal lain). `.../replacement` ⏸ sampai presensi ada.
 
 ## 8. Ditunda / ketergantungan
 
@@ -72,17 +76,18 @@ Lihat celah.
 
 Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_roles_except_owner_admin` dsb.).
 
-- [ ] Jadwal ulang tidak lolos pemeriksaan ditolak; riwayat tersimpan.
-- [ ] Kategori wajib; Dibatalkan tidak dapat diterbitkan ulang.
-- [ ] Notifikasi tentor.
-- [ ] Matriks akses.
+- [x] Jadwal ulang tidak lolos pemeriksaan ditolak; riwayat tersimpan (`tests/Feature/Admin/MeetingChangesTest.php`).
+- [x] Kategori wajib; Dibatalkan tidak dapat diterbitkan ulang.
+- [x] Notifikasi tentor.
+- [x] Matriks akses dan 401.
 
 ## 10. Pertanyaan terbuka
 
-- Tidak ada.
+- Tidak ada. Keputusan user 2026-12-08: tanggal baru di dalam masa kesepakatan; Pertemuan yang sudah dimulai/lewat tidak diubah sampai TN-14 dan TN-07; kategori Libur hanya label (honorarium di AD-23/24).
 
 ## Riwayat dokumen
 
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-08 | TA-R9: jadwal ulang dan pembatalan dikerjakan (AC-09.1, 09.2 sebagian, 09.3 sebagian, 09.7 sebagian, 09.8 sebagian); presensi, laporan, Pertemuan pengganti, Kasus Penggantian, Kurir ditunda |

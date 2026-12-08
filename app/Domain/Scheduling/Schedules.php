@@ -528,7 +528,7 @@ class Schedules
      *
      * @return array{type: string, id: int, label: string}
      */
-    private static function subject(Schedule $schedule): array
+    public static function subject(Schedule $schedule): array
     {
         $schedule->loadMissing('school');
 
