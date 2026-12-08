@@ -88,6 +88,105 @@
         </div>
     </section>
 
+    {{-- Pemantauan target per kelompok × program (AC-AD-03.4, 03.5). --}}
+    <section aria-labelledby="pemantauan-target" class="mt-12">
+        <div>
+            <h2 id="pemantauan-target" class="text-[16px] leading-6 font-semibold">Pemantauan Target</h2>
+            <p class="mt-1 text-caption text-muted">Target dibanding Pertemuan berstatus Terbit untuk setiap kelompok dan program pada kesepakatan terbaru. Pertemuan Dibatalkan tidak dihitung.</p>
+        </div>
+
+        <form method="GET" action="#pemantauan-target" class="mt-4 flex flex-wrap items-end gap-3">
+            <input type="hidden" name="status" value="{{ $status }}">
+            <label class="flex flex-col gap-1.5">
+                <span class="font-medium">Sekolah</span>
+                <select name="sekolah" class="field min-w-[220px]" onchange="this.form.submit()" @disabled($schools->isEmpty())>
+                    @forelse ($schools as $option)
+                        <option value="{{ $option->id }}" @selected($school?->id === $option->id)>{{ $option->name }}</option>
+                    @empty
+                        <option value="">Belum ada sekolah aktif</option>
+                    @endforelse
+                </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+                <span class="font-medium">Tahun ajaran</span>
+                <input name="tahun" value="{{ $year }}" placeholder="2026/2027" class="field w-32" onchange="this.form.submit()">
+            </label>
+            <label class="flex flex-col gap-1.5">
+                <span class="font-medium">Semester</span>
+                <select name="semester" class="field" onchange="this.form.submit()">
+                    @foreach ($semesters as $option)
+                        <option value="{{ $option->value }}" @selected($semester === $option)>{{ $option->label() }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <noscript><button type="submit" class="btn btn-secondary">Tampilkan</button></noscript>
+        </form>
+
+        @if ($school === null)
+            <p class="mt-4 rounded-card border border-line px-5 py-8 text-center text-muted">Belum ada sekolah aktif.</p>
+        @elseif ($targets['agreement'] === null)
+            <p class="mt-4 rounded-card border border-line px-5 py-8 text-center text-muted">
+                Belum ada kesepakatan jadwal {{ $school->name }} untuk {{ $year }} · {{ $semester->label() }}.
+            </p>
+        @else
+            {{-- Merah hanya untuk kekurangan nyata (jadwal Terbit); sebelum terbit kuning agar tidak menyesatkan. --}}
+            @php($live = ($targets['schedule']['status'] ?? null) === 'published')
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                @if ($targets['schedule'] === null)
+                    <x-chip tone="neutral">Jadwal belum disusun</x-chip>
+                @else
+                    <x-chip :tone="$targets['schedule']['status'] === 'published' ? 'info' : 'warning'">Jadwal {{ $targets['schedule']['status_label'] }}</x-chip>
+                @endif
+                @if ($targets['unmet_count'] > 0 && $live)
+                    <x-chip tone="danger">{{ $targets['unmet_count'] }} Target Belum Terpenuhi</x-chip>
+                @elseif ($targets['unmet_count'] > 0)
+                    <x-chip tone="warning">{{ $targets['unmet_count'] }} target belum tercapai · jadwal belum terbit</x-chip>
+                @else
+                    <x-chip tone="success">Semua target terpenuhi</x-chip>
+                @endif
+                <a href="{{ route('admin.jadwal', ['sekolah' => $school->id, 'tahun' => $year, 'semester' => $semester->value]) }}" class="link text-caption">Buka halaman Jadwal</a>
+            </div>
+
+            <div class="mt-4 overflow-hidden rounded-card border border-line">
+                <table class="w-full text-left">
+                    <thead class="border-b border-line bg-quiet/40">
+                        <tr class="text-caption text-muted">
+                            <th class="px-5 py-3 font-medium">Kelompok</th>
+                            <th class="px-5 py-3 font-medium">Program</th>
+                            <th class="px-5 py-3 font-medium text-right">Target</th>
+                            <th class="px-5 py-3 font-medium text-right">Terbit</th>
+                            <th class="px-5 py-3 font-medium text-right max-sm:hidden">Terlaksana</th>
+                            <th class="px-5 py-3 font-medium">Peringatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($targets['rows'] as $row)
+                            <tr class="border-b border-line last:border-0 transition-colors hover:bg-royal-50">
+                                <td class="px-5 py-3 font-medium">{{ $row['group'] }}</td>
+                                <td class="px-5 py-3">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span></td>
+                                <td class="px-5 py-3 tabular-nums text-right">{{ $row['target'] }}</td>
+                                <td class="px-5 py-3 tabular-nums text-right">{{ $row['published'] }}</td>
+                                <td class="px-5 py-3 text-right text-caption text-muted max-sm:hidden" title="Menunggu laporan Pertemuan dari tentor (TN-07)">Belum tersedia</td>
+                                <td class="px-5 py-3">
+                                    @if ($row['unmet'] && $live)
+                                        <x-chip tone="danger">Target Belum Terpenuhi · kurang {{ $row['shortfall'] }}</x-chip>
+                                    @elseif ($row['unmet'])
+                                        <x-chip tone="warning">Belum terbit · kurang {{ $row['shortfall'] }}</x-chip>
+                                    @else
+                                        <x-chip tone="success">Terpenuhi</x-chip>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="px-5 py-10 text-center text-muted">Kesepakatan belum memiliki baris jadwal.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-caption text-muted">Terlaksana menunggu laporan Pertemuan dari tentor; tautan berkas kurikulum sekolah menunggu fitur unggah tentor.</p>
+        @endif
+    </section>
+
     {{-- Dialog ubah dan hapus program. --}}
     @php($editProgramBag = $errors->getBag('editProgram'))
     @foreach ($programs as $program)

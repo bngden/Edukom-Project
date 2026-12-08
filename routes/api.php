@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
 use App\Http\Controllers\Api\V1\ProgramController;
+use App\Http\Controllers\Api\V1\ProgramTargetController;
 use App\Http\Controllers\Api\V1\RetentionController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
@@ -144,6 +145,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
         Route::post('/schedules/{schedule}/return-to-draft', 'returnToDraft')->name('schedules.return-to-draft');
         Route::post('/schedules/{schedule}/publish', 'publish')->name('schedules.publish');
     });
+
+    // Pemantauan target program (AD-03).
+    Route::get('/schools/{school}/program-targets', [ProgramTargetController::class, 'index'])->name('schools.program-targets.index');
 
     // Katalog program (AD-03).
     Route::post('/programs', [ProgramController::class, 'store'])->name('programs.store');

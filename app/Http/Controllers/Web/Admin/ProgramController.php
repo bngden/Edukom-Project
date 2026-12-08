@@ -3,17 +3,20 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Domain\Program\Programs;
+use App\Domain\Program\ProgramTargets;
 use App\Domain\Reference\ReferenceUsage;
+use App\Enums\Semester;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\Admin\StoreProgramFormRequest;
 use App\Http\Requests\Web\Admin\UpdateProgramFormRequest;
 use App\Models\Program;
+use App\Models\School;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Halaman Program (AD-03): katalog program. Program dipilih pada baris kesepakatan jadwal (AD-06).
+ * Halaman Program (AD-03): katalog program dan pemantauan target. Program dipilih pada baris kesepakatan jadwal (AD-06).
  */
 class ProgramController extends Controller
 {
@@ -32,10 +35,34 @@ class ProgramController extends Controller
         $usage = ReferenceUsage::countsFor(Program::class, $programs->modelKeys());
         $programs->each(fn (Program $p) => $p->usage_count = $usage[$p->id]);
 
+        $schools = School::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $school = $schools->firstWhere('id', $request->integer('sekolah')) ?? $schools->first();
+        $year = $this->academicYear($request);
+        $semester = Semester::tryFrom((string) $request->query('semester')) ?? (today()->month >= 7 ? Semester::Odd : Semester::Even);
+
         return view('admin.program', [
             'programs' => $programs,
             'status' => $status,
+            'schools' => $schools,
+            'school' => $school,
+            'year' => $year,
+            'semester' => $semester,
+            'semesters' => Semester::cases(),
+            'targets' => $school === null ? null : ProgramTargets::forSchool($school, $year, $semester),
         ]);
+    }
+
+    private function academicYear(Request $request): string
+    {
+        $year = (string) $request->query('tahun');
+
+        if (preg_match('/^\d{4}\/\d{4}$/', $year) === 1) {
+            return $year;
+        }
+
+        $start = today()->month >= 7 ? today()->year : today()->year - 1;
+
+        return $start.'/'.($start + 1);
     }
 
     public function store(StoreProgramFormRequest $request): RedirectResponse

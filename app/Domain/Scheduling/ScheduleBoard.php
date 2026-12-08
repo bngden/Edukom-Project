@@ -3,6 +3,7 @@
 namespace App\Domain\Scheduling;
 
 use App\Domain\Calendar\ClockTime;
+use App\Domain\Program\ProgramTargets;
 use App\Enums\DeviceSource;
 use App\Enums\MeetingStatus;
 use App\Enums\ScheduleCheckResult;
@@ -146,21 +147,19 @@ class ScheduleBoard
     {
         $counts = $meetings->countBy(fn (Meeting $m) => $m->learning_group_id.'|'.$m->program_id);
 
-        return $schedule->agreement->rows
-            ->unique(fn (ScheduleAgreementRow $r) => $r->learning_group_id.'|'.$r->program_id)
-            ->map(function (ScheduleAgreementRow $r) use ($counts) {
-                $count = (int) ($counts[$r->learning_group_id.'|'.$r->program_id] ?? 0);
-                $target = (int) $r->program?->planned_meetings;
+        // Susunan baris dan target dari sumber bersama dengan pemantauan target (AD-03).
+        return ProgramTargets::rows($schedule->agreement)->map(function (array $r) use ($counts) {
+            $count = (int) ($counts[$r['group_id'].'|'.$r['program_id']] ?? 0);
 
-                return [
-                    'group' => (string) $r->group?->name,
-                    'program' => (string) $r->program?->code,
-                    'program_name' => (string) $r->program?->name,
-                    'count' => $count,
-                    'target' => $target,
-                    'shortfall' => max(0, $target - $count),
-                ];
-            })->values()->all();
+            return [
+                'group' => $r['group'],
+                'program' => $r['program'],
+                'program_name' => $r['program_name'],
+                'count' => $count,
+                'target' => $r['target'],
+                'shortfall' => max(0, $r['target'] - $count),
+            ];
+        })->all();
     }
 
     /**

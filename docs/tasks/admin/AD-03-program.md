@@ -35,21 +35,22 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | AC-AD-03.1 | Program wajib memuat kode, nama, tingkat kelas sasaran, dan target jumlah Pertemuan per semester. Sistem menolak kode program yang sudah dipakai program lain. | ✅ | `Programs` (kode unik, min/max tingkat, `planned_meetings`). |
 | AC-AD-03.2 | Program yang sudah dipilih pada kesepakatan tidak dapat dihapus dan hanya dapat dinonaktifkan. | ✅ | "Dipakai" = dipilih pada `schedule_agreement_rows` atau `meetings` (`reference_usage`); hapus → 409 `REFERENCE_IN_USE`. |
 | AC-AD-03.3 | Katalog memuat seluruh pilihan program yang tercantum pada blangko. Program dipilih dari katalog dan tidak diketik ulang. | 🟡 | Program dipilih dari katalog (dropdown program aktif) pada baris kesepakatan ✅. Isi katalog resmi sesuai blangko menunggu daftar dari user (sementara 3 program contoh). |
-| AC-AD-03.4 | Untuk setiap kelompok pada setiap program yang disepakati per semester, Admin melihat target Pertemuan, jumlah Pertemuan berstatus Terbit, dan jumlah Pertemuan dengan laporan Terlaksana. | ⬜ | Pemantauan target per kelompok × program × semester (TA-R8). |
-| AC-AD-03.5 | Sistem menampilkan peringatan Target Belum Terpenuhi apabila jumlah Pertemuan berstatus Terbit kurang dari target. | ⬜ | Peringatan Target Belum Terpenuhi (TA-R8). |
+| AC-AD-03.4 | Untuk setiap kelompok pada setiap program yang disepakati per semester, Admin melihat target Pertemuan, jumlah Pertemuan berstatus Terbit, dan jumlah Pertemuan dengan laporan Terlaksana. | 🟡 | TA-R8: target dan Terbit ✅ (`ProgramTargets`, panel Pemantauan Target di `/admin/program`, `GET /schools/{s}/program-targets`). Terlaksana ditampilkan "Belum tersedia" (`completed` = null) sampai laporan Pertemuan ada (TN-07). |
+| AC-AD-03.5 | Sistem menampilkan peringatan Target Belum Terpenuhi apabila jumlah Pertemuan berstatus Terbit kurang dari target. | ✅ | TA-R8: lencana merah "Target Belum Terpenuhi · kurang N" per baris dan hitungan di panel bila jadwal sudah Terbit; sebelum terbit lencana kuning "Belum terbit · kurang N"; hanya tampil di panel, belum menjadi butir Daftar Tindak Lanjut (keputusan user 2026-12-08). |
 | AC-AD-03.6 | Admin membuka berkas kurikulum sekolah yang diunggah tentor melalui tautan yang tersedia. | ⏸ | Lampiran kurikulum diunggah tentor (TN-04). |
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
 - Tabel `programs`. Penetapan program (`program_assignments`, `_classes`) dihapus pada TA-R4 (D10); `meetings` merujuk `program_id` (TA-R5: `schedule_drafts` diganti `schedules`).
-- Domain `Programs`; halaman `/admin/program` (katalog saja).
+- Domain `Programs`; halaman `/admin/program` (katalog + panel Pemantauan Target, TA-R8).
+- `ProgramTargets` (`app/Domain/Program`): baris = kelompok × program pada kesepakatan versi terbaru (tanpa `supersededBy`) per sekolah, tahun ajaran, semester; Terbit = Pertemuan berstatus Terbit pada jadwal kesepakatan itu (Dibatalkan, Draf, Siap Terbit tidak dihitung). `ScheduleBoard::targets` (pratinjau) memakai `ProgramTargets::rows` sebagai sumber baris dan target yang sama.
 
 ## 5. Pekerjaan (celah terhadap revisi)
 
 - [x] **Hapus penetapan program** (`program_assignments`, `program_assignment_classes`, `ProgramAssignments`, rute, UI, enum `ProgramAssignmentStatus`); `meetings` merujuk `program_id` lewat baris kesepakatan.
 - [x] Daftarkan pemakaian program di `reference_usage` → `schedule_agreement_rows.program_id`.
 - [ ] Seeder katalog sesuai blangko (menunggu daftar dari user).
-- [ ] Panel pemantauan target: target (`planned_meetings`), jumlah Pertemuan Terbit, jumlah Terlaksana (0 sampai TN-07 ada), peringatan.
+- [x] Panel pemantauan target: target (`planned_meetings`), jumlah Pertemuan Terbit, Terlaksana ("Belum tersedia" sampai TN-07 ada), peringatan.
 
 ## 6. Rancangan data
 
@@ -61,8 +62,8 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 ## 7. API dan halaman
 
 - `GET/POST/PATCH /programs`, `POST /programs/{id}/deactivate|activate`, `DELETE /programs/{id}` (409 bila dipakai kesepakatan)
-- `GET /schools/{s}/program-targets?academic_year=&semester=` (baru, TA-R8)
-- Halaman `/admin/program` (katalog) + panel target di halaman sekolah/jadwal
+- `GET /schools/{s}/program-targets?academic_year=&semester=` (role admin; TA-R8)
+- Halaman `/admin/program` (katalog) + panel Pemantauan Target di halaman yang sama (saringan sekolah, tahun ajaran, semester; tautan ke `/admin/jadwal`)
 
 ## 8. Ditunda / ketergantungan
 
@@ -74,8 +75,8 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_roles_except_owner_admin` dsb.).
 
 - [x] Kode ganda ditolak; program dipakai kesepakatan tidak dapat dihapus.
-- [ ] Target vs Terbit vs Terlaksana per kelompok; peringatan bila Terbit < target.
-- [ ] Matriks akses.
+- [x] Target vs Terbit vs Terlaksana per kelompok; peringatan bila Terbit < target (`tests/Feature/Program/ProgramTargetsTest.php`).
+- [x] Matriks akses dan 401.
 
 ## 10. Pertanyaan terbuka
 
@@ -87,4 +88,5 @@ Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_ro
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
 | 2026-12-07 | TA-R4: penetapan program dihapus; program dipilih pada baris kesepakatan; pemakaian = baris kesepakatan + draf jadwal |
+| 2026-12-08 | TA-R8: pemantauan target (AC-03.4 sebagian, AC-03.5 ✅); Terlaksana menunggu TN-07; peringatan belum jadi butir Tindak Lanjut |
 | 2026-12-07 | Dibaca ulang: AD-03 dikerjakan lewat TA-R4 (AC-03.2–03.3) dan TA-R8 (AC-03.4–03.5); user memilih TA-R3 lebih dulu |

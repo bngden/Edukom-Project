@@ -47,6 +47,18 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA-R8 — Pemantauan target per kelompok × program × semester (AD-03) (2026-12-08)
+
+- **Data:** tanpa migration.
+- **Domain:** `App\Domain\Program\ProgramTargets`: `rows($agreement)` (pasangan kelompok × program unik + target `planned_meetings`) dan `forSchool($school, $tahun, $semester)` (kesepakatan versi terbaru tanpa `supersededBy`; satu query agregat Pertemuan Terbit per kelompok × program pada jadwalnya). Tiap baris: `target`, `published`, `completed` (selalu `null` = Belum tersedia, bukan 0), `shortfall`, `unmet` (Terbit < target). `ScheduleBoard::targets` (pratinjau TA-R6) kini memakai `ProgramTargets::rows` agar susunan baris dan target sama; pratinjau tetap menghitung Pertemuan non-Dibatalkan (sebelum terbit), tampilannya tidak berubah.
+- **API (admin):** `GET /api/v1/schools/{school}/program-targets?academic_year=2026/2027&semester=odd|even` (422 bila parameter salah; peran lain 403; tanpa login 401).
+- **Halaman `/admin/program`:** panel Pemantauan Target di bawah katalog: saringan sekolah, tahun ajaran, semester; lencana status jadwal (belum disusun/Draf/Siap Terbit/Terbit) dan hitungan Target Belum Terpenuhi; tabel kelompok, program, Target, Terbit, Terlaksana ("Belum tersedia"), peringatan dengan kekurangan; tautan Buka halaman Jadwal. Memakai token dan komponen yang sudah ada.
+- **Test:** `tests/Feature/Program/ProgramTargetsTest.php` (20 kasus: angka per kelompok × program, Dibatalkan tidak dihitung, peringatan muncul dan hilang, Draf/Siap Terbit tidak dihitung Terbit, kesepakatan tanpa jadwal, versi lama diabaikan, periode kosong, validasi, matriks akses API dan halaman, 401, halaman web). **`php artisan test` penuh: 757 lulus, 0 gagal**; pint lulus.
+- **Asumsi (disetujui user 2026-12-08):** (1) Target Belum Terpenuhi hanya tampil di panel, belum menjadi butir Daftar Tindak Lanjut; (2) jadwal belum terbit/Draf → Terbit 0 dan kekurangan tetap tampil tetapi **kuning** ("Belum terbit · kurang N", user memilih opsi B); merah "Target Belum Terpenuhi" hanya bila jadwal sudah Terbit; (3) kesepakatan versi terbaru dihitung apa pun statusnya Lengkap/Belum Lengkap; (4) program nonaktif tetap tampil bila ada pada kesepakatan; (5) sekolah dipilih (bawaan sekolah aktif pertama), tahun ajaran dan semester bawaan periode berjalan seperti halaman Jadwal; (6) Pertemuan yang dijadwalkan ulang tetap dihitung satu selama TA-R9 mengubah Pertemuan yang sama atau membatalkan yang lama.
+- **Ditunda:** Terlaksana (laporan Pertemuan, TN-07); tautan kurikulum AC-AD-03.6 (TN-04); butir Tindak Lanjut "Target Belum Terpenuhi" (AD-15; aturan SRS lama AC-ADM-03.8: Terlaksana + terjadwal belum dilaporkan < target) bila diminta.
+- **Perlu dikonfirmasi:** cara TA-R9 (jadwal ulang) memperlakukan Pertemuan agar hitungan Terbit tetap satu per Pertemuan.
+- **DB online:** tidak disentuh (tanpa migration).
+
 ### TA-R7 — Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar (AD-15) (2026-12-08)
 
 - **Data:** migration baru `2026_12_08_000001_create_follow_ups_table` (`type`, `cause`, `status`, `open_key` unik selama Terbuka, sekolah/jadwal/Pertemuan/kelompok, `meeting_date`, `source_type/id/label`, `reason`, `raised_at`, penyelesaian). Parameter kebijakan baru `follow_up_urgent_days` (Operasional, bawaan 7 hari). Morph alias `follow_up`.

@@ -65,7 +65,7 @@ Bagian yang butuh modul peran lain **ditunda** dan dicatat di PRD (keputusan D8)
 | TA-R5 | Penyusunan jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman `/admin/jadwal` | AD-07 | [AD-07](AD-07-penyusunan-jadwal.md) | 🟡 kode + test selesai 2026-12-08, menunggu uji manual |
 | TA-R6 | Penerbitan jadwal: pratinjau, konfirmasi laptop, Kembalikan ke Draf, terbit atomik, Penugasan Sah, notifikasi | AD-08 | [AD-08](AD-08-penerbitan-jadwal.md) | 🟡 |
 | TA-R7 | Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar | AD-15 (dipakai AD-01.11, 02.9, 04.7, 06.10, 07.7) | AD-01/02/04/06/07 | 🟡 |
-| TA-R8 | Pemantauan target per kelompok × program × semester | AD-03.3–03.5 | [AD-03](AD-03-program.md) | ⬜ |
+| TA-R8 | Pemantauan target per kelompok × program × semester | AD-03.3–03.5 | [AD-03](AD-03-program.md) | 🟡 kode + test selesai 2026-12-08; Terlaksana ⏸ TN-07, kurikulum ⏸ TN-04 |
 | TA-R9 | Penjadwalan ulang dan pembatalan Pertemuan | AD-09 | [AD-09](AD-09-jadwal-ulang-pembatalan.md) | ⬜ |
 
 AD-04 hanya butuh penyesuaian kecil (lihat [PRD AD-04](AD-04-kelompok-sesi.md)); dikerjakan di TA-R4 (masukan) dan TA-R7 (penanda).
@@ -97,7 +97,7 @@ AD-04 hanya butuh penyesuaian kecil (lihat [PRD AD-04](AD-04-kelompok-sesi.md));
 |---|---|---|
 | AD-01 | 🟡 | TA-R1 selesai di kode (menunggu uji). AC-01.11 ✅ (TA-R7). Ditunda: AC-01.13 (TN-14/KR-02) |
 | AD-02 | 🟡 | TA-R2 selesai di kode (menunggu uji): aturan identitas revisi + unggah CSV. AC-02.9 ✅ (TA-R7) |
-| AD-03 | 🟡 | Katalog ✅, penetapan program dihapus (TA-R4) ✅; isi katalog resmi menunggu data; pemantauan target (TA-R8) |
+| AD-03 | 🟡 | Katalog ✅, penetapan program dihapus (TA-R4) ✅; pemantauan target + peringatan ✅ (TA-R8); isi katalog resmi menunggu data. Ditunda: Terlaksana (TN-07), tautan kurikulum (TN-04) |
 | AD-04 | 🟡 | ✅ untuk inti; Perlu Ditinjau ✅ (TA-R7) |
 | AD-05 | 🟡 | TA-R3 selesai di kode (akun + undangan + batas akses login). Ditunda: AC-05.6 (AD-16), AC-05.7 (AD-17), batas rute laporan (TN-07) |
 | AD-06 | ✅ | Kesepakatan per kelompok Final, blangko, Lengkap/Belum Lengkap, jam sekolah Sen–Sab (TA-R4) |
