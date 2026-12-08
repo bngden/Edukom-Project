@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/jadwal` |
 | Task | TA-R5 |
-| Status | 🟡 |
+| Status | 🟡 (kode + test selesai, menunggu uji manual) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-07 |
 | Diperbarui | 2026-12-07 |
 
@@ -38,29 +38,31 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-07.1 | Jadwal hanya dapat disusun dari kesepakatan berstatus Lengkap. Sistem memuat program, kelompok, hari, dan jam mulai dari baris jadwal pada kesepakatan tersebut. | ⬜ | Draf sekarang per kelompok + penetapan program; revisi: per kesepakatan Lengkap. |
-| AC-AD-07.2 | Admin melihat kelompok yang belum memiliki Pertemuan, tentor berstatus Aktif, ketersediaan setiap tentor (Tersedia, Tidak Tersedia, atau Belum Mengisi), dan Pertemuan setiap tentor di sekolah lain. | 🟡 | Ketersediaan selalu Belum Mengisi sampai TN-01 ada; tampilan kelompok tanpa Pertemuan & Pertemuan tentor di sekolah lain belum ada di UI. |
+| AC-AD-07.1 | Jadwal hanya dapat disusun dari kesepakatan berstatus Lengkap. Sistem memuat program, kelompok, hari, dan jam mulai dari baris jadwal pada kesepakatan tersebut. | ✅ | `Schedules::create`: satu jadwal per kesepakatan Lengkap versi terbaru (409 `AGREEMENT_INCOMPLETE` / `AGREEMENT_SUPERSEDED` / `SCHEDULE_EXISTS`). |
+| AC-AD-07.2 | Admin melihat kelompok yang belum memiliki Pertemuan, tentor berstatus Aktif, ketersediaan setiap tentor (Tersedia, Tidak Tersedia, atau Belum Mengisi), dan Pertemuan setiap tentor di sekolah lain. | 🟡 | Kelompok tanpa Pertemuan, tentor Aktif, Pertemuan di sekolah lain ✅ (`ScheduleBoard`, `GET …/tutors`, halaman). Ketersediaan selalu Belum Mengisi ⏸ TN-01. |
 | AC-AD-07.3 | Setiap Pertemuan wajib memiliki satu atau dua tentor yang berbeda. | ✅ | Satu/dua tentor berbeda (`meeting_tutors.position`). |
 | AC-AD-07.4 | Jam selesai Pertemuan sama dengan jam mulai ditambah durasi satu sesi yang berlaku. Sistem mengulang Pertemuan setiap pekan pada hari dan jam yang sama, mulai tanggal mulai pelaksanaan sampai tanggal akhir pelaksanaan pada kesepakatan, dan melewati tanggal yang bertepatan dengan libur nasional atau tanggal tidak efektif. Tanggal yang dilewati ditampilkan kepada Admin. | ✅ | Pola mingguan melewati libur & tidak efektif, tanggal dilewati disimpan. |
-| AC-AD-07.5 | Sistem memeriksa setiap Pertemuan terhadap sepuluh hal berikut: bentrok tentor, bentrok kelompok, jeda antarsekolah, tentor berstatus Aktif, ketersediaan tentor, masa kerja sama, libur nasional dan tanggal tidak efektif, jam sekolah, tanggal dan jam belum lewat, dan jumlah laptop untuk sekolah dengan sumber perangkat Laptop Edukom. Pertemuan yang tidak memenuhi satu hal atau lebih diberi penanda Tidak Lolos beserta hal yang tidak terpenuhi. | 🟡 | 11 pemeriksaan a–k → disesuaikan ke 10 hal; istilah Ditolak → **Tidak Lolos**. |
+| AC-AD-07.5 | Sistem memeriksa setiap Pertemuan terhadap sepuluh hal berikut: bentrok tentor, bentrok kelompok, jeda antarsekolah, tentor berstatus Aktif, ketersediaan tentor, masa kerja sama, libur nasional dan tanggal tidak efektif, jam sekolah, tanggal dan jam belum lewat, dan jumlah laptop untuk sekolah dengan sumber perangkat Laptop Edukom. Pertemuan yang tidak memenuhi satu hal atau lebih diberi penanda Tidak Lolos beserta hal yang tidak terpenuhi. | ✅ | `ScheduleChecks`: tepat 10 hal, bentrok terhadap Pertemuan Draf/Siap Terbit/Terbit termasuk jadwal yang sama; istilah **Tidak Lolos**. |
 | AC-AD-07.6 | Tentor dengan ketersediaan Belum Mengisi hanya dapat dijadwalkan bila Admin mencatat dasar koordinasi dengan tentor tersebut. | ✅ | Dasar koordinasi wajib untuk Belum Mengisi. |
 | AC-AD-07.7 | Pemeriksaan jumlah laptop yang tidak dapat dilakukan karena data laptop belum dicatat diberi penanda Belum Diperiksa, tidak menyebabkan Pertemuan Tidak Lolos, dan muncul pada Daftar Tindak Lanjut (AD-15). | 🟡 | Belum Diperiksa ✅; muncul di Daftar Tindak Lanjut ⏸ TA-R7. |
 | AC-AD-07.8 | Jadwal dapat disimpan sebagai Draf walaupun masih ada Pertemuan Tidak Lolos. Pertemuan berstatus Draf tidak ditampilkan kepada tentor dan Kurir. | ✅ | Draf boleh disimpan walau Tidak Lolos; tidak tampil ke tentor/Kurir. |
-| AC-AD-07.9 | Admin memilih Selesaikan Penyusunan. Sistem menolaknya selama masih ada Pertemuan Tidak Lolos pada jadwal tersebut. Jika tidak ada, sistem mengubah status seluruh Pertemuan pada jadwal tersebut menjadi Siap Terbit. | ⬜ | Selesaikan Penyusunan → Siap Terbit. |
-| AC-AD-07.10 | Pertemuan berstatus Siap Terbit tidak dapat diubah kecuali dikembalikan ke Draf pada saat penerbitan jadwal (AD-08). | ⬜ | Siap Terbit terkunci. |
+| AC-AD-07.9 | Admin memilih Selesaikan Penyusunan. Sistem menolaknya selama masih ada Pertemuan Tidak Lolos pada jadwal tersebut. Jika tidak ada, sistem mengubah status seluruh Pertemuan pada jadwal tersebut menjadi Siap Terbit. | ✅ | `POST …/complete`; 409 `SCHEDULE_HAS_FAILED_MEETINGS` (+ daftar) atau `SCHEDULE_ROWS_UNASSIGNED` (asumsi). |
+| AC-AD-07.10 | Pertemuan berstatus Siap Terbit tidak dapat diubah kecuali dikembalikan ke Draf pada saat penerbitan jadwal (AD-08). | ✅ | 409 `SCHEDULE_NOT_DRAFT`; Kembalikan ke Draf → TA-R6. |
 
-## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
+## 4. Kondisi kode saat ini (branch `feat/ui-admin`, TA-R5 2026-12-08)
 
-- Tabel `schedule_drafts`, `meetings`, `meeting_tutors` (TA2.3a).
-- Domain `ScheduleDrafts`, `ScheduleChecks`; API 5 rute `/schedule-drafts`; **halaman `/admin/jadwal` masih kerangka**.
+- Tabel `schedules` (satu per kesepakatan), `schedule_rows` (tentor per baris kesepakatan, `skipped_dates`), `meetings`
+  (`schedule_id`, `schedule_row_id`, status draft/ready/published/cancelled), `meeting_tutors`. `schedule_drafts` dihapus.
+- Domain `Schedules` (create, assignRow, clearRow, complete, datesFor), `ScheduleChecks` (10 hal), `ScheduleBoard` (bacaan papan + panel tentor).
+- API 7 rute `/schools/{s}/schedules…`; halaman `/admin/jadwal` (kalender mingguan, dialog Tunjuk tentor, panel, Tidak Lolos, tanggal dilewati).
 
 ## 5. Pekerjaan (celah terhadap revisi)
 
-- [ ] `schedules` (satu per kesepakatan) menggantikan `schedule_drafts`; Pertemuan dibentuk per baris kesepakatan, tentor ditunjuk per baris.
-- [ ] `MeetingStatus`: draft, ready (Siap Terbit), published (Terbit), cancelled.
-- [ ] `ScheduleChecks` → 10 hal SRS (bentrok tentor, bentrok kelompok, jeda antarsekolah, tentor aktif, ketersediaan, masa kerja sama, libur/tidak efektif, jam sekolah, belum lewat, laptop).
-- [ ] Aksi Selesaikan Penyusunan (tolak bila ada Tidak Lolos).
-- [ ] Halaman `/admin/jadwal`: pilih kesepakatan → kalender mingguan, daftar kelompok tanpa Pertemuan, tentor aktif + ketersediaan + Pertemuan di sekolah lain, panel hasil pemeriksaan.
+- [x] `schedules` (satu per kesepakatan) menggantikan `schedule_drafts`; Pertemuan dibentuk per baris kesepakatan, tentor ditunjuk per baris.
+- [x] `MeetingStatus`: draft, ready (Siap Terbit), published (Terbit), cancelled.
+- [x] `ScheduleChecks` → 10 hal SRS (bentrok tentor, bentrok kelompok, jeda antarsekolah, tentor aktif, ketersediaan, masa kerja sama, libur/tidak efektif, jam sekolah, belum lewat, laptop).
+- [x] Aksi Selesaikan Penyusunan (tolak bila ada Tidak Lolos).
+- [x] Halaman `/admin/jadwal`: pilih kesepakatan → kalender mingguan, daftar kelompok tanpa Pertemuan, tentor aktif + ketersediaan + Pertemuan di sekolah lain, panel hasil pemeriksaan.
 
 ## 6. Rancangan data
 
@@ -84,18 +86,22 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_roles_except_owner_admin` dsb.).
 
-- [ ] Hanya kesepakatan Lengkap.
-- [ ] Setiap 10 pemeriksaan punya contoh Lolos dan Tidak Lolos.
-- [ ] Selesaikan ditolak bila ada Tidak Lolos; sukses → Siap Terbit terkunci.
-- [ ] Draf tidak tampil untuk tentor/Kurir.
-- [ ] Matriks akses.
+- [x] Hanya kesepakatan Lengkap.
+- [x] Setiap 10 pemeriksaan punya contoh Lolos dan Tidak Lolos.
+- [x] Selesaikan ditolak bila ada Tidak Lolos; sukses → Siap Terbit terkunci.
+- [x] Draf tidak tampil untuk tentor/Kurir.
+- [x] Matriks akses.
 
-## 10. Pertanyaan terbuka
+## 10. Pertanyaan terbuka / asumsi TA-R5
 
-- Tidak ada.
+- Pertemuan dibentuk hanya untuk tanggal yang jam mulainya belum lewat; tanggal sebelumnya tercatat "Sudah lewat saat jadwal disusun".
+- Selesaikan Penyusunan juga ditolak bila masih ada baris kesepakatan tanpa tentor.
+- Jam sekolah yang belum dicatat = Tidak Lolos (hanya hal 10 yang boleh Belum Diperiksa); parameter jeda antarsekolah kosong = Belum Diperiksa.
+- Kesepakatan yang sudah punya jadwal masih dapat dibuat versi barunya (AD-06); jadwal lama tetap merujuk versi lama.
 
 ## Riwayat dokumen
 
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-08 | TA-R5: status AC, kondisi kode, pekerjaan, asumsi |

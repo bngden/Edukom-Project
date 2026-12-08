@@ -3,11 +3,13 @@
 use App\Domain\Scheduling\ScheduleChecks;
 use App\Enums\GroupDivisionStatus;
 use App\Enums\Role;
+use App\Enums\ScheduleStatus;
 use App\Models\AuditLog;
 use App\Models\GroupDivision;
 use App\Models\Meeting;
+use App\Models\Schedule;
 use App\Models\ScheduleAgreement;
-use App\Models\ScheduleDraft;
+use App\Models\ScheduleRow;
 use App\Models\School;
 use App\Models\SessionPlan;
 use App\Models\StudentEnrollment;
@@ -60,11 +62,14 @@ it('AdminDemoSeeder mengisi data contoh Admin lewat aturan bisnis dan idempoten'
 
     expect(SessionPlan::query()->sole()->result['groups'])->toBe(2);
 
-    // Dua draf jadwal mulai Senin depan: yang pertama bisa diterbitkan, yang kedua ditolak karena belum ada dasar koordinasi.
-    [$ready, $missing] = ScheduleDraft::query()->with('meetings')->orderBy('id')->get()->all();
-    expect($ready->meetings)->not->toBeEmpty()
-        ->and(ScheduleChecks::summary(ScheduleChecks::forDraft($ready))['publishable'])->toBeTrue()
-        ->and(ScheduleChecks::summary(ScheduleChecks::forDraft($missing))['publishable'])->toBeFalse();
+    // Jadwal Draf Depok dari kesepakatan Lengkap: semua baris bertentor; baris terakhir Tidak Lolos (tanpa dasar koordinasi).
+    $schedule = Schedule::query()->sole();
+    $summary = ScheduleChecks::summary(ScheduleChecks::forSchedule($schedule));
+    expect($schedule->status)->toBe(ScheduleStatus::Draft)
+        ->and(ScheduleRow::query()->count())->toBe(4)
+        ->and($schedule->meetings()->count())->toBeGreaterThan(0)
+        ->and($summary['failed'])->not->toBeEmpty()
+        ->and(count($summary['failed']))->toBeLessThan($schedule->meetings()->count());
 
     expect(Meeting::query()->where('status', 'published')->exists())->toBeFalse();
 

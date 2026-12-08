@@ -125,13 +125,15 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
         Route::post('/session-plan', 'calculateSessionPlan')->name('session-plan.calculate');
     });
 
-    // Draf jadwal dan Pertemuan (AD-07). Kepemilikan objek per sekolah diperiksa di controller (404).
+    // Penyusunan jadwal per kesepakatan (AD-07). Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::controller(ScheduleController::class)->prefix('schools/{school}')->name('schools.')->group(function () {
-        Route::get('/schedule-drafts', 'index')->name('schedule-drafts.index');
-        Route::post('/schedule-drafts', 'store')->name('schedule-drafts.store');
-        Route::get('/schedule-drafts/{draft}', 'show')->name('schedule-drafts.show');
-        Route::put('/schedule-drafts/{draft}', 'update')->name('schedule-drafts.update');
-        Route::delete('/schedule-drafts/{draft}', 'destroy')->name('schedule-drafts.destroy');
+        Route::get('/schedules', 'index')->name('schedules.index');
+        Route::post('/schedules', 'store')->name('schedules.store');
+        Route::get('/schedules/{schedule}', 'show')->name('schedules.show');
+        Route::get('/schedules/{schedule}/tutors', 'tutors')->name('schedules.tutors');
+        Route::put('/schedules/{schedule}/rows/{row}', 'assignRow')->name('schedules.rows.assign');
+        Route::delete('/schedules/{schedule}/rows/{row}', 'clearRow')->name('schedules.rows.clear');
+        Route::post('/schedules/{schedule}/complete', 'complete')->name('schedules.complete');
     });
 
     // Katalog program (AD-03).

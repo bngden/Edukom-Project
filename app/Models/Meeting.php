@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Pertemuan (id_pertemuan) hasil draf jadwal (ADM-08).
+ * Pertemuan (id_pertemuan): satu sesi satu kelompok pada satu tanggal dan jam, dibentuk dari baris jadwal (AD-07).
  */
 class Meeting extends Model
 {
@@ -25,11 +25,19 @@ class Meeting extends Model
     }
 
     /**
-     * @return BelongsTo<ScheduleDraft, $this>
+     * @return BelongsTo<Schedule, $this>
      */
-    public function draft(): BelongsTo
+    public function schedule(): BelongsTo
     {
-        return $this->belongsTo(ScheduleDraft::class, 'schedule_draft_id');
+        return $this->belongsTo(Schedule::class);
+    }
+
+    /**
+     * @return BelongsTo<ScheduleRow, $this>
+     */
+    public function row(): BelongsTo
+    {
+        return $this->belongsTo(ScheduleRow::class, 'schedule_row_id');
     }
 
     /**

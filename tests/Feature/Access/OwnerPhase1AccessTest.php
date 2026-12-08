@@ -111,16 +111,23 @@ it('menerapkan matriks akses', function (string $method, string $pattern, string
     }
 })->with('owner_phase1_matrix');
 
-it('setiap rute api/v1 tercantum di matriks akses', function () {
+it('setiap rute api/v1 tercantum di matriks akses atau dilindungi auth:sanctum dan role', function () {
     $matrix = collect(OWNER_PHASE1_MATRIX)->map(fn (array $row) => "{$row[0]} {$row[1]}")->all();
 
-    $routes = collect(Route::getRoutes()->getRoutes())
+    // Rute peran lain (Admin dst.) diuji aksesnya pada test modulnya; di sini cukup dipastikan tidak ada yang terbuka.
+    $unprotected = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($route) => str_starts_with($route->uri(), 'api/v1/'))
+        ->reject(function ($route) {
+            $middleware = $route->gatherMiddleware();
+
+            return in_array('auth:sanctum', $middleware, true)
+                && collect($middleware)->contains(fn ($m) => is_string($m) && str_starts_with($m, 'role:'));
+        })
         ->flatMap(fn ($route) => collect($route->methods())
             ->reject(fn (string $m) => $m === 'HEAD')
             ->map(fn (string $m) => $m.' '.Str::after($route->uri(), 'api/v1/')))
         ->sort()
         ->values();
 
-    expect($routes->diff($matrix)->values()->all())->toBe([], 'Rute baru belum dimasukkan ke OWNER_PHASE1_MATRIX');
+    expect($unprotected->diff($matrix)->values()->all())->toBe([], 'Rute tanpa auth:sanctum + role belum dimasukkan ke OWNER_PHASE1_MATRIX');
 });

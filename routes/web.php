@@ -151,6 +151,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{school}/rencana-sesi', 'calculatePlan')->name('.plan');
     });
 
+    // Penyusunan jadwal (AD-07). Kepemilikan objek per sekolah diperiksa di controller (404).
+    Route::prefix('jadwal')->name('jadwal')->controller(Admin\JadwalController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{school}', 'store')->name('.store');
+        Route::put('/{school}/{schedule}/baris', 'assignRow')->name('.rows.assign');
+        Route::delete('/{school}/{schedule}/baris/{row}', 'clearRow')->name('.rows.clear');
+        Route::post('/{school}/{schedule}/selesaikan', 'complete')->name('.complete');
+    });
+
     // Menu yang modulnya belum dibangun: satu halaman kerangka, rute dibuat dari AdminMenu agar
     // daftar rute tidak dapat berbeda dari sidebar. Ganti dengan controller sendiri per modul.
     foreach (AdminMenu::placeholderSlugs() as $slug) {

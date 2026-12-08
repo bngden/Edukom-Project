@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\Web\Admin;
+
+use App\Domain\Scheduling\ScheduleBoard;
+use App\Domain\Scheduling\ScheduleChecks;
+use App\Domain\Scheduling\Schedules;
+use App\Enums\Semester;
+use App\Exceptions\ApiException;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\Admin\AssignScheduleRowFormRequest;
+use App\Http\Requests\Web\Admin\StoreScheduleFormRequest;
+use App\Models\Schedule;
+use App\Models\ScheduleAgreement;
+use App\Models\ScheduleAgreementRow;
+use App\Models\School;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Halaman Jadwal (AD-07): susun jadwal dari kesepakatan Lengkap, tunjuk tentor per baris, periksa sepuluh hal, dan
+ * Selesaikan Penyusunan. Aturan bisnis di App\Domain\Scheduling.
+ */
+class JadwalController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $schools = School::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $school = $schools->firstWhere('id', $request->integer('sekolah')) ?? $schools->first();
+        $year = $this->academicYear($request);
+        $semester = Semester::tryFrom((string) $request->query('semester')) ?? (today()->month >= 7 ? Semester::Odd : Semester::Even);
+
+        $data = [
+            'schools' => $schools, 'school' => $school, 'year' => $year, 'semester' => $semester, 'semesters' => Semester::cases(),
+            'agreements' => collect(), 'schedule' => null,
+        ];
+
+        if ($school === null) {
+            return view('admin.jadwal', $data);
+        }
+
+        $data['schedule'] = Schedule::query()
+            ->where('school_id', $school->id)->where('academic_year', $year)->where('semester', $semester)
+            ->with('agreement')->latest('id')->first();
+
+        if ($data['schedule'] === null) {
+            // Hanya versi terbaru tiap kesepakatan; versi lama tidak dapat dipakai menyusun jadwal.
+            $data['agreements'] = ScheduleAgreement::query()
+                ->where('school_id', $school->id)->where('academic_year', $year)->where('semester', $semester)
+                ->whereDoesntHave('supersededBy')->withCount('rows')->latest('id')->limit(10)->get();
+
+            return view('admin.jadwal', $data);
+        }
+
+        $board = ScheduleBoard::for($data['schedule']);
+        $meetings = $board['meetings']->keyBy('id');
+
+        return view('admin.jadwal', [
+            ...$data,
+            'board' => $board,
+            'failedMeetings' => collect($board['summary']['failed'])->map(fn (array $messages, int $id) => ['meeting' => $meetings[$id], 'messages' => $messages])->values(),
+            'tutors' => ScheduleBoard::tutors($data['schedule']),
+            'titles' => ScheduleChecks::TITLES,
+        ]);
+    }
+
+    public function store(StoreScheduleFormRequest $request, School $school): RedirectResponse
+    {
+        $agreement = ScheduleAgreement::query()->where('school_id', $school->id)->findOrFail($request->validated('schedule_agreement_id'));
+        $schedule = Schedules::create($agreement);
+
+        return $this->back($schedule)->with('status', 'Jadwal Draf dibuat. Tunjuk tentor untuk setiap baris kesepakatan.');
+    }
+
+    public function assignRow(AssignScheduleRowFormRequest $request, School $school, Schedule $schedule): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id, 404);
+        $row = ScheduleAgreementRow::query()->findOrFail($request->validated('row_id'));
+
+        $saved = Schedules::assignRow($schedule, $row, $request->payload());
+
+        return $this->back($schedule)->with('status', 'Tentor ditunjuk; '.$saved->meetings()->count().' Pertemuan dibentuk.');
+    }
+
+    public function clearRow(School $school, Schedule $schedule, ScheduleAgreementRow $row): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id, 404);
+
+        Schedules::clearRow($schedule, $row);
+
+        return $this->back($schedule)->with('status', 'Penunjukan tentor dikosongkan dan Pertemuannya dihapus.');
+    }
+
+    public function complete(School $school, Schedule $schedule): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id, 404);
+
+        try {
+            Schedules::complete($schedule);
+        } catch (ApiException $e) {
+            return $this->back($schedule)->withErrors(['general' => $e->getMessage()], 'complete');
+        }
+
+        return $this->back($schedule)->with('status', 'Penyusunan selesai. Seluruh Pertemuan berstatus Siap Terbit.');
+    }
+
+    private function academicYear(Request $request): string
+    {
+        $year = (string) $request->query('tahun');
+
+        if (preg_match('/^\d{4}\/\d{4}$/', $year) === 1) {
+            return $year;
+        }
+
+        $start = today()->month >= 7 ? today()->year : today()->year - 1;
+
+        return $start.'/'.($start + 1);
+    }
+
+    private function back(Schedule $schedule): RedirectResponse
+    {
+        return to_route('admin.jadwal', ['sekolah' => $schedule->school_id, 'tahun' => $schedule->academic_year, 'semester' => $schedule->semester->value]);
+    }
+}

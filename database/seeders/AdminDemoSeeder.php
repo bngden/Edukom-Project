@@ -12,7 +12,7 @@ use App\Domain\Enrollment\StudentEnrollments;
 use App\Domain\Grouping\GroupDivisions;
 use App\Domain\Grouping\SessionPlans;
 use App\Domain\Program\Programs;
-use App\Domain\Scheduling\ScheduleDrafts;
+use App\Domain\Scheduling\Schedules;
 use App\Domain\School\SchoolCooperations;
 use App\Domain\School\Schools;
 use App\Domain\Tutor\TutorDistances;
@@ -24,6 +24,7 @@ use App\Enums\Semester;
 use App\Models\LearningGroup;
 use App\Models\NationalHoliday;
 use App\Models\Program;
+use App\Models\ScheduleAgreement;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Tutor;
@@ -111,7 +112,7 @@ class AdminDemoSeeder extends Seeder
 
         // Kesepakatan: Depok Lengkap (dengan blangko), Kanisius Belum Lengkap (blangko belum diunggah).
         $depokGroups = $final->groups()->orderBy('sort_order')->get();
-        $this->agreement($depok, $semester, true, $depokGroups->flatMap(fn (LearningGroup $g, int $i) => [
+        $depokAgreement = $this->agreement($depok, $semester, true, $depokGroups->flatMap(fn (LearningGroup $g, int $i) => [
             ['program_id' => $programs['dasar']->id, 'learning_group_id' => $g->id, 'weekday' => 1, 'starts_at' => $i === 0 ? '07.30' : '08.50'],
             ['program_id' => $programs['ketik']->id, 'learning_group_id' => $g->id, 'weekday' => 3, 'starts_at' => $i === 0 ? '07.30' : '08.50'],
         ])->all());
@@ -124,7 +125,7 @@ class AdminDemoSeeder extends Seeder
             'tutors_per_day' => 2, 'tutors_per_session' => 1, 'laptops_available' => 40,
         ]);
 
-        $this->scheduleDrafts($depok, $semester, $programs['dasar'], $depokGroups, $tutors);
+        $this->schedule($depokAgreement, $tutors);
 
         $this->command?->info('Data demo Admin dibuat untuk tahun ajaran '.$this->year.' semester '.$semester->label().'.');
     }
@@ -296,9 +297,9 @@ class AdminDemoSeeder extends Seeder
     /**
      * @param  list<array{program_id: int, learning_group_id: int, weekday: int, starts_at: string}>  $rows
      */
-    private function agreement(School $school, Semester $semester, bool $withBlanko, array $rows): void
+    private function agreement(School $school, Semester $semester, bool $withBlanko, array $rows): ScheduleAgreement
     {
-        ScheduleAgreements::create($school, [
+        return ScheduleAgreements::create($school, [
             'academic_year' => $this->year, 'semester' => $semester->value,
             'starts_on' => $this->semesterStart->toDateString(),
             'agreed_on' => $this->semesterStart->subDays(5)->toDateString(),
@@ -308,34 +309,23 @@ class AdminDemoSeeder extends Seeder
     }
 
     /**
-     * Dua draf jadwal: satu lengkap (siap diperiksa) dan satu tanpa dasar koordinasi (contoh pemeriksaan ditolak).
-     * Pola dimulai Senin depan agar jam mulai belum lewat.
+     * Jadwal Draf dari kesepakatan Depok: semua baris diberi tentor; baris terakhir tanpa dasar koordinasi sebagai
+     * contoh Pertemuan Tidak Lolos (hal 5).
      *
-     * @param  iterable<LearningGroup>  $groups
      * @param  list<Tutor>  $tutors
      */
-    private function scheduleDrafts(School $school, Semester $semester, Program $program, iterable $groups, array $tutors): void
+    private function schedule(ScheduleAgreement $agreement, array $tutors): void
     {
-        $nextMonday = CarbonImmutable::today()->next(CarbonImmutable::MONDAY);
-        $semesterEnd = $semester === Semester::Odd
-            ? CarbonImmutable::create((int) substr($this->year, 0, 4), 12, 31)
-            : CarbonImmutable::create((int) substr($this->year, 5, 4), 6, 30);
-        $last = $nextMonday->addWeeks(4)->min($semesterEnd);
+        $schedule = Schedules::create($agreement);
+        $rows = $agreement->rows()->get()->values();
 
-        if ($nextMonday->gt($semesterEnd)) {
-            return;
-        }
+        foreach ($rows as $i => $row) {
+            $tutor = $tutors[$i % 2];
+            $last = $i === $rows->count() - 1;
 
-        $groups = collect($groups)->values();
-
-        foreach ($groups->take(2) as $i => $group) {
-            $tutor = $tutors[$i];
-            ScheduleDrafts::create($school, [
-                'academic_year' => $this->year, 'semester' => $semester->value,
-                'program_id' => $program->id, 'learning_group_id' => $group->id,
-                'tutor_id' => $tutor->id, 'starts_at' => $i === 0 ? '07.30' : '08.50',
-                'weekday' => 1, 'first_date' => $nextMonday->toDateString(), 'last_date' => $last->toDateString(),
-                'coordination_notes' => $i === 0 ? [$tutor->id => 'Demo: dikonfirmasi lewat telepon.'] : [],
+            Schedules::assignRow($schedule, $row, [
+                'tutor_id' => $tutor->id,
+                'coordination_notes' => $last ? [] : [$tutor->id => 'Demo: dikonfirmasi lewat telepon.'],
             ]);
         }
     }

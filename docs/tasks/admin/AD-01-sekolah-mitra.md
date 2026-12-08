@@ -57,7 +57,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 - Domain `app/Domain/School/{Schools,SchoolCooperations,SchoolDuplicates}.php`; `School::deviceSourceFor()`, `SchoolCooperation::mouMissing()`.
 - API `/api/v1/schools…` (SchoolController, SchoolCooperationController); halaman `/admin/sekolah-mitra` (daftar + detail),
   partial `_location.blade.php` (peta Leaflet, `resources/js/location-picker.js`) dan `_cooperation-fields.blade.php`.
-- Test `tests/Feature/School/*` + `ScheduleDraftTest` (Pertemuan mendatang). **Belum dijalankan** — uji manual user.
+- Test `tests/Feature/School/*` + `ScheduleTest` (Pertemuan mendatang). **Belum dijalankan** — uji manual user.
 
 ## 5. Pekerjaan (celah terhadap revisi)
 

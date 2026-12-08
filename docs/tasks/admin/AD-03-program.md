@@ -33,7 +33,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
 | AC-AD-03.1 | Program wajib memuat kode, nama, tingkat kelas sasaran, dan target jumlah Pertemuan per semester. Sistem menolak kode program yang sudah dipakai program lain. | ✅ | `Programs` (kode unik, min/max tingkat, `planned_meetings`). |
-| AC-AD-03.2 | Program yang sudah dipilih pada kesepakatan tidak dapat dihapus dan hanya dapat dinonaktifkan. | ✅ | "Dipakai" = dipilih pada `schedule_agreement_rows` atau `schedule_drafts` (`reference_usage`); hapus → 409 `REFERENCE_IN_USE`. |
+| AC-AD-03.2 | Program yang sudah dipilih pada kesepakatan tidak dapat dihapus dan hanya dapat dinonaktifkan. | ✅ | "Dipakai" = dipilih pada `schedule_agreement_rows` atau `meetings` (`reference_usage`); hapus → 409 `REFERENCE_IN_USE`. |
 | AC-AD-03.3 | Katalog memuat seluruh pilihan program yang tercantum pada blangko. Program dipilih dari katalog dan tidak diketik ulang. | 🟡 | Program dipilih dari katalog (dropdown program aktif) pada baris kesepakatan ✅. Isi katalog resmi sesuai blangko menunggu daftar dari user (sementara 3 program contoh). |
 | AC-AD-03.4 | Untuk setiap kelompok pada setiap program yang disepakati per semester, Admin melihat target Pertemuan, jumlah Pertemuan berstatus Terbit, dan jumlah Pertemuan dengan laporan Terlaksana. | ⬜ | Pemantauan target per kelompok × program × semester (TA-R8). |
 | AC-AD-03.5 | Sistem menampilkan peringatan Target Belum Terpenuhi apabila jumlah Pertemuan berstatus Terbit kurang dari target. | ⬜ | Peringatan Target Belum Terpenuhi (TA-R8). |
@@ -41,12 +41,12 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
-- Tabel `programs`. Penetapan program (`program_assignments`, `_classes`) dihapus pada TA-R4 (D10); `schedule_drafts`/`meetings` merujuk `program_id`.
+- Tabel `programs`. Penetapan program (`program_assignments`, `_classes`) dihapus pada TA-R4 (D10); `meetings` merujuk `program_id` (TA-R5: `schedule_drafts` diganti `schedules`).
 - Domain `Programs`; halaman `/admin/program` (katalog saja).
 
 ## 5. Pekerjaan (celah terhadap revisi)
 
-- [x] **Hapus penetapan program** (`program_assignments`, `program_assignment_classes`, `ProgramAssignments`, rute, UI, enum `ProgramAssignmentStatus`); `meetings`/`schedule_drafts` merujuk `program_id` lewat baris kesepakatan.
+- [x] **Hapus penetapan program** (`program_assignments`, `program_assignment_classes`, `ProgramAssignments`, rute, UI, enum `ProgramAssignmentStatus`); `meetings` merujuk `program_id` lewat baris kesepakatan.
 - [x] Daftarkan pemakaian program di `reference_usage` → `schedule_agreement_rows.program_id`.
 - [ ] Seeder katalog sesuai blangko (menunggu daftar dari user).
 - [ ] Panel pemantauan target: target (`planned_meetings`), jumlah Pertemuan Terbit, jumlah Terlaksana (0 sampai TN-07 ada), peringatan.

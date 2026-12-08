@@ -1,0 +1,15 @@
+{
+  "1": "Frontend Build Dependencies",
+  "6": "Composer Scripts",
+  "8": "Composer Plugin Settings",
+  "11": "Logging Config",
+  "12": "Artisan Console Commands",
+  "13": "Unit Tests",
+  "14": "Artisan CLI Entry",
+  "17": "App Config",
+  "18": "Filesystem Config",
+  "19": "Mail Config",
+  "20": "Queue Config",
+  "21": "Services Config",
+  "22": "Robots Crawl Policy"
+}

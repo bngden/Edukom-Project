@@ -138,7 +138,7 @@ class AdminMenu
      *
      * @var list<string>
      */
-    public const IMPLEMENTED = ['beranda', 'sekolah-mitra', 'peserta-kelas', 'program', 'kelompok', 'tentor', 'kesepakatan-kalender'];
+    public const IMPLEMENTED = ['beranda', 'sekolah-mitra', 'peserta-kelas', 'program', 'kelompok', 'tentor', 'kesepakatan-kalender', 'jadwal'];
 
     /**
      * Slug yang halamannya masih berupa kerangka.

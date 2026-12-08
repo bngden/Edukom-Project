@@ -31,10 +31,13 @@ return [
         // Program yang sudah dipilih pada kesepakatan atau jadwal hanya dapat dinonaktifkan (AC-AD-03.2).
         Program::class => [
             ['schedule_agreement_rows', 'program_id'],
-            ['schedule_drafts', 'program_id'],
+            ['meetings', 'program_id'],
         ],
         // Tentor: modul penugasan (AD-07), izin, dan honorarium menambah [tabel, kolom]-nya di sini.
-        Tutor::class => [],
+        Tutor::class => [
+            ['schedule_rows', 'tutor_id'],
+            ['schedule_rows', 'second_tutor_id'],
+        ],
         // Sekolah yang sudah dipakai tidak dapat dihapus, hanya dinonaktifkan (AC-AD-01.9).
         // Modul peserta, jadwal, presensi, dan distribusi menambah [tabel, kolom] miliknya di sini.
         School::class => [
@@ -50,7 +53,7 @@ return [
             ['group_divisions', 'school_id'],
             ['session_plans', 'school_id'],
             // Jadwal (AD-07).
-            ['schedule_drafts', 'school_id'],
+            ['schedules', 'school_id'],
             ['meetings', 'school_id'],
         ],
     ],

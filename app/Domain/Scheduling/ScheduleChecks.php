@@ -6,53 +6,59 @@ use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\Policy\PolicyParameters;
 use App\Enums\DeviceSource;
-use App\Enums\GroupDivisionStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\ScheduleCheckResult as R;
 use App\Enums\TutorStatus;
-use App\Models\GroupMembership;
+use App\Models\LearningGroup;
 use App\Models\Meeting;
 use App\Models\MeetingTutor;
-use App\Models\ScheduleAgreement;
-use App\Models\ScheduleDraft;
+use App\Models\Schedule;
 use App\Models\SchoolCooperation;
-use App\Models\StudentEnrollment;
+use App\Models\SchoolHour;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
- * Pemeriksaan publikasi per Pertemuan (AC-AD-07.4 / AC-ADM-08.5 a–k). Setiap pemeriksaan menghasilkan Lolos,
- * Ditolak (beserta alasan), atau Belum Diperiksa bila datanya belum tersedia (AC-ADM-08.7). Belum Diperiksa tidak
- * menghalangi penerbitan. Hanya membaca data.
+ * Sepuluh pemeriksaan per Pertemuan (AC-AD-07.5). Hasil: Lolos, Tidak Lolos beserta hal yang tidak terpenuhi, atau
+ * Belum Diperiksa bila datanya belum dicatat (hal 10, AC-AD-07.7). Belum Diperiksa tidak menyebabkan Tidak Lolos.
+ * Hanya membaca data; dipakai ulang saat penerbitan (AD-08).
  */
 class ScheduleChecks
 {
-    /** Urutan dan judul pemeriksaan, sesuai huruf AC-ADM-08.5. */
     public const TITLES = [
-        'scope' => 'a. Program aktif dan kelompok Final sesuai sekolah dan tahun ajaran',
-        'coverage' => 'b. Tingkat kelas anggota sesuai sasaran program',
-        'agreement' => 'c. Kesepakatan jadwal Lengkap dan masa kerja sama',
-        'not_past' => 'd. Jam mulai belum lewat',
-        'tutor_active' => 'e. Tentor aktif',
-        'conflict' => 'f. Tidak bentrok dengan Pertemuan terbit lain',
-        'gap' => 'g. Jeda antarsekolah',
-        'school_hours' => 'h. Jam sekolah, libur, dan tanggal tidak efektif',
-        'availability' => 'i–j. Ketersediaan tentor',
-        'laptops' => 'k. Kebutuhan laptop',
+        'tutor_conflict' => '1. Tentor tidak bentrok',
+        'group_conflict' => '2. Kelompok tidak bentrok',
+        'gap' => '3. Jeda antarsekolah',
+        'tutor_active' => '4. Tentor berstatus Aktif',
+        'availability' => '5. Ketersediaan tentor',
+        'cooperation' => '6. Dalam masa kerja sama',
+        'calendar' => '7. Bukan libur nasional atau tanggal tidak efektif',
+        'school_hours' => '8. Dalam jam sekolah',
+        'not_past' => '9. Belum lewat',
+        'laptops' => '10. Jumlah laptop',
     ];
 
     /**
-     * Periksa seluruh Pertemuan satu draf.
+     * Periksa seluruh Pertemuan jadwal yang belum dibatalkan.
      *
      * @return array<int, array<string, array{result: R, messages: list<string>}>> meeting_id => key => hasil
      */
-    public static function forDraft(ScheduleDraft $draft): array
+    public static function forSchedule(Schedule $schedule): array
     {
-        $draft->loadMissing(['school', 'program', 'group.division.classes', 'meetings.tutors.tutor.statusChanges']);
-        $context = self::context($draft);
+        $meetings = $schedule->meetings()
+            ->whereIn('status', [MeetingStatus::Draft, MeetingStatus::Ready])
+            ->with(['tutors.tutor.statusChanges'])
+            ->get();
+
+        if ($meetings->isEmpty()) {
+            return [];
+        }
+
+        $schedule->loadMissing('school');
+        $context = self::context($schedule, $meetings);
         $results = [];
 
-        foreach ($draft->meetings->where('status', MeetingStatus::Draft) as $meeting) {
+        foreach ($meetings as $meeting) {
             $results[$meeting->id] = self::forMeeting($meeting, $context);
         }
 
@@ -60,10 +66,10 @@ class ScheduleChecks
     }
 
     /**
-     * Ringkasan: Pertemuan yang Ditolak beserta alasannya, dan jumlah pemeriksaan Belum Diperiksa (AC-ADM-08.9).
+     * Ringkasan: Pertemuan Tidak Lolos beserta pesannya, dan jumlah pemeriksaan Belum Diperiksa.
      *
      * @param  array<int, array<string, array{result: R, messages: list<string>}>>  $results
-     * @return array{failed: array<int, list<string>>, unchecked: int, publishable: bool}
+     * @return array{failed: array<int, list<string>>, unchecked: int, passed: bool}
      */
     public static function summary(array $results): array
     {
@@ -71,11 +77,9 @@ class ScheduleChecks
         $unchecked = 0;
 
         foreach ($results as $meetingId => $checks) {
-            foreach ($checks as $key => $check) {
+            foreach ($checks as $check) {
                 if ($check['result'] === R::Failed) {
-                    foreach ($check['messages'] as $message) {
-                        $failed[$meetingId][] = $message;
-                    }
+                    $failed[$meetingId] = [...($failed[$meetingId] ?? []), ...$check['messages']];
                 }
                 if ($check['result'] === R::Unchecked) {
                     $unchecked++;
@@ -83,58 +87,44 @@ class ScheduleChecks
             }
         }
 
-        return ['failed' => $failed, 'unchecked' => $unchecked, 'publishable' => $results !== [] && $failed === []];
+        return ['failed' => $failed, 'unchecked' => $unchecked, 'passed' => $results !== [] && $failed === []];
     }
 
     /**
-     * Data bersama untuk seluruh Pertemuan satu draf, agar pemeriksaan tidak mengulang query per Pertemuan.
+     * Data bersama seluruh Pertemuan jadwal, agar pemeriksaan tidak mengulang query per Pertemuan.
      *
+     * @param  Collection<int, Meeting>  $meetings
      * @return array<string, mixed>
      */
-    private static function context(ScheduleDraft $draft): array
+    private static function context(Schedule $schedule, Collection $meetings): array
     {
-        $dates = $draft->meetings->pluck('date');
-        $from = $dates->min() ?? $draft->first_date;
-        $to = $dates->max() ?? $draft->last_date;
-        $tutorIds = $draft->tutorIds();
-        $groupId = $draft->learning_group_id;
+        $from = $meetings->min('date');
+        $to = $meetings->max('date');
+        $tutorIds = $meetings->flatMap(fn (Meeting $m) => $m->tutors->pluck('tutor_id'))->unique()->values()->all();
+        $groupIds = $meetings->pluck('learning_group_id')->unique()->values()->all();
 
-        // Pertemuan TERBIT lain dalam rentang tanggal draf yang melibatkan tentor atau kelompok yang sama (f, g).
+        // Pertemuan Draf, Siap Terbit, atau Terbit (jadwal ini maupun lainnya) dengan tentor atau kelompok yang sama.
         $others = Meeting::query()
-            ->where('status', MeetingStatus::Published)
-            ->where('schedule_draft_id', '!=', $draft->id)
+            ->whereIn('status', MeetingStatus::occupying())
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
-            ->where(fn ($q) => $q->where('learning_group_id', $groupId)
+            ->where(fn ($q) => $q->whereIn('learning_group_id', $groupIds)
                 ->orWhereHas('tutors', fn ($t) => $t->whereIn('tutor_id', $tutorIds)))
             ->with(['tutors:id,meeting_id,tutor_id', 'school:id,name'])
-            ->get(['id', 'school_id', 'learning_group_id', 'date', 'starts_at', 'ends_at']);
+            ->get(['id', 'school_id', 'learning_group_id', 'date', 'starts_at', 'ends_at'])
+            ->groupBy(fn (Meeting $m) => $m->date->toDateString());
 
-        $semester = $draft->semester;
-        $calendar = SchoolCalendar::between($draft->school, $from, $to);
+        $calendar = SchoolCalendar::between($schedule->school, $from, $to);
 
         return [
-            'draft' => $draft,
             'others' => $others,
-            'hours' => SchoolCalendar::hours($draft->school, $draft->academic_year, $semester),
+            'hours' => SchoolCalendar::hours($schedule->school, $schedule->academic_year, $schedule->semester),
             'holidays' => $calendar['holidays']->keyBy(fn ($h) => $h->date->toDateString()),
             'non_effective' => $calendar['non_effective'],
-            // Hanya versi terbaru yang Lengkap yang dapat dipakai menyusun jadwal (AC-AD-06.8).
-            'agreement_complete' => ScheduleAgreement::query()
-                ->where('school_id', $draft->school_id)
-                ->where('academic_year', $draft->academic_year)
-                ->where('semester', $semester)
-                ->whereDoesntHave('supersededBy')
-                ->withCount('rows')
-                ->limit(20)
-                ->get()
-                ->contains(fn (ScheduleAgreement $a) => $a->isComplete()),
-            'cooperations' => SchoolCooperation::query()
-                ->where('school_id', $draft->school_id)
-                ->get(['id', 'start_date', 'end_date']),
-            // Sumber perangkat dari kerja sama tahun ajaran draf (AC-AD-01.5, AC-AD-01.10).
-            'device_source' => $draft->school->deviceSourceFor($draft->academic_year),
+            'cooperations' => SchoolCooperation::query()->where('school_id', $schedule->school_id)->get(['id', 'start_date', 'end_date']),
+            'device_source' => $schedule->school->deviceSourceFor($schedule->academic_year),
             'gap_minutes' => app(PolicyParameters::class)->getOrNull('inter_school_gap_warning_minutes'),
-            'group_classes' => $draft->group->division->classes,
+            'group_classes' => LearningGroup::query()->whereIn('id', $groupIds)->with('division.classes')->get()
+                ->mapWithKeys(fn (LearningGroup $g) => [$g->id => $g->division->classes]),
         ];
     }
 
@@ -144,148 +134,39 @@ class ScheduleChecks
      */
     private static function forMeeting(Meeting $meeting, array $c): array
     {
+        $sameDay = collect($c['others']->get($meeting->date->toDateString(), []))->reject(fn (Meeting $o) => $o->id === $meeting->id);
+
         return [
-            'scope' => self::scope($c['draft']),
-            'coverage' => self::coverage($meeting, $c['draft']),
-            'agreement' => self::agreement($meeting, $c),
-            'not_past' => self::notPast($meeting),
+            'tutor_conflict' => self::tutorConflict($meeting, $sameDay),
+            'group_conflict' => self::groupConflict($meeting, $sameDay),
+            'gap' => self::gap($meeting, $sameDay, $c['gap_minutes']),
             'tutor_active' => self::tutorActive($meeting),
-            'conflict' => self::conflict($meeting, $c),
-            'gap' => self::gap($meeting, $c),
-            'school_hours' => self::schoolHours($meeting, $c),
             'availability' => self::availability($meeting),
-            // k: laptop layak pakai berasal dari modul Aset (AD-29), belum tersedia → Belum Diperiksa (AC-ADM-08.7).
-            'laptops' => $c['device_source'] === DeviceSource::SchoolComputer
-                ? self::pass()
-                : self::unchecked('Jumlah laptop layak pakai belum tersedia (modul Aset belum aktif).'),
+            'cooperation' => self::cooperation($meeting, $c['cooperations']),
+            'calendar' => self::calendar($meeting, $c),
+            'school_hours' => self::schoolHours($meeting, $c['hours']),
+            'not_past' => self::notPast($meeting),
+            // Hal 10: jumlah laptop Tersedia berasal dari inventaris (AD-30) yang belum dibangun → Belum Diperiksa.
+            'laptops' => $c['device_source'] === DeviceSource::EdukomLaptop
+                ? self::unchecked('Data laptop belum dicatat (inventaris perangkat belum tersedia).')
+                : self::pass(),
         ];
     }
 
     /**
-     * a. Program aktif dari katalog; kelompok dari pembagian Final sekolah dan tahun ajaran jadwal.
-     */
-    private static function scope(ScheduleDraft $draft): array
-    {
-        $messages = [];
-        $division = $draft->group->division;
-
-        if (! $draft->program->is_active) {
-            $messages[] = "Program {$draft->program->code} sudah nonaktif.";
-        }
-        if ($division->school_id !== $draft->school_id || $division->academic_year !== $draft->academic_year) {
-            $messages[] = 'Kelompok bukan milik sekolah atau tahun ajaran jadwal ini.';
-        }
-        if ($division->status !== GroupDivisionStatus::Final) {
-            $messages[] = 'Pembagian kelompok masih Draf; tetapkan Final terlebih dahulu.';
-        }
-
-        return $messages === [] ? self::pass() : self::fail($messages);
-    }
-
-    /**
-     * b. Tingkat kelas seluruh anggota kelompok pada tanggal Pertemuan di dalam tingkat sasaran program
-     * (AC-AD-06.7); siswa penyebab ditampilkan.
-     */
-    private static function coverage(Meeting $meeting, ScheduleDraft $draft): array
-    {
-        $date = $meeting->date;
-        $program = $draft->program;
-
-        $memberIds = GroupMembership::query()
-            ->where('learning_group_id', $draft->learning_group_id)
-            ->where(fn ($q) => GroupMembership::applyActiveOn($q, $date))
-            ->pluck('student_id');
-
-        if ($memberIds->isEmpty()) {
-            return self::fail(['Kelompok tidak memiliki anggota pada tanggal ini.']);
-        }
-
-        $outside = StudentEnrollment::query()
-            ->whereIn('student_id', $memberIds)
-            ->where('school_id', $draft->school_id)
-            ->where('academic_year', $draft->academic_year)
-            ->whereHas('schoolClass', fn ($q) => $q->whereNotBetween('grade', [$program->min_grade, $program->max_grade]))
-            ->with('student:id,name')
-            ->get()
-            ->map(fn ($e) => $e->student?->name)
-            ->filter()
-            ->values();
-
-        return $outside->isEmpty()
-            ? self::pass()
-            : self::fail(["Siswa di luar sasaran {$program->code} ({$program->gradeLabel()}): ".$outside->take(5)->join(', ').($outside->count() > 5 ? ' dan '.($outside->count() - 5).' lainnya' : '').'.']);
-    }
-
-    /**
-     * c. Kesepakatan jadwal Lengkap (versi terbaru) untuk semester ini, dan tanggal di dalam masa kerja sama.
+     * 1. Tentor tidak memiliki Pertemuan lain pada tanggal sama dengan jam yang sebagian atau seluruhnya sama.
      *
-     * @param  array<string, mixed>  $c
+     * @param  Collection<int, Meeting>  $sameDay
      */
-    private static function agreement(Meeting $meeting, array $c): array
+    private static function tutorConflict(Meeting $meeting, Collection $sameDay): array
     {
         $messages = [];
 
-        if (! $c['agreement_complete']) {
-            $messages[] = 'Belum ada kesepakatan jadwal berstatus Lengkap untuk semester ini.';
-        }
+        foreach (self::overlapping($meeting, $sameDay) as $other) {
+            $shared = array_intersect($meeting->tutors->pluck('tutor_id')->all(), $other->tutors->pluck('tutor_id')->all());
 
-        $day = $meeting->date;
-        $within = $c['cooperations']->contains(fn (SchoolCooperation $co) => $day->gte($co->start_date) && $day->lte($co->end_date));
-
-        if (! $within) {
-            $messages[] = 'Tanggal di luar masa kerja sama sekolah.';
-        }
-
-        return $messages === [] ? self::pass() : self::fail($messages);
-    }
-
-    /**
-     * d. Jam mulai Pertemuan belum lewat (Asia/Jakarta).
-     */
-    private static function notPast(Meeting $meeting): array
-    {
-        $start = CarbonImmutable::parse($meeting->date->toDateString().' '.$meeting->starts_at, config('app.timezone'));
-
-        return $start->isFuture() ? self::pass() : self::fail(['Jam mulai '.$start->format('d-m-Y H.i').' sudah lewat.']);
-    }
-
-    /**
-     * e. Tentor tidak Nonaktif pada tanggal Pertemuan.
-     */
-    private static function tutorActive(Meeting $meeting): array
-    {
-        $inactive = $meeting->tutors
-            ->filter(fn (MeetingTutor $mt) => $mt->tutor?->statusOn($meeting->date) === TutorStatus::Inactive)
-            ->map(fn (MeetingTutor $mt) => $mt->tutor->name);
-
-        return $inactive->isEmpty() ? self::pass() : self::fail(['Tentor nonaktif pada tanggal ini: '.$inactive->join(', ').'.']);
-    }
-
-    /**
-     * f. Tentor atau kelompok sudah punya Pertemuan TERBIT lain yang jamnya beririsan, termasuk sebagian
-     * ([mulai, selesai), AC-ADM-08.6).
-     *
-     * @param  array<string, mixed>  $c
-     */
-    private static function conflict(Meeting $meeting, array $c): array
-    {
-        $messages = [];
-        $tutorIds = $meeting->tutors->pluck('tutor_id')->all();
-
-        foreach (self::sameDay($meeting, $c['others']) as $other) {
-            if (! ClockTime::overlaps($meeting->startMinutes(), $meeting->endMinutes(), $other->startMinutes(), $other->endMinutes())) {
-                continue;
-            }
-
-            $where = $other->school?->name.' '.$other->timeLabel();
-
-            if ($other->learning_group_id === $meeting->learning_group_id) {
-                $messages[] = "Kelompok sudah memiliki Pertemuan pada {$where}.";
-            }
-
-            $shared = array_intersect($tutorIds, $other->tutors->pluck('tutor_id')->all());
             foreach ($meeting->tutors->whereIn('tutor_id', $shared) as $mt) {
-                $messages[] = "Tentor {$mt->tutor?->name} sudah mengajar pada {$where}.";
+                $messages[] = "Tentor {$mt->tutor?->name} sudah mengajar di {$other->school?->name} pukul {$other->timeLabel()}.";
             }
         }
 
@@ -293,26 +174,34 @@ class ScheduleChecks
     }
 
     /**
-     * g. Jeda antara dua Pertemuan tentor yang sama di sekolah berbeda tidak kurang dari parameter jeda antarsekolah.
+     * 2. Kelompok tidak memiliki Pertemuan lain pada tanggal sama dengan jam yang sebagian atau seluruhnya sama.
      *
-     * @param  array<string, mixed>  $c
+     * @param  Collection<int, Meeting>  $sameDay
      */
-    private static function gap(Meeting $meeting, array $c): array
+    private static function groupConflict(Meeting $meeting, Collection $sameDay): array
     {
-        if ($c['gap_minutes'] === null) {
+        $hit = self::overlapping($meeting, $sameDay)->firstWhere('learning_group_id', $meeting->learning_group_id);
+
+        return $hit === null ? self::pass() : self::fail(["Kelompok sudah memiliki Pertemuan pukul {$hit->timeLabel()}."]);
+    }
+
+    /**
+     * 3. Selisih waktu dengan Pertemuan tentor yang sama di sekolah lain pada hari yang sama tidak kurang dari jeda
+     * antarsekolah. Irisan jam sudah ditangani hal 1.
+     *
+     * @param  Collection<int, Meeting>  $sameDay
+     */
+    private static function gap(Meeting $meeting, Collection $sameDay, mixed $gapMinutes): array
+    {
+        if ($gapMinutes === null) {
             return self::unchecked('Parameter jeda antarsekolah belum dikonfigurasi Owner.');
         }
 
-        $gap = (int) $c['gap_minutes'];
+        $gap = (int) $gapMinutes;
         $messages = [];
-        $tutorIds = $meeting->tutors->pluck('tutor_id')->all();
 
-        foreach (self::sameDay($meeting, $c['others']) as $other) {
-            if ($other->school_id === $meeting->school_id) {
-                continue;
-            }
-
-            $shared = array_intersect($tutorIds, $other->tutors->pluck('tutor_id')->all());
+        foreach ($sameDay->where('school_id', '!=', $meeting->school_id) as $other) {
+            $shared = array_intersect($meeting->tutors->pluck('tutor_id')->all(), $other->tutors->pluck('tutor_id')->all());
 
             if ($shared === []) {
                 continue;
@@ -322,10 +211,9 @@ class ScheduleChecks
                 ? $other->startMinutes() - $meeting->endMinutes()
                 : $meeting->startMinutes() - $other->endMinutes();
 
-            // Irisan sudah ditolak pemeriksaan f; di sini hanya jeda yang kurang.
             if ($between >= 0 && $between < $gap) {
                 foreach ($meeting->tutors->whereIn('tutor_id', $shared) as $mt) {
-                    $messages[] = "Jeda tentor {$mt->tutor?->name} ke {$other->school?->name} hanya {$between} menit (minimal {$gap} menit).";
+                    $messages[] = "Jeda tentor {$mt->tutor?->name} dengan Pertemuan di {$other->school?->name} hanya {$between} menit (minimal {$gap} menit).";
                 }
             }
         }
@@ -334,47 +222,20 @@ class ScheduleChecks
     }
 
     /**
-     * h. Sesi muat utuh dalam satu rentang jam sekolah; tidak pada libur nasional atau tanggal tidak efektif.
-     * Jam sekolah yang belum dicatat = Belum Diperiksa (AC-ADM-08.7), tetapi libur dan tanggal tidak efektif tetap
-     * diperiksa.
-     *
-     * @param  array<string, mixed>  $c
+     * 4. Tentor berstatus Aktif pada tanggal Pertemuan.
      */
-    private static function schoolHours(Meeting $meeting, array $c): array
+    private static function tutorActive(Meeting $meeting): array
     {
-        $messages = [];
-        $key = $meeting->date->toDateString();
+        $inactive = $meeting->tutors
+            ->filter(fn (MeetingTutor $mt) => $mt->tutor?->statusOn($meeting->date) !== TutorStatus::Active)
+            ->map(fn (MeetingTutor $mt) => $mt->tutor?->name);
 
-        if ($holiday = $c['holidays']->get($key)) {
-            $messages[] = "Tanggal ini libur nasional: {$holiday->name}.";
-        }
-
-        foreach ($c['non_effective'] as $ne) {
-            if ($ne->affects($meeting->date, $c['group_classes'], $meeting->startMinutes(), $meeting->endMinutes())) {
-                $messages[] = "Terkena tanggal tidak efektif: {$ne->description}.";
-            }
-        }
-
-        $hours = SchoolCalendar::checkSessionWithinHours(
-            $c['hours'], $meeting->date->dayOfWeekIso, $meeting->startMinutes(), $meeting->endMinutes() - $meeting->startMinutes(),
-        );
-
-        if ($hours === SchoolCalendar::OUTSIDE) {
-            $messages[] = 'Jam '.$meeting->timeLabel().' tidak muat dalam satu rentang jam sekolah.';
-        }
-
-        if ($messages !== []) {
-            return self::fail($messages);
-        }
-
-        return $hours === SchoolCalendar::UNCHECKED
-            ? self::unchecked('Jam sekolah hari '.$meeting->date->locale('id')->translatedFormat('l').' belum dicatat.')
-            : self::pass();
+        return $inactive->isEmpty() ? self::pass() : self::fail(['Tentor tidak berstatus Aktif pada tanggal ini: '.$inactive->join(', ').'.']);
     }
 
     /**
-     * i–j. Ketersediaan tentor (ADM-06) belum dibangun, jadi setiap tentor berklasifikasi Belum Mengisi: tentor
-     * hanya dapat dijadwalkan bila Admin mencatat dasar koordinasi (AC-AD-07.5 / AC-ADM-08.5 j).
+     * 5. Ketersediaan Tersedia, atau Belum Mengisi disertai dasar koordinasi. Ketersediaan tentor (TN-01) belum
+     * dibangun, jadi setiap tentor Belum Mengisi (AC-AD-07.6).
      */
     private static function availability(Meeting $meeting): array
     {
@@ -388,12 +249,79 @@ class ScheduleChecks
     }
 
     /**
-     * @param  Collection<int, Meeting>  $others
+     * 6. Tanggal Pertemuan di dalam masa kerja sama sekolah.
+     *
+     * @param  Collection<int, SchoolCooperation>  $cooperations
+     */
+    private static function cooperation(Meeting $meeting, Collection $cooperations): array
+    {
+        $day = $meeting->date;
+
+        return $cooperations->contains(fn (SchoolCooperation $co) => $day->gte($co->start_date) && $day->lte($co->end_date))
+            ? self::pass()
+            : self::fail(['Tanggal di luar masa kerja sama sekolah.']);
+    }
+
+    /**
+     * 7. Bukan libur nasional dan bukan tanggal tidak efektif yang berlaku untuk kelompok.
+     *
+     * @param  array<string, mixed>  $c
+     */
+    private static function calendar(Meeting $meeting, array $c): array
+    {
+        $messages = [];
+
+        if ($holiday = $c['holidays']->get($meeting->date->toDateString())) {
+            $messages[] = "Libur nasional: {$holiday->name}.";
+        }
+
+        $classes = $c['group_classes']->get($meeting->learning_group_id, collect());
+
+        foreach ($c['non_effective'] as $ne) {
+            if ($ne->affects($meeting->date, $classes, $meeting->startMinutes(), $meeting->endMinutes())) {
+                $messages[] = "Tanggal tidak efektif: {$ne->description}.";
+            }
+        }
+
+        return $messages === [] ? self::pass() : self::fail($messages);
+    }
+
+    /**
+     * 8. Seluruh rentang jam Pertemuan di dalam jam sekolah. Jam sekolah hari itu yang belum dicatat juga Tidak Lolos,
+     * karena hanya hal 10 yang boleh Belum Diperiksa.
+     *
+     * @param  Collection<int, SchoolHour>  $hours
+     */
+    private static function schoolHours(Meeting $meeting, Collection $hours): array
+    {
+        $result = SchoolCalendar::checkSessionWithinHours(
+            $hours, $meeting->date->dayOfWeekIso, $meeting->startMinutes(), $meeting->endMinutes() - $meeting->startMinutes(),
+        );
+
+        return match ($result) {
+            SchoolCalendar::WITHIN => self::pass(),
+            SchoolCalendar::OUTSIDE => self::fail(['Pukul '.$meeting->timeLabel().' di luar jam sekolah.']),
+            default => self::fail(['Jam sekolah hari '.$meeting->date->locale('id')->translatedFormat('l').' belum dicatat.']),
+        };
+    }
+
+    /**
+     * 9. Tanggal dan jam mulai belum lewat (Asia/Jakarta).
+     */
+    private static function notPast(Meeting $meeting): array
+    {
+        $start = CarbonImmutable::parse($meeting->date->toDateString().' '.$meeting->starts_at, config('app.timezone'));
+
+        return $start->isFuture() ? self::pass() : self::fail(['Jam mulai '.$start->format('d-m-Y H.i').' sudah lewat.']);
+    }
+
+    /**
+     * @param  Collection<int, Meeting>  $sameDay
      * @return Collection<int, Meeting>
      */
-    private static function sameDay(Meeting $meeting, Collection $others): Collection
+    private static function overlapping(Meeting $meeting, Collection $sameDay): Collection
     {
-        return $others->filter(fn (Meeting $o) => $o->id !== $meeting->id && $o->date->equalTo($meeting->date));
+        return $sameDay->filter(fn (Meeting $o) => ClockTime::overlaps($meeting->startMinutes(), $meeting->endMinutes(), $o->startMinutes(), $o->endMinutes()));
     }
 
     /**

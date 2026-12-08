@@ -3,8 +3,8 @@
 namespace App\Enums;
 
 /**
- * Hasil satu pemeriksaan publikasi (AC-ADM-08.5, 08.7): Lolos, Ditolak, atau Belum Diperiksa bila datanya belum
- * tersedia. Belum Diperiksa tidak menghalangi penerbitan.
+ * Hasil satu pemeriksaan publikasi (AC-AD-07.5, 07.7): Lolos, Tidak Lolos, atau Belum Diperiksa bila datanya belum
+ * tersedia. Belum Diperiksa tidak menyebabkan Tidak Lolos.
  */
 enum ScheduleCheckResult: string
 {
@@ -16,7 +16,7 @@ enum ScheduleCheckResult: string
     {
         return match ($this) {
             self::Passed => 'Lolos',
-            self::Failed => 'Ditolak',
+            self::Failed => 'Tidak Lolos',
             self::Unchecked => 'Belum Diperiksa',
         };
     }

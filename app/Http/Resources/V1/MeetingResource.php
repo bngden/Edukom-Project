@@ -35,7 +35,8 @@ class MeetingResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'schedule_draft_id' => $this->schedule_draft_id,
+            'schedule_id' => $this->schedule_id,
+            'schedule_row_id' => $this->schedule_row_id,
             'school_id' => $this->school_id,
             'learning_group_id' => $this->learning_group_id,
             'program_id' => $this->program_id,
