@@ -6,6 +6,7 @@ use App\Domain\Scheduling\ScheduleBoard;
 use App\Domain\Scheduling\Schedules;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\AssignScheduleRowRequest;
+use App\Http\Requests\Api\V1\ReturnScheduleRequest;
 use App\Http\Requests\Api\V1\StoreScheduleRequest;
 use App\Http\Resources\V1\ScheduleResource;
 use App\Models\Schedule;
@@ -19,7 +20,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 /**
  * @group Jadwal (Admin)
  *
- * Penyusunan jadwal per kesepakatan Lengkap, sepuluh pemeriksaan, dan Selesaikan Penyusunan (AD-07).
+ * Penyusunan jadwal per kesepakatan Lengkap, sepuluh pemeriksaan, Selesaikan Penyusunan (AD-07), dan penerbitan
+ * (AD-08).
  */
 class ScheduleController extends Controller
 {
@@ -107,6 +109,58 @@ class ScheduleController extends Controller
         $this->assertOwned($school, $schedule);
 
         return (new ScheduleResource(Schedules::complete($schedule)))->withBoard();
+    }
+
+    /**
+     * Pratinjau penerbitan
+     *
+     * Pertemuan per kelompok dibanding target program, beban tentor per pekan, kebutuhan laptop per tanggal (laptop
+     * Tersedia belum dicatat), dan rekap sepuluh pemeriksaan (AC-AD-08.1).
+     */
+    public function preview(School $school, Schedule $schedule): JsonResponse
+    {
+        $this->assertOwned($school, $schedule);
+
+        return response()->json(['data' => ScheduleBoard::preview($schedule, ScheduleBoard::for($schedule))]);
+    }
+
+    /**
+     * Konfirmasi pemeriksaan laptop Belum Diperiksa
+     *
+     * Wajib sebelum terbit bila ada pemeriksaan laptop Belum Diperiksa (AC-AD-08.2). 409 `SCHEDULE_NOT_READY`.
+     */
+    public function confirmLaptopCheck(School $school, Schedule $schedule): ScheduleResource
+    {
+        $this->assertOwned($school, $schedule);
+
+        return new ScheduleResource(Schedules::confirmLaptopCheck($schedule));
+    }
+
+    /**
+     * Kembalikan ke Draf
+     *
+     * Catatan wajib (422). Seluruh Pertemuan kembali Draf; konfirmasi laptop dihapus (AC-AD-08.3).
+     */
+    public function returnToDraft(ReturnScheduleRequest $request, School $school, Schedule $schedule): ScheduleResource
+    {
+        $this->assertOwned($school, $schedule);
+
+        return (new ScheduleResource(Schedules::returnToDraft($schedule, $request->validated('note'))))->withBoard();
+    }
+
+    /**
+     * Terbitkan
+     *
+     * Sepuluh pemeriksaan diulang. 409 `LAPTOP_CHECK_UNCONFIRMED`; 409 `PUBLISH_FAILED` (errors.meetings =
+     * {meeting_id: [hal]}, seluruh Pertemuan sudah dikembalikan ke Draf). Berhasil: Terbit + Penugasan Sah +
+     * pemberitahuan tentor.
+     */
+    public function publish(Request $request, School $school, Schedule $schedule): ScheduleResource
+    {
+        $this->assertOwned($school, $schedule);
+        $request->validate(['confirm_laptop_check' => ['sometimes', 'boolean']]);
+
+        return (new ScheduleResource(Schedules::publish($schedule, $request->boolean('confirm_laptop_check'))))->withBoard();
     }
 
     private function assertOwned(School $school, Schedule $schedule): void

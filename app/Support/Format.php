@@ -30,4 +30,12 @@ class Format
     {
         return Carbon::parse($date)->locale('id')->translatedFormat($short ? 'j M Y' : 'j F Y');
     }
+
+    /**
+     * "8 Des 2026 14.20" dalam zona waktu aplikasi (Asia/Jakarta).
+     */
+    public static function dateTime(?CarbonInterface $moment): string
+    {
+        return $moment === null ? '' : Carbon::parse($moment)->timezone(config('app.timezone'))->locale('id')->translatedFormat('j M Y H.i');
+    }
 }

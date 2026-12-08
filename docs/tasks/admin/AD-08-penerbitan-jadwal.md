@@ -34,25 +34,25 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-08.1 | Pratinjau menampilkan jumlah Pertemuan setiap kelompok dibandingkan target, jumlah Pertemuan setiap tentor per pekan, jumlah laptop yang dibutuhkan setiap tanggal dibandingkan jumlah laptop berstatus Tersedia, dan hasil pemeriksaan. | ⬜ | Pratinjau 4 hal. |
-| AC-AD-08.2 | Pemeriksaan laptop yang berstatus Belum Diperiksa wajib dikonfirmasi Admin sebelum penerbitan. | ⬜ | Konfirmasi laptop Belum Diperiksa. |
-| AC-AD-08.3 | Admin memilih Kembalikan ke Draf disertai catatan, atau Terbitkan. Pengembalian ke Draf tanpa catatan ditolak. | ⬜ | Kembalikan ke Draf wajib catatan. |
-| AC-AD-08.4 | Saat Terbitkan dipilih, sistem memeriksa ulang seluruh Pertemuan dengan sepuluh hal yang sama seperti pada penyusunan jadwal (AD-07). | ⬜ | Periksa ulang 10 hal. |
-| AC-AD-08.5 | Jika satu Pertemuan saja tidak lolos, sistem membatalkan seluruh penerbitan, mengembalikan Pertemuan pada jadwal tersebut ke status Draf, dan menampilkan Pertemuan yang tidak lolos beserta hal yang tidak terpenuhi. | ⬜ | Batal seluruhnya bila satu Tidak Lolos (transaksi). |
-| AC-AD-08.6 | Jika seluruh Pertemuan lolos, sistem mengubah status Pertemuan menjadi Terbit dan membentuk Penugasan Sah serta satu laporan kosong untuk setiap tentor pada setiap Pertemuan. | 🟡 | Penugasan Sah dibuat (`is_valid_assignment`); **laporan kosong ⏸** sampai tabel laporan TN-07. |
-| AC-AD-08.7 | Sistem mengirim pemberitahuan kepada tentor yang ditugaskan. Pertemuan berstatus Terbit tampil pada dashboard tentor dan menjadi acuan presensi dan honorarium. | ⬜ | Notifikasi tentor (`Notifier`, event `meeting.published`). |
+| AC-AD-08.1 | Pratinjau menampilkan jumlah Pertemuan setiap kelompok dibandingkan target, jumlah Pertemuan setiap tentor per pekan, jumlah laptop yang dibutuhkan setiap tanggal dibandingkan jumlah laptop berstatus Tersedia, dan hasil pemeriksaan. | ✅ | `ScheduleBoard::preview`: target = `planned_meetings` program (kurang dari target hanya ditandai, tidak menghalangi); beban tentor per pekan (Senin); laptop per tanggal = `ceil(anggota ÷ siswa per laptop)` (SRS lama), Pertemuan bertumpuk dijumlahkan, Tersedia "Belum dicatat" sampai AD-30; rekap 10 hal. Perangkat sekolah → tanpa hitungan laptop. |
+| AC-AD-08.2 | Pemeriksaan laptop yang berstatus Belum Diperiksa wajib dikonfirmasi Admin sebelum penerbitan. | ✅ | `confirm-laptop-check` atau `confirm_laptop_check` bersama Terbitkan; tanpa konfirmasi 409 `LAPTOP_CHECK_UNCONFIRMED`. |
+| AC-AD-08.3 | Admin memilih Kembalikan ke Draf disertai catatan, atau Terbitkan. Pengembalian ke Draf tanpa catatan ditolak. | ✅ | Hanya dari Siap Terbit; tanpa catatan 422; Pertemuan kembali Draf, konfirmasi laptop dihapus, catatan tampil di halaman. Jadwal Terbit diubah per Pertemuan (AD-09, D13). |
+| AC-AD-08.4 | Saat Terbitkan dipilih, sistem memeriksa ulang seluruh Pertemuan dengan sepuluh hal yang sama seperti pada penyusunan jadwal (AD-07). | ✅ | `ScheduleChecks::forSchedule` diulang dalam transaksi + `lockForUpdate`. |
+| AC-AD-08.5 | Jika satu Pertemuan saja tidak lolos, sistem membatalkan seluruh penerbitan, mengembalikan Pertemuan pada jadwal tersebut ke status Draf, dan menampilkan Pertemuan yang tidak lolos beserta hal yang tidak terpenuhi. | ✅ | Semua ke Draf (tersimpan, audit `schedule.publish_failed`), 409 `PUBLISH_FAILED` + `errors.meetings`; halaman menampilkan tabel Pertemuan Tidak Lolos. |
+| AC-AD-08.6 | Jika seluruh Pertemuan lolos, sistem mengubah status Pertemuan menjadi Terbit dan membentuk Penugasan Sah serta satu laporan kosong untuk setiap tentor pada setiap Pertemuan. | 🟡 | Terbit + `published_at/by`, Penugasan Sah (`is_valid_assignment`); **laporan kosong ⏸** sampai tabel laporan TN-07. |
+| AC-AD-08.7 | Sistem mengirim pemberitahuan kepada tentor yang ditugaskan. Pertemuan berstatus Terbit tampil pada dashboard tentor dan menjadi acuan presensi dan honorarium. | 🟡 | Satu pemberitahuan per tentor per jadwal (event `schedule.published`, akun aktif). Dashboard tentor ⏸ modul TN. |
 | AC-AD-08.8 | Untuk sekolah dengan sumber perangkat Laptop Edukom, penerbitan membentuk kebutuhan distribusi perangkat yang memuat tanggal, sekolah, dan jumlah laptop. | ⏸ | Kebutuhan distribusi menunggu modul Aset (AD-31). |
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
-Belum ada. Kolom `published_at/by` sudah tersedia di `meetings`.
+`Schedules::confirmLaptopCheck/returnToDraft/publish`, `ScheduleBoard::preview`, `ScheduleChecks::tally/uncheckedLaptops`; API `preview`, `confirm-laptop-check`, `return-to-draft`, `publish`; halaman `/admin/jadwal` (partial `publish-preview`). Test di `tests/Feature/Admin/ScheduleTest.php` bagian Penerbitan.
 
 ## 5. Pekerjaan (celah terhadap revisi)
 
-- [ ] Endpoint pratinjau (jumlah per kelompok vs target, beban tentor per pekan, laptop per tanggal vs tersedia, hasil pemeriksaan).
-- [ ] Konfirmasi laptop (`laptop_check_confirmed_at/by` pada `schedules`).
-- [ ] Kembalikan ke Draf + catatan wajib.
-- [ ] Terbitkan: `DB::transaction` + `lockForUpdate`, periksa ulang, gagal → semua ke Draf + daftar Tidak Lolos; sukses → Terbit, Penugasan Sah, notifikasi afterCommit, audit `schedule.published`.
+- [x] Endpoint pratinjau (jumlah per kelompok vs target, beban tentor per pekan, laptop per tanggal vs tersedia, hasil pemeriksaan).
+- [x] Konfirmasi laptop (`laptop_check_confirmed_at/by` pada `schedules`).
+- [x] Kembalikan ke Draf + catatan wajib.
+- [x] Terbitkan: `DB::transaction` + `lockForUpdate`, periksa ulang, gagal → semua ke Draf + daftar Tidak Lolos; sukses → Terbit, Penugasan Sah, notifikasi afterCommit, audit `schedule.published`.
 
 ## 6. Rancangan data
 
@@ -86,3 +86,4 @@ Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_ro
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-08 | TA-R6: status AC, kondisi kode, pekerjaan, test |

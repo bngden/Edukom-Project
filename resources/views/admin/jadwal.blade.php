@@ -1,9 +1,12 @@
 @php
     use App\Enums\Weekday;
+    use App\Support\Format;
 
     $scheduleBag = $errors->getBag('schedule');
     $assignBag = $errors->getBag('assign');
     $completeBag = $errors->getBag('complete');
+    $publishBag = $errors->getBag('publish');
+    $returnBag = $errors->getBag('return');
 @endphp
 <x-layouts.admin title="Jadwal">
     <p class="text-muted">Susun jadwal satu semester dari kesepakatan Lengkap: tunjuk tentor untuk setiap baris, periksa sepuluh hal, lalu selesaikan penyusunan.</p>
@@ -62,7 +65,7 @@
                             <form method="POST" action="{{ route('admin.jadwal.store', $school) }}">
                                 @csrf
                                 <input type="hidden" name="schedule_agreement_id" value="{{ $agreement->id }}">
-                                <button type="submit" class="btn btn-primary"><x-icon name="event_available" class="size-[18px]" />Susun jadwal</button>
+                                <button type="submit" class="btn btn-primary" data-pending-label="Membuat jadwal…"><x-icon name="event_available" class="size-[18px]" />Susun jadwal</button>
                             </form>
                         @else
                             <a href="{{ route('admin.kesepakatan-kalender', ['sekolah' => $school->id, 'tahun' => $year]) }}" class="btn btn-secondary">Lengkapi kesepakatan</a>
@@ -83,24 +86,53 @@
             $days = collect(Weekday::cases())->reject(fn ($d) => $d === Weekday::Sunday);
         @endphp
 
-        {{-- Ringkasan dan aksi --}}
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line p-5">
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <x-chip :tone="$schedule->status->tone()">{{ $schedule->status->label() }}</x-chip>
-                <p><strong>{{ $board['meetings']->count() }}</strong> <span class="text-muted">Pertemuan</span></p>
-                <p @class(['text-danger' => $summary['failed'] !== []])><strong>{{ count($summary['failed']) }}</strong> <span @class(['text-muted' => $summary['failed'] === []])>Tidak Lolos</span></p>
-                <p><strong>{{ $summary['unchecked'] }}</strong> <span class="text-muted">pemeriksaan Belum Diperiksa</span></p>
-                <p><strong>{{ count($board['unassigned']) }}</strong> <span class="text-muted">kelompok tanpa Pertemuan</span></p>
+        @if ($preview)
+            @include('admin.partials.publish-preview')
+        @else
+            {{-- Ringkasan status jadwal --}}
+            <div class="mt-6 rounded-card border border-line p-5">
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="max-w-[68ch]">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h2 class="text-title-sm font-semibold">{{ $school->name }}, {{ $schedule->periodLabel() }}</h2>
+                            <x-chip :tone="$schedule->status->tone()">{{ $schedule->status->label() }}</x-chip>
+                        </div>
+                        @if ($schedule->isPublished())
+                            <p class="mt-1">
+                                Terbit {{ Format::dateTime($schedule->published_at) }} oleh {{ $schedule->publisher?->name ?? 'sistem' }}.
+                                {{ $board['meetings']->count() }} Pertemuan, {{ $assignedTutors }} tentor dengan Penugasan Sah.
+                            </p>
+                            <p class="mt-1 text-caption text-muted">Jadwal terbit tidak diubah lagi. Pertemuan tertentu dijadwalkan ulang atau dibatalkan per Pertemuan.</p>
+                        @else
+                            <p class="mt-1">
+                                {{ $board['meetings']->count() }} Pertemuan disusun.
+                                @if ($summary['failed'] !== [])
+                                    <span class="font-medium text-danger">{{ count($summary['failed']) }} Pertemuan Tidak Lolos</span> dan harus diperbaiki sebelum penyusunan selesai.
+                                @elseif ($board['meetings']->isNotEmpty())
+                                    Semua lolos sepuluh pemeriksaan.
+                                @endif
+                                @if ($board['unassigned'] !== [])
+                                    {{ count($board['unassigned']) }} kelompok belum memiliki Pertemuan.
+                                @endif
+                            </p>
+                        @endif
+                    </div>
+                    @if ($draft)
+                        <form method="POST" action="{{ route('admin.jadwal.complete', [$school, $schedule]) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-primary" data-pending-label="Memeriksa…">Selesaikan Penyusunan</button>
+                        </form>
+                    @endif
+                </div>
+                @if ($draft && $schedule->returned_at && ($schedule->completed_at === null || $schedule->returned_at->gte($schedule->completed_at)))
+                    <div class="mt-4 rounded-control bg-warning-bg px-4 py-3">
+                        <p class="text-caption text-warning">Dikembalikan ke Draf {{ Format::dateTime($schedule->returned_at) }} oleh {{ $schedule->returner?->name ?? 'sistem' }}</p>
+                        <p class="mt-0.5">{{ $schedule->return_note }}</p>
+                    </div>
+                @endif
             </div>
-            @if ($draft)
-                <form method="POST" action="{{ route('admin.jadwal.complete', [$school, $schedule]) }}">
-                    @csrf
-                    <button type="submit" class="btn btn-primary"><x-icon name="check_circle" class="size-[18px]" />Selesaikan Penyusunan</button>
-                </form>
-            @else
-                <p class="text-caption text-muted">Selesai disusun {{ $schedule->completed_at?->timezone(config('app.timezone'))->translatedFormat('j M Y H.i') }}. Perubahan hanya lewat Kembalikan ke Draf saat penerbitan.</p>
-            @endif
-        </div>
+        @endif
+        @if ($publishBag->any() && ! $preview && $failedMeetings->isEmpty())<x-alert class="mt-3">{{ $publishBag->first('general') }}</x-alert>@endif
         @if ($completeBag->any())<x-alert class="mt-3">{{ $completeBag->first('general') }}</x-alert>@endif
         @if ($assignBag->any())<x-alert class="mt-3">{{ $assignBag->first() }}</x-alert>@endif
 
@@ -116,20 +148,19 @@
                         <div class="flex min-h-32 flex-col gap-2 rounded-card bg-quiet p-2.5">
                             <h3 class="px-1 font-medium">{{ $day->label() }}</h3>
                             @forelse ($rowsByDay->get($day->value, []) as $row)
-                                @php
-                                    $edge = ! $row['assigned'] ? 'border-l-muted' : ($row['failed_count'] > 0 ? 'border-l-danger' : 'border-l-success');
-                                @endphp
-                                <article class="rounded-control border border-l-4 border-line {{ $edge }} bg-white p-3">
+                                <article class="rounded-control border border-line bg-white p-3">
                                     <p class="text-caption text-muted">{{ $row['starts_at'] }}{{ $row['ends_at'] ? '–'.$row['ends_at'] : '' }}</p>
                                     <p class="font-medium">{{ $row['group']['name'] }}</p>
                                     <p class="text-caption text-muted">{{ $row['program']['code'] }}</p>
                                     @if ($row['assigned'])
                                         <p class="mt-1.5 text-caption">{{ collect($row['tutors'])->pluck('name')->join(', ') }}</p>
-                                        <p class="mt-1 text-caption {{ $row['failed_count'] > 0 ? 'text-danger' : 'text-success' }}">
-                                            {{ $row['meeting_count'] }} Pertemuan{{ $row['failed_count'] > 0 ? ', '.$row['failed_count'].' Tidak Lolos' : ', semua lolos' }}
-                                        </p>
+                                        @if ($row['failed_count'] > 0)
+                                            <p class="mt-1 text-caption font-medium text-danger">{{ $row['failed_count'] }} dari {{ $row['meeting_count'] }} Pertemuan Tidak Lolos</p>
+                                        @else
+                                            <p class="mt-1 text-caption text-muted">{{ $row['meeting_count'] }} dari {{ $row['meeting_count'] }} Pertemuan lolos</p>
+                                        @endif
                                     @else
-                                        <p class="mt-1.5 text-caption text-muted">Belum ada tentor</p>
+                                        <p class="mt-1.5 text-caption text-warning">Belum ada tentor</p>
                                     @endif
                                     @if ($draft)
                                         <div class="mt-2 flex flex-wrap gap-1.5">
@@ -181,25 +212,26 @@
         </div>
 
         {{-- Pertemuan Tidak Lolos --}}
-        <section aria-labelledby="tidak-lolos" class="mt-8">
-            <h2 id="tidak-lolos" class="font-semibold">Pertemuan Tidak Lolos</h2>
+        <section id="tidak-lolos" aria-labelledby="judul-tidak-lolos" class="mt-8 scroll-mt-6">
+            <h2 id="judul-tidak-lolos" class="font-semibold">Pertemuan Tidak Lolos</h2>
+            @if ($publishBag->any() && ! $preview && $failedMeetings->isNotEmpty())<x-alert class="mt-3">{{ $publishBag->first('general') }}</x-alert>@endif
             @if ($failedMeetings->isEmpty())
                 <p class="mt-2 text-caption text-muted">
                     Tidak ada. @if ($summary['unchecked'] > 0) {{ $summary['unchecked'] }} pemeriksaan jumlah laptop Belum Diperiksa karena data laptop belum dicatat; dikonfirmasi saat penerbitan. @endif
                 </p>
             @else
                 <div class="mt-3 overflow-x-auto rounded-card border border-line">
-                    <table class="w-full text-left">
-                        <thead class="bg-quiet text-caption text-muted">
+                    <table class="w-full text-left max-sm:block">
+                        <thead class="bg-quiet text-caption text-muted max-sm:sr-only">
                             <tr><th class="px-4 py-2.5 font-medium">Tanggal</th><th class="px-4 py-2.5 font-medium">Kelompok</th><th class="px-4 py-2.5 font-medium">Jam</th><th class="px-4 py-2.5 font-medium">Hal yang tidak terpenuhi</th></tr>
                         </thead>
-                        <tbody>
+                        <tbody class="max-sm:block">
                             @foreach ($failedMeetings->take(100) as $item)
-                                <tr class="border-t border-line align-top">
-                                    <td class="px-4 py-2.5 whitespace-nowrap">{{ $item['meeting']->date->translatedFormat('D, j M Y') }}</td>
-                                    <td class="px-4 py-2.5">{{ collect($board['rows'])->firstWhere('group.id', $item['meeting']->learning_group_id)['group']['name'] ?? '' }}</td>
-                                    <td class="px-4 py-2.5 whitespace-nowrap">{{ $item['meeting']->timeLabel() }}</td>
-                                    <td class="px-4 py-2.5"><ul class="list-disc pl-4">@foreach ($item['messages'] as $message)<li>{{ $message }}</li>@endforeach</ul></td>
+                                <tr class="border-t border-line align-top first:border-t-0 sm:first:border-t max-sm:flex max-sm:flex-wrap max-sm:gap-x-2 max-sm:px-4 max-sm:py-3">
+                                    <td class="whitespace-nowrap sm:px-4 sm:py-2.5 max-sm:font-medium">{{ $item['meeting']->date->translatedFormat('D, j M Y') }}</td>
+                                    <td class="sm:px-4 sm:py-2.5 max-sm:text-muted">{{ collect($board['rows'])->firstWhere('group.id', $item['meeting']->learning_group_id)['group']['name'] ?? '' }}</td>
+                                    <td class="whitespace-nowrap sm:px-4 sm:py-2.5 max-sm:text-muted">{{ $item['meeting']->timeLabel() }}</td>
+                                    <td class="sm:px-4 sm:py-2.5 max-sm:mt-1 max-sm:basis-full"><ul class="list-disc pl-4">@foreach ($item['messages'] as $message)<li>{{ $message }}</li>@endforeach</ul></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -280,7 +312,7 @@
                             @endif
                             <div class="flex gap-2">
                                 <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                                <button type="submit" class="btn btn-primary">Simpan dan bentuk Pertemuan</button>
+                                <button type="submit" class="btn btn-primary" data-pending-label="Membentuk Pertemuan…">Simpan dan bentuk Pertemuan</button>
                             </div>
                         </div>
                     </form>

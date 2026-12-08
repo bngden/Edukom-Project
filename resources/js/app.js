@@ -4,7 +4,8 @@ document.addEventListener('submit', (event) => {
     if (event.defaultPrevented) {
         return;
     }
-    const button = event.target.querySelector('[data-pending-label]');
+    // Tombol pengirim bisa berada di luar <form> (atribut form="..."), jadi utamakan event.submitter.
+    const button = event.submitter?.matches('[data-pending-label]') ? event.submitter : event.target.querySelector('[data-pending-label]');
     if (!button) {
         return;
     }

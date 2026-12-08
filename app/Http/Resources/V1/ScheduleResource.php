@@ -42,6 +42,10 @@ class ScheduleResource extends JsonResource
             'status' => $this->status->value,
             'status_label' => $this->status->label(),
             'completed_at' => $this->completed_at?->toIso8601String(),
+            'laptop_check_confirmed_at' => $this->laptop_check_confirmed_at?->toIso8601String(),
+            'return_note' => $this->return_note,
+            'returned_at' => $this->returned_at?->toIso8601String(),
+            'published_at' => $this->published_at?->toIso8601String(),
             $this->mergeWhen($board !== null, fn () => [
                 'rows' => $board['rows'],
                 'unassigned' => $board['unassigned'],

@@ -47,6 +47,18 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA-R6 — Penerbitan jadwal (AD-08) (2026-12-08)
+
+- **Data:** `schedules` + `laptop_check_confirmed_at/by`, `return_note`, `returned_at/by`, `published_at/by` (migration `2026_12_01_000004` diubah, D7).
+- **Domain:** `ScheduleBoard::preview` (target `planned_meetings`, beban tentor per pekan, laptop per tanggal dengan Pertemuan bertumpuk dijumlahkan, rekap 10 hal); `Schedules::confirmLaptopCheck`, `returnToDraft` (catatan wajib), `publish` (transaksi + `lockForUpdate`, periksa ulang; gagal → semua Draf + 409 `PUBLISH_FAILED`; tanpa konfirmasi laptop → 409 `LAPTOP_CHECK_UNCONFIRMED`; sukses → Terbit, Penugasan Sah, satu notifikasi `schedule.published` per tentor, audit). Jadwal bukan Siap Terbit → 409 `SCHEDULE_NOT_READY`.
+- **API (admin):** `GET …/schedules/{id}/preview`, `POST …/confirm-laptop-check`, `…/return-to-draft`, `…/publish` (`confirm_laptop_check` opsional).
+- **Halaman `/admin/jadwal`:** panel Pratinjau penerbitan (identitas → temuan laptop + centang konfirmasi → target → beban tentor → laptop → 10 pemeriksaan → Kembalikan ke Draf / Terbitkan), dialog Kembalikan ke Draf dengan catatan wajib, pesan gagal terbit di atas tabel Pertemuan Tidak Lolos, ringkasan Terbit (waktu, pelaku, jumlah Pertemuan, tentor dengan Penugasan Sah). Perbaikan TA-R5: kartu kalender tanpa garis status berwarna (status dalam teks "x dari y Pertemuan lolos"), semua tombol kirim memakai `data-pending-label`, tabel Tidak Lolos bertumpuk di mobile. `app.js`: pending label memakai `event.submitter` (tombol di luar form). `Format::dateTime`.
+- **Verifikasi visual nyata:** Chrome headless (DevTools Protocol, tanpa paket baru) pada DB lokal sementara, 1440px dan 390px: Draf dengan Tidak Lolos, Siap Terbit + pratinjau, tombol Menerbitkan…, galat konfirmasi laptop, dialog catatan kosong, Kembalikan ke Draf, gagal terbit (tentor nonaktif), Terbit. Diperbaiki dari hasilnya: overflow grid pratinjau di mobile, nama kelompok terpotong, pesan gagal terbit tidak terlihat dekat daftar, catatan pengembalian lama tetap tampil.
+- **Test:** 10 test baru di `ScheduleTest` (pratinjau, perangkat sekolah, konfirmasi laptop, terbit sukses + notifikasi, gagal terbit, kembalikan, status salah, dua alur halaman, matriks akses). **`php artisan test` penuh: 723 lulus, 0 gagal**; pint lulus.
+- **Asumsi (disetujui user):** (1) target = `planned_meetings` per semester, kekurangan tidak menghalangi terbit; (2) kebutuhan laptop = `ceil(anggota ÷ siswa per laptop)` sampai PRD laptop/Kurir; (3) Kembalikan ke Draf hanya dari Siap Terbit.
+- **Ditunda:** laporan kosong (TN-07), dashboard tentor (TN), kebutuhan distribusi + laptop Tersedia (AD-30/AD-31, Kurir G1–G6).
+- **DB online (izin user 2026-12-08):** `migrate:fresh` + `db:seed` + `AdminDemoSeeder` ke `db_edukom` berhasil (kolom penerbitan ada; 1 jadwal Draf, 14 Pertemuan, kesepakatan s.d. 31 Des 2026).
+
 ### Perbaikan TA-R4/R5 — Kesepakatan per semester dan terkunci bila jadwal bukan Draf (2026-12-08)
 
 - **Keputusan user (usulan D12, D13 untuk `DECISIONS.md`):** D12 kesepakatan berlaku per semester; D13 kesepakatan tidak dapat diubah bila jadwalnya Siap Terbit/Terbit, hanya selama Draf; hari kosong/acara ditangani Pertemuan pengganti per Pertemuan (AD-09, TA-R9), bukan mengubah seluruh jadwal.

@@ -5,6 +5,7 @@ namespace App\Domain\Scheduling;
 use App\Domain\Audit\Audit;
 use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
+use App\Domain\Notification\Notifier;
 use App\Domain\School\Schools;
 use App\Enums\MeetingStatus;
 use App\Enums\ScheduleStatus;
@@ -18,6 +19,8 @@ use App\Models\ScheduleAgreementRow;
 use App\Models\ScheduleRow;
 use App\Models\School;
 use App\Models\Tutor;
+use App\Models\User;
+use App\Notifications\EdukomNotification;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -210,6 +213,111 @@ class Schedules
     }
 
     /**
+     * Konfirmasi Admin atas pemeriksaan laptop yang Belum Diperiksa (AC-AD-08.2). Hanya untuk jadwal Siap Terbit.
+     */
+    public static function confirmLaptopCheck(Schedule $schedule): Schedule
+    {
+        return DB::transaction(function () use ($schedule) {
+            $schedule = self::lockedReady($schedule);
+            self::markLaptopConfirmed($schedule);
+
+            return $schedule;
+        });
+    }
+
+    /**
+     * Kembalikan ke Draf disertai catatan (AC-AD-08.3). Seluruh Pertemuan kembali Draf dan dapat diubah; konfirmasi
+     * laptop dihapus agar dikonfirmasi ulang setelah perbaikan.
+     */
+    public static function returnToDraft(Schedule $schedule, string $note): Schedule
+    {
+        $note = trim($note);
+
+        if ($note === '') {
+            throw ApiException::validation('Catatan pengembalian wajib diisi.', ['note' => ['Tulis alasan jadwal dikembalikan ke Draf.']]);
+        }
+
+        return DB::transaction(function () use ($schedule, $note) {
+            $schedule = self::lockedReady($schedule);
+            $schedule->meetings()->where('status', MeetingStatus::Ready)->update(['status' => MeetingStatus::Draft]);
+            $schedule->forceFill([
+                'status' => ScheduleStatus::Draft,
+                'return_note' => $note,
+                'returned_at' => now(),
+                'returned_by' => auth()->id(),
+                'laptop_check_confirmed_at' => null,
+                'laptop_check_confirmed_by' => null,
+            ])->save();
+
+            Audit::record('schedule.returned_to_draft', self::subject($schedule), ['status' => ScheduleStatus::Ready->label()], ['status' => ScheduleStatus::Draft->label()], $note);
+
+            return $schedule;
+        });
+    }
+
+    /**
+     * Terbitkan jadwal Siap Terbit (AC-AD-08.4–08.7). Sepuluh pemeriksaan diulang; bila satu Pertemuan saja Tidak
+     * Lolos, seluruh Pertemuan dikembalikan ke Draf (tersimpan) lalu 409 PUBLISH_FAILED beserta daftarnya. Bila lolos,
+     * Pertemuan Terbit, tentornya menjadi Penugasan Sah, dan tentor menerima pemberitahuan setelah commit.
+     * Laporan kosong (TN-07) dan kebutuhan distribusi (AD-31) belum dibentuk.
+     */
+    public static function publish(Schedule $schedule, bool $confirmLaptopCheck = false): Schedule
+    {
+        $outcome = DB::transaction(function () use ($schedule, $confirmLaptopCheck) {
+            $schedule = self::lockedReady($schedule);
+
+            if ($confirmLaptopCheck) {
+                self::markLaptopConfirmed($schedule);
+            }
+
+            $results = ScheduleChecks::forSchedule($schedule);
+            $summary = ScheduleChecks::summary($results);
+
+            if (ScheduleChecks::uncheckedLaptops($results) > 0 && $schedule->laptop_check_confirmed_at === null) {
+                throw ApiException::conflict(
+                    'Jumlah laptop belum diperiksa karena data laptop belum dicatat. Centang konfirmasi jumlah laptop, lalu pilih Terbitkan lagi.',
+                    [],
+                    'LAPTOP_CHECK_UNCONFIRMED',
+                );
+            }
+
+            if ($summary['failed'] !== []) {
+                $schedule->meetings()->where('status', MeetingStatus::Ready)->update(['status' => MeetingStatus::Draft]);
+                $schedule->forceFill(['status' => ScheduleStatus::Draft, 'laptop_check_confirmed_at' => null, 'laptop_check_confirmed_by' => null])->save();
+                Audit::record('schedule.publish_failed', self::subject($schedule), null, ['failed_meetings' => count($summary['failed'])]);
+
+                return ['failed' => $summary['failed']];
+            }
+
+            $meetingIds = $schedule->meetings()->where('status', MeetingStatus::Ready)->pluck('id');
+            Meeting::query()->whereIn('id', $meetingIds)->update(['status' => MeetingStatus::Published, 'published_at' => now(), 'published_by' => auth()->id()]);
+            MeetingTutor::query()->whereIn('meeting_id', $meetingIds)->update(['is_valid_assignment' => true]);
+            $schedule->forceFill(['status' => ScheduleStatus::Published, 'published_at' => now(), 'published_by' => auth()->id()])->save();
+
+            $tutorIds = MeetingTutor::query()->whereIn('meeting_id', $meetingIds)->distinct()->pluck('tutor_id');
+            self::notifyTutors($schedule, $tutorIds->all(), $meetingIds->count());
+
+            Audit::record('schedule.published', self::subject($schedule), ['status' => ScheduleStatus::Ready->label()], [
+                'status' => ScheduleStatus::Published->label(),
+                'meetings' => $meetingIds->count(),
+                'tutors' => $tutorIds->count(),
+            ]);
+
+            return ['schedule' => $schedule];
+        });
+
+        if (isset($outcome['failed'])) {
+            throw ApiException::conflict(
+                'Penerbitan dibatalkan: '.count($outcome['failed']).' Pertemuan tidak lolos pemeriksaan ulang. Seluruh Pertemuan dikembalikan ke Draf.',
+                ['meetings' => $outcome['failed']],
+                'PUBLISH_FAILED',
+            );
+        }
+
+        return $outcome['schedule'];
+    }
+
+    /**
      * Tanggal Pertemuan satu baris: setiap pekan pada hari baris, dari tanggal mulai sampai tanggal akhir
      * pelaksanaan kesepakatan. Dilewati beserta alasannya: libur nasional, tanggal tidak efektif, dan tanggal yang
      * jam mulainya sudah lewat saat jadwal disusun (AC-AD-07.4).
@@ -326,6 +434,56 @@ class Schedules
     private static function assertRowOf(Schedule $schedule, ScheduleAgreementRow $agreementRow): void
     {
         abort_unless($agreementRow->schedule_agreement_id === $schedule->schedule_agreement_id, 404);
+    }
+
+    private static function lockedReady(Schedule $schedule): Schedule
+    {
+        $schedule = Schedule::query()->lockForUpdate()->with(['school', 'agreement'])->findOrFail($schedule->id);
+
+        if (! $schedule->isReady()) {
+            throw ApiException::conflict(
+                'Hanya jadwal berstatus Siap Terbit yang dapat diterbitkan atau dikembalikan ke Draf. Status sekarang: '.$schedule->status->label().'.',
+                [],
+                'SCHEDULE_NOT_READY',
+            );
+        }
+
+        return $schedule;
+    }
+
+    private static function markLaptopConfirmed(Schedule $schedule): void
+    {
+        if ($schedule->laptop_check_confirmed_at !== null) {
+            return;
+        }
+
+        $schedule->forceFill(['laptop_check_confirmed_at' => now(), 'laptop_check_confirmed_by' => auth()->id()])->save();
+        Audit::record('schedule.laptop_check_confirmed', self::subject($schedule), null, ['confirmed' => true]);
+    }
+
+    /**
+     * Satu pemberitahuan per tentor per jadwal (AC-AD-08.7), hanya untuk akun aktif. Tanpa data pribadi siswa.
+     *
+     * @param  list<int>  $tutorIds
+     */
+    private static function notifyTutors(Schedule $schedule, array $tutorIds, int $meetingCount): void
+    {
+        $users = User::query()
+            ->whereIn('id', Tutor::query()->whereIn('id', $tutorIds)->whereNotNull('user_id')->select('user_id'))
+            ->where('is_active', true)
+            ->get();
+
+        if ($users->isEmpty()) {
+            return;
+        }
+
+        Notifier::send($users, new EdukomNotification(
+            event: 'schedule.published',
+            title: 'Jadwal mengajar terbit',
+            message: "Jadwal {$schedule->school->name} {$schedule->periodLabel()} terbit dengan {$meetingCount} Pertemuan. Lihat Pertemuan yang ditugaskan kepada Anda.",
+            subjectType: 'schedule',
+            subjectId: $schedule->id,
+        ));
     }
 
     private static function lockedDraft(Schedule $schedule): Schedule

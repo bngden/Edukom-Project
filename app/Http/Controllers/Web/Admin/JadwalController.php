@@ -9,6 +9,7 @@ use App\Enums\Semester;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\Admin\AssignScheduleRowFormRequest;
+use App\Http\Requests\Web\Admin\ReturnScheduleFormRequest;
 use App\Http\Requests\Web\Admin\StoreScheduleFormRequest;
 use App\Models\Schedule;
 use App\Models\ScheduleAgreement;
@@ -19,8 +20,8 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Halaman Jadwal (AD-07): susun jadwal dari kesepakatan Lengkap, tunjuk tentor per baris, periksa sepuluh hal, dan
- * Selesaikan Penyusunan. Aturan bisnis di App\Domain\Scheduling.
+ * Halaman Jadwal (AD-07, AD-08): susun jadwal dari kesepakatan Lengkap, tunjuk tentor per baris, periksa sepuluh hal,
+ * Selesaikan Penyusunan, lalu pratinjau, Kembalikan ke Draf, atau Terbitkan. Aturan bisnis di App\Domain\Scheduling.
  */
 class JadwalController extends Controller
 {
@@ -53,12 +54,17 @@ class JadwalController extends Controller
             return view('admin.jadwal', $data);
         }
 
-        $board = ScheduleBoard::for($data['schedule']);
+        $schedule = $data['schedule']->load(['returner:id,name', 'publisher:id,name', 'completer:id,name']);
+        $board = ScheduleBoard::for($schedule);
         $meetings = $board['meetings']->keyBy('id');
 
         return view('admin.jadwal', [
             ...$data,
             'board' => $board,
+            'preview' => $schedule->isReady() ? ScheduleBoard::preview($schedule, $board) : null,
+            'assignedTutors' => $schedule->isPublished()
+                ? $board['meetings']->flatMap(fn ($m) => $m->tutors->where('is_valid_assignment', true)->pluck('tutor_id'))->unique()->count()
+                : 0,
             'failedMeetings' => collect($board['summary']['failed'])->map(fn (array $messages, int $id) => ['meeting' => $meetings[$id], 'messages' => $messages])->values(),
             'tutors' => ScheduleBoard::tutors($data['schedule']),
             'titles' => ScheduleChecks::TITLES,
@@ -103,6 +109,34 @@ class JadwalController extends Controller
         }
 
         return $this->back($schedule)->with('status', 'Penyusunan selesai. Seluruh Pertemuan berstatus Siap Terbit.');
+    }
+
+    public function returnToDraft(ReturnScheduleFormRequest $request, School $school, Schedule $schedule): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id, 404);
+
+        try {
+            Schedules::returnToDraft($schedule, $request->validated('note'));
+        } catch (ApiException $e) {
+            return $this->back($schedule)->withErrors(['general' => $e->getMessage()], 'publish');
+        }
+
+        return $this->back($schedule)->with('status', 'Jadwal dikembalikan ke Draf. Perbaiki lalu selesaikan penyusunan lagi.');
+    }
+
+    public function publish(Request $request, School $school, Schedule $schedule): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id, 404);
+
+        try {
+            $schedule = Schedules::publish($schedule, $request->boolean('confirm_laptop_check'));
+        } catch (ApiException $e) {
+            $redirect = $this->back($schedule)->withErrors(['general' => $e->getMessage()], 'publish');
+
+            return $e->errorCode === 'PUBLISH_FAILED' ? $redirect->withFragment('tidak-lolos') : $redirect->withFragment('pratinjau');
+        }
+
+        return $this->back($schedule)->with('status', 'Jadwal terbit. Tentor yang ditugaskan menerima pemberitahuan.');
     }
 
     private function academicYear(Request $request): string

@@ -150,9 +150,9 @@
     "semantic_hash": "d8eda274115af5fd2aaa8230af329ef7"
   },
   "resources/js/app.js": {
-    "mtime": 1796636198.7629929,
-    "seen": 1796636597.1305509,
-    "ast_hash": "1aee00b86f49f9bc24f5e84bc951968d",
+    "mtime": 1796717737.294087,
+    "seen": 1796717989.7071912,
+    "ast_hash": "187fe335fc046e80fee66ffe1c560ae4",
     "semantic_hash": ""
   },
   "routes/console.php": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1796710579.8182716,
-    "seen": 1796710685.809739,
-    "ast_hash": "4a64e4a7a5ad78aa5a6b6d1bffe99b6e",
+    "mtime": 1796717153.7603452,
+    "seen": 1796717989.7071912,
+    "ast_hash": "c2ce413ec2eb07676147a7e2f1609864",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1796710579.7240064,
-    "seen": 1796710685.809739,
-    "ast_hash": "8ec0fe9a5a0978b11a9a0d0f6780acc9",
+    "mtime": 1796717138.036548,
+    "seen": 1796717989.7071912,
+    "ast_hash": "8c1124a2bc8b2080ae0a427a5fc496ad",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1796716395.108858,
-    "seen": 1796716406.8843274,
-    "ast_hash": "8343725223a8b17985bf353d0999313a",
+    "mtime": 1796717979.308596,
+    "seen": 1796717989.7071912,
+    "ast_hash": "478424f4f415029ce1f321efe2a8f544",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "app/Support/Format.php": {
-    "mtime": 1796631938.420285,
-    "seen": 1796636597.1305509,
-    "ast_hash": "9ec00116917bc2cdcf1d4714d445b612",
+    "mtime": 1796717186.6495695,
+    "seen": 1796717989.7071912,
+    "ast_hash": "cc4ab289a4fea382b8d09317885443ab",
     "semantic_hash": ""
   },
   "database/factories/EnrollmentFormFactory.php": {
@@ -3054,9 +3054,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Scheduling/ScheduleChecks.php": {
-    "mtime": 1796710578.5280626,
-    "seen": 1796710685.8082325,
-    "ast_hash": "2c5e93e4c1083268d2de06de0ae87dfb",
+    "mtime": 1796717093.5683208,
+    "seen": 1796717989.7071912,
+    "ast_hash": "9b0d26d6db0b447b28d981034112464d",
     "semantic_hash": ""
   },
   "app/Enums/MeetingStatus.php": {
@@ -3072,9 +3072,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/ScheduleController.php": {
-    "mtime": 1796709507.0124645,
-    "seen": 1796710685.8082325,
-    "ast_hash": "62eb41390f177d9fec3e67ce15eb199c",
+    "mtime": 1796717138.038083,
+    "seen": 1796717989.7071912,
+    "ast_hash": "08da7c8b6873dbd850ce50832ff90657",
     "semantic_hash": ""
   },
   "app/Http/Resources/V1/MeetingResource.php": {
@@ -3234,9 +3234,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-08-penerbitan-jadwal.md": {
-    "mtime": 1796634237.3696518,
-    "seen": 1796636597.1310008,
-    "ast_hash": "0fa8f7680625a07ec30ca2e57d6fb2ea",
+    "mtime": 1796717979.3057554,
+    "seen": 1796717989.7071912,
+    "ast_hash": "fb320cbd9a7ecf755a10040fc557ccb1",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-09-jadwal-ulang-pembatalan.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1796710607.0778315,
-    "seen": 1796710685.8107452,
-    "ast_hash": "e23a270e6caa8446e32936f89a589d71",
+    "mtime": 1796717979.308596,
+    "seen": 1796717989.7071912,
+    "ast_hash": "ece8e51df94f00418e7d8a8b1a11f174",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -3702,15 +3702,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Scheduling/ScheduleBoard.php": {
-    "mtime": 1796709473.1410427,
-    "seen": 1796710685.8082325,
-    "ast_hash": "5a847c2ad083c9d47a7fe7902c9d8315",
+    "mtime": 1796717417.168586,
+    "seen": 1796717989.7071912,
+    "ast_hash": "4d71b65725faafe211a5ba87ce82fa8c",
     "semantic_hash": ""
   },
   "app/Domain/Scheduling/Schedules.php": {
-    "mtime": 1796716187.5604,
-    "seen": 1796716406.8843274,
-    "ast_hash": "8fb00ed62b53f4a2c4e6666dccbb3e96",
+    "mtime": 1796717093.5683208,
+    "seen": 1796717989.7071912,
+    "ast_hash": "ed68fbbd4c34c6d84d2a0577a3b3975b",
     "semantic_hash": ""
   },
   "app/Enums/AgreementStatus.php": {
@@ -3726,9 +3726,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/JadwalController.php": {
-    "mtime": 1796710414.3523993,
-    "seen": 1796710685.8082325,
-    "ast_hash": "8737fa07cc7fb3254b32c02cc0a7065f",
+    "mtime": 1796717153.7711625,
+    "seen": 1796717989.7071912,
+    "ast_hash": "06a3c0c4e6dd1ae9176aee5796c73de8",
     "semantic_hash": ""
   },
   "app/Http/Requests/Api/V1/AssignScheduleRowRequest.php": {
@@ -3768,15 +3768,15 @@
     "semantic_hash": ""
   },
   "app/Http/Resources/V1/ScheduleResource.php": {
-    "mtime": 1796709506.9028094,
-    "seen": 1796710685.8092327,
-    "ast_hash": "b26470c71bb78fcf3c6da155230c62d4",
+    "mtime": 1796717138.038083,
+    "seen": 1796717989.7071912,
+    "ast_hash": "8c0810376f3c50c03c36efd46d2420bc",
     "semantic_hash": ""
   },
   "app/Models/Schedule.php": {
-    "mtime": 1796709333.963618,
-    "seen": 1796710685.809739,
-    "ast_hash": "c3e78aab6bdfdec3521de8aff10f518a",
+    "mtime": 1796717042.6048553,
+    "seen": 1796717989.7071912,
+    "ast_hash": "394a8608b86a88ec7c31041813be793d",
     "semantic_hash": ""
   },
   "app/Models/ScheduleAgreementRow.php": {
@@ -3798,27 +3798,45 @@
     "semantic_hash": ""
   },
   "database/migrations/2026_12_01_000004_create_schedule_tables.php": {
-    "mtime": 1796709317.1138067,
-    "seen": 1796710685.809739,
-    "ast_hash": "7f62d29c675954351914c64ff79d9966",
+    "mtime": 1796717042.6048553,
+    "seen": 1796717989.7071912,
+    "ast_hash": "ec8706d50126534f5e3af23c7db08c12",
     "semantic_hash": ""
   },
   "resources/views/admin/jadwal.blade.php": {
-    "mtime": 1796710517.894737,
-    "seen": 1796710685.809739,
-    "ast_hash": "faa4fa963e6dcbae540d87f4dbeb2743",
+    "mtime": 1796717813.899837,
+    "seen": 1796717989.7071912,
+    "ast_hash": "ea7467ffe7dcfdd3063805293ffc6109",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/ScheduleTest.php": {
-    "mtime": 1796716215.5935755,
-    "seen": 1796716406.8843274,
-    "ast_hash": "c3cec70c22df9cc93698df69b9625a53",
+    "mtime": 1796717390.5665634,
+    "seen": 1796717989.7071912,
+    "ast_hash": "6100e64a0858683f1aba4855ffae623f",
     "semantic_hash": ""
   },
   "public/favicon1.svg": {
     "mtime": 1796631654.2041788,
     "seen": 1796710685.811303,
     "ast_hash": "a577a5d5f5481acf27d3db362ce82cfd",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ReturnScheduleRequest.php": {
+    "mtime": 1796717138.038083,
+    "seen": 1796717989.7071912,
+    "ast_hash": "827785f9aab4be5cdd100bd2649bf963",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Web/Admin/ReturnScheduleFormRequest.php": {
+    "mtime": 1796717138.038083,
+    "seen": 1796717989.7071912,
+    "ast_hash": "20b307a106f45fee3f9f224f83131a55",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/partials/publish-preview.blade.php": {
+    "mtime": 1796717737.294087,
+    "seen": 1796717989.7071912,
+    "ast_hash": "575554e0d5b08df082dc154a2f642e8c",
     "semantic_hash": ""
   },
   "package-lock.json": {

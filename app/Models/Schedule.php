@@ -22,12 +22,25 @@ class Schedule extends Model
             'semester' => Semester::class,
             'status' => ScheduleStatus::class,
             'completed_at' => 'immutable_datetime',
+            'laptop_check_confirmed_at' => 'immutable_datetime',
+            'returned_at' => 'immutable_datetime',
+            'published_at' => 'immutable_datetime',
         ];
     }
 
     public function isDraft(): bool
     {
         return $this->status === ScheduleStatus::Draft;
+    }
+
+    public function isReady(): bool
+    {
+        return $this->status === ScheduleStatus::Ready;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === ScheduleStatus::Published;
     }
 
     public function periodLabel(): string
@@ -49,6 +62,30 @@ class Schedule extends Model
     public function agreement(): BelongsTo
     {
         return $this->belongsTo(ScheduleAgreement::class, 'schedule_agreement_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function returner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'returned_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function publisher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'published_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function completer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completed_by');
     }
 
     /**

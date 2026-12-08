@@ -125,7 +125,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
         Route::post('/session-plan', 'calculateSessionPlan')->name('session-plan.calculate');
     });
 
-    // Penyusunan jadwal per kesepakatan (AD-07). Kepemilikan objek per sekolah diperiksa di controller (404).
+    // Penyusunan (AD-07) dan penerbitan (AD-08) jadwal per kesepakatan. Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::controller(ScheduleController::class)->prefix('schools/{school}')->name('schools.')->group(function () {
         Route::get('/schedules', 'index')->name('schedules.index');
         Route::post('/schedules', 'store')->name('schedules.store');
@@ -134,6 +134,10 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
         Route::put('/schedules/{schedule}/rows/{row}', 'assignRow')->name('schedules.rows.assign');
         Route::delete('/schedules/{schedule}/rows/{row}', 'clearRow')->name('schedules.rows.clear');
         Route::post('/schedules/{schedule}/complete', 'complete')->name('schedules.complete');
+        Route::get('/schedules/{schedule}/preview', 'preview')->name('schedules.preview');
+        Route::post('/schedules/{schedule}/confirm-laptop-check', 'confirmLaptopCheck')->name('schedules.confirm-laptop-check');
+        Route::post('/schedules/{schedule}/return-to-draft', 'returnToDraft')->name('schedules.return-to-draft');
+        Route::post('/schedules/{schedule}/publish', 'publish')->name('schedules.publish');
     });
 
     // Katalog program (AD-03).

@@ -91,6 +91,37 @@ class ScheduleChecks
     }
 
     /**
+     * Jumlah pemeriksaan jumlah laptop (hal 10) yang Belum Diperiksa; wajib dikonfirmasi sebelum terbit (AC-AD-08.2).
+     *
+     * @param  array<int, array<string, array{result: R, messages: list<string>}>>  $results
+     */
+    public static function uncheckedLaptops(array $results): int
+    {
+        return collect($results)->filter(fn (array $checks) => ($checks['laptops']['result'] ?? null) === R::Unchecked)->count();
+    }
+
+    /**
+     * Rekap per hal: jumlah Pertemuan Lolos, Tidak Lolos, dan Belum Diperiksa (pratinjau AC-AD-08.1).
+     *
+     * @param  array<int, array<string, array{result: R, messages: list<string>}>>  $results
+     * @return list<array{key: string, title: string, passed: int, failed: int, unchecked: int}>
+     */
+    public static function tally(array $results): array
+    {
+        return collect(self::TITLES)->map(function (string $title, string $key) use ($results) {
+            $values = collect($results)->map(fn (array $checks) => $checks[$key]['result'] ?? null);
+
+            return [
+                'key' => $key,
+                'title' => $title,
+                'passed' => $values->filter(fn ($r) => $r === R::Passed)->count(),
+                'failed' => $values->filter(fn ($r) => $r === R::Failed)->count(),
+                'unchecked' => $values->filter(fn ($r) => $r === R::Unchecked)->count(),
+            ];
+        })->values()->all();
+    }
+
+    /**
      * Data bersama seluruh Pertemuan jadwal, agar pemeriksaan tidak mengulang query per Pertemuan.
      *
      * @param  Collection<int, Meeting>  $meetings

@@ -63,7 +63,7 @@ Bagian yang butuh modul peran lain **ditunda** dan dicatat di PRD (keputusan D8)
 | TA-R3 | Tentor: surel wajib, akun + undangan aktivasi, batas akses tentor nonaktif | AD-05 | [AD-05](AD-05-tentor.md) | 🟡 kode selesai, `php artisan test` (fitur terkait) lulus 2026-12-07; menunggu uji manual |
 | TA-R4 | Kesepakatan per kelompok Final + program dari katalog, hapus penetapan program, jam sekolah Sen–Sab | AD-06, AD-03.2 | [AD-06](AD-06-kesepakatan-kalender.md), [AD-03](AD-03-program.md) | 🟡 kode + test selesai, menunggu uji manual |
 | TA-R5 | Penyusunan jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman `/admin/jadwal` | AD-07 | [AD-07](AD-07-penyusunan-jadwal.md) | 🟡 kode + test selesai 2026-12-08, menunggu uji manual |
-| TA-R6 | Penerbitan jadwal: pratinjau, konfirmasi laptop, Kembalikan ke Draf, terbit atomik, Penugasan Sah, notifikasi | AD-08 | [AD-08](AD-08-penerbitan-jadwal.md) | ⬜ |
+| TA-R6 | Penerbitan jadwal: pratinjau, konfirmasi laptop, Kembalikan ke Draf, terbit atomik, Penugasan Sah, notifikasi | AD-08 | [AD-08](AD-08-penerbitan-jadwal.md) | 🟡 |
 | TA-R7 | Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar | AD-15 (dipakai AD-01.11, 02.9, 04.7, 06.10, 07.7) | AD-01/02/04/06/07 | ⬜ |
 | TA-R8 | Pemantauan target per kelompok × program × semester | AD-03.3–03.5 | [AD-03](AD-03-program.md) | ⬜ |
 | TA-R9 | Penjadwalan ulang dan pembatalan Pertemuan | AD-09 | [AD-09](AD-09-jadwal-ulang-pembatalan.md) | ⬜ |
@@ -102,7 +102,7 @@ AD-04 hanya butuh penyesuaian kecil (lihat [PRD AD-04](AD-04-kelompok-sesi.md));
 | AD-05 | 🟡 | TA-R3 selesai di kode (akun + undangan + batas akses login). Ditunda: AC-05.6 (AD-16), AC-05.7 (AD-17), batas rute laporan (TN-07) |
 | AD-06 | ✅ | Kesepakatan per kelompok Final, blangko, Lengkap/Belum Lengkap, jam sekolah Sen–Sab (TA-R4) |
 | AD-07 | 🟡 | TA-R5: jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman (menunggu uji). Ditunda: ketersediaan TN-01, laptop AD-30, Tindak Lanjut TA-R7 |
-| AD-08 | ⬜ | TA-R6; laporan kosong & kebutuhan distribusi ⏸ |
+| AD-08 | 🟡 | TA-R6 selesai; laporan kosong (TN-07), dashboard tentor, kebutuhan distribusi (AD-31) ⏸ |
 | AD-09 | ⬜ | TA-R9; presensi & Kasus Penggantian ⏸ |
 | AD-10–AD-40 | ⬜ | Lihat bagian 4 |
 
@@ -131,7 +131,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-05 | [Pengelolaan Data dan Status Keaktifan Tentor](AD-05-tentor.md) | TA-R3 | 🟡 |
 | AD-06 | [Pencatatan Kesepakatan Jadwal dan Kalender Sekolah](AD-06-kesepakatan-kalender.md) | TA-R4 | ✅ |
 | AD-07 | [Penyusunan Jadwal](AD-07-penyusunan-jadwal.md) | TA-R5 | 🟡 |
-| AD-08 | [Penerbitan Jadwal](AD-08-penerbitan-jadwal.md) | TA-R6 | ⬜ |
+| AD-08 | [Penerbitan Jadwal](AD-08-penerbitan-jadwal.md) | TA-R6 | 🟡 |
 | AD-09 | [Penjadwalan Ulang dan Pembatalan Pertemuan](AD-09-jadwal-ulang-pembatalan.md) | TA-R9 | ⬜ |
 | AD-10 | [Pemantauan Kesiapan Operasional](AD-10-kesiapan-operasional.md) | TA2.5 | ⬜ |
 | AD-11 | [Pengaturan Kewajiban Dokumen dan Status Kelengkapan Administrasi](AD-11-kewajiban-dokumen.md) | TA4.1 | ⬜ |

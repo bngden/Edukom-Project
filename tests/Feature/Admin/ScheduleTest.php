@@ -27,6 +27,7 @@ use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\Tutor;
 use App\Models\TutorStatusChange;
+use App\Models\User;
 use Database\Seeders\PolicyParameterSeeder;
 
 beforeEach(function () {
@@ -608,6 +609,197 @@ it('peran selain admin tidak dapat membuka halaman jadwal', function (Role $role
     $this->get('/admin/jadwal')->assertForbidden();
 })->with('all_roles_except_admin');
 
+// --- Penerbitan (AD-08) ---
+
+/**
+ * Jadwal Siap Terbit dengan satu baris Senin 07.30 (3 Pertemuan). $laptop: sekolah memakai Laptop Edukom.
+ */
+function readySchedule(array $w, bool $laptop = false): int
+{
+    if ($laptop) {
+        $w['school']->cooperations()->update(['device_source' => DeviceSource::EdukomLaptop->value]);
+    }
+    $id = assignedSchedule($w)['id'];
+    test()->postJson(scheduleUrl($w, $id, '/complete'))->assertOk();
+
+    return $id;
+}
+
+function tutorAccount(Tutor $tutor): User
+{
+    $user = User::factory()->create(['role' => Role::Tentor]);
+    $tutor->forceFill(['user_id' => $user->id])->save();
+
+    return $user;
+}
+
+it('pratinjau: Pertemuan dibanding target, beban tentor per pekan, kebutuhan laptop, dan rekap pemeriksaan', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $w['program']->forceFill(['planned_meetings' => 16])->save();
+    $w['group']->division->forceFill(['students_per_laptop' => 2])->save();
+    $b = otherGroup($w);
+    GroupMembership::query()->create(['learning_group_id' => $b->id, 'student_id' => Student::factory()->create()->id, 'effective_from' => '2026-07-13']);
+    $row2 = addAgreementRow($w['agreement'], $b, $w['program'], 1, '08:00:00');
+    $w['school']->cooperations()->update(['device_source' => DeviceSource::EdukomLaptop->value]);
+    $id = assignedSchedule($w)['id'];
+    assignRow($w, $id, ['tutor_id' => $w['tutor2']->id, 'coordination_notes' => [$w['tutor2']->id => 'Telepon.']], $row2);
+    $this->postJson(scheduleUrl($w, $id, '/complete'))->assertOk();
+
+    $data = $this->getJson(scheduleUrl($w, $id, '/preview'))->assertOk()->json('data');
+
+    expect($data['targets'])->toHaveCount(2)
+        ->and($data['targets'][0])->toMatchArray(['group' => 'Kelompok A', 'program' => 'TIK-DASAR', 'count' => 3, 'target' => 16, 'shortfall' => 13])
+        ->and($data['tutor_weeks']['weeks'])->toBe(['2026-11-30', '2026-12-07', '2026-12-14'])
+        ->and($data['tutor_weeks']['tutors'][1])->toMatchArray(['name' => 'Rizky Pratama', 'max' => 1])
+        // 3 siswa ÷ 2 = 2 laptop, ditambah Kelompok B 1 laptop karena 07.30–08.40 bertumpuk dengan 08.00–09.10.
+        ->and($data['laptops']['dates'][0])->toMatchArray(['date' => '2026-11-30', 'need' => 3, 'overlap' => true, 'groups' => ['Kelompok A', 'Kelompok B'], 'time' => '08.00–08.40'])
+        ->and($data['laptops']['school_devices'])->toBeFalse()
+        ->and($data['unchecked_laptops'])->toBe(6)
+        ->and($data['passed_meetings'])->toBe(6)
+        ->and(collect($data['checks'])->firstWhere('key', 'laptops'))->toMatchArray(['unchecked' => 6, 'failed' => 0]);
+});
+
+it('pratinjau: sekolah dengan perangkat sekolah tidak menghitung laptop', function () {
+    actingAsRole(Role::Admin);
+    $id = readySchedule($this->world);
+
+    $this->getJson(scheduleUrl($this->world, $id, '/preview'))->assertOk()
+        ->assertJsonPath('data.laptops.school_devices', true)->assertJsonPath('data.laptops.dates', [])->assertJsonPath('data.unchecked_laptops', 0);
+});
+
+it('Terbitkan ditolak tanpa konfirmasi laptop Belum Diperiksa, lalu berhasil setelah dikonfirmasi', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $id = readySchedule($w, laptop: true);
+
+    $this->postJson(scheduleUrl($w, $id, '/publish'))->assertStatus(409)->assertJsonPath('code', 'LAPTOP_CHECK_UNCONFIRMED');
+    expect(Schedule::query()->find($id)->status)->toBe(ScheduleStatus::Ready);
+
+    $this->postJson(scheduleUrl($w, $id, '/confirm-laptop-check'))->assertOk()->assertJsonPath('data.status', 'ready');
+    $this->postJson(scheduleUrl($w, $id, '/publish'))->assertOk()->assertJsonPath('data.status', 'published');
+
+    expect(AuditLog::query()->where('action', 'schedule.laptop_check_confirmed')->exists())->toBeTrue();
+});
+
+it('konfirmasi laptop dapat dikirim bersama Terbitkan', function () {
+    actingAsRole(Role::Admin);
+    $id = readySchedule($this->world, laptop: true);
+
+    $this->postJson(scheduleUrl($this->world, $id, '/publish'), ['confirm_laptop_check' => true])->assertOk()->assertJsonPath('data.status', 'published');
+});
+
+it('Terbitkan: Pertemuan Terbit, Penugasan Sah, riwayat, dan satu pemberitahuan per tentor', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $user = tutorAccount($w['tutor']);
+    $id = readySchedule($w);
+
+    $data = $this->postJson(scheduleUrl($w, $id, '/publish'))->assertOk()->json('data');
+
+    expect($data['status_label'])->toBe('Terbit')
+        ->and($data['published_at'])->not->toBeNull()
+        ->and(array_unique(array_column($data['meetings'], 'status')))->toBe(['published'])
+        ->and(Meeting::query()->whereNull('published_at')->exists())->toBeFalse()
+        ->and(MeetingTutor::query()->where('is_valid_assignment', false)->exists())->toBeFalse()
+        ->and(AuditLog::query()->where('action', 'schedule.published')->exists())->toBeTrue()
+        ->and($user->notifications()->count())->toBe(1)
+        ->and($user->notifications()->first()->data)->toMatchArray(['event' => 'schedule.published', 'subject_type' => 'schedule', 'subject_id' => $id])
+        ->and($user->notifications()->first()->data['message'])->toContain('3 Pertemuan');
+
+    $this->postJson(scheduleUrl($w, $id, '/publish'))->assertStatus(409)->assertJsonPath('code', 'SCHEDULE_NOT_READY');
+    $this->postJson(scheduleUrl($w, $id, '/return-to-draft'), ['note' => 'x'])->assertStatus(409)->assertJsonPath('code', 'SCHEDULE_NOT_READY');
+});
+
+it('Terbitkan: satu Pertemuan Tidak Lolos saat diperiksa ulang mengembalikan semua ke Draf tanpa pemberitahuan', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $user = tutorAccount($w['tutor']);
+    $id = readySchedule($w);
+    TutorStatusChange::query()->forceCreate(['tutor_id' => $w['tutor']->id, 'status' => 'inactive', 'effective_from' => '2026-12-10', 'reason_code' => 'resign']);
+
+    $response = $this->postJson(scheduleUrl($w, $id, '/publish'))->assertStatus(409)->assertJsonPath('code', 'PUBLISH_FAILED');
+
+    $failed = Meeting::query()->where('date', '2026-12-14')->value('id');
+    expect($response->json('errors.meetings'))->toHaveCount(1)
+        ->and($response->json("errors.meetings.{$failed}"))->toBe(['Tentor tidak berstatus Aktif pada tanggal ini: Rizky Pratama.'])
+        ->and(Schedule::query()->find($id)->status)->toBe(ScheduleStatus::Draft)
+        ->and(Meeting::query()->pluck('status')->unique()->all())->toBe([MeetingStatus::Draft])
+        ->and(MeetingTutor::query()->where('is_valid_assignment', true)->exists())->toBeFalse()
+        ->and($user->notifications()->count())->toBe(0)
+        ->and(AuditLog::query()->where('action', 'schedule.publish_failed')->exists())->toBeTrue();
+});
+
+it('Kembalikan ke Draf wajib catatan, lalu membuka jadwal dan menghapus konfirmasi laptop', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $id = readySchedule($w, laptop: true);
+    $this->postJson(scheduleUrl($w, $id, '/confirm-laptop-check'))->assertOk();
+
+    $this->postJson(scheduleUrl($w, $id, '/return-to-draft'), ['note' => ''])->assertStatus(422)->assertJsonValidationErrors('note');
+
+    $data = $this->postJson(scheduleUrl($w, $id, '/return-to-draft'), ['note' => 'Jam bentrok ujian sekolah.'])->assertOk()->json('data');
+
+    expect($data['status'])->toBe('draft')
+        ->and($data['return_note'])->toBe('Jam bentrok ujian sekolah.')
+        ->and(array_unique(array_column($data['meetings'], 'status')))->toBe(['draft'])
+        ->and(Schedule::query()->find($id)->laptop_check_confirmed_at)->toBeNull()
+        ->and(AuditLog::query()->where('action', 'schedule.returned_to_draft')->value('reason'))->toBe('Jam bentrok ujian sekolah.');
+
+    assignRow($w, $id, ['tutor_id' => $w['tutor2']->id, 'coordination_notes' => [$w['tutor2']->id => 'Telepon.']]);
+});
+
+it('jadwal Draf tidak dapat diterbitkan, dikonfirmasi, atau dikembalikan', function () {
+    actingAsRole(Role::Admin);
+    $id = assignedSchedule($this->world)['id'];
+
+    foreach (['/publish', '/confirm-laptop-check'] as $suffix) {
+        $this->postJson(scheduleUrl($this->world, $id, $suffix))->assertStatus(409)->assertJsonPath('code', 'SCHEDULE_NOT_READY');
+    }
+    $this->postJson(scheduleUrl($this->world, $id, '/return-to-draft'), ['note' => 'x'])->assertStatus(409)->assertJsonPath('code', 'SCHEDULE_NOT_READY');
+    $this->getJson(scheduleUrl($this->world, $id, '/preview'))->assertOk();
+});
+
+it('halaman jadwal: pratinjau, konfirmasi laptop, kembalikan ke Draf, lalu terbitkan', function () {
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html']);
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $id = readySchedule($w, laptop: true);
+    $schedule = Schedule::query()->find($id);
+    $page = route('admin.jadwal', ['sekolah' => $w['school']->id, 'tahun' => '2026/2027', 'semester' => 'odd']);
+
+    $this->get($page)->assertOk()->assertSee('Pratinjau penerbitan')->assertSee('Perlu tindakan sebelum terbit')
+        ->assertSee('confirm_laptop_check', false)->assertSee('3 dari 3 Pertemuan lolos.')->assertSee('Kebutuhan laptop per tanggal');
+
+    $this->post(route('admin.jadwal.publish', [$w['school'], $schedule]))->assertRedirect()->assertSessionHasErrorsIn('publish', ['general']);
+    $this->followingRedirects()->post(route('admin.jadwal.publish', [$w['school'], $schedule]))->assertSee('Centang konfirmasi jumlah laptop');
+
+    $this->post(route('admin.jadwal.return', [$w['school'], $schedule]), ['note' => ''])->assertSessionHasErrorsIn('return', ['note']);
+    $this->post(route('admin.jadwal.return', [$w['school'], $schedule]), ['note' => 'Cek ulang jam.'])->assertRedirect()->assertSessionHas('status');
+    $this->get($page)->assertSee('Dikembalikan ke Draf')->assertSee('Cek ulang jam.')->assertDontSee('Pratinjau penerbitan');
+
+    $this->post(route('admin.jadwal.complete', [$w['school'], $schedule]))->assertRedirect();
+    $this->post(route('admin.jadwal.publish', [$w['school'], $schedule]), ['confirm_laptop_check' => '1'])->assertRedirect()->assertSessionHas('status');
+
+    $this->get($page)->assertOk()->assertSee('Terbit 25 Nov 2026 10.00')->assertSee('3 Pertemuan, 1 tentor dengan Penugasan Sah')
+        ->assertDontSee('Selesaikan Penyusunan</button>', false)->assertDontSee('Terbitkan</button>', false);
+});
+
+it('halaman jadwal: gagal terbit menampilkan alasan dan daftar Pertemuan Tidak Lolos', function () {
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html']);
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $schedule = Schedule::query()->find(readySchedule($w));
+    TutorStatusChange::query()->forceCreate(['tutor_id' => $w['tutor']->id, 'status' => 'inactive', 'effective_from' => '2026-12-10', 'reason_code' => 'resign']);
+
+    $this->post(route('admin.jadwal.publish', [$w['school'], $schedule]))->assertRedirectContains('#tidak-lolos');
+    $schedule->refresh()->forceFill(['status' => ScheduleStatus::Ready])->save();
+    Meeting::query()->update(['status' => MeetingStatus::Ready]);
+
+    $this->followingRedirects()->post(route('admin.jadwal.publish', [$w['school'], $schedule]))
+        ->assertSee('Penerbitan dibatalkan: 1 Pertemuan tidak lolos')->assertSee('Pertemuan Tidak Lolos')->assertSee('Tentor tidak berstatus Aktif');
+});
+
 // --- Akses dan kepemilikan ---
 
 it('jadwal sekolah lain tidak dapat dibuka lewat sekolah ini', function () {
@@ -641,6 +833,12 @@ it('peran selain admin tidak dapat mengakses jadwal (Draf tidak tampil untuk ten
     $this->putJson(scheduleUrl($w, $id, '/rows/'.$w['row']->id), ['tutor_id' => $w['tutor']->id])->assertForbidden();
     $this->deleteJson(scheduleUrl($w, $id, '/rows/'.$w['row']->id))->assertForbidden();
     $this->postJson(scheduleUrl($w, $id, '/complete'))->assertForbidden();
+    $this->getJson(scheduleUrl($w, $id, '/preview'))->assertForbidden();
+    $this->postJson(scheduleUrl($w, $id, '/confirm-laptop-check'))->assertForbidden();
+    $this->postJson(scheduleUrl($w, $id, '/return-to-draft'), ['note' => 'x'])->assertForbidden();
+    $this->postJson(scheduleUrl($w, $id, '/publish'))->assertForbidden();
+    $this->post(route('admin.jadwal.publish', [$w['school'], $id]))->assertForbidden();
+    $this->post(route('admin.jadwal.return', [$w['school'], $id]), ['note' => 'x'])->assertForbidden();
 })->with('all_roles_except_admin');
 
 it('tamu menerima 401', function () {

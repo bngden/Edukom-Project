@@ -24,6 +24,14 @@ return new class extends Migration
             $table->string('status', 12)->default('draft');
             $table->dateTime('completed_at', 6)->nullable();
             $table->foreignId('completed_by')->nullable()->constrained('users')->nullOnDelete();
+            // Penerbitan (AD-08): konfirmasi laptop Belum Diperiksa, Kembalikan ke Draf beserta catatan, dan terbit.
+            $table->dateTime('laptop_check_confirmed_at', 6)->nullable();
+            $table->foreignId('laptop_check_confirmed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->text('return_note')->nullable();
+            $table->dateTime('returned_at', 6)->nullable();
+            $table->foreignId('returned_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->dateTime('published_at', 6)->nullable();
+            $table->foreignId('published_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
 
