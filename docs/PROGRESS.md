@@ -58,7 +58,7 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Asumsi (disetujui user):** (1) mendesak = Perlu Ditinjau dengan Pertemuan dalam `follow_up_urgent_days` hari; (2) "laporan belum dikirim" = Pertemuan Terbit yang belum lewat sampai TN-07; (3) data tentor = perubahan status saja.
 - **Ditunda:** sumber ketersediaan tentor (TN-01) dan kegiatan penilaian (AD-12); jenis butir lain AD-15 didaftarkan modulnya (TA-R8, AD-10, AD-16, dst.). Pertemuan yang dijadwalkan ulang/dibatalkan (TA-R9) nantinya ikut menyelesaikan butirnya.
 - **Perlu dikonfirmasi:** satu perubahan keanggotaan menandai setiap Pertemuan kelompok sesudahnya (pada data demo 12 butir); bila terlalu ramai, butir dapat digabung per kelompok × perubahan pada TA7.2.
-- **DB online:** belum (menunggu izin user; perlu `migrate` + `db:seed` untuk parameter baru).
+- **DB online (izin user 2026-12-08):** `migrate --force` (tabel `follow_ups`) + `db:seed --class=PolicyParameterSeeder --force` ke `db_edukom` berhasil; tabel dan parameter `follow_up_urgent_days` sudah dicek ada.
 
 ### TA-R6 — Penerbitan jadwal (AD-08) (2026-12-08)
 
