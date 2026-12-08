@@ -117,6 +117,51 @@ class Schedules
     }
 
     /**
+     * Pindahkan jadwal Draf ke versi baru kesepakatan (D13). Baris dengan program, kelompok, hari, dan jam mulai yang
+     * sama membawa tentor dan dasar koordinasinya, lalu Pertemuannya dibentuk ulang; baris yang hilang dihapus
+     * beserta Pertemuan Drafnya; baris baru muncul sebagai kelompok tanpa Pertemuan. Dipanggil di dalam transaksi
+     * penyimpanan versi baru.
+     */
+    public static function moveToAgreement(Schedule $schedule, ScheduleAgreement $agreement): Schedule
+    {
+        return DB::transaction(function () use ($schedule, $agreement) {
+            $schedule = self::lockedDraft($schedule);
+            $signature = fn (ScheduleAgreementRow $r) => implode('|', [$r->program_id, $r->learning_group_id, $r->weekday->value, ClockTime::toStorage($r->starts_at)]);
+            $available = $agreement->rows()->with('group.division.classes')->get()->groupBy($signature);
+
+            $schedule->forceFill(['schedule_agreement_id' => $agreement->id])->save();
+            $schedule->setRelation('agreement', $agreement);
+            $kept = 0;
+            $removed = 0;
+
+            foreach (ScheduleRow::query()->where('schedule_id', $schedule->id)->with(['agreementRow', 'meetings.tutors'])->get() as $row) {
+                $match = $available->get($signature($row->agreementRow))?->shift();
+
+                if ($match === null) {
+                    $row->meetings->each(fn (Meeting $m) => $m->delete());
+                    $row->delete();
+                    $removed++;
+
+                    continue;
+                }
+
+                $notes = $row->meetings->first()?->tutors->mapWithKeys(fn (MeetingTutor $t) => [$t->tutor_id => $t->coordination_note])->all() ?? [];
+                $row->forceFill(['schedule_agreement_row_id' => $match->id])->save();
+                self::buildMeetings($schedule, $row, $match, $notes);
+                $kept++;
+            }
+
+            Audit::record('schedule.agreement_revised', self::subject($schedule), null, [
+                'agreement_id' => $agreement->id,
+                'rows_kept' => $kept,
+                'rows_removed' => $removed,
+            ]);
+
+            return $schedule;
+        });
+    }
+
+    /**
      * Selesaikan Penyusunan (AC-AD-07.9): ditolak bila ada baris tanpa tentor atau Pertemuan Tidak Lolos. Bila
      * lolos, jadwal dan seluruh Pertemuannya menjadi Siap Terbit dan terkunci (AC-AD-07.10).
      */

@@ -97,7 +97,7 @@ Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_ro
 - Pertemuan dibentuk hanya untuk tanggal yang jam mulainya belum lewat; tanggal sebelumnya tercatat "Sudah lewat saat jadwal disusun".
 - Selesaikan Penyusunan juga ditolak bila masih ada baris kesepakatan tanpa tentor.
 - Jam sekolah yang belum dicatat = Tidak Lolos (hanya hal 10 yang boleh Belum Diperiksa); parameter jeda antarsekolah kosong = Belum Diperiksa.
-- Kesepakatan yang sudah punya jadwal masih dapat dibuat versi barunya (AD-06); jadwal lama tetap merujuk versi lama.
+- Kesepakatan per semester (D12). Versi baru kesepakatan: jadwal Draf ikut pindah (baris sama membawa tentor, baris hilang dihapus, baris baru tanpa Pertemuan); jadwal Siap Terbit/Terbit → kesepakatan terkunci, perubahan per Pertemuan lewat AD-09 (D13).
 
 ## Riwayat dokumen
 
@@ -105,3 +105,4 @@ Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_ro
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
 | 2026-12-08 | TA-R5: status AC, kondisi kode, pekerjaan, asumsi |
+| 2026-12-08 | D12/D13: kesepakatan per semester, jadwal Draf pindah ke versi baru, kunci bila bukan Draf |

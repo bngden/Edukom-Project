@@ -184,7 +184,7 @@ class KesepakatanKalenderController extends Controller
         return [
             'agreements' => ScheduleAgreement::query()
                 ->where('school_id', $school->id)->where('academic_year', $year)->where('semester', $semester)
-                ->with(['rows.program:id,code,name,min_grade,max_grade', 'rows.group:id,name', 'supersededBy:id,supersedes_id'])
+                ->with(['rows.program:id,code,name,min_grade,max_grade', 'rows.group:id,name', 'supersededBy:id,supersedes_id', 'schedule:id,schedule_agreement_id,status'])
                 ->orderByDesc('id')->limit(50)->get(),
             'programs' => Program::query()->where('is_active', true)->orderBy('code')->limit(200)
                 ->get(['id', 'code', 'name', 'min_grade', 'max_grade']),

@@ -112,6 +112,8 @@
                             @endif
                             @if ($current && $status === \App\Enums\AgreementStatus::Incomplete)
                                 <button type="button" data-dialog-open="lengkapi-{{ $agreement->id }}" commandfor="lengkapi-{{ $agreement->id }}" command="show-modal" class="link ml-auto">Lengkapi</button>
+                            @elseif ($current && $agreement->isScheduleLocked())
+                                <span class="ml-auto text-caption text-muted">Jadwal sudah {{ $agreement->schedule->status->label() }}; ubah lewat penjadwalan ulang per Pertemuan.</span>
                             @elseif ($current)
                                 <button type="button" data-dialog-open="revisi-{{ $agreement->id }}" commandfor="revisi-{{ $agreement->id }}" command="show-modal" class="link ml-auto">Ubah (catat versi baru)</button>
                             @endif

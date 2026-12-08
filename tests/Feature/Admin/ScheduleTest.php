@@ -468,6 +468,57 @@ it('Selesaikan Penyusunan mengubah jadwal dan Pertemuan menjadi Siap Terbit lalu
     $this->postJson(scheduleUrl($w, $id, '/complete'))->assertStatus(409)->assertJsonPath('code', 'SCHEDULE_NOT_DRAFT');
 });
 
+// --- Kesepakatan versi baru (D13) ---
+
+it('versi baru kesepakatan memindahkan jadwal Draf: baris sama membawa tentor, baris hilang dihapus, baris baru tanpa Pertemuan', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $groupB = otherGroup($w);
+    $rowB = addAgreementRow($w['agreement'], $groupB, $w['program'], 2, '07:30:00');
+    $id = createSchedule($w)['id'];
+    assignRow($w, $id);
+    assignRow($w, $id, [], $rowB);
+
+    // Versi baru: baris Senin tetap, baris Selasa diganti Kamis, tanggal akhir dimajukan ke 11 Des.
+    $this->postJson("/api/v1/schools/{$w['school']->id}/schedule-agreements/{$w['agreement']->id}/revisions", [
+        'ends_on' => '2026-12-11',
+        'note' => 'Sekolah memindah kelompok B ke Kamis',
+        'rows' => [
+            ['program_id' => $w['program']->id, 'learning_group_id' => $w['group']->id, 'weekday' => 1, 'starts_at' => '07.30'],
+            ['program_id' => $w['program']->id, 'learning_group_id' => $groupB->id, 'weekday' => 4, 'starts_at' => '07.30'],
+        ],
+    ])->assertCreated();
+
+    $schedule = Schedule::query()->find($id);
+    $newAgreement = ScheduleAgreement::query()->where('supersedes_id', $w['agreement']->id)->sole();
+    $data = refreshSchedule($w, $id);
+
+    expect($schedule->schedule_agreement_id)->toBe($newAgreement->id)
+        ->and($data['rows'])->toHaveCount(2)
+        ->and(collect($data['rows'])->firstWhere('weekday', 1))->toMatchArray(['assigned' => true, 'meeting_count' => 2])
+        ->and(collect($data['rows'])->firstWhere('weekday', 1)['tutors'][0]['name'])->toBe('Rizky Pratama')
+        ->and(collect($data['rows'])->firstWhere('weekday', 4)['assigned'])->toBeFalse()
+        ->and(array_column($data['meetings'], 'date'))->toBe(['2026-11-30', '2026-12-07'])
+        ->and(checkOf($data, 'availability')['result'])->toBe('passed')
+        ->and(AuditLog::query()->where('action', 'schedule.agreement_revised')->exists())->toBeTrue();
+});
+
+it('kesepakatan tidak dapat diubah bila jadwalnya sudah Siap Terbit', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $id = assignedSchedule($w)['id'];
+    $this->postJson(scheduleUrl($w, $id, '/complete'))->assertOk();
+
+    $this->postJson("/api/v1/schools/{$w['school']->id}/schedule-agreements/{$w['agreement']->id}/revisions", ['note' => 'Ganti jam'])
+        ->assertStatus(409)->assertJsonPath('code', 'AGREEMENT_SCHEDULED');
+
+    expect(ScheduleAgreement::query()->count())->toBe(1);
+
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html'])
+        ->get(route('admin.kesepakatan-kalender', ['sekolah' => $w['school']->id, 'tahun' => '2026/2027', 'semester' => 'odd']))
+        ->assertOk()->assertSee('Jadwal sudah Siap Terbit')->assertDontSee('Ubah (catat versi baru)');
+});
+
 // --- Panel tentor (AC-AD-07.2) ---
 
 it('panel tentor menampilkan tentor Aktif, ketersediaan, dan Pertemuan di sekolah lain', function () {

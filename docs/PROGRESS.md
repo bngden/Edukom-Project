@@ -47,6 +47,13 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### Perbaikan TA-R4/R5 — Kesepakatan per semester dan terkunci bila jadwal bukan Draf (2026-12-08)
+
+- **Keputusan user (usulan D12, D13 untuk `DECISIONS.md`):** D12 kesepakatan berlaku per semester; D13 kesepakatan tidak dapat diubah bila jadwalnya Siap Terbit/Terbit, hanya selama Draf; hari kosong/acara ditangani Pertemuan pengganti per Pertemuan (AD-09, TA-R9), bukan mengubah seluruh jadwal.
+- **Kode:** `Semester::bounds()` (Ganjil 1 Jul–31 Des, Genap 1 Jan–30 Jun). `ScheduleAgreements::save`: `ends_on` kosong = akhir semester atau akhir kerja sama bila lebih dulu; tanggal mulai/akhir di luar semester → 422. `ScheduleAgreements::revise`: jadwal bukan Draf → 409 `AGREEMENT_SCHEDULED`; jadwal Draf → `Schedules::moveToAgreement` (baris sama membawa tentor + dasar koordinasi dan Pertemuan dibentuk ulang, baris hilang dihapus, baris baru tanpa Pertemuan; audit `schedule.agreement_revised`). `ScheduleAgreement::schedule()`, `isScheduleLocked()`; halaman Kesepakatan menyembunyikan "Ubah (catat versi baru)" bila terkunci.
+- **Test:** `CalendarTest` (tanggal akhir = akhir semester, di luar semester ditolak, akhir kerja sama lebih dulu), `ScheduleTest` (jadwal Draf pindah ke versi baru, terkunci setelah Siap Terbit + halaman). **`php artisan test` penuh: 713 lulus, 0 gagal**; pint lulus.
+- **DB online:** `migrate:fresh` + `db:seed` + `AdminDemoSeeder` diulang (kesepakatan Ganjil demo kini berakhir 31 Des 2026).
+
 ### TA-R5 — Penyusunan jadwal per kesepakatan (AD-07) (2026-12-08)
 
 - **Data (D7 → `migrate:fresh`):** migration `2026_12_01_000002_create_meeting_tables` dihapus, diganti `2026_12_01_000004_create_schedule_tables` (merujuk `schedule_agreement_rows`): `schedules` (satu per kesepakatan, status draft/ready/published, completed_at/by), `schedule_rows` (tentor 1–2 per baris kesepakatan, `skipped_dates`), `meetings` (`schedule_id`, `schedule_row_id`, unik per baris + tanggal), `meeting_tutors` tetap. Model `ScheduleDraft` dihapus; `Schedule`, `ScheduleRow` baru. `MeetingStatus` + `Ready` (Siap Terbit); enum `ScheduleStatus`; label pemeriksaan Ditolak → **Tidak Lolos**.
@@ -59,7 +66,7 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Asumsi:** (1) Pertemuan hanya dibentuk untuk tanggal yang jam mulainya belum lewat; sisanya tercatat "Sudah lewat saat jadwal disusun". (2) Selesaikan juga ditolak bila ada baris kesepakatan tanpa tentor. (3) Jam sekolah belum dicatat = Tidak Lolos; parameter jeda kosong = Belum Diperiksa. (4) Ketersediaan tentor selalu Belum Mengisi sampai TN-01.
 - **Ditunda:** Tindak Lanjut untuk laptop Belum Diperiksa (TA-R7), Kembalikan ke Draf + terbit (TA-R6), penjadwalan Kurir (di luar SRS, dirinci setelah jadwal; lihat analisis G1–G6 di percakapan 2026-12-08).
 - **DB online (izin user 2026-12-08):** `migrate:fresh` + `db:seed` + `AdminDemoSeeder` ke `db_edukom` berhasil (1 jadwal Draf, 4 baris, 110 Pertemuan); `npm run build` diulang.
-- **Perlu dikonfirmasi:** apakah kesepakatan yang sudah punya jadwal Siap Terbit/Terbit boleh dibuat versi barunya; kesepakatan semester Ganjil demo berakhir 20 Jun 2027 karena `ends_on` kosong diisi akhir kerja sama (TA-R4) — perlu dibatasi akhir semester?
+- **Terjawab:** kesepakatan bila jadwal bukan Draf → terkunci (D13, lihat perbaikan di atas).
 
 ### TA-R4 — Kesepakatan per kelompok Final + program dari katalog (2026-12-07)
 

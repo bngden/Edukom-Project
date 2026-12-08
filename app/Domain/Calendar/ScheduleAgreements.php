@@ -3,6 +3,7 @@
 namespace App\Domain\Calendar;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Scheduling\Schedules;
 use App\Domain\School\Schools;
 use App\Enums\GroupDivisionStatus;
 use App\Enums\Semester;
@@ -10,6 +11,7 @@ use App\Enums\Weekday;
 use App\Exceptions\ApiException;
 use App\Models\LearningGroup;
 use App\Models\Program;
+use App\Models\Schedule;
 use App\Models\ScheduleAgreement;
 use App\Models\ScheduleAgreementRow;
 use App\Models\School;
@@ -99,6 +101,18 @@ class ScheduleAgreements
                 );
             }
 
+            // Jadwal Siap Terbit/Terbit tidak berubah karena kesepakatan diubah (D13); perubahan per Pertemuan lewat
+            // penjadwalan ulang atau pembatalan (AD-09). Jadwal Draf ikut pindah ke versi baru.
+            $schedule = Schedule::query()->where('schedule_agreement_id', $old->id)->lockForUpdate()->first();
+
+            if ($schedule !== null && ! $schedule->isDraft()) {
+                throw ApiException::conflict(
+                    'Jadwal dari kesepakatan ini sudah '.$schedule->status->label().', jadi kesepakatan tidak dapat diubah. Ubah Pertemuan tertentu lewat penjadwalan ulang atau pembatalan.',
+                    [],
+                    'AGREEMENT_SCHEDULED',
+                );
+            }
+
             $agreement = new ScheduleAgreement([
                 'school_id' => $old->school_id,
                 'academic_year' => $old->academic_year,
@@ -116,7 +130,13 @@ class ScheduleAgreements
                 'starts_at' => $r->starts_at,
             ])->all();
 
-            return self::save($agreement, $old->school, $data, $blanko, self::snapshot($old));
+            $agreement = self::save($agreement, $old->school, $data, $blanko, self::snapshot($old));
+
+            if ($schedule !== null) {
+                Schedules::moveToAgreement($schedule, $agreement);
+            }
+
+            return $agreement;
         });
     }
 
@@ -151,8 +171,21 @@ class ScheduleAgreements
             }
         }
 
-        // Tanggal akhir pelaksanaan terisi otomatis dari kerja sama tahun ajaran yang sama (AC-AD-06.4).
-        $agreement->ends_on ??= $cooperation->end_date;
+        // Kesepakatan berlaku per semester (D12). Tanggal akhir pelaksanaan yang kosong diisi akhir semester, atau
+        // akhir kerja sama bila lebih dulu (AC-AD-06.4).
+        [$semesterStart, $semesterEnd] = $agreement->semester->bounds($agreement->academic_year);
+        $agreement->ends_on ??= $cooperation->end_date->lt($semesterEnd) ? $cooperation->end_date : $semesterEnd;
+
+        foreach (['starts_on' => 'mulai', 'ends_on' => 'akhir'] as $field => $label) {
+            $date = $agreement->{$field};
+
+            if ($date !== null && ($date->lt($semesterStart) || $date->gt($semesterEnd))) {
+                $message = 'Tanggal pelaksanaan harus di dalam semester '.$agreement->semester->label().' '.$agreement->academic_year
+                    .' ('.$semesterStart->locale('id')->translatedFormat('j M Y').' sampai '.$semesterEnd->locale('id')->translatedFormat('j M Y').').';
+
+                throw ApiException::validation($message, [$field => ["Tanggal {$label} pelaksanaan di luar semester."]]);
+            }
+        }
 
         if ($agreement->starts_on !== null && $agreement->ends_on->lt($agreement->starts_on)) {
             throw ApiException::validation('Tanggal akhir pelaksanaan tidak boleh sebelum tanggal mulai.', [

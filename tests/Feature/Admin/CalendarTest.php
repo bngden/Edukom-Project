@@ -117,7 +117,7 @@ it('mencatat kesepakatan Lengkap dari blangko dan tercatat di riwayat sekolah', 
     $this->get(agreementsUrl()."/{$data['id']}/blanko")->assertOk()->assertDownload('blanko.pdf');
 });
 
-it('kesepakatan boleh disimpan Belum Lengkap dan tanggal akhir terisi dari kerja sama', function () {
+it('kesepakatan boleh disimpan Belum Lengkap dan tanggal akhir terisi akhir semester', function () {
     actingAsRole(Role::Admin);
     agreementWorld();
 
@@ -127,7 +127,7 @@ it('kesepakatan boleh disimpan Belum Lengkap dan tanggal akhir terisi dari kerja
         ->assertCreated()
         ->assertJsonPath('data.status', 'incomplete')
         ->assertJsonPath('data.status_label', 'Belum Lengkap')
-        ->assertJsonPath('data.ends_on', '2027-06-20')
+        ->assertJsonPath('data.ends_on', '2026-12-31')
         ->assertJsonPath('data.missing', ['tanggal mulai pelaksanaan', 'tanggal kesepakatan', 'perwakilan Edukom', 'berkas blangko', 'baris jadwal']);
 
     // Tanpa blangko saja sudah Belum Lengkap.
@@ -138,6 +138,30 @@ it('kesepakatan boleh disimpan Belum Lengkap dan tanggal akhir terisi dari kerja
     $this->postJson(agreementsUrl(), agreementPayload(['starts_on' => '2026-12-20']))
         ->assertStatus(422)
         ->assertJsonValidationErrors(['ends_on']);
+});
+
+it('kesepakatan berlaku per semester: tanggal di luar semester ditolak', function () {
+    actingAsRole(Role::Admin);
+    agreementWorld();
+    $message = 'Tanggal pelaksanaan harus di dalam semester Ganjil 2026/2027 (1 Jul 2026 sampai 31 Des 2026).';
+
+    $this->postJson(agreementsUrl(), agreementPayload(['ends_on' => '2027-01-15']))
+        ->assertStatus(422)->assertJsonPath('message', $message)->assertJsonValidationErrors(['ends_on']);
+    $this->postJson(agreementsUrl(), agreementPayload(['starts_on' => '2026-06-29']))
+        ->assertStatus(422)->assertJsonValidationErrors(['starts_on']);
+
+    // Genap: 1 Jan–30 Jun tahun kedua.
+    $this->postJson(agreementsUrl(), ['academic_year' => '2026/2027', 'semester' => 'even'])
+        ->assertCreated()->assertJsonPath('data.ends_on', '2027-06-20');
+});
+
+it('tanggal akhir bawaan mengikuti akhir kerja sama bila lebih dulu dari akhir semester', function () {
+    actingAsRole(Role::Admin);
+    agreementWorld();
+    SchoolCooperation::query()->update(['end_date' => '2026-11-30']);
+
+    $this->postJson(agreementsUrl(), ['academic_year' => '2026/2027', 'semester' => 'odd'])
+        ->assertCreated()->assertJsonPath('data.ends_on', '2026-11-30');
 });
 
 it('menolak kesepakatan pada tahun ajaran tanpa catatan kerja sama', function () {

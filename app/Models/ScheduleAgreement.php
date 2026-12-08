@@ -68,6 +68,26 @@ class ScheduleAgreement extends Model
     }
 
     /**
+     * Jadwal yang disusun dari kesepakatan ini (AD-07), bila ada.
+     *
+     * @return HasOne<Schedule, $this>
+     */
+    public function schedule(): HasOne
+    {
+        return $this->hasOne(Schedule::class);
+    }
+
+    /**
+     * Kesepakatan terkunci bila jadwalnya sudah Siap Terbit atau Terbit (D13).
+     */
+    public function isScheduleLocked(): bool
+    {
+        $schedule = $this->relationLoaded('schedule') ? $this->schedule : $this->schedule()->first(['id', 'schedule_agreement_id', 'status']);
+
+        return $schedule !== null && ! $schedule->isDraft();
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function creator(): BelongsTo
