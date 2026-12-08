@@ -12,7 +12,9 @@ AC-AD-03.4 dan 03.5: untuk setiap kelompok × program pada kesepakatan semester,
 - `app/Domain/Scheduling/ScheduleBoard.php`: `targets()` memakai `ProgramTargets::rows`.
 - `app/Http/Controllers/Api/V1/ProgramTargetController.php`, `app/Http/Requests/Api/V1/ProgramTargetRequest.php`, rute `GET /schools/{school}/program-targets` (role admin).
 - `app/Http/Controllers/Web/Admin/ProgramController.php` + `resources/views/admin/program.blade.php`: panel Pemantauan Target.
+- `resources/views/admin/partials/target-warning.blade.php`: lencana peringatan per baris (teks ringkas di HP).
 - `tests/Feature/Program/ProgramTargetsTest.php` (20 kasus).
+- Verifikasi visual Chrome headless 1440px/390px pada DB lokal sementara (dihapus): Draf, Siap Terbit, Terbit, terpenuhi, kosong; tabel di HP diperbaiki agar Target dan Terbit terlihat.
 - Dokumen: `AD-03-program.md`, `docs/tasks/admin/README.md`, `docs/PROGRESS.md`.
 
 ## File terkait

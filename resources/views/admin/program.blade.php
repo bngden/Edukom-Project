@@ -147,38 +147,34 @@
                 <a href="{{ route('admin.jadwal', ['sekolah' => $school->id, 'tahun' => $year, 'semester' => $semester->value]) }}" class="link text-caption">Buka halaman Jadwal</a>
             </div>
 
-            <div class="mt-4 overflow-hidden rounded-card border border-line">
+            <div class="mt-4 overflow-x-auto rounded-card border border-line">
                 <table class="w-full text-left">
                     <thead class="border-b border-line bg-quiet/40">
                         <tr class="text-caption text-muted">
-                            <th class="px-5 py-3 font-medium">Kelompok</th>
-                            <th class="px-5 py-3 font-medium">Program</th>
-                            <th class="px-5 py-3 font-medium text-right">Target</th>
-                            <th class="px-5 py-3 font-medium text-right">Terbit</th>
-                            <th class="px-5 py-3 font-medium text-right max-sm:hidden">Terlaksana</th>
-                            <th class="px-5 py-3 font-medium">Peringatan</th>
+                            <th class="px-3 py-3 sm:px-5 font-medium">Kelompok</th>
+                            <th class="px-3 py-3 sm:px-5 font-medium max-sm:hidden">Program</th>
+                            <th class="px-3 py-3 sm:px-5 font-medium text-right">Target</th>
+                            <th class="px-3 py-3 sm:px-5 font-medium text-right">Terbit</th>
+                            <th class="px-3 py-3 sm:px-5 font-medium text-right max-sm:hidden">Terlaksana</th>
+                            <th class="px-3 py-3 sm:px-5 font-medium max-sm:hidden">Peringatan</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($targets['rows'] as $row)
                             <tr class="border-b border-line last:border-0 transition-colors hover:bg-royal-50">
-                                <td class="px-5 py-3 font-medium">{{ $row['group'] }}</td>
-                                <td class="px-5 py-3">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span></td>
-                                <td class="px-5 py-3 tabular-nums text-right">{{ $row['target'] }}</td>
-                                <td class="px-5 py-3 tabular-nums text-right">{{ $row['published'] }}</td>
-                                <td class="px-5 py-3 text-right text-caption text-muted max-sm:hidden" title="Menunggu laporan Pertemuan dari tentor (TN-07)">Belum tersedia</td>
-                                <td class="px-5 py-3">
-                                    @if ($row['unmet'] && $live)
-                                        <x-chip tone="danger">Target Belum Terpenuhi · kurang {{ $row['shortfall'] }}</x-chip>
-                                    @elseif ($row['unmet'])
-                                        <x-chip tone="warning">Belum terbit · kurang {{ $row['shortfall'] }}</x-chip>
-                                    @else
-                                        <x-chip tone="success">Terpenuhi</x-chip>
-                                    @endif
+                                <td class="px-3 py-3 sm:px-5 font-medium">
+                                    {{ $row['group'] }}
+                                    <div class="mt-0.5 text-caption font-normal text-muted sm:hidden">{{ $row['program'] }}</div>
+                                    <div class="mt-1.5 sm:hidden">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live, 'short' => true])</div>
                                 </td>
+                                <td class="px-3 py-3 sm:px-5 max-sm:hidden">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span></td>
+                                <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['target'] }}</td>
+                                <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['published'] }}</td>
+                                <td class="px-3 py-3 sm:px-5 text-right text-caption text-muted max-sm:hidden" title="Menunggu laporan Pertemuan dari tentor (TN-07)">Belum tersedia</td>
+                                <td class="px-3 py-3 sm:px-5 max-sm:hidden">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live])</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="px-5 py-10 text-center text-muted">Kesepakatan belum memiliki baris jadwal.</td></tr>
+                            <tr><td colspan="6" class="px-3 sm:px-5 py-10 text-center text-muted">Kesepakatan belum memiliki baris jadwal.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
