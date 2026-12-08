@@ -47,6 +47,19 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA-R7 — Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar (AD-15) (2026-12-08)
+
+- **Data:** migration baru `2026_12_08_000001_create_follow_ups_table` (`type`, `cause`, `status`, `open_key` unik selama Terbuka, sekolah/jadwal/Pertemuan/kelompok, `meeting_date`, `source_type/id/label`, `reason`, `raised_at`, penyelesaian). Parameter kebijakan baru `follow_up_urgent_days` (Operasional, bawaan 7 hari). Morph alias `follow_up`.
+- **Domain:** `FollowUps::reviewMeetings` memeriksa ulang Pertemuan Terbit yang belum lewat dengan pemeriksaan jadwal yang sama (`ScheduleChecks::forSchedule` kini menerima status dan id): Tidak Lolos → Perlu Ditinjau (tanpa ganda), lolos lagi → selesai otomatis. Dipanggil dari `SchoolCooperations::update` (AC-01.11), `Tutors::changeStatus`, `GroupMemberships::change` (AC-04.7), `EnrollmentChanges` pindah kelas/keluar/aktif kembali (AC-02.9), `SchoolHours::replace`, `NationalHolidays` dan `NonEffectiveDates` tambah/ubah/hapus (AC-06.10). Keanggotaan dan keikutsertaan tidak punya pemeriksaan → hanya selesai lewat Admin. Laptop Belum Diperiksa: satu butir per jadwal saat Selesaikan Penyusunan, selesai otomatis saat jadwal kembali ke Draf (AC-07.7). Tandai selesai: catatan wajib, 409 `FOLLOW_UP_RESOLVED`, audit `follow_up.resolved`. Daftar tidak pernah mengubah jadwal.
+- **API (admin):** `GET /api/v1/follow-ups` (status, type, school_id, date_from, date_to; mendesak dulu lalu tanggal Pertemuan), `POST /api/v1/follow-ups/{id}/resolve`.
+- **Halaman `/admin/tindak-lanjut`** (menu aktif): tab Terbuka/Selesai/Semua, saringan, kelompok Mendesak lalu Berikutnya, setiap butir berisi tanggal dan jam Pertemuan, jenis, kelompok dan sekolah, alasan, penyebab dan waktu timbul, tautan Buka jadwal dan Buka data yang berubah, dialog Tandai selesai dengan catatan wajib; butir Selesai menampilkan pelaku atau "Selesai otomatis".
+- **Verifikasi visual nyata:** Chrome headless pada DB lokal sementara (jadwal diterbitkan lewat UI, lalu libur, tanggal tidak efektif, tentor nonaktif, dan pindah kelompok dipicu), 1440px dan 390px: daftar 19 butir dengan Mendesak, dialog catatan kosong, tab Selesai, saringan tanpa hasil. Diperbaiki: saringan mobile dua kolom, tautan Hapus saringan sejajar.
+- **Test:** `tests/Feature/Admin/FollowUpTest.php` (20 kasus: tiap sumber penanda, selesai otomatis, tanpa ganda, Draf/Siap Terbit/lewat tidak ditandai, laptop, urutan dan isi butir, saringan, tandai selesai, tanpa parameter mendesak, halaman, matriks akses, 401). Fungsi bantu jadwal dipindah ke `tests/Support/ScheduleHelpers.php` (dimuat `tests/Pest.php`). `PolicyParameterTest` 37 → 38 parameter. **`php artisan test` penuh: 737 lulus, 0 gagal** (AdminPagesTest berkurang 6 kasus karena Tindak Lanjut bukan kerangka lagi); pint lulus.
+- **Asumsi (disetujui user):** (1) mendesak = Perlu Ditinjau dengan Pertemuan dalam `follow_up_urgent_days` hari; (2) "laporan belum dikirim" = Pertemuan Terbit yang belum lewat sampai TN-07; (3) data tentor = perubahan status saja.
+- **Ditunda:** sumber ketersediaan tentor (TN-01) dan kegiatan penilaian (AD-12); jenis butir lain AD-15 didaftarkan modulnya (TA-R8, AD-10, AD-16, dst.). Pertemuan yang dijadwalkan ulang/dibatalkan (TA-R9) nantinya ikut menyelesaikan butirnya.
+- **Perlu dikonfirmasi:** satu perubahan keanggotaan menandai setiap Pertemuan kelompok sesudahnya (pada data demo 12 butir); bila terlalu ramai, butir dapat digabung per kelompok × perubahan pada TA7.2.
+- **DB online:** belum (menunggu izin user; perlu `migrate` + `db:seed` untuk parameter baru).
+
 ### TA-R6 — Penerbitan jadwal (AD-08) (2026-12-08)
 
 - **Data:** `schedules` + `laptop_check_confirmed_at/by`, `return_note`, `returned_at/by`, `published_at/by` (migration `2026_12_01_000004` diubah, D7).

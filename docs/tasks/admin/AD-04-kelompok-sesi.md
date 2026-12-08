@@ -42,7 +42,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | AC-AD-04.4 | Kelompok berstatus Draf atau Final. Sistem menolak penetapan Final selama salah satu dari tiga kondisi pada AC-AD-04.3 masih ada. Kelompok berstatus Draf tidak dapat dipakai pada kesepakatan jadwal. | ✅ | Draf/Final + tolak Final bila masih ada masalah; baris kesepakatan menolak kelompok Draf (TA-R4). |
 | AC-AD-04.5 | Jika jumlah sesi per pekan tidak dapat dipenuhi, sistem menampilkan jumlah tentor atau laptop yang kurang. | ✅ | `GroupMath::sessionPlan` + sumber daya kurang. |
 | AC-AD-04.6 | Usulan sesi tidak membentuk jadwal. | ✅ | Rencana sesi tidak membentuk jadwal. |
-| AC-AD-04.7 | Perubahan anggota kelompok Final wajib memuat tanggal berlaku, tidak mengubah laporan Pertemuan yang sudah dikirim, dan memberi penanda Perlu Ditinjau pada Pertemuan kelompok tersebut yang tanggalnya sama dengan atau setelah tanggal berlaku, pada Daftar Tindak Lanjut (AD-15). | 🟡 | Tanggal berlaku ✅; Perlu Ditinjau ⏸ TA-R7. |
+| AC-AD-04.7 | Perubahan anggota kelompok Final wajib memuat tanggal berlaku, tidak mengubah laporan Pertemuan yang sudah dikirim, dan memberi penanda Perlu Ditinjau pada Pertemuan kelompok tersebut yang tanggalnya sama dengan atau setelah tanggal berlaku, pada Daftar Tindak Lanjut (AD-15). | ✅ | Tanggal berlaku ✅; `GroupMemberships::change` → Pertemuan kelompok asal dan tujuan sejak tanggal berlaku ditandai (cause `group_membership`). |
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
@@ -85,3 +85,4 @@ Selain test per AC di bawah, setiap endpoint diuji dengan dataset peran (`all_ro
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
 | 2026-12-07 | TA-R4: kesepakatan hanya menerima kelompok Final. Masukan AD-04.1 (tentor bertugas, tentor per sesi) tetap di rencana sesi; jam sekolah sudah dibaca dari kalender — tidak diubah |
+| 2026-12-08 | TA-R7: penanda Perlu Ditinjau ke Daftar Tindak Lanjut |

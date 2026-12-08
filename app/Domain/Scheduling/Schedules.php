@@ -5,6 +5,7 @@ namespace App\Domain\Scheduling;
 use App\Domain\Audit\Audit;
 use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
+use App\Domain\FollowUp\FollowUps;
 use App\Domain\Notification\Notifier;
 use App\Domain\School\Schools;
 use App\Enums\MeetingStatus;
@@ -208,6 +209,10 @@ class Schedules
                 'unchecked' => $summary['unchecked'],
             ]);
 
+            if (($unchecked = ScheduleChecks::uncheckedLaptops($results)) > 0) {
+                FollowUps::openLaptopCheck($schedule, $unchecked);
+            }
+
             return $schedule;
         });
     }
@@ -249,6 +254,8 @@ class Schedules
                 'laptop_check_confirmed_by' => null,
             ])->save();
 
+            FollowUps::resolveLaptopCheck($schedule, 'Jadwal dikembalikan ke Draf; jumlah laptop diperiksa lagi saat penyusunan diselesaikan.');
+
             Audit::record('schedule.returned_to_draft', self::subject($schedule), ['status' => ScheduleStatus::Ready->label()], ['status' => ScheduleStatus::Draft->label()], $note);
 
             return $schedule;
@@ -284,6 +291,7 @@ class Schedules
             if ($summary['failed'] !== []) {
                 $schedule->meetings()->where('status', MeetingStatus::Ready)->update(['status' => MeetingStatus::Draft]);
                 $schedule->forceFill(['status' => ScheduleStatus::Draft, 'laptop_check_confirmed_at' => null, 'laptop_check_confirmed_by' => null])->save();
+                FollowUps::resolveLaptopCheck($schedule, 'Penerbitan dibatalkan dan jadwal kembali ke Draf; jumlah laptop diperiksa lagi saat penyusunan diselesaikan.');
                 Audit::record('schedule.publish_failed', self::subject($schedule), null, ['failed_meetings' => count($summary['failed'])]);
 
                 return ['failed' => $summary['failed']];

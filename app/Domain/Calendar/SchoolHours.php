@@ -3,10 +3,13 @@
 namespace App\Domain\Calendar;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
 use App\Domain\School\Schools;
+use App\Enums\FollowUpCause;
 use App\Enums\Semester;
 use App\Enums\Weekday;
 use App\Exceptions\ApiException;
+use App\Models\Meeting;
 use App\Models\School;
 use App\Models\SchoolHour;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +61,14 @@ class SchoolHours
                 'id' => $school->id,
                 'label' => $school->name.' — jam sekolah '.$academicYear.' '.$semester->label(),
             ], ['hours' => $before], ['hours' => $after]);
+
+            // Pertemuan Terbit yang kini di luar jam sekolah → Perlu Ditinjau (AC-AD-06.10).
+            FollowUps::reviewMeetings(
+                Meeting::query()->where('school_id', $school->id)
+                    ->whereHas('schedule', fn ($q) => $q->where('academic_year', $academicYear)->where('semester', $semester)),
+                FollowUpCause::SchoolHours,
+                ['type' => 'school_hours', 'id' => $school->id, 'label' => 'Jam sekolah '.$academicYear.' '.$semester->label()],
+            );
         });
     }
 

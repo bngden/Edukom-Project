@@ -30,17 +30,17 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-15.1 | Setiap butir memuat jenis butir, data terkait, alasan, waktu timbul, dan tautan ke data asal. | ⬜ |  |
-| AC-AD-15.2 | Butir yang mendesak tampil paling atas, kemudian diurutkan menurut tanggal Pertemuan terdekat. | ⬜ |  |
-| AC-AD-15.3 | Admin dapat menyaring butir menurut jenis, sekolah, tanggal, dan status Terbuka atau Selesai. | ⬜ |  |
-| AC-AD-15.4 | Admin dapat menandai butir selesai dengan catatan. Butir juga selesai otomatis ketika penyebabnya diperbaiki, dan butir yang selesai tetap tersimpan sebagai riwayat. | ⬜ |  |
-| AC-AD-15.5 | Daftar tidak mengubah jadwal atau data asal secara otomatis. | ⬜ |  |
-| AC-AD-15.6 | Penanda Perlu Ditinjau diberikan bila terjadi perubahan masa kerja sama sekolah, data tentor, keanggotaan kelompok, ketersediaan tentor, jam sekolah, hari libur, tanggal tidak efektif, atau kegiatan penilaian yang memengaruhi Pertemuan terbit yang laporannya belum dikirim. | ⬜ |  |
-| AC-AD-15.7 | Penanda Perlu Ditinjau memuat penyebab, waktu timbul, dan tautan ke data yang berubah, dan selesai ketika penyebabnya diperbaiki atau Admin menandainya selesai dengan catatan. | ⬜ |  |
+| AC-AD-15.1 | Setiap butir memuat jenis butir, data terkait, alasan, waktu timbul, dan tautan ke data asal. | ✅ | Tabel `follow_ups`: jenis, data terkait (sekolah, kelompok, Pertemuan), alasan, `raised_at`, tautan jadwal dan data yang berubah (`FollowUpLinks`). |
+| AC-AD-15.2 | Butir yang mendesak tampil paling atas, kemudian diurutkan menurut tanggal Pertemuan terdekat. | ✅ | Mendesak = Perlu Ditinjau Terbuka dengan Pertemuan ≤ `follow_up_urgent_days` hari (parameter baru, bawaan 7); lalu tanggal Pertemuan terdekat. |
+| AC-AD-15.3 | Admin dapat menyaring butir menurut jenis, sekolah, tanggal, dan status Terbuka atau Selesai. | ✅ | API `type`, `school_id`, `date_from`/`date_to` (tanggal Pertemuan), `status=open|resolved|all`; halaman: tab status + saringan. |
+| AC-AD-15.4 | Admin dapat menandai butir selesai dengan catatan. Butir juga selesai otomatis ketika penyebabnya diperbaiki, dan butir yang selesai tetap tersimpan sebagai riwayat. | ✅ | `POST /follow-ups/{id}/resolve` catatan wajib (422), sudah Selesai 409 `FOLLOW_UP_RESOLVED`, audit `follow_up.resolved`; selesai otomatis bila pemeriksaan lolos lagi; butir Selesai tetap tersimpan. |
+| AC-AD-15.5 | Daftar tidak mengubah jadwal atau data asal secara otomatis. | ✅ | Domain hanya menulis `follow_ups`; test memastikan Pertemuan tidak berubah. |
+| AC-AD-15.6 | Penanda Perlu Ditinjau diberikan bila terjadi perubahan masa kerja sama sekolah, data tentor, keanggotaan kelompok, ketersediaan tentor, jam sekolah, hari libur, tanggal tidak efektif, atau kegiatan penilaian yang memengaruhi Pertemuan terbit yang laporannya belum dikirim. | 🟡 | Kerja sama, status tentor, keanggotaan kelompok, keikutsertaan siswa, jam sekolah, libur, tanggal tidak efektif ✅. Ketersediaan tentor (TN-01) dan kegiatan penilaian (AD-12) ⏸. "Laporan belum dikirim" = Pertemuan Terbit yang belum lewat sampai TN-07. |
+| AC-AD-15.7 | Penanda Perlu Ditinjau memuat penyebab, waktu timbul, dan tautan ke data yang berubah, dan selesai ketika penyebabnya diperbaiki atau Admin menandainya selesai dengan catatan. | ✅ | Alasan dari hasil pemeriksaan, `raised_at`, `source_*` + tautan; selesai otomatis atau oleh Admin dengan catatan. |
 
 ## 4. Kondisi kode saat ini
 
-Penanda sementara tampil di halaman masing-masing (mis. Belum Ditempatkan di Kelompok).
+TA-R7 (2026-12-08): `App\Domain\FollowUp\FollowUps` (`reviewMeetings`, `openLaptopCheck`/`resolveLaptopCheck`, `resolve`, `query`), `FollowUpLinks`, model `FollowUp` + enum `FollowUpType`/`FollowUpCause`/`FollowUpStatus`, tabel `follow_ups` (`open_key` unik selama Terbuka). API `GET /api/v1/follow-ups`, `POST /follow-ups/{id}/resolve` (admin). Halaman `/admin/tindak-lanjut`. Jenis butir lain AD-15 (materi rencana, target, siswa belum ditempatkan, pengingat tanggal tidak efektif, perangkat belum siap, Kasus Penggantian) didaftarkan oleh modulnya masing-masing; siswa Belum Ditempatkan masih tampil di halaman Kelompok.
 
 ## 5. Ketergantungan
 
@@ -66,3 +66,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-08 | TA-R7: status AC dan kondisi kode |

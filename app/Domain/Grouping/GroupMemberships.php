@@ -3,10 +3,13 @@
 namespace App\Domain\Grouping;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
+use App\Enums\FollowUpCause;
 use App\Exceptions\ApiException;
 use App\Models\GroupDivision;
 use App\Models\GroupMembership;
 use App\Models\LearningGroup;
+use App\Models\Meeting;
 use App\Models\Student;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -100,6 +103,20 @@ class GroupMemberships
                 ['student' => $student->name, 'group' => $fromName],
                 ['student' => $student->name, 'group' => $toGroup?->name, 'effective_from' => $date->toDateString()],
                 $reason,
+            );
+
+            // Pertemuan kelompok asal dan tujuan sejak tanggal berlaku → Perlu Ditinjau (AC-AD-04.7).
+            $toName = $toGroup?->name;
+            $what = match (true) {
+                $fromName !== null && $toName !== null => "pindah dari {$fromName} ke {$toName}",
+                $toName !== null => "masuk ke {$toName}",
+                default => "keluar dari {$fromName}",
+            };
+            FollowUps::reviewMeetings(
+                Meeting::query()->whereIn('learning_group_id', array_filter([$current?->learning_group_id, $toGroup?->id]))->whereDate('date', '>=', $date),
+                FollowUpCause::GroupMembership,
+                ['type' => 'group_division', 'id' => $division->id, 'label' => 'Pembagian kelompok '.$division->school->name],
+                "Anggota kelompok berubah mulai {$date->locale('id')->translatedFormat('j M Y')}: {$student->name} {$what}.",
             );
 
             return $membership;

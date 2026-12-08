@@ -3,7 +3,10 @@
 namespace App\Domain\School;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
+use App\Enums\FollowUpCause;
 use App\Exceptions\ApiException;
+use App\Models\Meeting;
 use App\Models\School;
 use App\Models\SchoolCooperation;
 use App\Models\SchoolCooperationMou;
@@ -64,6 +67,15 @@ class SchoolCooperations
             $cooperation->refresh();
 
             Audit::record('school_cooperation.updated', self::subject($cooperation), $before, $cooperation->only(array_keys($data)));
+
+            // Pertemuan Terbit di luar masa kerja sama yang baru → Perlu Ditinjau (AC-AD-01.11).
+            if (array_key_exists('start_date', $data) || array_key_exists('end_date', $data)) {
+                FollowUps::reviewMeetings(
+                    Meeting::query()->where('school_id', $cooperation->school_id),
+                    FollowUpCause::Cooperation,
+                    ['type' => 'school_cooperation', 'id' => $cooperation->id, 'label' => 'Kerja sama '.$cooperation->academic_year],
+                );
+            }
 
             return $cooperation;
         });

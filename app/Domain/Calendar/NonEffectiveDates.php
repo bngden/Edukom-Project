@@ -3,12 +3,16 @@
 namespace App\Domain\Calendar;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
 use App\Domain\School\Schools;
+use App\Enums\FollowUpCause;
 use App\Enums\NonEffectiveScope;
 use App\Exceptions\ApiException;
+use App\Models\Meeting;
 use App\Models\NonEffectiveDate;
 use App\Models\School;
 use App\Models\SchoolClass;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,6 +34,7 @@ class NonEffectiveDates
             self::fill($date, $school, $data);
 
             Audit::record('non_effective_date.created', self::subject($date, $school), null, self::snapshot($date));
+            self::review($date, [[$date->starts_on, $date->ends_on]]);
 
             return $date;
         });
@@ -43,8 +48,10 @@ class NonEffectiveDates
         return DB::transaction(function () use ($date, $data) {
             $date = $date->newQuery()->lockForUpdate()->with(['school', 'targets.schoolClass'])->findOrFail($date->id);
             $before = self::snapshot($date);
+            $oldRange = [$date->starts_on, $date->ends_on];
 
             self::fill($date, $date->school, $data);
+            self::review($date, [$oldRange, [$date->starts_on, $date->ends_on]]);
 
             Audit::record('non_effective_date.updated', self::subject($date, $date->school), $before, self::snapshot($date));
 
@@ -58,7 +65,26 @@ class NonEffectiveDates
             $date->loadMissing(['school', 'targets.schoolClass']);
             Audit::record('non_effective_date.deleted', self::subject($date, $date->school), self::snapshot($date), null);
             $date->delete();
+            self::review($date, [[$date->starts_on, $date->ends_on]]);
         });
+    }
+
+    /**
+     * Pertemuan Terbit sekolah ini dalam rentang lama dan baru diperiksa ulang (AC-AD-06.10).
+     *
+     * @param  list<array{0: CarbonInterface, 1: CarbonInterface}>  $ranges
+     */
+    private static function review(NonEffectiveDate $date, array $ranges): void
+    {
+        FollowUps::reviewMeetings(
+            Meeting::query()->where('school_id', $date->school_id)->where(function ($q) use ($ranges) {
+                foreach ($ranges as [$from, $to]) {
+                    $q->orWhereBetween('date', [$from->toDateString(), $to->toDateString()]);
+                }
+            }),
+            FollowUpCause::Calendar,
+            ['type' => 'non_effective_date', 'id' => $date->id, 'label' => 'Tanggal tidak efektif: '.$date->description],
+        );
     }
 
     /**

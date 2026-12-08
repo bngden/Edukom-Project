@@ -57,6 +57,8 @@ class ParameterCatalog
         'readiness_warning_window_days' => ['group' => G::Operational, 'label' => 'Jendela peringatan kesiapan perangkat', 'type' => T::Integer, 'unit' => 'hari', 'default' => null],
         'export_row_limit' => ['group' => G::Operational, 'label' => 'Batas ekspor langsung', 'type' => T::Integer, 'unit' => 'baris', 'default' => null],
         'procurement_reminder_workdays' => ['group' => G::Operational, 'label' => 'Pengingat keputusan pengadaan', 'type' => T::Integer, 'unit' => 'hari kerja', 'default' => 3],
+        'follow_up_urgent_days' => ['group' => G::Operational, 'label' => 'Tindak lanjut mendesak bila Pertemuan dalam', 'type' => T::Integer, 'unit' => 'hari', 'default' => 7,
+            'description' => 'Butir Perlu Ditinjau yang Pertemuannya dalam jumlah hari ini tampil paling atas pada Daftar Tindak Lanjut.'],
         'damage_report_verification_workdays' => ['group' => G::Operational, 'label' => 'Batas verifikasi laporan kendala', 'type' => T::Integer, 'unit' => 'hari kerja', 'default' => 2],
         // Masa tentor Nonaktif masih boleh masuk untuk menyelesaikan laporan Pertemuan lama (AC-AD-05.8, AC-TN-19.4).
         'inactive_tutor_access_days' => ['group' => G::Operational, 'label' => 'Akses tentor nonaktif', 'type' => T::Integer, 'unit' => 'hari', 'default' => 30,

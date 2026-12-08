@@ -39,14 +39,18 @@ class ScheduleChecks
     ];
 
     /**
-     * Periksa seluruh Pertemuan jadwal yang belum dibatalkan.
+     * Periksa Pertemuan Draf dan Siap Terbit satu jadwal. $statuses dan $meetingIds dipakai Daftar Tindak Lanjut
+     * untuk memeriksa ulang Pertemuan Terbit tertentu (AD-15).
      *
+     * @param  list<MeetingStatus>|null  $statuses
+     * @param  list<int>|null  $meetingIds
      * @return array<int, array<string, array{result: R, messages: list<string>}>> meeting_id => key => hasil
      */
-    public static function forSchedule(Schedule $schedule): array
+    public static function forSchedule(Schedule $schedule, ?array $statuses = null, ?array $meetingIds = null): array
     {
         $meetings = $schedule->meetings()
-            ->whereIn('status', [MeetingStatus::Draft, MeetingStatus::Ready])
+            ->whereIn('status', $statuses ?? [MeetingStatus::Draft, MeetingStatus::Ready])
+            ->when($meetingIds !== null, fn ($q) => $q->whereIn('id', $meetingIds))
             ->with(['tutors.tutor.statusChanges'])
             ->get();
 

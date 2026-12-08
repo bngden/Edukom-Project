@@ -151,6 +151,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{school}/rencana-sesi', 'calculatePlan')->name('.plan');
     });
 
+    // Daftar Tindak Lanjut (AD-15).
+    Route::prefix('tindak-lanjut')->name('tindak-lanjut')->controller(Admin\TindakLanjutController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
+    });
+
     // Penyusunan (AD-07) dan penerbitan (AD-08) jadwal. Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::prefix('jadwal')->name('jadwal')->controller(Admin\JadwalController::class)->group(function () {
         Route::get('/', 'index')->name('');

@@ -64,7 +64,7 @@ Bagian yang butuh modul peran lain **ditunda** dan dicatat di PRD (keputusan D8)
 | TA-R4 | Kesepakatan per kelompok Final + program dari katalog, hapus penetapan program, jam sekolah Sen–Sab | AD-06, AD-03.2 | [AD-06](AD-06-kesepakatan-kalender.md), [AD-03](AD-03-program.md) | 🟡 kode + test selesai, menunggu uji manual |
 | TA-R5 | Penyusunan jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman `/admin/jadwal` | AD-07 | [AD-07](AD-07-penyusunan-jadwal.md) | 🟡 kode + test selesai 2026-12-08, menunggu uji manual |
 | TA-R6 | Penerbitan jadwal: pratinjau, konfirmasi laptop, Kembalikan ke Draf, terbit atomik, Penugasan Sah, notifikasi | AD-08 | [AD-08](AD-08-penerbitan-jadwal.md) | 🟡 |
-| TA-R7 | Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar | AD-15 (dipakai AD-01.11, 02.9, 04.7, 06.10, 07.7) | AD-01/02/04/06/07 | ⬜ |
+| TA-R7 | Penanda Perlu Ditinjau + Daftar Tindak Lanjut dasar | AD-15 (dipakai AD-01.11, 02.9, 04.7, 06.10, 07.7) | AD-01/02/04/06/07 | 🟡 |
 | TA-R8 | Pemantauan target per kelompok × program × semester | AD-03.3–03.5 | [AD-03](AD-03-program.md) | ⬜ |
 | TA-R9 | Penjadwalan ulang dan pembatalan Pertemuan | AD-09 | [AD-09](AD-09-jadwal-ulang-pembatalan.md) | ⬜ |
 
@@ -95,13 +95,13 @@ AD-04 hanya butuh penyesuaian kecil (lihat [PRD AD-04](AD-04-kelompok-sesi.md));
 
 | Kode | Status | Catatan |
 |---|---|---|
-| AD-01 | 🟡 | TA-R1 selesai di kode (menunggu uji). Ditunda: AC-01.11 (TA-R7), AC-01.13 (TN-14/KR-02) |
-| AD-02 | 🟡 | TA-R2 selesai di kode (menunggu uji): aturan identitas revisi + unggah CSV. Ditunda: AC-02.9 (TA-R7) |
+| AD-01 | 🟡 | TA-R1 selesai di kode (menunggu uji). AC-01.11 ✅ (TA-R7). Ditunda: AC-01.13 (TN-14/KR-02) |
+| AD-02 | 🟡 | TA-R2 selesai di kode (menunggu uji): aturan identitas revisi + unggah CSV. AC-02.9 ✅ (TA-R7) |
 | AD-03 | 🟡 | Katalog ✅, penetapan program dihapus (TA-R4) ✅; isi katalog resmi menunggu data; pemantauan target (TA-R8) |
-| AD-04 | 🟡 | ✅ untuk inti; Perlu Ditinjau → TA-R7 |
+| AD-04 | 🟡 | ✅ untuk inti; Perlu Ditinjau ✅ (TA-R7) |
 | AD-05 | 🟡 | TA-R3 selesai di kode (akun + undangan + batas akses login). Ditunda: AC-05.6 (AD-16), AC-05.7 (AD-17), batas rute laporan (TN-07) |
 | AD-06 | ✅ | Kesepakatan per kelompok Final, blangko, Lengkap/Belum Lengkap, jam sekolah Sen–Sab (TA-R4) |
-| AD-07 | 🟡 | TA-R5: jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman (menunggu uji). Ditunda: ketersediaan TN-01, laptop AD-30, Tindak Lanjut TA-R7 |
+| AD-07 | 🟡 | TA-R5: jadwal per kesepakatan, 10 pemeriksaan, Selesaikan Penyusunan, halaman (menunggu uji). Tindak Lanjut laptop ✅ (TA-R7). Ditunda: ketersediaan TN-01, laptop AD-30 |
 | AD-08 | 🟡 | TA-R6 selesai; laporan kosong (TN-07), dashboard tentor, kebutuhan distribusi (AD-31) ⏸ |
 | AD-09 | ⬜ | TA-R9; presensi & Kasus Penggantian ⏸ |
 | AD-10–AD-40 | ⬜ | Lihat bagian 4 |
@@ -138,7 +138,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-12 | [Verifikasi Dokumen Administrasi Tentor](AD-12-verifikasi-dokumen.md) | TA4.3 | ⬜ |
 | AD-13 | [Pengelolaan Kegiatan Penilaian](AD-13-kegiatan-penilaian.md) | TA4.2 | ⬜ |
 | AD-14 | [Verifikasi Laporan Pertemuan](AD-14-verifikasi-laporan.md) | TA4.4 | ⬜ |
-| AD-15 | [Daftar Tindak Lanjut](AD-15-tindak-lanjut.md) | TA-R7 (dasar), TA7.2 | ⬜ |
+| AD-15 | [Daftar Tindak Lanjut](AD-15-tindak-lanjut.md) | TA-R7 (dasar), TA7.2 | 🟡 |
 | AD-16 | [Peninjauan Izin dan Pengesahan Tentor Pengganti](AD-16-izin-pengganti.md) | TA5.1 | ⬜ |
 | AD-17 | [Penanganan Penggantian karena Tentor Nonaktif](AD-17-penggantian-tentor-nonaktif.md) | TA5.2 | ⬜ |
 | AD-18 | [Penanganan Izin tanpa Pengganti](AD-18-izin-tanpa-pengganti.md) | TA5.3 | ⬜ |

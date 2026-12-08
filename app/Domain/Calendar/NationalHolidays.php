@@ -3,7 +3,10 @@
 namespace App\Domain\Calendar;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
+use App\Enums\FollowUpCause;
 use App\Exceptions\ApiException;
+use App\Models\Meeting;
 use App\Models\NationalHoliday;
 use Illuminate\Support\Facades\DB;
 
@@ -23,6 +26,7 @@ class NationalHolidays
 
             $holiday = NationalHoliday::query()->create($data);
             Audit::record('national_holiday.created', self::subject($holiday), null, self::snapshot($holiday));
+            self::review($holiday, [$holiday->date->toDateString()]);
 
             return $holiday;
         });
@@ -39,7 +43,9 @@ class NationalHolidays
             }
 
             $before = self::snapshot($holiday);
+            $oldDate = $holiday->date->toDateString();
             $holiday->update($data);
+            self::review($holiday, [$oldDate, $holiday->date->toDateString()]);
             Audit::record('national_holiday.updated', self::subject($holiday), $before, self::snapshot($holiday->refresh()));
 
             return $holiday;
@@ -51,7 +57,22 @@ class NationalHolidays
         DB::transaction(function () use ($holiday) {
             Audit::record('national_holiday.deleted', self::subject($holiday), self::snapshot($holiday), null);
             $holiday->delete();
+            self::review($holiday, [$holiday->date->toDateString()]);
         });
+    }
+
+    /**
+     * Pertemuan Terbit pada tanggal lama dan baru diperiksa ulang (AC-AD-06.10): ditandai atau selesai otomatis.
+     *
+     * @param  list<string>  $dates
+     */
+    private static function review(NationalHoliday $holiday, array $dates): void
+    {
+        FollowUps::reviewMeetings(
+            Meeting::query()->whereIn('date', array_values(array_unique($dates))),
+            FollowUpCause::Calendar,
+            ['type' => 'national_holiday', 'id' => $holiday->id, 'label' => 'Libur nasional: '.$holiday->name],
+        );
     }
 
     private static function assertDateFree(string $date, ?int $exceptId = null): void

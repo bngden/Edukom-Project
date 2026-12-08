@@ -3,9 +3,13 @@
 namespace App\Domain\Enrollment;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
 use App\Enums\EnrollmentChangeType;
 use App\Enums\EnrollmentStatus;
+use App\Enums\FollowUpCause;
 use App\Exceptions\ApiException;
+use App\Models\GroupMembership;
+use App\Models\Meeting;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\StudentEnrollment;
@@ -57,6 +61,7 @@ class EnrollmentChanges
                 ['class_id' => $toClass->id, 'effective_from' => $change->effective_from->toDateString()],
                 $confirmationSource,
             );
+            self::flagGroups($enrollment, $change, 'pindah kelas');
 
             return $change;
         });
@@ -95,6 +100,7 @@ class EnrollmentChanges
                 ['status' => EnrollmentStatus::Withdrawn->value, 'withdrawn_on' => $change->effective_from->toDateString()],
                 $reason,
             );
+            self::flagGroups($enrollment, $change, 'keluar');
 
             return $change;
         });
@@ -146,9 +152,35 @@ class EnrollmentChanges
                 ['status' => EnrollmentStatus::Validated->value, 'effective_from' => $change->effective_from->toDateString()],
                 $confirmationSource,
             );
+            self::flagGroups($enrollment, $change, 'aktif kembali');
 
             return $change;
         });
+    }
+
+    /**
+     * Pertemuan kelompok siswa sejak tanggal berlaku → Perlu Ditinjau (AC-AD-02.9).
+     */
+    private static function flagGroups(StudentEnrollment $enrollment, StudentEnrollmentChange $change, string $what): void
+    {
+        $date = $change->effective_from;
+        $groupIds = GroupMembership::query()
+            ->where('student_id', $enrollment->student_id)
+            ->where(fn ($q) => $q->whereNull('ended_on')->orWhere('ended_on', '>', $date->toDateString()))
+            ->limit(50)
+            ->pluck('learning_group_id');
+
+        if ($groupIds->isEmpty()) {
+            return;
+        }
+
+        $name = (string) $enrollment->student()->value('name');
+        FollowUps::reviewMeetings(
+            Meeting::query()->whereIn('learning_group_id', $groupIds)->whereDate('date', '>=', $date),
+            FollowUpCause::Enrollment,
+            ['type' => 'student_enrollment', 'id' => $enrollment->id, 'label' => $name],
+            "Keikutsertaan {$name} berubah mulai {$date->locale('id')->translatedFormat('j M Y')}: {$what}.",
+        );
     }
 
     /**

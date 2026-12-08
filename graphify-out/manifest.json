@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1796631938.420285,
-    "seen": 1796636597.1305509,
-    "ast_hash": "a1e8303c5682500425b3c71963cafc7f",
+    "mtime": 1796720826.8461778,
+    "seen": 1796721838.8977246,
+    "ast_hash": "97f067502fe1e662433b98d2310eca32",
     "semantic_hash": ""
   },
   "artisan": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1796717153.7603452,
-    "seen": 1796717989.7071912,
-    "ast_hash": "c2ce413ec2eb07676147a7e2f1609864",
+    "mtime": 1796720996.2449527,
+    "seen": 1796721838.8977246,
+    "ast_hash": "fac6a657b40de168af5872aee2639672",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1796717138.036548,
-    "seen": 1796717989.7071912,
-    "ast_hash": "8c1124a2bc8b2080ae0a427a5fc496ad",
+    "mtime": 1796720969.0280807,
+    "seen": 1796721838.8977246,
+    "ast_hash": "6c94e20527ff502b9a1cc012c0e8aa04",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "tests/Pest.php": {
-    "mtime": 1796659197.5653088,
-    "seen": 1796710685.809739,
-    "ast_hash": "082059f4ce5dfca2252228f18100f918",
+    "mtime": 1796721041.0277383,
+    "seen": 1796721838.8977246,
+    "ast_hash": "1779ae6f51e8d2bed98701e819b6662c",
     "semantic_hash": ""
   },
   "tests/Unit/RoleTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1796717979.308596,
-    "seen": 1796717989.7071912,
-    "ast_hash": "478424f4f415029ce1f321efe2a8f544",
+    "mtime": 1796721827.7433379,
+    "seen": 1796721838.8977246,
+    "ast_hash": "a163e53b35c6dd4eab93903bc43cdf50",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1796710392.3093581,
-    "seen": 1796710685.8082325,
-    "ast_hash": "a6320ea9667954d932c16f81da593c34",
+    "mtime": 1796720996.247223,
+    "seen": 1796721838.8965998,
+    "ast_hash": "cf40bf4c113f601d1f59f257b6acbf19",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
@@ -870,9 +870,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Enrollment/EnrollmentChanges.php": {
-    "mtime": 1796631938.236206,
-    "seen": 1796636597.1289575,
-    "ast_hash": "55e88c6f5a7b4f66cf1e06eeb413bbe0",
+    "mtime": 1796721242.7848701,
+    "seen": 1796721838.8965998,
+    "ast_hash": "de186d4c2d1cce7361787d46a40eab08",
     "semantic_hash": ""
   },
   "app/Domain/Enrollment/EnrollmentForms.php": {
@@ -936,9 +936,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Policy/ParameterCatalog.php": {
-    "mtime": 1796648469.9666896,
-    "seen": 1796651457.614514,
-    "ast_hash": "812725f82c5a6b934304c22f91b6e443",
+    "mtime": 1796720826.8461778,
+    "seen": 1796721838.8965998,
+    "ast_hash": "532d6d01b04c5786b5e5799710702a2b",
     "semantic_hash": ""
   },
   "app/Domain/Policy/ParameterNotConfigured.php": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "app/Domain/School/SchoolCooperations.php": {
-    "mtime": 1796636072.6589565,
-    "seen": 1796636597.1289575,
-    "ast_hash": "251ec1e42ab17f5a0ce1e68c5656c301",
+    "mtime": 1796721243.8570635,
+    "seen": 1796721838.8965998,
+    "ast_hash": "2be92f137a6812e77e56e889a2a5062a",
     "semantic_hash": ""
   },
   "app/Domain/School/SchoolDuplicates.php": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Tutor/Tutors.php": {
-    "mtime": 1796648585.2038586,
-    "seen": 1796651457.614514,
-    "ast_hash": "0c5b4ed127791d7b3c388efa04ab2e9b",
+    "mtime": 1796721243.9813838,
+    "seen": 1796721838.8965998,
+    "ast_hash": "af69f954c34c92e126ee7fb2e8d87f64",
     "semantic_hash": ""
   },
   "app/Enums/CooperationStatus.php": {
@@ -2202,9 +2202,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Policy/PolicyParameterTest.php": {
-    "mtime": 1796654216.9553936,
-    "seen": 1796710685.809739,
-    "ast_hash": "f09e32a1296ae109388e1583d0015bec",
+    "mtime": 1796720826.848693,
+    "seen": 1796721838.8977246,
+    "ast_hash": "2922e3a950edece51af38ddca1e48396",
     "semantic_hash": ""
   },
   "tests/Feature/Program/ProgramTest.php": {
@@ -2508,15 +2508,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Calendar/NationalHolidays.php": {
-    "mtime": 1796631938.2272923,
-    "seen": 1796636597.1289575,
-    "ast_hash": "9e62525be5e0dc3d6d7a4bbb44536abd",
+    "mtime": 1796721242.3958352,
+    "seen": 1796721838.8965998,
+    "ast_hash": "2713628c48ed52fe3282eeea499d400a",
     "semantic_hash": ""
   },
   "app/Domain/Calendar/NonEffectiveDates.php": {
-    "mtime": 1796631938.2272923,
-    "seen": 1796636597.1289575,
-    "ast_hash": "e526b527463708948a9b615a53caa39e",
+    "mtime": 1796721242.5453343,
+    "seen": 1796721838.8965998,
+    "ast_hash": "92d2b4afd6f5f45b522908eef8673713",
     "semantic_hash": ""
   },
   "app/Domain/Calendar/ScheduleAgreements.php": {
@@ -2532,9 +2532,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Calendar/SchoolHours.php": {
-    "mtime": 1796657422.6437142,
-    "seen": 1796710685.8082325,
-    "ast_hash": "d874db39c086695079398f1d5cd8e7ee",
+    "mtime": 1796721242.6402233,
+    "seen": 1796721838.8965998,
+    "ast_hash": "5f7e95eb00964c15df816a1ca8174a8f",
     "semantic_hash": ""
   },
   "app/Domain/Grouping/GroupDivisions.php": {
@@ -2550,9 +2550,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Grouping/GroupMemberships.php": {
-    "mtime": 1796631938.2432687,
-    "seen": 1796636597.1289575,
-    "ast_hash": "21b20278f721066a87c1312cdbbf0b68",
+    "mtime": 1796721243.0204577,
+    "seen": 1796721838.8965998,
+    "ast_hash": "d5faa48083a84c045f5de729bcf065ee",
     "semantic_hash": ""
   },
   "app/Domain/Grouping/SessionPlans.php": {
@@ -3054,9 +3054,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Scheduling/ScheduleChecks.php": {
-    "mtime": 1796717093.5683208,
-    "seen": 1796717989.7071912,
-    "ast_hash": "9b0d26d6db0b447b28d981034112464d",
+    "mtime": 1796720834.8265555,
+    "seen": 1796721838.8965998,
+    "ast_hash": "06049a57fc593ad302ded2989e54354c",
     "semantic_hash": ""
   },
   "app/Enums/MeetingStatus.php": {
@@ -3192,15 +3192,15 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-01-sekolah-mitra.md": {
-    "mtime": 1796710640.338772,
-    "seen": 1796710685.8107452,
-    "ast_hash": "8a799f82e025aa2cd335e643e7350304",
+    "mtime": 1796721803.513974,
+    "seen": 1796721838.8977246,
+    "ast_hash": "684652c03c9c171ba7a9af6093984633",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-02-formulir-kelas-peserta.md": {
-    "mtime": 1796648058.76715,
-    "seen": 1796648140.354385,
-    "ast_hash": "9837343413dabb71ae56f0c2db04920c",
+    "mtime": 1796721803.513974,
+    "seen": 1796721838.8977246,
+    "ast_hash": "bfb8f90e6d0ebb6ece17d8ae0c319e4e",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-03-program.md": {
@@ -3210,9 +3210,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-04-kelompok-sesi.md": {
-    "mtime": 1796657874.330187,
-    "seen": 1796710685.8107452,
-    "ast_hash": "d14891d525939573abeb5d6ab5950699",
+    "mtime": 1796721803.5194461,
+    "seen": 1796721838.8977246,
+    "ast_hash": "e54fb717d1f6d30da777198925aa446c",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-05-tentor.md": {
@@ -3222,21 +3222,21 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-06-kesepakatan-kalender.md": {
-    "mtime": 1796716384.5604153,
-    "seen": 1796716406.8843274,
-    "ast_hash": "76eb156bd36be8d8b0144a25f2ef12ea",
+    "mtime": 1796721803.5194461,
+    "seen": 1796721838.8977246,
+    "ast_hash": "34c7e2a60a72fd8949b69aff71b4267b",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-07-penyusunan-jadwal.md": {
-    "mtime": 1796716384.5604153,
-    "seen": 1796716406.8843274,
-    "ast_hash": "edab737d3be180d95d1531d50810f2aa",
+    "mtime": 1796721803.5194461,
+    "seen": 1796721838.8977246,
+    "ast_hash": "a4888d642c93f88894118a9e471f45f9",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-08-penerbitan-jadwal.md": {
-    "mtime": 1796717979.3057554,
-    "seen": 1796717989.7071912,
-    "ast_hash": "fb320cbd9a7ecf755a10040fc557ccb1",
+    "mtime": 1796717994.8464086,
+    "seen": 1796721838.8977246,
+    "ast_hash": "d2f9eaebaa4a647264b3686fd1f5fcd0",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-09-jadwal-ulang-pembatalan.md": {
@@ -3276,9 +3276,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-15-tindak-lanjut.md": {
-    "mtime": 1796634237.3805778,
-    "seen": 1796636597.1310008,
-    "ast_hash": "fbfeb30c2007148cc0ad3ce540c808c4",
+    "mtime": 1796721803.6055448,
+    "seen": 1796721838.8977246,
+    "ast_hash": "e158cee285972d4131834d86e030a60a",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-16-izin-pengganti.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1796717979.308596,
-    "seen": 1796717989.7071912,
-    "ast_hash": "ece8e51df94f00418e7d8a8b1a11f174",
+    "mtime": 1796721827.7433379,
+    "seen": 1796721838.8977246,
+    "ast_hash": "c5e7d5ed2f6ff79a9d063bac2edd71ad",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -3708,9 +3708,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Scheduling/Schedules.php": {
-    "mtime": 1796717093.5683208,
-    "seen": 1796717989.7071912,
-    "ast_hash": "ed68fbbd4c34c6d84d2a0577a3b3975b",
+    "mtime": 1796721243.7599478,
+    "seen": 1796721838.8965998,
+    "ast_hash": "2e344f0579708c2f44d8ecb4cdfeabdf",
     "semantic_hash": ""
   },
   "app/Enums/AgreementStatus.php": {
@@ -3810,9 +3810,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Admin/ScheduleTest.php": {
-    "mtime": 1796717390.5665634,
-    "seen": 1796717989.7071912,
-    "ast_hash": "6100e64a0858683f1aba4855ffae623f",
+    "mtime": 1796721245.4838333,
+    "seen": 1796721838.8977246,
+    "ast_hash": "62d8f85954eb6b5cb72e330032a6bea4",
     "semantic_hash": ""
   },
   "public/favicon1.svg": {
@@ -3837,6 +3837,102 @@
     "mtime": 1796717737.294087,
     "seen": 1796717989.7071912,
     "ast_hash": "575554e0d5b08df082dc154a2f642e8c",
+    "semantic_hash": ""
+  },
+  "app/Domain/FollowUp/FollowUpLinks.php": {
+    "mtime": 1796720958.6075137,
+    "seen": 1796721838.8965998,
+    "ast_hash": "c68dad29f10d0a74ebe2c160a77d9ba4",
+    "semantic_hash": ""
+  },
+  "app/Domain/FollowUp/FollowUps.php": {
+    "mtime": 1796720887.8112206,
+    "seen": 1796721838.8965998,
+    "ast_hash": "0dba9f56cc23a124f932145fec784627",
+    "semantic_hash": ""
+  },
+  "app/Enums/FollowUpCause.php": {
+    "mtime": 1796720826.8429983,
+    "seen": 1796721838.8965998,
+    "ast_hash": "8bc160700b9e593bc4873cc14491a5ea",
+    "semantic_hash": ""
+  },
+  "app/Enums/FollowUpStatus.php": {
+    "mtime": 1796720826.8429983,
+    "seen": 1796721838.8965998,
+    "ast_hash": "f41b8ce298cd3f4f3ecc48f772656a3a",
+    "semantic_hash": ""
+  },
+  "app/Enums/FollowUpType.php": {
+    "mtime": 1796720826.8429983,
+    "seen": 1796721838.8965998,
+    "ast_hash": "0896b5983fdf61586fca1b8c8ddc977b",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/FollowUpController.php": {
+    "mtime": 1796720969.0280807,
+    "seen": 1796721838.8965998,
+    "ast_hash": "67e6ce00302d73dea9c9a0a34757e235",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/TindakLanjutController.php": {
+    "mtime": 1796720996.2449527,
+    "seen": 1796721838.8965998,
+    "ast_hash": "ef7fb94a16768b04298b99a835a9af3d",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ListFollowUpsRequest.php": {
+    "mtime": 1796720958.6157317,
+    "seen": 1796721838.8965998,
+    "ast_hash": "9a03901c545f6d3ae62b453ad35536ef",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ResolveFollowUpRequest.php": {
+    "mtime": 1796720958.6143937,
+    "seen": 1796721838.8965998,
+    "ast_hash": "ad4b845ae5d302f00ff3ceaed2107bf5",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Web/Admin/ResolveFollowUpFormRequest.php": {
+    "mtime": 1796720958.6143937,
+    "seen": 1796721838.8977246,
+    "ast_hash": "165dfbfc8000c3ac4a68f7537184fa9a",
+    "semantic_hash": ""
+  },
+  "app/Http/Resources/V1/FollowUpResource.php": {
+    "mtime": 1796720969.0280807,
+    "seen": 1796721838.8977246,
+    "ast_hash": "357be15b2e0d8977327c90dc5184dc9e",
+    "semantic_hash": ""
+  },
+  "app/Models/FollowUp.php": {
+    "mtime": 1796720826.8461778,
+    "seen": 1796721838.8977246,
+    "ast_hash": "a3a7e480a692944a545a779a1f89991f",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_08_000001_create_follow_ups_table.php": {
+    "mtime": 1796720826.83498,
+    "seen": 1796721838.8977246,
+    "ast_hash": "1f146660bcf415328f6d67b85231a72e",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/tindak-lanjut.blade.php": {
+    "mtime": 1796721662.9492538,
+    "seen": 1796721838.8977246,
+    "ast_hash": "2e6f168f546a68d32a3e57a3bb24d7d5",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/FollowUpTest.php": {
+    "mtime": 1796721189.2576306,
+    "seen": 1796721838.8977246,
+    "ast_hash": "5f535034b705e1ef6187d5b896a3b5c2",
+    "semantic_hash": ""
+  },
+  "tests/Support/ScheduleHelpers.php": {
+    "mtime": 1796721245.7587526,
+    "seen": 1796721838.8977246,
+    "ast_hash": "2dcca4ab57d5ced1fbd0d807662a0422",
     "semantic_hash": ""
   },
   "package-lock.json": {

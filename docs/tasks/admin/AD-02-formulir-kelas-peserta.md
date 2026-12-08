@@ -41,7 +41,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | AC-AD-02.6 | Siswa tercatat untuk satu tahun ajaran sehingga tidak perlu didaftarkan ulang pada semester kedua. | ✅ | Satu pendaftaran per tahun ajaran. |
 | AC-AD-02.7 | Perubahan keikutsertaan siswa terdiri dari pindah kelas, keluar, dan kembali ikut. Setiap perubahan wajib memuat tanggal berlaku dan sumber konfirmasi dari sekolah, dan tidak menghapus riwayat absensi, nilai, dan portofolio sebelum tanggal berlaku. | ✅ | `EnrollmentChanges` pindah/keluar/kembali + periode. |
 | AC-AD-02.8 | Siswa hanya muncul pada daftar hadir, penilaian, dan rekap untuk tanggal saat ia mengikuti pembelajaran. | ✅ | `StudentEnrollments::activeOn`. |
-| AC-AD-02.9 | Perubahan keikutsertaan siswa memberi penanda Perlu Ditinjau pada kelompok siswa tersebut dan pada Pertemuan kelompok itu yang tanggalnya sama dengan atau setelah tanggal berlaku dan laporannya belum dikirim, pada Daftar Tindak Lanjut (AD-15). | ⏸ | Perlu Ditinjau → TA-R7. |
+| AC-AD-02.9 | Perubahan keikutsertaan siswa memberi penanda Perlu Ditinjau pada kelompok siswa tersebut dan pada Pertemuan kelompok itu yang tanggalnya sama dengan atau setelah tanggal berlaku dan laporannya belum dikirim, pada Daftar Tindak Lanjut (AD-15). | ✅ | `EnrollmentChanges` pindah kelas/keluar/aktif kembali → Pertemuan kelompok siswa sejak tanggal berlaku ditandai (cause `enrollment`). Penanda pada kelompok sendiri tampil lewat butir Pertemuannya. |
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
@@ -93,3 +93,4 @@ Ditulis di TA-R2, **belum dijalankan** (uji manual user):
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
 | 2026-12-07 | TA-R2: aturan identitas revisi, tanggal mulai wajib, unggah CSV; status AC diperbarui; menunggu uji manual |
 | 2026-12-07 | Uji otomatis: perbaikan galat 500 halaman Peserta & Kelas (`@php` sebaris) dan pembacaan baris judul CSV; test peserta, impor, pencocokan lulus |
+| 2026-12-08 | TA-R7: penanda Perlu Ditinjau ke Daftar Tindak Lanjut |

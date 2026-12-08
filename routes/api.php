@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
+use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HonorComponentController;
@@ -81,6 +82,10 @@ Route::middleware(['auth:sanctum', 'role:owner,admin'])->name('api.v1.')->group(
 Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(function () {
     // Ringkasan Beranda Admin (TA0.1).
     Route::get('/admin/overview', AdminOverviewController::class)->name('admin.overview');
+
+    // Daftar Tindak Lanjut (AD-15).
+    Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
+    Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
 
     // Templat unggah siswa (AD-02, AC-AD-02.5).
     Route::get('/students/import-template', [EnrollmentController::class, 'importTemplate'])->name('students.import-template');

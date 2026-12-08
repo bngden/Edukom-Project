@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Policy\PolicyParameters;
+use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
 use App\Models\LeaveRejectionReason;
@@ -55,6 +56,7 @@ class AppServiceProvider extends ServiceProvider
             'school' => School::class,
             'program' => Program::class,
             'tutor' => Tutor::class,
+            'follow_up' => FollowUp::class,
         ]);
 
         // Kolom standar tabel versi (lihat App\Domain\Versioning\HasEffectiveDating).

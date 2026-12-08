@@ -3,9 +3,12 @@
 namespace App\Domain\Tutor;
 
 use App\Domain\Audit\Audit;
+use App\Domain\FollowUp\FollowUps;
+use App\Enums\FollowUpCause;
 use App\Enums\TutorInactiveReason;
 use App\Enums\TutorStatus;
 use App\Exceptions\ApiException;
+use App\Models\Meeting;
 use App\Models\Tutor;
 use App\Models\TutorStatusChange;
 use App\Models\User;
@@ -120,6 +123,12 @@ class Tutors
                 'reason_code' => $reason?->value,
                 'return_on' => $change->return_on?->toDateString(),
             ], $data['reason_note'] ?? $reason?->label());
+
+            FollowUps::reviewMeetings(
+                Meeting::query()->whereHas('tutors', fn ($q) => $q->where('tutor_id', $tutor->id)),
+                FollowUpCause::TutorStatus,
+                ['type' => 'tutor', 'id' => $tutor->id, 'label' => $tutor->name],
+            );
 
             return $change;
         });
