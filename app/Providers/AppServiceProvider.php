@@ -17,6 +17,7 @@ use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
 use App\Models\LeaveRejectionReason;
 use App\Models\Meeting;
+use App\Models\MeetingReport;
 use App\Models\PayrollPeriod;
 use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
@@ -82,6 +83,7 @@ class AppServiceProvider extends ServiceProvider
             'distribution_assignment' => DistributionAssignment::class,
             'procurement_request' => ProcurementRequest::class,
             'meeting' => Meeting::class,
+            'meeting_report' => MeetingReport::class,
         ]);
 
         // Kolom standar tabel versi (lihat App\Domain\Versioning\HasEffectiveDating).

@@ -137,7 +137,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-11 | [Pengaturan Kewajiban Dokumen dan Status Kelengkapan Administrasi](AD-11-kewajiban-dokumen.md) | TA4.1 | 🟡 selesai 2026-12-13; AC-11.3 pengganti sementara ⏸ AD-22 |
 | AD-12 | [Verifikasi Dokumen Administrasi Tentor](AD-12-verifikasi-dokumen.md) | TA4.3 | 🟡 selesai sisi Admin 2026-12-13; unggahan Tentor ⏸ TN-05 |
 | AD-13 | [Pengelolaan Kegiatan Penilaian](AD-13-kegiatan-penilaian.md) | TA4.2 | 🟡 selesai sisi Admin 2026-12-13; AC-13.3 ⏸ TN-07 |
-| AD-14 | [Verifikasi Laporan Pertemuan](AD-14-verifikasi-laporan.md) | TA4.4 | ⬜ |
+| AD-14 | [Verifikasi Laporan Pertemuan](AD-14-verifikasi-laporan.md) | TA4.4 | 🟡 selesai sisi Admin 2026-12-13; pengiriman laporan Tentor ⏸ TN-07 |
 | AD-15 | [Daftar Tindak Lanjut](AD-15-tindak-lanjut.md) | TA-R7 (dasar), TA7.2 | 🟡 |
 | AD-16 | [Peninjauan Izin dan Pengesahan Tentor Pengganti](AD-16-izin-pengganti.md) | TA5.1 | ⬜ |
 | AD-17 | [Penanganan Penggantian karena Tentor Nonaktif](AD-17-penggantian-tentor-nonaktif.md) | TA5.2 | ⬜ |

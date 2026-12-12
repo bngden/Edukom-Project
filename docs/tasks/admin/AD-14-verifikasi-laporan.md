@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/verifikasi-laporan` |
 | Task | TA4.4 |
-| Status | ⬜ |
+| Status | 🟡 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-14 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,18 +28,18 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-14.1 | Admin melihat isi laporan sesuai keadaan saat laporan dikirim. Bila data saat ini berbeda, perbedaannya ditampilkan sebagai informasi tanpa mengubah isi laporan. | ⬜ |  |
-| AC-AD-14.2 | Bila Pertemuan diajar dua tentor, Admin memeriksa laporan setiap tentor secara terpisah. | ⬜ |  |
-| AC-AD-14.3 | Admin memberi hasil Terpenuhi atau Tidak Terpenuhi pada setiap kriteria. Keputusan Perlu Perbaikan wajib disertai catatan untuk tentor. | ⬜ |  |
-| AC-AD-14.4 | Laporan yang sudah terverifikasi tidak dapat diubah Admin. Pembukaan kembali hanya dapat dilakukan Owner (OW-06). | ⬜ |  |
-| AC-AD-14.5 | Untuk laporan yang belum dikirim setelah tenggat, Admin dapat mencatatnya sebagai Tidak Terlaksana dengan kategori dan alasan, misalnya tentor tidak hadir. | ⬜ |  |
-| AC-AD-14.6 | Verifikasi laporan tidak mengesahkan presensi atau honorarium. | ⬜ |  |
-| AC-AD-14.7 | Bila dua pemeriksa memutuskan hampir bersamaan, keputusan yang pertama tersimpan yang berlaku dan pemeriksa berikutnya melihat keadaan terkini. | ⬜ |  |
-| AC-AD-14.8 | Keputusan menyimpan pemeriksa, waktu, hasil setiap kriteria, serta versi laporan dan versi kriteria yang dipakai. | ⬜ |  |
+| AC-AD-14.1 | Admin melihat isi laporan sesuai keadaan saat laporan dikirim. Bila data saat ini berbeda, perbedaannya ditampilkan sebagai informasi tanpa mengubah isi laporan. | ✅ | Detail menampilkan `snapshot` beku saat dikirim; `differences` informasi tanpa mengubah isi. |
+| AC-AD-14.2 | Bila Pertemuan diajar dua tentor, Admin memeriksa laporan setiap tentor secara terpisah. | ✅ | Satu laporan per tentor per Pertemuan; antrean dan keputusan terpisah. |
+| AC-AD-14.3 | Admin memberi hasil Terpenuhi atau Tidak Terpenuhi pada setiap kriteria. Keputusan Perlu Perbaikan wajib disertai catatan untuk tentor. | ✅ | Hasil tiap kriteria wajib; Perlu Perbaikan wajib catatan; tentor dinotifikasi. |
+| AC-AD-14.4 | Laporan yang sudah terverifikasi tidak dapat diubah Admin. Pembukaan kembali hanya dapat dilakukan Owner (OW-06). | ✅ | Laporan Terverifikasi ditolak 409 `REPORT_LOCKED`; pembukaan kembali oleh Owner (OW-06) ⏸ di luar peran Admin. |
+| AC-AD-14.5 | Untuk laporan yang belum dikirim setelah tenggat, Admin dapat mencatatnya sebagai Tidak Terlaksana dengan kategori dan alasan, misalnya tentor tidak hadir. | ✅ | `overdue()` + `markNotHeld` dengan kategori dan alasan, hanya setelah tenggat `meeting_report_deadline_hours`. |
+| AC-AD-14.6 | Verifikasi laporan tidak mengesahkan presensi atau honorarium. | ✅ | Verifikasi hanya menulis tabel laporan; tidak menyentuh presensi/honorarium (dites). |
+| AC-AD-14.7 | Bila dua pemeriksa memutuskan hampir bersamaan, keputusan yang pertama tersimpan yang berlaku dan pemeriksa berikutnya melihat keadaan terkini. | ✅ | `lockForUpdate`; keputusan pertama berlaku, berikutnya 409 `ALREADY_REVIEWED` dengan nama pemeriksa. |
+| AC-AD-14.8 | Keputusan menyimpan pemeriksa, waktu, hasil setiap kriteria, serta versi laporan dan versi kriteria yang dipakai. | ✅ | Tabel `meeting_report_reviews`: pemeriksa, waktu, hasil kriteria, `report_version`, `criteria_version`. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+TA4.4 (2026-12-13): `App\Domain\Reporting\MeetingReportReviews`, tabel `meeting_reports`, `meeting_report_reviews`, `meeting_not_held`; API `/api/v1/meeting-reports`; halaman `/admin/verifikasi-laporan`. Pengiriman laporan oleh Tentor (TN-07) ⏸ — `submit()` siap.
 
 ## 5. Ketergantungan
 
@@ -65,3 +65,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA4.4: AC-14.1–14.8 ✅ sisi Admin |

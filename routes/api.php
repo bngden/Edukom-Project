@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HonorComponentController;
 use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
+use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
@@ -96,6 +97,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Verifikasi laporan Pertemuan (AD-14).
+    Route::get('/meeting-reports', [MeetingReportReviewController::class, 'index'])->name('meeting-reports.index');
+    Route::get('/meeting-reports/overdue', [MeetingReportReviewController::class, 'overdue'])->name('meeting-reports.overdue');
+    Route::post('/meeting-reports/not-held', [MeetingReportReviewController::class, 'notHeld'])->name('meeting-reports.not-held');
+    Route::get('/meeting-reports/{meetingReport}', [MeetingReportReviewController::class, 'show'])->name('meeting-reports.show');
+    Route::post('/meeting-reports/{meetingReport}/decision', [MeetingReportReviewController::class, 'decide'])->name('meeting-reports.decide');
 
     // Verifikasi dokumen (AD-12).
     Route::get('/document-reviews', [DocumentReviewController::class, 'index'])->name('document-reviews.index');
