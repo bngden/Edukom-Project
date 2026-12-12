@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceIssueReportController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
 use App\Http\Controllers\Api\V1\DistributionAssignmentController;
+use App\Http\Controllers\Api\V1\DocumentObligationController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
 use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\GroupController;
@@ -93,6 +94,16 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Kewajiban dokumen dan kelengkapan administrasi (AD-11).
+    Route::get('/document-types', [DocumentObligationController::class, 'types'])->name('document-types.index');
+    Route::patch('/document-types/{documentType}', [DocumentObligationController::class, 'updateType'])->name('document-types.update');
+    Route::get('/document-obligations', [DocumentObligationController::class, 'index'])->name('document-obligations.index');
+    Route::post('/document-obligations/sync', [DocumentObligationController::class, 'sync'])->name('document-obligations.sync');
+    Route::post('/document-obligations/{documentObligation}/cancel', [DocumentObligationController::class, 'cancel'])->name('document-obligations.cancel');
+    Route::delete('/document-obligations/{documentObligation}', [DocumentObligationController::class, 'destroy'])->name('document-obligations.destroy');
+    Route::get('/administration-completeness', [DocumentObligationController::class, 'completeness'])->name('administration-completeness.index');
+    Route::post('/administration-completeness/correct', [DocumentObligationController::class, 'correct'])->name('administration-completeness.correct');
 
     // Laporan kendala perangkat (AD-33).
     Route::get('/device-issues', [DeviceIssueReportController::class, 'index'])->name('device-issues.index');

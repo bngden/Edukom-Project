@@ -157,6 +157,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Kewajiban dokumen dan kelengkapan administrasi (AD-11).
+    Route::prefix('kewajiban-dokumen')->name('kewajiban-dokumen')->controller(Admin\KewajibanDokumenController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/bentuk', 'sync')->name('.sync');
+        Route::post('/koreksi', 'correct')->name('.correct');
+        Route::patch('/jenis/{documentType}', 'updateType')->name('.type');
+        Route::post('/{documentObligation}/batalkan', 'cancel')->name('.cancel');
+    });
+
     // Laporan kendala perangkat (AD-33).
     Route::prefix('laporan-kendala')->name('laporan-kendala')->controller(Admin\LaporanKendalaController::class)->group(function () {
         Route::get('/', 'index')->name('');

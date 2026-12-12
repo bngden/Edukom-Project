@@ -9,6 +9,8 @@ use App\Models\Device;
 use App\Models\DeviceIssueReport;
 use App\Models\DeviceReferenceItem;
 use App\Models\DistributionAssignment;
+use App\Models\DocumentObligation;
+use App\Models\DocumentType;
 use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
@@ -70,6 +72,8 @@ class AppServiceProvider extends ServiceProvider
             'tutor' => Tutor::class,
             'follow_up' => FollowUp::class,
             'device_reference' => DeviceReferenceItem::class,
+            'document_type' => DocumentType::class,
+            'document_obligation' => DocumentObligation::class,
             'device' => Device::class,
             'device_issue_report' => DeviceIssueReport::class,
             'repair_ticket' => RepairTicket::class,

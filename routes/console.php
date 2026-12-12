@@ -19,3 +19,8 @@ Schedule::command('edukom:sync-readiness')
     ->hourly()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+Schedule::command('edukom:sync-obligations')
+    ->dailyAt('01:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();

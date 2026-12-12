@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA4.1 — Kewajiban dokumen dan kelengkapan (AD-11) (2026-12-13)
+
+- **Selesai:** pengaturan 6 jenis dokumen, kewajiban otomatis dari penerbitan jadwal, batal dengan alasan, kelengkapan administrasi + koreksi. 12 test baru; suite 872 lulus.
+- **Ditunda:** tentor pengganti sementara (AD-22); unggahan oleh Tentor (TN-05) dan verifikasi (TA4.3).
+
 ### TA3.5 — Laporan kendala perangkat (AD-33) (2026-12-13)
 
 - **Selesai:** daftar+filter+prioritas, tolak, konfirmasi kerusakan (tiket perbaikan), tutup bukan kerusakan, konfirmasi tidak dapat diperbaiki, detail dengan riwayat dan penugasan; AC-31.7 (penugasan dari laporan). 16 test baru; suite 860 lulus.

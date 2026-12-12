@@ -2,6 +2,7 @@
 
 namespace App\Domain\Scheduling;
 
+use App\Domain\Administration\DocumentObligations;
 use App\Domain\Audit\Audit;
 use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
@@ -303,6 +304,7 @@ class Schedules
             $schedule->forceFill(['status' => ScheduleStatus::Published, 'published_at' => now(), 'published_by' => auth()->id()])->save();
 
             $tutorIds = MeetingTutor::query()->whereIn('meeting_id', $meetingIds)->distinct()->pluck('tutor_id');
+            DB::afterCommit(fn () => DocumentObligations::sync());
             self::notifyTutors($schedule, $tutorIds->all(), $meetingIds->count());
 
             Audit::record('schedule.published', self::subject($schedule), ['status' => ScheduleStatus::Ready->label()], [
