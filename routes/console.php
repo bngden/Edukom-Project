@@ -13,3 +13,9 @@ Schedule::command('edukom:purge-retention')
     ->dailyAt('02:00')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+// Kesiapan perangkat Pertemuan dalam jendela peringatan masuk Daftar Tindak Lanjut (AD-10).
+Schedule::command('edukom:sync-readiness')
+    ->hourly()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();

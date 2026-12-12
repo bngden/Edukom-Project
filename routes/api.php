@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
 use App\Http\Controllers\Api\V1\ProgramController;
 use App\Http\Controllers\Api\V1\ProgramTargetController;
+use App\Http\Controllers\Api\V1\ReadinessController;
 use App\Http\Controllers\Api\V1\RetentionController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
@@ -87,6 +88,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Kesiapan operasional dan kendala nonperangkat (AD-10).
+    Route::get('/readiness', [ReadinessController::class, 'index'])->name('readiness.index');
+    Route::post('/meetings/{meeting}/readiness-corrections', [ReadinessController::class, 'correct'])->name('readiness.correct');
+    Route::get('/non-device-issues', [ReadinessController::class, 'issues'])->name('non-device-issues.index');
+    Route::post('/non-device-issues', [ReadinessController::class, 'storeIssue'])->name('non-device-issues.store');
+    Route::get('/non-device-issues/{issue}', [ReadinessController::class, 'showIssue'])->name('non-device-issues.show');
+    Route::post('/non-device-issues/{issue}/updates', [ReadinessController::class, 'updateIssue'])->name('non-device-issues.update');
 
     // Templat unggah siswa (AD-02, AC-AD-02.5).
     Route::get('/students/import-template', [EnrollmentController::class, 'importTemplate'])->name('students.import-template');

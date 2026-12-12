@@ -188,6 +188,29 @@ class ScheduleBoard
     }
 
     /**
+     * Kebutuhan laptop tiap Pertemuan = ceil(anggota kelompok pada tanggalnya ÷ siswa per laptop) (SRS lama AC-ADM-08.4).
+     * Dipakai juga oleh kesiapan operasional (AD-10).
+     *
+     * @param  Collection<int, Meeting>  $meetings
+     * @return array<int, int> id Pertemuan => jumlah laptop
+     */
+    public static function meetingNeeds(Collection $meetings): array
+    {
+        $groups = LearningGroup::query()->whereIn('id', $meetings->pluck('learning_group_id')->unique())
+            ->with('division:id,students_per_laptop')->get(['id', 'name', 'group_division_id'])->keyBy('id');
+        $memberships = GroupMembership::query()->whereIn('learning_group_id', $groups->keys())
+            ->limit(5000)->get(['learning_group_id', 'effective_from', 'ended_on'])->groupBy('learning_group_id');
+
+        return $meetings->mapWithKeys(function (Meeting $m) use ($groups, $memberships) {
+            $members = collect($memberships->get($m->learning_group_id, []))->filter(fn (GroupMembership $gm) => ($gm->effective_from === null || $gm->effective_from->lte($m->date))
+                && ($gm->ended_on === null || $gm->ended_on->gt($m->date)))->count();
+            $perLaptop = max(1, (int) $groups[$m->learning_group_id]?->division?->students_per_laptop);
+
+            return [$m->id => (int) ceil($members / $perLaptop)];
+        })->all();
+    }
+
+    /**
      * Kebutuhan laptop per tanggal: puncak jumlah laptop yang dipakai bersamaan.
      *
      * @param  Collection<int, Meeting>  $meetings
@@ -199,18 +222,9 @@ class ScheduleBoard
             return ['school_devices' => true, 'dates' => [], 'available' => null];
         }
 
-        $groups = LearningGroup::query()->whereIn('id', $meetings->pluck('learning_group_id')->unique())
-            ->with('division:id,students_per_laptop')->get(['id', 'name', 'group_division_id'])->keyBy('id');
-        $memberships = GroupMembership::query()->whereIn('learning_group_id', $groups->keys())
-            ->limit(5000)->get(['learning_group_id', 'effective_from', 'ended_on'])->groupBy('learning_group_id');
-
-        $need = function (Meeting $m) use ($groups, $memberships): int {
-            $members = collect($memberships->get($m->learning_group_id, []))->filter(fn (GroupMembership $gm) => ($gm->effective_from === null || $gm->effective_from->lte($m->date))
-                && ($gm->ended_on === null || $gm->ended_on->gt($m->date)))->count();
-            $perLaptop = max(1, (int) $groups[$m->learning_group_id]?->division?->students_per_laptop);
-
-            return (int) ceil($members / $perLaptop);
-        };
+        $needs = self::meetingNeeds($meetings);
+        $groups = LearningGroup::query()->whereIn('id', $meetings->pluck('learning_group_id')->unique())->get(['id', 'name'])->keyBy('id');
+        $need = fn (Meeting $m): int => $needs[$m->id] ?? 0;
 
         $dates = $meetings->groupBy(fn (Meeting $m) => $m->date->toDateString())->map(function (Collection $day, string $date) use ($need, $groups) {
             $peak = ['need' => 0, 'members' => collect()];

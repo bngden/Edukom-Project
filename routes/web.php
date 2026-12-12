@@ -157,6 +157,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Kesiapan operasional dan kendala nonperangkat (AD-10).
+    Route::prefix('kesiapan-operasional')->name('kesiapan-operasional')->controller(Admin\KesiapanController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/pertemuan/{meeting}/koreksi', 'correct')->name('.correct');
+        Route::post('/kendala', 'storeIssue')->name('.issues.store');
+        Route::post('/kendala/{issue}', 'updateIssue')->name('.issues.update');
+    });
+
     // Penyusunan (AD-07) dan penerbitan (AD-08) jadwal. Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::prefix('jadwal')->name('jadwal')->controller(Admin\JadwalController::class)->group(function () {
         Route::get('/', 'index')->name('');

@@ -85,6 +85,16 @@ class Meeting extends Model
         return $this->hasMany(MeetingReschedule::class)->orderByDesc('rescheduled_at')->orderByDesc('id');
     }
 
+    /**
+     * Koreksi status kesiapan (AD-10), terlama dulu.
+     *
+     * @return HasMany<MeetingReadinessCorrection, $this>
+     */
+    public function readinessCorrections(): HasMany
+    {
+        return $this->hasMany(MeetingReadinessCorrection::class)->orderBy('id');
+    }
+
     public function isCancelled(): bool
     {
         return $this->status === MeetingStatus::Cancelled;

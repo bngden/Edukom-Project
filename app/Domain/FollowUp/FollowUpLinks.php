@@ -30,6 +30,7 @@ class FollowUpLinks
             'school_hours' => route('admin.kesepakatan-kalender', [...$term, 'tab' => 'jam']),
             'national_holiday' => route('admin.kesepakatan-kalender', ['tab' => 'libur', 'tahun_libur' => $item->meeting_date?->year]),
             'non_effective_date' => route('admin.kesepakatan-kalender', [...$term, 'tab' => 'tidak-efektif', 'bulan' => $item->meeting_date?->format('Y-m')]),
+            'readiness' => route('admin.kesiapan-operasional', array_filter(['sekolah' => $item->school_id])),
             default => null,
         };
 

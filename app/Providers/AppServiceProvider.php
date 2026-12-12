@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Policy\PolicyParameters;
+use App\Domain\Readiness\DeviceCounts;
+use App\Domain\Readiness\NullDeviceCounts;
 use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
@@ -32,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Cache nilai parameter hanya selama satu request/job.
         $this->app->scoped(PolicyParameters::class);
+
+        // Jumlah unit perangkat per Pertemuan: diganti implementasi inventaris saat AD-30/31 (TA3.2) dibangun.
+        $this->app->bind(DeviceCounts::class, NullDeviceCounts::class);
     }
 
     /**

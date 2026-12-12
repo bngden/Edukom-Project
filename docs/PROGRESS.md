@@ -47,6 +47,12 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA2.5 — Kesiapan operasional + kendala nonperangkat (AD-10) (2026-12-13)
+
+- **Selesai:** status kesiapan per Pertemuan Terbit, koreksi Admin berdampingan, kendala nonperangkat dengan riwayat, butir Tindak Lanjut `readiness` otomatis, halaman `/admin/kesiapan-operasional`. 26 test baru; suite 813 lulus; pint bersih.
+- **Ditunda (D8):** jumlah unit dialokasikan/terdistribusi dari AD-30/31; sementara `NullDeviceCounts` → Tidak Diketahui. Sambungkan di TA3.2 dengan mengganti binding `DeviceCounts`.
+- **Catatan:** `readiness_warning_window_days` belum bernilai; selama kosong tidak ada butir Tindak Lanjut kesiapan.
+
 ### TA-R9 — Penjadwalan ulang dan pembatalan Pertemuan (AD-09) (2026-12-08)
 
 - **Data:** migration baru `2026_12_08_000002_create_meeting_changes`: tabel `meeting_reschedules` (tanggal dan jam lama dan baru, alasan, pelaku) dan kolom `meetings.cancel_category`, `cancel_reason`, `coordination_result`, `cancelled_at/by`, `replaces_meeting_id` (kerangka Pertemuan pengganti, belum dipakai). Enum `MeetingCancelCategory` (Dibatalkan Sekolah, Libur, Dibatalkan Edukom), model `MeetingReschedule`, morph alias `meeting`.

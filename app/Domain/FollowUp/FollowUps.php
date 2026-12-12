@@ -78,6 +78,30 @@ class FollowUps
     }
 
     /**
+     * Pertemuan Terbit belum Siap dalam jendela peringatan kesiapan (AC-AD-10.2): satu butir per Pertemuan.
+     */
+    public static function flagReadiness(Meeting $meeting, string $reason): void
+    {
+        self::open($meeting, FollowUpCause::Readiness, $reason, ['type' => 'readiness', 'id' => $meeting->id, 'label' => 'Kesiapan operasional']);
+    }
+
+    /**
+     * Selesaikan otomatis butir kesiapan yang Terbuka selain $keepMeetingIds (atau hanya untuk $onlyMeetingId).
+     *
+     * @param  list<int>  $keepMeetingIds
+     */
+    public static function resolveReadinessExcept(array $keepMeetingIds, ?int $onlyMeetingId, string $note): void
+    {
+        FollowUp::query()->where('cause', FollowUpCause::Readiness)->where('status', FollowUpStatus::Open)
+            ->when($onlyMeetingId !== null, fn (Builder $q) => $q->where('meeting_id', $onlyMeetingId))
+            ->whereNotIn('meeting_id', $keepMeetingIds)
+            ->update([
+                'status' => FollowUpStatus::Resolved, 'open_key' => null, 'resolved_at' => now(), 'resolved_by' => null,
+                'resolved_automatically' => true, 'resolution_note' => $note, 'updated_at' => now(),
+            ]);
+    }
+
+    /**
      * Pemeriksaan jumlah laptop Belum Diperiksa saat penyusunan selesai (AC-AD-07.7): satu butir per jadwal.
      */
     public static function openLaptopCheck(Schedule $schedule, int $uncheckedMeetings): void
