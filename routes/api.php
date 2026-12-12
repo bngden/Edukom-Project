@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
+use App\Http\Controllers\Api\V1\DistributionAssignmentController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
 use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\GroupController;
@@ -91,6 +92,19 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Distribusi perangkat (AD-31, AD-32).
+    Route::get('/distribution-assignments/eligible-devices', [DistributionAssignmentController::class, 'eligibleDevices'])->name('distribution-assignments.eligible');
+    Route::get('/distribution-assignments', [DistributionAssignmentController::class, 'index'])->name('distribution-assignments.index');
+    Route::post('/distribution-assignments', [DistributionAssignmentController::class, 'store'])->name('distribution-assignments.store');
+    Route::get('/distribution-assignments/{distributionAssignment}', [DistributionAssignmentController::class, 'show'])->name('distribution-assignments.show');
+    Route::patch('/distribution-assignments/{distributionAssignment}', [DistributionAssignmentController::class, 'update'])->name('distribution-assignments.update');
+    Route::post('/distribution-assignments/{distributionAssignment}/courier', [DistributionAssignmentController::class, 'changeCourier'])->name('distribution-assignments.courier');
+    Route::post('/distribution-assignments/{distributionAssignment}/cancel', [DistributionAssignmentController::class, 'cancel'])->name('distribution-assignments.cancel');
+    Route::post('/distribution-assignments/{distributionAssignment}/units', [DistributionAssignmentController::class, 'addUnit'])->name('distribution-assignments.units.add');
+    Route::post('/distribution-assignments/{distributionAssignment}/units/{unit}/remove', [DistributionAssignmentController::class, 'removeUnit'])->name('distribution-assignments.units.remove');
+    Route::post('/distribution-assignments/{distributionAssignment}/units/{unit}/lost', [DistributionAssignmentController::class, 'confirmLost'])->name('distribution-assignments.units.lost');
+    Route::post('/distribution-assignments/{distributionAssignment}/schedule-acknowledged', [DistributionAssignmentController::class, 'acknowledgeScheduleChange'])->name('distribution-assignments.schedule');
 
     // Pengajuan pengadaan aset (AD-29).
     Route::get('/procurement-requests/warnings', [ProcurementRequestController::class, 'warnings'])->name('procurement-requests.warnings');

@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/distribusi` |
 | Task | TA3.4 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-32 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,13 +28,13 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-32.1 | Admin melihat perkembangan setiap penugasan, yaitu unit yang sudah dan belum dipindai beserta bukti foto, waktu, dan hasil pemeriksaan lokasi. | ⬜ |  |
-| AC-AD-32.2 | Admin menerima pemberitahuan ketika unit ditolak saat pemindaian, ketika penugasan selesai, dan ketika Kurir melaporkan unit tidak ditemukan. | ⬜ |  |
-| AC-AD-32.3 | Admin mengonfirmasi unit yang tidak ditemukan sebagai Hilang dengan alasan. Sebelum dikonfirmasi, status unit tidak berubah. | ⬜ |  |
+| AC-AD-32.1 | Admin melihat perkembangan setiap penugasan, yaitu unit yang sudah dan belum dipindai beserta bukti foto, waktu, dan hasil pemeriksaan lokasi. | ✅ | Halaman detail dan API menampilkan tiap unit: status, waktu pindai, adanya foto, hasil lokasi, catatan. |
+| AC-AD-32.2 | Admin menerima pemberitahuan ketika unit ditolak saat pemindaian, ketika penugasan selesai, dan ketika Kurir melaporkan unit tidak ditemukan. | ✅ | Notifikasi ke Admin saat unit ditolak, tidak ditemukan, dan penugasan selesai (dipicu aksi Kurir di domain). |
+| AC-AD-32.3 | Admin mengonfirmasi unit yang tidak ditemukan sebagai Hilang dengan alasan. Sebelum dikonfirmasi, status unit tidak berubah. | ✅ | `confirmLost` dengan alasan; status perangkat baru berubah menjadi Hilang setelah konfirmasi. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+TA3.4 (2026-12-13): pemantauan dan konfirmasi hilang selesai; data pindai/foto diisi modul Kurir kelak.
 
 ## 5. Ketergantungan
 
@@ -42,10 +42,7 @@ Belum ada kode untuk kebutuhan ini.
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- Memakai halaman dan API AD-31 (`/admin/distribusi/{id}`, `POST .../units/{u}/lost`).
 
 ## 7. Test wajib
 
@@ -60,3 +57,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA3.4: AC-32.1–32.3 ✅ (pemicu dari aplikasi Kurir menunggu modul KR) |

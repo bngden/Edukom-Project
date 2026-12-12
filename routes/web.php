@@ -157,6 +157,21 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Distribusi perangkat (AD-31, AD-32).
+    Route::prefix('distribusi')->name('distribusi')->controller(Admin\DistribusiController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/buat', 'create')->name('.create');
+        Route::post('/', 'store')->name('.store');
+        Route::get('/{distributionAssignment}', 'show')->name('.show');
+        Route::patch('/{distributionAssignment}', 'update')->name('.update');
+        Route::post('/{distributionAssignment}/kurir', 'changeCourier')->name('.courier');
+        Route::post('/{distributionAssignment}/batalkan', 'cancel')->name('.cancel');
+        Route::post('/{distributionAssignment}/unit', 'addUnit')->name('.units.add');
+        Route::post('/{distributionAssignment}/unit/{unit}/keluarkan', 'removeUnit')->name('.units.remove');
+        Route::post('/{distributionAssignment}/unit/{unit}/hilang', 'confirmLost')->name('.units.lost');
+        Route::post('/{distributionAssignment}/jadwal-ditinjau', 'acknowledgeScheduleChange')->name('.schedule');
+    });
+
     // Pengajuan pengadaan aset (AD-29).
     Route::prefix('pengadaan')->name('pengadaan')->controller(Admin\PengadaanController::class)->group(function () {
         Route::get('/', 'index')->name('');

@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA3.4 — Distribusi dan serah terima (AD-31, AD-32) (2026-12-13)
+
+- **Selesai:** penugasan Kurir (pengantaran/penjemputan/cadangan), unit layak pilih + cegah tumpang tindih, ubah/ganti Kurir/batal, saring, pantau unit, konfirmasi hilang, notifikasi, perubahan jadwal Pertemuan memberi tahu Admin. `InventoryDeviceCounts` menggantikan `NullDeviceCounts` (AD-10 kini terhubung). 17 test baru; suite 850 lulus.
+- **Ditunda:** AC-31.7 (dari laporan kendala, AD-33); pindai/foto/mulai/selesai oleh Kurir (KR); metode domain sudah siap.
+
 ### TA3.3 — Pengajuan pengadaan aset (AD-29) (2026-12-13)
 
 - **Selesai:** kirim pengajuan bernomor + lampiran, peringatan stok minimum dan pengajuan serupa, ubah/batal/salin, saring, notifikasi ke Owner, halaman `/admin/pengadaan`. Parameter baru `min_device_stock`. 11 test baru; suite 839 lulus; pint bersih.

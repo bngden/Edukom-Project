@@ -154,8 +154,8 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-28 | [Peninjauan Komponen Honorarium dan Parameter Kebijakan](AD-28-peninjauan-komponen-parameter.md) | TA7.1 | 🟡 |
 | AD-29 | [Pengajuan Pengadaan Aset](AD-29-pengadaan-aset.md) | TA3.3 | 🟡 keputusan Owner ⏸ OW-09 |
 | AD-30 | [Pengelolaan Inventaris Perangkat dan Label QR](AD-30-inventaris-qr.md) | TA3.2 | 🟡 AC-30.4 ⏸ AD-29 |
-| AD-31 | [Penugasan Distribusi Perangkat kepada Kurir](AD-31-distribusi-kurir.md) | TA3.4 | ⬜ |
-| AD-32 | [Pemantauan Serah Terima dan Konfirmasi Unit Hilang](AD-32-serah-terima-unit-hilang.md) | TA3.4 | ⬜ |
+| AD-31 | [Penugasan Distribusi Perangkat kepada Kurir](AD-31-distribusi-kurir.md) | TA3.4 | 🟡 sisi Admin selesai 2026-12-13; AC-31.7 ⏸ AD-33; aksi Kurir ⏸ KR |
+| AD-32 | [Pemantauan Serah Terima dan Konfirmasi Unit Hilang](AD-32-serah-terima-unit-hilang.md) | TA3.4 | 🟡 pemantauan + konfirmasi hilang selesai 2026-12-13; data pindai ⏸ KR |
 | AD-33 | [Verifikasi Laporan Kendala Perangkat dan Tindak Lanjut](AD-33-laporan-kendala-perangkat.md) | TA3.5 | ⬜ |
 | AD-34 | [Pengelolaan Daftar Rujukan Perangkat](AD-34-rujukan-perangkat.md) | TA3.1 | ✅ |
 | AD-35 | [Pencarian dan Ekspor Laporan Administrasi](AD-35-laporan-ekspor.md) | TA7.3 | ⬜ |

@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/distribusi` |
 | Task | TA3.4 |
-| Status | ⬜ |
+| Status | 🟡 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-31 |
 | Diperbarui | 2026-12-07 |
 
@@ -30,18 +30,18 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-31.1 | Penugasan wajib dikaitkan dengan satu atau beberapa Pertemuan terbit pada sekolah tujuan dan memenuhi kebutuhan distribusi perangkat yang terbentuk saat jadwal diterbitkan. | ⬜ |  |
-| AC-AD-31.2 | Untuk pengantaran, hanya perangkat berstatus Tersedia yang dapat dipilih. Untuk penjemputan, hanya perangkat yang berada di sekolah tujuan yang dapat dipilih. | ⬜ |  |
-| AC-AD-31.3 | Perangkat yang rusak, sedang diperbaiki, hilang, nonaktif, atau sudah dialokasikan pada waktu yang bertumpang tindih tidak dapat dipilih untuk pengantaran. | ⬜ |  |
-| AC-AD-31.4 | Hanya Kurir aktif yang dapat ditunjuk, dan Kurir menerima pemberitahuan penugasan. | ⬜ |  |
-| AC-AD-31.5 | Status penugasan adalah Ditugaskan, Sedang Berjalan, Selesai, dan Dibatalkan. | ⬜ |  |
-| AC-AD-31.6 | Selama belum berjalan, Admin dapat mengubah rincian, mengganti Kurir, atau membatalkan penugasan dengan alasan. Setelah berjalan, Admin hanya dapat mengganti Kurir atau mengeluarkan dan mengganti unit yang belum dipindai. | ⬜ |  |
-| AC-AD-31.7 | Admin dapat membuat penugasan pengantaran unit cadangan atau penjemputan langsung dari laporan kendala yang dikonfirmasi. | ⬜ |  |
-| AC-AD-31.8 | Bila jadwal yang terkait penugasan berubah, Admin menerima informasi perubahan dan memutuskan penyesuaian penugasan. | ⬜ |  |
+| AC-AD-31.1 | Penugasan wajib dikaitkan dengan satu atau beberapa Pertemuan terbit pada sekolah tujuan dan memenuhi kebutuhan distribusi perangkat yang terbentuk saat jadwal diterbitkan. | ✅ | Penugasan memilih Pertemuan terbit di sekolah tujuan; kebutuhan laptop (`ScheduleBoard::meetingNeeds`) wajib dipenuhi bila sekolah memakai Laptop Edukom. |
+| AC-AD-31.2 | Untuk pengantaran, hanya perangkat berstatus Tersedia yang dapat dipilih. Untuk penjemputan, hanya perangkat yang berada di sekolah tujuan yang dapat dipilih. | ✅ | Pengantaran: Tersedia; penjemputan: Terdistribusi di sekolah tujuan (`eligibleDevices`). |
+| AC-AD-31.3 | Perangkat yang rusak, sedang diperbaiki, hilang, nonaktif, atau sudah dialokasikan pada waktu yang bertumpang tindih tidak dapat dipilih untuk pengantaran. | ✅ | Rusak/Perbaikan/Hilang/Nonaktif dan unit teralokasi pada rentang waktu bertumpang tindih ditolak 422. |
+| AC-AD-31.4 | Hanya Kurir aktif yang dapat ditunjuk, dan Kurir menerima pemberitahuan penugasan. | ✅ | Hanya pengguna Kurir aktif; notifikasi `distribution.assigned`. |
+| AC-AD-31.5 | Status penugasan adalah Ditugaskan, Sedang Berjalan, Selesai, dan Dibatalkan. | ✅ | Enum `DistributionStatus`: Ditugaskan, Sedang Berjalan, Selesai, Dibatalkan. |
+| AC-AD-31.6 | Selama belum berjalan, Admin dapat mengubah rincian, mengganti Kurir, atau membatalkan penugasan dengan alasan. Setelah berjalan, Admin hanya dapat mengganti Kurir atau mengeluarkan dan mengganti unit yang belum dipindai. | ✅ | Ubah/batal (alasan wajib) hanya Ditugaskan; ganti Kurir saat aktif; setelah berjalan hanya mengeluarkan/menambah unit belum dipindai. |
+| AC-AD-31.7 | Admin dapat membuat penugasan pengantaran unit cadangan atau penjemputan langsung dari laporan kendala yang dikonfirmasi. | ⏸ | Jenis `spare_delivery` dan kolom `source_issue_id` siap; pembuatan dari laporan kendala menunggu AD-33 (TA3.5). |
+| AC-AD-31.8 | Bila jadwal yang terkait penugasan berubah, Admin menerima informasi perubahan dan memutuskan penyesuaian penugasan. | ✅ | `MeetingChanges` memanggil `DistributionAssignments::meetingChanged`: rentang dihitung ulang, Admin diberi tahu, ditandai "Jadwal berubah" sampai ditinjau. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+TA3.4 (2026-12-13): sisi Admin selesai. Sisi Kurir (KR-02/KR-03: mulai, pindai, laporan) belum ada modulnya; metode `start/scan/rejectScan/reportNotFound/complete` sudah di domain dan diuji.
 
 ## 5. Ketergantungan
 
@@ -49,10 +49,11 @@ Belum ada kode untuk kebutuhan ini.
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- **Tabel:** `distribution_assignments`, `distribution_assignment_meetings`, `distribution_assignment_units`.
+- **API (`role:admin`):** `/api/v1/distribution-assignments` (index, store, show, update, `/eligible-devices`, `/{id}/courier|cancel|units|schedule-acknowledged`, `/units/{u}/remove`).
+- **Halaman:** `/admin/distribusi` (daftar+filter), `/buat`, `/{id}` (pantau).
+- **Domain:** `App\Domain\Distribution\DistributionAssignments`; `InventoryDeviceCounts` menggantikan `NullDeviceCounts` untuk Kesiapan Operasional (AD-10).
+- Audit `distribution.*`.
 
 ## 7. Test wajib
 
@@ -67,3 +68,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA3.4: AC-31.1–31.6, 31.8 ✅; AC-31.7 ⏸ menunggu AD-33; rancangan diisi |

@@ -2,11 +2,12 @@
 
 namespace App\Providers;
 
+use App\Domain\Distribution\InventoryDeviceCounts;
 use App\Domain\Policy\PolicyParameters;
 use App\Domain\Readiness\DeviceCounts;
-use App\Domain\Readiness\NullDeviceCounts;
 use App\Models\Device;
 use App\Models\DeviceReferenceItem;
+use App\Models\DistributionAssignment;
 use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
@@ -39,7 +40,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(PolicyParameters::class);
 
         // Jumlah unit perangkat per Pertemuan: diganti implementasi inventaris saat AD-30/31 (TA3.2) dibangun.
-        $this->app->bind(DeviceCounts::class, NullDeviceCounts::class);
+        $this->app->bind(DeviceCounts::class, InventoryDeviceCounts::class);
     }
 
     /**
@@ -68,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
             'follow_up' => FollowUp::class,
             'device_reference' => DeviceReferenceItem::class,
             'device' => Device::class,
+            'distribution_assignment' => DistributionAssignment::class,
             'procurement_request' => ProcurementRequest::class,
             'meeting' => Meeting::class,
         ]);

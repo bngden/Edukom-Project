@@ -5,6 +5,7 @@ namespace App\Domain\Scheduling;
 use App\Domain\Audit\Audit;
 use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
+use App\Domain\Distribution\DistributionAssignments;
 use App\Domain\FollowUp\FollowUps;
 use App\Domain\Notification\Notifier;
 use App\Enums\MeetingCancelCategory;
@@ -98,6 +99,7 @@ class MeetingChanges
             ]);
 
             FollowUps::followMeetingDate($meeting);
+            DistributionAssignments::meetingChanged($meeting, 'Pertemuan dijadwalkan ulang ke '.$newDate->format('d/m/Y').' '.substr($newStart, 0, 5).'.');
 
             $meeting->load('school:id,name', 'group:id,name');
             Audit::record('meeting.rescheduled', Schedules::subject($schedule), [
@@ -150,6 +152,7 @@ class MeetingChanges
             ])->save();
 
             FollowUps::resolveForMeeting($meeting, 'Pertemuan dibatalkan.');
+            DistributionAssignments::meetingChanged($meeting, 'Pertemuan dibatalkan.');
 
             $meeting->load('school:id,name', 'group:id,name');
             Audit::record('meeting.cancelled', Schedules::subject($schedule), [
