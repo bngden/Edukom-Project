@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Domain\Policy\PolicyParameters;
 use App\Domain\Readiness\DeviceCounts;
 use App\Domain\Readiness\NullDeviceCounts;
+use App\Models\DeviceReferenceItem;
 use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
@@ -63,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
             'program' => Program::class,
             'tutor' => Tutor::class,
             'follow_up' => FollowUp::class,
+            'device_reference' => DeviceReferenceItem::class,
             'meeting' => Meeting::class,
         ]);
 

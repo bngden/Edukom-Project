@@ -26,6 +26,12 @@ class AuditLabels
         'leave_rejection_reason.deactivated' => 'Menonaktifkan alasan',
         'leave_rejection_reason.activated' => 'Mengaktifkan alasan',
         'leave_rejection_reason.deleted' => 'Menghapus alasan',
+        'device_reference.created' => 'Menambah butir rujukan perangkat',
+        'device_reference.renamed' => 'Mengubah nama butir rujukan perangkat',
+        'device_reference.reordered' => 'Mengubah urutan rujukan perangkat',
+        'device_reference.deactivated' => 'Menonaktifkan butir rujukan perangkat',
+        'device_reference.activated' => 'Mengaktifkan butir rujukan perangkat',
+        'device_reference.deleted' => 'Menghapus butir rujukan perangkat',
         'retention.purged' => 'Membersihkan data lama',
         'audit.purged' => 'Menghapus riwayat lama',
         'access.denied' => 'Akses ditolak',
@@ -36,6 +42,7 @@ class AuditLabels
         'policy_parameter' => 'Parameter kebijakan',
         'honor_component' => 'Komponen honor',
         'leave_rejection_reason' => 'Alasan penolakan',
+        'device_reference' => 'Rujukan perangkat',
         'retention_run' => 'Pembersihan data',
         'payroll_period' => 'Periode penggajian',
     ];
@@ -44,7 +51,7 @@ class AuditLabels
         'value' => 'Nilai', 'amount' => 'Nominal', 'name' => 'Nama', 'description' => 'Deskripsi',
         'effective_from' => 'Berlaku mulai', 'tiers' => 'Tingkatan', 'sort_order' => 'Urutan', 'is_active' => 'Aktif',
         'deactivated_from' => 'Nonaktif mulai', 'cancelled_at' => 'Dibatalkan', 'basis' => 'Dasar perhitungan',
-        'counts' => 'Jumlah', 'status' => 'Status', 'ids' => 'Urutan',
+        'counts' => 'Jumlah', 'kind' => 'Jenis daftar', 'status' => 'Status', 'ids' => 'Urutan',
     ];
 
     public static function action(string $code): string

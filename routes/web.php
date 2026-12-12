@@ -157,6 +157,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Pengaturan: daftar rujukan perangkat (AD-34). {kind} = jenis-perangkat | kategori-kendala.
+    Route::prefix('pengaturan')->name('pengaturan')->controller(Admin\PengaturanController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/rujukan/{kind}', 'store')->name('.store');
+        Route::patch('/rujukan/butir/{item}', 'update')->name('.update');
+        Route::post('/rujukan/butir/{item}/geser/{arah}', 'move')->whereIn('arah', ['naik', 'turun'])->name('.move');
+        Route::post('/rujukan/butir/{item}/nonaktifkan', 'deactivate')->name('.deactivate');
+        Route::post('/rujukan/butir/{item}/aktifkan', 'activate')->name('.activate');
+        Route::delete('/rujukan/butir/{item}', 'destroy')->name('.destroy');
+    });
+
     // Kesiapan operasional dan kendala nonperangkat (AD-10).
     Route::prefix('kesiapan-operasional')->name('kesiapan-operasional')->controller(Admin\KesiapanController::class)->group(function () {
         Route::get('/', 'index')->name('');

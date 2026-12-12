@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA3.1 — Daftar rujukan perangkat (AD-34) (2026-12-13)
+
+- **Selesai:** jenis perangkat dan kategori kendala (tambah, ubah nama, nonaktifkan/aktifkan, geser urutan, hapus bila belum dipakai), API dan halaman `/admin/pengaturan`, riwayat perubahan. 13 test baru; suite 820 lulus; pint bersih.
+- **Catatan:** modul pemakai (AD-29/30/33) mendaftarkan tabelnya di `edukom.reference_usage[DeviceReferenceItem::class]` dan memakai `DeviceReferences::options()`.
+
 ### TA2.5 — Kesiapan operasional + kendala nonperangkat (AD-10) (2026-12-13)
 
 - **Selesai:** status kesiapan per Pertemuan Terbit, koreksi Admin berdampingan, kendala nonperangkat dengan riwayat, butir Tindak Lanjut `readiness` otomatis, halaman `/admin/kesiapan-operasional`. 26 test baru; suite 813 lulus; pint bersih.

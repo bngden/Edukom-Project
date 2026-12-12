@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AdminOverviewController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
+use App\Http\Controllers\Api\V1\DeviceReferenceController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
 use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\GroupController;
@@ -88,6 +89,14 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Daftar rujukan perangkat (AD-34). {kind} = device-types | issue-categories.
+    Route::get('/device-references/{kind}', [DeviceReferenceController::class, 'index'])->name('device-references.index');
+    Route::post('/device-references/{kind}', [DeviceReferenceController::class, 'store'])->name('device-references.store');
+    Route::patch('/device-references/items/{item}', [DeviceReferenceController::class, 'update'])->name('device-references.update');
+    Route::post('/device-references/items/{item}/deactivate', [DeviceReferenceController::class, 'deactivate'])->name('device-references.deactivate');
+    Route::post('/device-references/items/{item}/activate', [DeviceReferenceController::class, 'activate'])->name('device-references.activate');
+    Route::delete('/device-references/items/{item}', [DeviceReferenceController::class, 'destroy'])->name('device-references.destroy');
 
     // Kesiapan operasional dan kendala nonperangkat (AD-10).
     Route::get('/readiness', [ReadinessController::class, 'index'])->name('readiness.index');

@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1797094746.7500525,
-    "seen": 1797095312.7777457,
-    "ast_hash": "5d9c0e1b352d44084149200fc8a4dfd3",
+    "mtime": 1797095673.6191137,
+    "seen": 1797095917.1505287,
+    "ast_hash": "64aca136346fb897234d8c1cfa657e42",
     "semantic_hash": ""
   },
   "artisan": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797094746.7510524,
-    "seen": 1797095312.7779016,
-    "ast_hash": "3356dc75b334aec36d9ea3f53bfd8330",
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.150687,
+    "ast_hash": "fb6d8f0c66e0fc2a2d229edd8d8b60b1",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "config/edukom.php": {
-    "mtime": 1797094102.982851,
-    "seen": 1797095312.7777603,
-    "ast_hash": "3a7391fa1c610c2be2be7fab676a10ad",
+    "mtime": 1797095748.8137932,
+    "seen": 1797095917.1505425,
+    "ast_hash": "ab1b20ea2ada40f8a7a127b7a621ed63",
     "semantic_hash": ""
   },
   "config/sanctum.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797095028.5378466,
-    "seen": 1797095312.7778988,
-    "ast_hash": "552cfef7140a5ea6eb0ddcfb7e4ab719",
+    "mtime": 1797095825.6664655,
+    "seen": 1797095917.1506846,
+    "ast_hash": "dcacb8302f9d397585f616d14ca050ad",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797095283.3527727,
-    "seen": 1797095312.777973,
-    "ast_hash": "53048dbaf770adc5ebde2a7946377f1f",
+    "mtime": 1797095913.6640904,
+    "seen": 1797095917.1507604,
+    "ast_hash": "e4326eb7582c05cf1f988f29cfcc329d",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797094746.7510524,
-    "seen": 1797095312.7772985,
-    "ast_hash": "0088354047340631951e34e72ffc6924",
+    "mtime": 1797095751.8097804,
+    "seen": 1797095917.1500838,
+    "ast_hash": "077394d0ed614f726925644bd36cffb6",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797094102.967851,
-    "seen": 1797095312.777303,
-    "ast_hash": "139705ea524e48dc83b1ce363d10a0d1",
+    "mtime": 1797095673.6201138,
+    "seen": 1797095917.150089,
+    "ast_hash": "0bc84061492e2b60905f09628e1648e3",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3390,9 +3390,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-34-rujukan-perangkat.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.778046,
-    "ast_hash": "ec35671f2feba95889bc2d3e72a53d7f",
+    "mtime": 1797095913.6630902,
+    "seen": 1797095917.150836,
+    "ast_hash": "d4ef7340bb852d718f2d0cc29fb489b6",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-35-laporan-ekspor.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797095283.3547728,
-    "seen": 1797095312.7780542,
-    "ast_hash": "0509973c73a45d2a64f28f88ca87a864",
+    "mtime": 1797095913.6630902,
+    "seen": 1797095917.1508443,
+    "ast_hash": "020136b58f3dfe65840985f220f593e6",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -4209,6 +4209,108 @@
     "mtime": 1797095283.3447728,
     "seen": 1797095312.778003,
     "ast_hash": "42cada0a7ccb87348071e02efdc75bf2",
+    "semantic_hash": ""
+  },
+  "app/Domain/Reference/DeviceReferences.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.1501455,
+    "ast_hash": "cce33d873f2166ea454e6f5bbe1eecb5",
+    "semantic_hash": ""
+  },
+  "app/Enums/DeviceReferenceKind.php": {
+    "mtime": 1797095824.7974691,
+    "seen": 1797095917.1501706,
+    "ast_hash": "2d123efb4055c34957332376718f3777",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/DeviceReferenceController.php": {
+    "mtime": 1797095824.7974691,
+    "seen": 1797095917.1502147,
+    "ast_hash": "59b761e5e181915f4c9ec0afe9e3a81c",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/PengaturanController.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.1502454,
+    "ast_hash": "badafd8e7e2bc995c2a2c2a4ac544401",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/DeviceReferenceNameRules.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.1502829,
+    "ast_hash": "80cf343a580e9a8c4e794436d9ea405a",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/StoreDeviceReferenceRequest.php": {
+    "mtime": 1797095824.7974691,
+    "seen": 1797095917.1503158,
+    "ast_hash": "cb83d5407743fbbb0a0a072005d8b852",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/UpdateDeviceReferenceRequest.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.1503422,
+    "ast_hash": "44ebb0a5b658166813e571ef999ae256",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Web/Admin/StoreDeviceReferenceFormRequest.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.1503859,
+    "ast_hash": "d28ad0d5de4110520ad8bde67dc7c0d0",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Web/Admin/UpdateDeviceReferenceFormRequest.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.150405,
+    "ast_hash": "4f21df371c57e8725b91cf229b8ad2de",
+    "semantic_hash": ""
+  },
+  "app/Http/Resources/V1/DeviceReferenceResource.php": {
+    "mtime": 1797095673.6161137,
+    "seen": 1797095917.1504405,
+    "ast_hash": "e9652cc61facfa329ca6116ddc9d8a03",
+    "semantic_hash": ""
+  },
+  "app/Models/DeviceReferenceItem.php": {
+    "mtime": 1797095673.6151137,
+    "seen": 1797095917.1504762,
+    "ast_hash": "cc16265b9413914b06d35576645d0382",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_13_000002_create_device_reference_items_table.php": {
+    "mtime": 1797095673.6151137,
+    "seen": 1797095917.1506033,
+    "ast_hash": "0423babf1d92b9206ed4e744d79aecc0",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/pengaturan.blade.php": {
+    "mtime": 1797095794.1835997,
+    "seen": 1797095917.15064,
+    "ast_hash": "7e26f467a1031ebf433be11e514687a1",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/DeviceReferenceTest.php": {
+    "mtime": 1797095833.6074317,
+    "seen": 1797095917.150695,
+    "ast_hash": "ca6c5dea18e547abffee187cc85b41b6",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta3-1-rujukan-perangkat.md": {
+    "mtime": 1797095913.6640904,
+    "seen": 1797095917.1507914,
+    "ast_hash": "a1ad0438be3e5428c4c339b7566f0e87",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261212_170841_d00775e7_apa_yang_dikerjakan_ta2_5__ad_10.md": {
+    "mtime": 1797095321.6596115,
+    "seen": 1797095917.1508975,
+    "ast_hash": "9dd3d7a7b1fcb35b4f95a67ffc4298cc",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261212_171833_5a383bdc_apa_yang_dikerjakan_ta3_1__ad_34.md": {
+    "mtime": 1797095913.74809,
+    "seen": 1797095917.1508987,
+    "ast_hash": "1ca0e514e2bc3f020aef044eddbe769a",
     "semantic_hash": ""
   }
 }

@@ -157,7 +157,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-31 | [Penugasan Distribusi Perangkat kepada Kurir](AD-31-distribusi-kurir.md) | TA3.4 | ⬜ |
 | AD-32 | [Pemantauan Serah Terima dan Konfirmasi Unit Hilang](AD-32-serah-terima-unit-hilang.md) | TA3.4 | ⬜ |
 | AD-33 | [Verifikasi Laporan Kendala Perangkat dan Tindak Lanjut](AD-33-laporan-kendala-perangkat.md) | TA3.5 | ⬜ |
-| AD-34 | [Pengelolaan Daftar Rujukan Perangkat](AD-34-rujukan-perangkat.md) | TA3.1 | ⬜ |
+| AD-34 | [Pengelolaan Daftar Rujukan Perangkat](AD-34-rujukan-perangkat.md) | TA3.1 | ✅ |
 | AD-35 | [Pencarian dan Ekspor Laporan Administrasi](AD-35-laporan-ekspor.md) | TA7.3 | ⬜ |
 | AD-36 | [Pengelolaan Akun Pengguna dan Hak Akses](AD-36-akun-hak-akses.md) | TA7.4 | 🟡 |
 | AD-37 | [Penentuan Jarak Domisili Tentor ke Sekolah](AD-37-jarak-domisili.md) | TA7.4 | 🟡 |

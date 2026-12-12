@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\DeviceReferenceItem;
 use App\Models\LeaveRejectionReason;
 use App\Models\Program;
 use App\Models\School;
@@ -28,6 +29,8 @@ return [
     */
     'reference_usage' => [
         LeaveRejectionReason::class => [],
+        // Rujukan perangkat (AD-34): pengadaan, inventaris, dan laporan kendala perangkat menambah [tabel, kolom]-nya di sini.
+        DeviceReferenceItem::class => [],
         // Program yang sudah dipilih pada kesepakatan atau jadwal hanya dapat dinonaktifkan (AC-AD-03.2).
         Program::class => [
             ['schedule_agreement_rows', 'program_id'],
