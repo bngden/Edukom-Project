@@ -32,6 +32,13 @@ class AuditLabels
         'device_reference.deactivated' => 'Menonaktifkan butir rujukan perangkat',
         'device_reference.activated' => 'Mengaktifkan butir rujukan perangkat',
         'device_reference.deleted' => 'Menghapus butir rujukan perangkat',
+        'device.created' => 'Mendaftarkan perangkat',
+        'device.updated' => 'Mengubah data perangkat',
+        'device.status_changed' => 'Mengubah status perangkat',
+        'device.deactivated' => 'Menonaktifkan perangkat',
+        'device.activated' => 'Mengaktifkan perangkat',
+        'device.label_printed' => 'Mencetak label perangkat',
+        'device_import.completed' => 'Mengunggah berkas perangkat',
         'retention.purged' => 'Membersihkan data lama',
         'audit.purged' => 'Menghapus riwayat lama',
         'access.denied' => 'Akses ditolak',
@@ -43,6 +50,7 @@ class AuditLabels
         'honor_component' => 'Komponen honor',
         'leave_rejection_reason' => 'Alasan penolakan',
         'device_reference' => 'Rujukan perangkat',
+        'device' => 'Perangkat',
         'retention_run' => 'Pembersihan data',
         'payroll_period' => 'Periode penggajian',
     ];
@@ -51,7 +59,7 @@ class AuditLabels
         'value' => 'Nilai', 'amount' => 'Nominal', 'name' => 'Nama', 'description' => 'Deskripsi',
         'effective_from' => 'Berlaku mulai', 'tiers' => 'Tingkatan', 'sort_order' => 'Urutan', 'is_active' => 'Aktif',
         'deactivated_from' => 'Nonaktif mulai', 'cancelled_at' => 'Dibatalkan', 'basis' => 'Dasar perhitungan',
-        'counts' => 'Jumlah', 'kind' => 'Jenis daftar', 'status' => 'Status', 'ids' => 'Urutan',
+        'counts' => 'Jumlah', 'kind' => 'Jenis daftar', 'asset_code' => 'Kode aset', 'device_type_id' => 'Jenis perangkat', 'brand' => 'Merek', 'model_name' => 'Tipe', 'serial_number' => 'Nomor seri', 'acquired_on' => 'Tanggal perolehan', 'condition' => 'Kondisi', 'school_id' => 'Lokasi', 'notes' => 'Catatan', 'note' => 'Catatan', 'codes' => 'Kode aset', 'file' => 'Berkas', 'saved' => 'Tersimpan', 'rejected' => 'Ditolak', 'status' => 'Status', 'ids' => 'Urutan',
     ];
 
     public static function action(string $code): string

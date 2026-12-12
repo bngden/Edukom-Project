@@ -157,6 +157,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Inventaris perangkat dan label QR (AD-30).
+    Route::prefix('inventaris')->name('inventaris')->controller(Admin\InventarisController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::get('/templat', 'importTemplate')->name('.template');
+        Route::post('/impor', 'import')->name('.import');
+        Route::get('/label', 'labels')->name('.labels');
+        Route::patch('/{device}', 'update')->name('.update');
+        Route::post('/{device}/status', 'status')->name('.status');
+        Route::post('/{device}/nonaktifkan', 'deactivate')->name('.deactivate');
+        Route::post('/{device}/aktifkan', 'activate')->name('.activate');
+    });
+
     // Pengaturan: daftar rujukan perangkat (AD-34). {kind} = jenis-perangkat | kategori-kendala.
     Route::prefix('pengaturan')->name('pengaturan')->controller(Admin\PengaturanController::class)->group(function () {
         Route::get('/', 'index')->name('');

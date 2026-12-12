@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA3.2 — Inventaris perangkat + label QR (AD-30) (2026-12-13)
+
+- **Selesai:** daftarkan satu per satu atau CSV, nomor seri unik, lokasi kantor/sekolah, enam status, nonaktif tanpa hapus, cari/saring, label QR SVG (satu/banyak/cetak ulang), halaman `/admin/inventaris`. 10 test baru; suite 830 lulus; pint bersih. Paket QR bacon/bacon-qr-code atas persetujuan user.
+- **Ditunda:** AC-30.4 (tautan pengadaan) menunggu TA3.3. `DeviceCounts` AD-10 tetap `NullDeviceCounts` karena alokasi per Pertemuan baru ada di TA3.4.
+
 ### TA3.1 — Daftar rujukan perangkat (AD-34) (2026-12-13)
 
 - **Selesai:** jenis perangkat dan kategori kendala (tambah, ubah nama, nonaktifkan/aktifkan, geser urutan, hapus bila belum dipakai), API dan halaman `/admin/pengaturan`, riwayat perubahan. 13 test baru; suite 820 lulus; pint bersih.

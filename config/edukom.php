@@ -30,7 +30,9 @@ return [
     'reference_usage' => [
         LeaveRejectionReason::class => [],
         // Rujukan perangkat (AD-34): pengadaan, inventaris, dan laporan kendala perangkat menambah [tabel, kolom]-nya di sini.
-        DeviceReferenceItem::class => [],
+        DeviceReferenceItem::class => [
+            ['devices', 'device_type_id'],
+        ],
         // Program yang sudah dipilih pada kesepakatan atau jadwal hanya dapat dinonaktifkan (AC-AD-03.2).
         Program::class => [
             ['schedule_agreement_rows', 'program_id'],
@@ -58,6 +60,8 @@ return [
             // Jadwal (AD-07).
             ['schedules', 'school_id'],
             ['meetings', 'school_id'],
+            // Lokasi perangkat (AD-30).
+            ['devices', 'school_id'],
         ],
     ],
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AdminOverviewController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
 use App\Http\Controllers\Api\V1\FollowUpController;
@@ -89,6 +90,18 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Inventaris perangkat dan label QR (AD-30).
+    Route::get('/devices/import-template', [DeviceController::class, 'importTemplate'])->name('devices.import-template');
+    Route::post('/devices/import', [DeviceController::class, 'import'])->name('devices.import');
+    Route::get('/devices/labels', [DeviceController::class, 'labels'])->name('devices.labels');
+    Route::get('/devices', [DeviceController::class, 'index'])->name('devices.index');
+    Route::post('/devices', [DeviceController::class, 'store'])->name('devices.store');
+    Route::get('/devices/{device}', [DeviceController::class, 'show'])->name('devices.show');
+    Route::patch('/devices/{device}', [DeviceController::class, 'update'])->name('devices.update');
+    Route::post('/devices/{device}/status', [DeviceController::class, 'status'])->name('devices.status');
+    Route::post('/devices/{device}/deactivate', [DeviceController::class, 'deactivate'])->name('devices.deactivate');
+    Route::post('/devices/{device}/activate', [DeviceController::class, 'activate'])->name('devices.activate');
 
     // Daftar rujukan perangkat (AD-34). {kind} = device-types | issue-categories.
     Route::get('/device-references/{kind}', [DeviceReferenceController::class, 'index'])->name('device-references.index');
