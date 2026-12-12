@@ -58,6 +58,8 @@ class AuditLabels
         'assessment_activity.updated' => 'Mengubah kegiatan penilaian',
         'assessment_activity.activated' => 'Mengaktifkan kegiatan penilaian',
         'assessment_activity.deactivated' => 'Menonaktifkan kegiatan penilaian',
+        'document_submission.submitted' => 'Mengunggah dokumen',
+        'document_submission.reviewed' => 'Memutuskan verifikasi dokumen',
         'document_type.updated' => 'Mengubah pengaturan jenis dokumen',
         'document_obligation.cancelled' => 'Membatalkan kewajiban dokumen',
         'administration.corrected' => 'Mengoreksi status kelengkapan administrasi',

@@ -27,7 +27,7 @@ function publishForDocs(array $w): void
 
 function submit(DocumentObligation $o, SubmissionStatus $s): DocumentSubmission
 {
-    return DocumentSubmission::query()->create(['document_obligation_id' => $o->id, 'file_path' => 'x.pdf', 'original_name' => 'x.pdf', 'status' => $s, 'submitted_at' => now()]);
+    return DocumentSubmission::query()->create(['document_obligation_id' => $o->id, 'version' => (int) DocumentSubmission::query()->where('document_obligation_id', $o->id)->max('version') + 1, 'file_path' => 'x.pdf', 'original_name' => 'x.pdf', 'status' => $s, 'submitted_at' => now()]);
 }
 
 it('hanya admin yang dapat mengakses kewajiban dokumen', function (Role $role, int $status) {

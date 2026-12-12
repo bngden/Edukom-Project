@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\DeviceIssueReportController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
 use App\Http\Controllers\Api\V1\DistributionAssignmentController;
 use App\Http\Controllers\Api\V1\DocumentObligationController;
+use App\Http\Controllers\Api\V1\DocumentReviewController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
 use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\GroupController;
@@ -95,6 +96,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Verifikasi dokumen (AD-12).
+    Route::get('/document-reviews', [DocumentReviewController::class, 'index'])->name('document-reviews.index');
+    Route::post('/document-reviews/{documentSubmission}/decision', [DocumentReviewController::class, 'decide'])->name('document-reviews.decide');
+    Route::get('/document-reviews/{documentSubmission}/file', [DocumentReviewController::class, 'download'])->name('document-reviews.file');
 
     // Kegiatan penilaian (AD-13).
     Route::get('/assessment-activities', [AssessmentActivityController::class, 'index'])->name('assessment-activities.index');

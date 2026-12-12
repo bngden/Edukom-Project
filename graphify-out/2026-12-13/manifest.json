@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1797098555.062459,
-    "seen": 1797098666.7855477,
-    "ast_hash": "c3e4f88d60fc8bb10627e31293545554",
+    "mtime": 1797098928.0569046,
+    "seen": 1797099054.412354,
+    "ast_hash": "2e5d8a48afb5448f759d7578827289ea",
     "semantic_hash": ""
   },
   "artisan": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797098469.4548283,
-    "seen": 1797098666.7857265,
-    "ast_hash": "6a79e727572c1fdb2eb927ac703bf8c0",
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.4127862,
+    "ast_hash": "de8d98341294dd7ca51f053ce6870fac",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797098555.8614554,
-    "seen": 1797098666.7857244,
-    "ast_hash": "78d74ccdd605b9a0f3cdd34620978399",
+    "mtime": 1797098929.1589003,
+    "seen": 1797099054.412781,
+    "ast_hash": "0c961c1f875dcaeabc6e85d12d8cb578",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797098662.665005,
-    "seen": 1797098666.7858055,
-    "ast_hash": "c223d92508d481d23e60246bdf447fe8",
+    "mtime": 1797099048.5384407,
+    "seen": 1797099054.4129257,
+    "ast_hash": "02682741392e4b89f5a7bb39a7ce7a8f",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797098469.4558284,
-    "seen": 1797098666.7849374,
-    "ast_hash": "d3ed6600e9148b3777c2725c02db992d",
+    "mtime": 1797098928.0569046,
+    "seen": 1797099054.4117346,
+    "ast_hash": "95875816a582b4fa9098d570a03540ee",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797098469.4558284,
-    "seen": 1797098666.7849467,
-    "ast_hash": "d8070a4a73724b25b6ece2acfd3f1f08",
+    "mtime": 1797098928.0569046,
+    "seen": 1797099054.4117484,
+    "ast_hash": "f1589cdbf19a62aa39db7565f5936062",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3264,9 +3264,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-13-kegiatan-penilaian.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.778021,
-    "ast_hash": "82676c747308b90a06d0b4c87a058148",
+    "mtime": 1797099048.5314407,
+    "seen": 1797099054.4130316,
+    "ast_hash": "24ced366c71b84a803f67a380bb454d4",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-14-verifikasi-laporan.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797098662.665005,
-    "seen": 1797098666.7858963,
-    "ast_hash": "f0f6ad4949afe24275e80c411ac5b454",
+    "mtime": 1797099048.5354407,
+    "seen": 1797099054.4130933,
+    "ast_hash": "6804b548a30802d6180f3bea82666260",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -3834,9 +3834,9 @@
     "semantic_hash": ""
   },
   "app/Domain/FollowUp/FollowUpLinks.php": {
-    "mtime": 1797094705.628232,
-    "seen": 1797095312.7773266,
-    "ast_hash": "0eefeea1dccd9cc3a10bfc8e81c30d29",
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.4117806,
+    "ast_hash": "27442787c7e5e6e86b46f399b7e33790",
     "semantic_hash": ""
   },
   "app/Domain/FollowUp/FollowUps.php": {
@@ -3846,9 +3846,9 @@
     "semantic_hash": ""
   },
   "app/Enums/FollowUpCause.php": {
-    "mtime": 1797094705.628232,
-    "seen": 1797095312.7773888,
-    "ast_hash": "708b4cc18cc79b1749b3534012fa89a1",
+    "mtime": 1797098867.2321467,
+    "seen": 1797099054.411878,
+    "ast_hash": "56e415eb39f3570c1e826e9b0c1ff1a3",
     "semantic_hash": ""
   },
   "app/Enums/FollowUpStatus.php": {
@@ -4971,6 +4971,84 @@
     "mtime": 1797098662.7510047,
     "seen": 1797098666.7859564,
     "ast_hash": "b5e6e14a3d733643f6506a7350ecb3ae",
+    "semantic_hash": ""
+  },
+  "app/Domain/Administration/AssessmentActivities.php": {
+    "mtime": 1797098955.7107985,
+    "seen": 1797099054.4117408,
+    "ast_hash": "b89575657a40dc2b7bdd52c6614dbcfc",
+    "semantic_hash": ""
+  },
+  "app/Enums/AssessmentKind.php": {
+    "mtime": 1797098867.2321467,
+    "seen": 1797099054.4118588,
+    "ast_hash": "89796982216145c0e03116744aa12397",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/AssessmentActivityController.php": {
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.411924,
+    "ast_hash": "edccdae3b13c79e7f60ad6681fb18a1f",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/KegiatanPenilaianController.php": {
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.411971,
+    "ast_hash": "40b753035afed142c20be7a3ddf513c9",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ListAssessmentActivitiesRequest.php": {
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.4120498,
+    "ast_hash": "ffa6e65dc4ce3b41ee8fd26748bc4342",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/StoreAssessmentActivityRequest.php": {
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.4120998,
+    "ast_hash": "ce4d6751942d08dfe01d67bc8d4e5220",
+    "semantic_hash": ""
+  },
+  "app/Models/AssessmentActivity.php": {
+    "mtime": 1797098867.2321467,
+    "seen": 1797099054.412276,
+    "ast_hash": "b4acdde476a062fd5335b4a8d9f5c3e0",
+    "semantic_hash": ""
+  },
+  "app/Models/AssessmentEntry.php": {
+    "mtime": 1797098867.2321467,
+    "seen": 1797099054.4122775,
+    "ast_hash": "0ca460c2709bef4cea23f8f801089167",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_14_000002_create_assessment_tables.php": {
+    "mtime": 1797098867.2321467,
+    "seen": 1797099054.4126306,
+    "ast_hash": "c3bd26fb8aca0c078af669bcac894ba2",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/kegiatan-penilaian.blade.php": {
+    "mtime": 1797098928.0559046,
+    "seen": 1797099054.4126794,
+    "ast_hash": "cdda352618248187723cb281a2d11de1",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/AssessmentActivityTest.php": {
+    "mtime": 1797098928.0579045,
+    "seen": 1797099054.4127996,
+    "ast_hash": "17d7ad49c669119f7bf75b2512d9a062",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta4-2-kegiatan-penilaian.md": {
+    "mtime": 1797099048.5394406,
+    "seen": 1797099054.412996,
+    "ast_hash": "0e692f860ea4b92c3b808198945beb8c",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261212_181048_dbb1fd04_apa_yang_dikerjakan_ta4_2_kegiatan_penilaian__ad_1.md": {
+    "mtime": 1797099048.6434402,
+    "seen": 1797099054.4132547,
+    "ast_hash": "b03e2ee980a43280b89505ec079c42a5",
     "semantic_hash": ""
   }
 }

@@ -135,7 +135,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-09 | [Penjadwalan Ulang dan Pembatalan Pertemuan](AD-09-jadwal-ulang-pembatalan.md) | TA-R9 | 🟡 |
 | AD-10 | [Pemantauan Kesiapan Operasional](AD-10-kesiapan-operasional.md) | TA2.5 | 🟡 Kode selesai; unit perangkat menunggu TA3.2 |
 | AD-11 | [Pengaturan Kewajiban Dokumen dan Status Kelengkapan Administrasi](AD-11-kewajiban-dokumen.md) | TA4.1 | 🟡 selesai 2026-12-13; AC-11.3 pengganti sementara ⏸ AD-22 |
-| AD-12 | [Verifikasi Dokumen Administrasi Tentor](AD-12-verifikasi-dokumen.md) | TA4.3 | ⬜ |
+| AD-12 | [Verifikasi Dokumen Administrasi Tentor](AD-12-verifikasi-dokumen.md) | TA4.3 | 🟡 selesai sisi Admin 2026-12-13; unggahan Tentor ⏸ TN-05 |
 | AD-13 | [Pengelolaan Kegiatan Penilaian](AD-13-kegiatan-penilaian.md) | TA4.2 | 🟡 selesai sisi Admin 2026-12-13; AC-13.3 ⏸ TN-07 |
 | AD-14 | [Verifikasi Laporan Pertemuan](AD-14-verifikasi-laporan.md) | TA4.4 | ⬜ |
 | AD-15 | [Daftar Tindak Lanjut](AD-15-tindak-lanjut.md) | TA-R7 (dasar), TA7.2 | 🟡 |

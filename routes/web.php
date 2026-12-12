@@ -157,6 +157,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Verifikasi dokumen (AD-12).
+    Route::prefix('verifikasi-dokumen')->name('verifikasi-dokumen')->controller(Admin\VerifikasiDokumenController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{documentSubmission}/keputusan', 'decide')->name('.decide');
+        Route::get('/{documentSubmission}/berkas', 'download')->name('.download');
+    });
+
     // Kegiatan penilaian (AD-13).
     Route::prefix('kegiatan-penilaian')->name('kegiatan-penilaian')->controller(Admin\KegiatanPenilaianController::class)->group(function () {
         Route::get('/', 'index')->name('');

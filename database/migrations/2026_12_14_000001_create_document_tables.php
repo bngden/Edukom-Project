@@ -47,6 +47,7 @@ return new class extends Migration
         Schema::create('document_submissions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('document_obligation_id')->constrained('document_obligations');
+            $table->unsignedInteger('version')->default(1);
             $table->string('file_path');
             $table->string('original_name');
             $table->string('status', 12)->default('submitted'); // submitted | verified | rejected
@@ -56,7 +57,20 @@ return new class extends Migration
             $table->foreignId('reviewed_by')->nullable()->constrained('users');
             $table->timestamps();
 
+            $table->unique(['document_obligation_id', 'version'], 'document_submissions_version_unique');
             $table->index(['document_obligation_id', 'status'], 'document_submissions_obligation_status');
+        });
+
+        Schema::create('document_reviews', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('document_submission_id')->unique()->constrained('document_submissions');
+            $table->foreignId('reviewer_id')->constrained('users');
+            $table->string('decision', 20); // verified | needs_revision
+            $table->json('results'); // [{criterion, met}]
+            $table->text('note')->nullable();
+            $table->unsignedInteger('submission_version');
+            $table->string('criteria_version', 40); // sidik jari kriteria yang dipakai
+            $table->dateTime('reviewed_at', 6);
         });
 
         Schema::create('administration_corrections', function (Blueprint $table) {
@@ -95,6 +109,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('administration_corrections');
+        Schema::dropIfExists('document_reviews');
         Schema::dropIfExists('document_submissions');
         Schema::dropIfExists('document_obligations');
         Schema::dropIfExists('document_types');

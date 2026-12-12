@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA4.3 — Verifikasi dokumen (AD-12) (2026-12-13)
+
+- **Selesai:** antrean, keputusan per kriteria, versi terbaru, kunci konkurensi, jejak keputusan, pengingat tanggal tidak efektif. 12 test baru; suite 894 lulus.
+- **Ditunda:** unggahan oleh Tentor (TN-05); `DocumentReviews::submit` siap dipanggil.
+
 ### TA4.2 — Kegiatan penilaian (AD-13) (2026-12-13)
 
 - **Selesai:** buat/ubah/nonaktifkan kegiatan per sekolah+program, pilih Pertemuan atau rentang tanggal, siswa sasaran, pemeriksaan kegiatan wajib (`missingRequired`), penanda Perlu Ditinjau. 17 test baru; suite 883 lulus.
