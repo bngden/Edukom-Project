@@ -15,6 +15,7 @@ use App\Models\Meeting;
 use App\Models\PayrollPeriod;
 use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
+use App\Models\ProcurementRequest;
 use App\Models\Program;
 use App\Models\RetentionRun;
 use App\Models\School;
@@ -67,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
             'follow_up' => FollowUp::class,
             'device_reference' => DeviceReferenceItem::class,
             'device' => Device::class,
+            'procurement_request' => ProcurementRequest::class,
             'meeting' => Meeting::class,
         ]);
 

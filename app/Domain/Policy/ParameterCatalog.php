@@ -27,6 +27,10 @@ class ParameterCatalog
         'meeting_report_deadline_hours' => ['group' => G::Learning, 'label' => 'Tenggat laporan Pertemuan', 'type' => T::Integer, 'unit' => 'jam', 'default' => 48],
         'inter_school_gap_warning_minutes' => ['group' => G::Learning, 'label' => 'Peringatan jeda antarsekolah', 'type' => T::Integer, 'unit' => 'menit', 'default' => 30],
 
+        // Batas stok minimum perangkat tersedia per jenis; kosong = peringatan stok (AC-AD-29.2) tidak aktif.
+        'min_device_stock' => ['group' => G::Operational, 'label' => 'Batas stok minimum perangkat tersedia', 'type' => T::Integer, 'unit' => 'unit', 'default' => null,
+            'description' => 'Admin diperingatkan saat mengajukan pengadaan jika perangkat tersedia satu jenis di bawah angka ini.'],
+
         'checkin_open_minutes_before_start' => ['group' => G::Attendance, 'label' => 'Presensi masuk dibuka sebelum jam mulai', 'type' => T::Integer, 'unit' => 'menit', 'default' => 15],
         'checkout_open_minutes_before_end' => ['group' => G::Attendance, 'label' => 'Presensi pulang dibuka sebelum jam selesai', 'type' => T::Integer, 'unit' => 'menit', 'default' => 15],
         'late_tolerance_minutes' => ['group' => G::Attendance, 'label' => 'Toleransi keterlambatan', 'type' => T::Integer, 'unit' => 'menit', 'default' => 30],

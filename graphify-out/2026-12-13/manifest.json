@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1797095673.6191137,
-    "seen": 1797095917.1505287,
-    "ast_hash": "64aca136346fb897234d8c1cfa657e42",
+    "mtime": 1797096148.1820903,
+    "seen": 1797096315.6675732,
+    "ast_hash": "bc018885e2ef6d377e1dc8c9156d38ae",
     "semantic_hash": ""
   },
   "artisan": {
@@ -42,9 +42,9 @@
     "semantic_hash": "888c810b5a4720916f07aa05dd2c2dd3"
   },
   "composer.json": {
-    "mtime": 1797094102.980851,
-    "seen": 1797095312.7777522,
-    "ast_hash": "77fd440dcf27f2bfa922a170dbd28390",
+    "mtime": 1797096026.0086112,
+    "seen": 1797096315.6675794,
+    "ast_hash": "c27773cd3072dd745b70841cf06f1150",
     "semantic_hash": ""
   },
   "config/app.php": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797095673.6161137,
-    "seen": 1797095917.150687,
-    "ast_hash": "fb6d8f0c66e0fc2a2d229edd8d8b60b1",
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6677344,
+    "ast_hash": "099511ac774b2ff45eaa4248ab5fc1c9",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -288,9 +288,9 @@
     "semantic_hash": ""
   },
   "config/edukom.php": {
-    "mtime": 1797095748.8137932,
-    "seen": 1797095917.1505425,
-    "ast_hash": "ab1b20ea2ada40f8a7a127b7a621ed63",
+    "mtime": 1797096148.1830902,
+    "seen": 1797096315.6675863,
+    "ast_hash": "c19e2cd6b48baadbdfe2343e72a564e5",
     "semantic_hash": ""
   },
   "config/sanctum.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797095825.6664655,
-    "seen": 1797095917.1506846,
-    "ast_hash": "dcacb8302f9d397585f616d14ca050ad",
+    "mtime": 1797096148.1820903,
+    "seen": 1797096315.667732,
+    "ast_hash": "e7fb768e54ba777954c8aea7200f3182",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797095913.6640904,
-    "seen": 1797095917.1507604,
-    "ast_hash": "e4326eb7582c05cf1f988f29cfcc329d",
+    "mtime": 1797096312.0443916,
+    "seen": 1797096315.667808,
+    "ast_hash": "f10670d7b19645150c52eea711a78876",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797095751.8097804,
-    "seen": 1797095917.1500838,
-    "ast_hash": "077394d0ed614f726925644bd36cffb6",
+    "mtime": 1797096148.1830902,
+    "seen": 1797096315.667102,
+    "ast_hash": "375e22823a4fbd96ff86ded42b1f5a71",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797095673.6201138,
-    "seen": 1797095917.150089,
-    "ast_hash": "0bc84061492e2b60905f09628e1648e3",
+    "mtime": 1797096148.1830902,
+    "seen": 1797096315.6671073,
+    "ast_hash": "4903896aaca2388dffef187cf85e15ac",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3366,9 +3366,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-30-inventaris-qr.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780416,
-    "ast_hash": "396499da32c854a36cb393df808c69d5",
+    "mtime": 1797096312.0433917,
+    "seen": 1797096315.6678808,
+    "ast_hash": "a8915310f6336b639365fb1c6ef3dcef",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-31-distribusi-kurir.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797095913.6630902,
-    "seen": 1797095917.1508443,
-    "ast_hash": "020136b58f3dfe65840985f220f593e6",
+    "mtime": 1797096312.0433917,
+    "seen": 1797096315.6678936,
+    "ast_hash": "c959b88c819256a60eea7980face31fc",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -4311,6 +4311,144 @@
     "mtime": 1797095913.74809,
     "seen": 1797095917.1508987,
     "ast_hash": "1ca0e514e2bc3f020aef044eddbe769a",
+    "semantic_hash": ""
+  },
+  "app/Domain/Inventory/DeviceImport.php": {
+    "mtime": 1797096227.1637535,
+    "seen": 1797096315.6671424,
+    "ast_hash": "3a4e787baa8525c7b17ce196947aebcd",
+    "semantic_hash": ""
+  },
+  "app/Domain/Inventory/DeviceLabels.php": {
+    "mtime": 1797096087.3803496,
+    "seen": 1797096315.6671443,
+    "ast_hash": "b2ed9f3a90c9871ae6c0f863b998a071",
+    "semantic_hash": ""
+  },
+  "app/Domain/Inventory/Devices.php": {
+    "mtime": 1797096227.9407501,
+    "seen": 1797096315.6671455,
+    "ast_hash": "51fae8867448f207d5308d1903005d5c",
+    "semantic_hash": ""
+  },
+  "app/Enums/DeviceCondition.php": {
+    "mtime": 1797096087.3803496,
+    "seen": 1797096315.6671953,
+    "ast_hash": "4ba107b3430889a9b541016825febe9e",
+    "semantic_hash": ""
+  },
+  "app/Enums/DeviceStatus.php": {
+    "mtime": 1797096087.3803496,
+    "seen": 1797096315.6671991,
+    "ast_hash": "afeef608095731072e07427a597b8a73",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/DeviceController.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6672418,
+    "ast_hash": "27eaca2ab128ecc78bd9789ac0958732",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/InventarisController.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6672683,
+    "ast_hash": "530c27147e5985f4bd679f91225d730e",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ChangeDeviceStatusRequest.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673043,
+    "ast_hash": "ae0a0491cf6da780e445dea13952d31b",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/DeviceLabelsRequest.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673145,
+    "ast_hash": "7dc72b806ffb4389a958e4082c87dfd5",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/DeviceRules.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673167,
+    "ast_hash": "19c6667f9b52af68f038b0899a2e6285",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ImportDevicesRequest.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673224,
+    "ast_hash": "9e30df4d736d4dec4d930909c454c9ad",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ListDevicesRequest.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673272,
+    "ast_hash": "9f82d1c171d775a9aabfece9ee392b33",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/StoreDeviceRequest.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673532,
+    "ast_hash": "98fefb127d30546baff99dcaf619719b",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/UpdateDeviceRequest.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6673803,
+    "ast_hash": "12639fd7a383d210a6b417786f7a023a",
+    "semantic_hash": ""
+  },
+  "app/Http/Resources/V1/DeviceResource.php": {
+    "mtime": 1797096148.1810904,
+    "seen": 1797096315.6674817,
+    "ast_hash": "a7fd981d11e4abc487180c6976782bd5",
+    "semantic_hash": ""
+  },
+  "app/Models/Device.php": {
+    "mtime": 1797096087.3803496,
+    "seen": 1797096315.6675172,
+    "ast_hash": "b079b07c16c53ab978481de2071a3173",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_13_000003_create_devices_table.php": {
+    "mtime": 1797096087.3803496,
+    "seen": 1797096315.667647,
+    "ast_hash": "f306a4ee1bd4940fa200846c693e5135",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/inventaris-label.blade.php": {
+    "mtime": 1797096183.44294,
+    "seen": 1797096315.6676736,
+    "ast_hash": "5f9fd08ab3f92bc1168a0a314b519425",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/inventaris.blade.php": {
+    "mtime": 1797096183.44294,
+    "seen": 1797096315.6676748,
+    "ast_hash": "223f06a7a59cfc17a578db59ea1ddcb9",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/partials/device-fields.blade.php": {
+    "mtime": 1797096183.44294,
+    "seen": 1797096315.6676824,
+    "ast_hash": "272732698145b1a655a5653d219109b9",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/DeviceInventoryTest.php": {
+    "mtime": 1797096227.1647534,
+    "seen": 1797096315.6677427,
+    "ast_hash": "a85fce0f0e4a069fa274f372088981cb",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta3-2-inventaris-qr.md": {
+    "mtime": 1797096312.0443916,
+    "seen": 1797096315.6678405,
+    "ast_hash": "f9ece25df33faa86044134353343bf86",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261212_172512_540072ea_apa_yang_dikerjakan_ta3_2__ad_30.md": {
+    "mtime": 1797096312.1283913,
+    "seen": 1797096315.6679497,
+    "ast_hash": "371660fe6f51d89f245c212a7ea6cc54",
     "semantic_hash": ""
   }
 }

@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
+use App\Http\Controllers\Api\V1\ProcurementRequestController;
 use App\Http\Controllers\Api\V1\ProgramController;
 use App\Http\Controllers\Api\V1\ProgramTargetController;
 use App\Http\Controllers\Api\V1\ReadinessController;
@@ -90,6 +91,16 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Pengajuan pengadaan aset (AD-29).
+    Route::get('/procurement-requests/warnings', [ProcurementRequestController::class, 'warnings'])->name('procurement-requests.warnings');
+    Route::get('/procurement-requests', [ProcurementRequestController::class, 'index'])->name('procurement-requests.index');
+    Route::post('/procurement-requests', [ProcurementRequestController::class, 'store'])->name('procurement-requests.store');
+    Route::get('/procurement-requests/{procurementRequest}', [ProcurementRequestController::class, 'show'])->name('procurement-requests.show');
+    Route::patch('/procurement-requests/{procurementRequest}', [ProcurementRequestController::class, 'update'])->name('procurement-requests.update');
+    Route::post('/procurement-requests/{procurementRequest}/cancel', [ProcurementRequestController::class, 'cancel'])->name('procurement-requests.cancel');
+    Route::post('/procurement-requests/{procurementRequest}/copy', [ProcurementRequestController::class, 'copy'])->name('procurement-requests.copy');
+    Route::get('/procurement-requests/{procurementRequest}/attachments/{attachment}', [ProcurementRequestController::class, 'attachment'])->name('procurement-requests.attachment');
 
     // Inventaris perangkat dan label QR (AD-30).
     Route::get('/devices/import-template', [DeviceController::class, 'importTemplate'])->name('devices.import-template');

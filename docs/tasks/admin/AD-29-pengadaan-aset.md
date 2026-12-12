@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/pengadaan` |
 | Task | TA3.3 |
-| Status | ⬜ |
+| Status | 🟡 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-29 |
 | Diperbarui | 2026-12-07 |
 
@@ -30,15 +30,15 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-29.1 | Admin membuat dan mengirim pengajuan. Setelah dikirim, pengajuan berstatus Diajukan, memperoleh nomor pengajuan, dan diteruskan kepada Owner. | ⬜ |  |
-| AC-AD-29.2 | Sistem menampilkan peringatan kepada Admin ketika jumlah perangkat yang tersedia berada di bawah batas stok minimum. | ⬜ |  |
-| AC-AD-29.3 | Sistem memperingatkan bila sudah ada pengajuan lain yang masih menunggu untuk jenis perangkat yang sama, tanpa menghalangi pengajuan. | ⬜ |  |
-| AC-AD-29.4 | Admin dapat mengubah atau membatalkan pengajuan selama belum diputuskan. Pengajuan yang ditolak tidak diubah, tetapi dapat disalin menjadi pengajuan baru. | ⬜ |  |
-| AC-AD-29.5 | Admin menerima pemberitahuan keputusan Owner dan dapat menyaring daftar pengajuan berdasarkan status, jenis perangkat, dan tanggal. | ⬜ |  |
+| AC-AD-29.1 | Admin membuat dan mengirim pengajuan. Setelah dikirim, pengajuan berstatus Diajukan, memperoleh nomor pengajuan, dan diteruskan kepada Owner. | ✅ | Form `/admin/pengadaan` dan `POST /api/v1/procurement-requests`; status Diajukan, nomor `PGD-xxxxxx`, lampiran PDF/JPG/PNG, notifikasi ke Owner. |
+| AC-AD-29.2 | Sistem menampilkan peringatan kepada Admin ketika jumlah perangkat yang tersedia berada di bawah batas stok minimum. | ✅ | Parameter baru `min_device_stock` (grup Operasional, kosong = peringatan nonaktif; Owner mengisi di Parameter Kebijakan). Menghitung perangkat berstatus Tersedia per jenis. |
+| AC-AD-29.3 | Sistem memperingatkan bila sudah ada pengajuan lain yang masih menunggu untuk jenis perangkat yang sama, tanpa menghalangi pengajuan. | ✅ | Peringatan `pending_similar` memuat nomor pengajuan Diajukan lain; tidak menghalangi. |
+| AC-AD-29.4 | Admin dapat mengubah atau membatalkan pengajuan selama belum diputuskan. Pengajuan yang ditolak tidak diubah, tetapi dapat disalin menjadi pengajuan baru. | ✅ | Ubah/batal hanya saat Diajukan (409 `REQUEST_NOT_OPEN`); salin pengajuan Ditolak (`copied_from_id`). Status Ditolak diisi modul Owner. |
+| AC-AD-29.5 | Admin menerima pemberitahuan keputusan Owner dan dapat menyaring daftar pengajuan berdasarkan status, jenis perangkat, dan tanggal. | 🟡 | Saring status/jenis/tanggal ✅. Pemberitahuan keputusan Owner ⏸ menunggu OW-09 (kolom keputusan sudah disiapkan). |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+TA3.3 (2026-12-13): `App\Domain\Procurement\ProcurementRequests`, model `ProcurementRequest*`, enum `ProcurementStatus`, API `/api/v1/procurement-requests`, halaman `/admin/pengadaan`. Sisi keputusan Owner (OW-09) belum dibangun.
 
 ## 5. Ketergantungan
 
@@ -46,10 +46,10 @@ Belum ada kode untuk kebutuhan ini.
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- **Tabel:** `procurement_requests` (number, status, note, copied_from_id, submitted_by/at, cancelled_at, decided_at, decision_note), `procurement_request_items` (device_type_id, quantity, reason, approved_quantity — diisi Owner), `procurement_request_attachments`.
+- **API (`role:admin`):** `GET|POST /procurement-requests`, `GET /procurement-requests/warnings`, `GET|PATCH /{id}`, `POST /{id}/cancel|copy`, `GET /{id}/attachments/{aid}`.
+- **Halaman:** `/admin/pengadaan` (daftar, saring, dialog buat/ubah, batalkan, salin).
+- **Notifikasi:** `procurement_request.submitted|cancelled` ke Owner. **Audit:** `procurement_request.submitted|updated|cancelled`.
 
 ## 7. Test wajib
 
@@ -57,10 +57,12 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 
 ## 8. Pertanyaan terbuka
 
-- Belum ada.
+- Batas stok minimum memakai parameter baru `min_device_stock` (satu angka untuk semua jenis); Owner bisa meminta per jenis.
+- Pemberitahuan keputusan, status Disetujui/Ditolak, jumlah disetujui: menunggu OW-09.
 
 ## Riwayat dokumen
 
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA3.3: AC-29.1–29.4 ✅; AC-29.5 🟡 (pemberitahuan keputusan menunggu OW-09); rancangan diisi |

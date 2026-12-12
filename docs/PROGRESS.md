@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA3.3 — Pengajuan pengadaan aset (AD-29) (2026-12-13)
+
+- **Selesai:** kirim pengajuan bernomor + lampiran, peringatan stok minimum dan pengajuan serupa, ubah/batal/salin, saring, notifikasi ke Owner, halaman `/admin/pengadaan`. Parameter baru `min_device_stock`. 11 test baru; suite 839 lulus; pint bersih.
+- **Ditunda:** keputusan Owner dan pemberitahuannya (OW-09); batas jumlah perangkat ≤ disetujui (AC-30.4) menyusul bila OW-09 ada.
+
 ### TA3.2 — Inventaris perangkat + label QR (AD-30) (2026-12-13)
 
 - **Selesai:** daftarkan satu per satu atau CSV, nomor seri unik, lokasi kantor/sekolah, enam status, nonaktif tanpa hapus, cari/saring, label QR SVG (satu/banyak/cetak ulang), halaman `/admin/inventaris`. 10 test baru; suite 830 lulus; pint bersih. Paket QR bacon/bacon-qr-code atas persetujuan user.

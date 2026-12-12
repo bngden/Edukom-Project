@@ -157,6 +157,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Pengajuan pengadaan aset (AD-29).
+    Route::prefix('pengadaan')->name('pengadaan')->controller(Admin\PengadaanController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::patch('/{procurementRequest}', 'update')->name('.update');
+        Route::post('/{procurementRequest}/batalkan', 'cancel')->name('.cancel');
+        Route::post('/{procurementRequest}/salin', 'copy')->name('.copy');
+        Route::get('/{procurementRequest}/lampiran/{attachment}', 'attachment')->name('.attachment');
+    });
+
     // Inventaris perangkat dan label QR (AD-30).
     Route::prefix('inventaris')->name('inventaris')->controller(Admin\InventarisController::class)->group(function () {
         Route::get('/', 'index')->name('');
