@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/kegiatan-penilaian` |
 | Task | TA4.2 |
-| Status | ⬜ |
+| Status | 🟡 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-13 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,15 +28,15 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-13.1 | Kegiatan penilaian hanya dapat dikaitkan dengan program pada kesepakatan jadwal berstatus Lengkap dan Pertemuan yang termasuk dalam program tersebut. | ⬜ |  |
-| AC-AD-13.2 | Siswa sasaran adalah anggota kelompok yang aktif pada tanggal Pertemuan. | ⬜ |  |
-| AC-AD-13.3 | Kegiatan berpenanda wajib mengharuskan tentor mengisi nilai atau portofolio sebelum laporan Pertemuan dikirim. | ⬜ |  |
-| AC-AD-13.4 | Kegiatan yang sudah memiliki catatan nilai atau portofolio tidak dapat dihapus dan hanya dapat dinonaktifkan. | ⬜ |  |
-| AC-AD-13.5 | Perubahan kegiatan penilaian tercatat dan memberi penanda Perlu Ditinjau pada Pertemuan terdampak pada Daftar Tindak Lanjut (AD-15). | ⬜ |  |
+| AC-AD-13.1 | Kegiatan penilaian hanya dapat dikaitkan dengan program pada kesepakatan jadwal berstatus Lengkap dan Pertemuan yang termasuk dalam program tersebut. | ✅ | `AssessmentActivities::create` memeriksa program ada pada kesepakatan Lengkap sekolah dan Pertemuan sesuai sekolah+program. |
+| AC-AD-13.2 | Siswa sasaran adalah anggota kelompok yang aktif pada tanggal Pertemuan. | ✅ | `targetStudents`: anggota kelompok aktif pada tanggal Pertemuan (`GroupMembership::applyActiveOn`). |
+| AC-AD-13.3 | Kegiatan berpenanda wajib mengharuskan tentor mengisi nilai atau portofolio sebelum laporan Pertemuan dikirim. | 🟡 | `missingRequired(Meeting)` siap dipakai pengiriman laporan; pemanggilan oleh tentor ⏸ TN-07. |
+| AC-AD-13.4 | Kegiatan yang sudah memiliki catatan nilai atau portofolio tidak dapat dihapus dan hanya dapat dinonaktifkan. | ✅ | Hapus selalu 409 `ACTIVITY_NOT_DELETABLE`; hanya dinonaktifkan/diaktifkan. |
+| AC-AD-13.5 | Perubahan kegiatan penilaian tercatat dan memberi penanda Perlu Ditinjau pada Pertemuan terdampak pada Daftar Tindak Lanjut (AD-15). | ✅ | Audit `assessment_activity.*` dan penanda Perlu Ditinjau (penyebab `assessment`) pada Pertemuan Terbit terdampak. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+TA4.2 (2026-12-13): `App\Domain\Administration\AssessmentActivities`, tabel `assessment_activities`, `assessment_activity_meetings`, `assessment_entries` (diisi tentor TN-07); API `/api/v1/assessment-activities`; halaman `/admin/kegiatan-penilaian`; penyebab tindak lanjut baru `assessment`.
 
 ## 5. Ketergantungan
 
@@ -62,3 +62,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA4.2: AC-13.1, 13.2, 13.4, 13.5 ✅; 13.3 🟡 (pemeriksaan sisi tentor menunggu TN-07) |

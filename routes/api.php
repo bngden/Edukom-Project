@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AdminOverviewController;
+use App\Http\Controllers\Api\V1\AssessmentActivityController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
@@ -94,6 +95,15 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Kegiatan penilaian (AD-13).
+    Route::get('/assessment-activities', [AssessmentActivityController::class, 'index'])->name('assessment-activities.index');
+    Route::post('/assessment-activities', [AssessmentActivityController::class, 'store'])->name('assessment-activities.store');
+    Route::patch('/assessment-activities/{assessmentActivity}', [AssessmentActivityController::class, 'update'])->name('assessment-activities.update');
+    Route::post('/assessment-activities/{assessmentActivity}/deactivate', [AssessmentActivityController::class, 'deactivate'])->name('assessment-activities.deactivate');
+    Route::post('/assessment-activities/{assessmentActivity}/activate', [AssessmentActivityController::class, 'activate'])->name('assessment-activities.activate');
+    Route::delete('/assessment-activities/{assessmentActivity}', [AssessmentActivityController::class, 'destroy'])->name('assessment-activities.destroy');
+    Route::get('/assessment-activities/{assessmentActivity}/targets', [AssessmentActivityController::class, 'targets'])->name('assessment-activities.targets');
 
     // Kewajiban dokumen dan kelengkapan administrasi (AD-11).
     Route::get('/document-types', [DocumentObligationController::class, 'types'])->name('document-types.index');

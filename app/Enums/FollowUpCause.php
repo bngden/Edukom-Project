@@ -16,6 +16,7 @@ enum FollowUpCause: string
     case Calendar = 'calendar';
     case Laptop = 'laptop';
     case Readiness = 'readiness';
+    case Assessment = 'assessment';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum FollowUpCause: string
             self::Calendar => 'Libur atau tanggal tidak efektif berubah',
             self::Laptop => 'Data laptop belum dicatat',
             self::Readiness => 'Perangkat belum siap',
+            self::Assessment => 'Kegiatan penilaian berubah',
         };
     }
 

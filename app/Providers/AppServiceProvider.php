@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Domain\Distribution\InventoryDeviceCounts;
 use App\Domain\Policy\PolicyParameters;
 use App\Domain\Readiness\DeviceCounts;
+use App\Models\AssessmentActivity;
 use App\Models\Device;
 use App\Models\DeviceIssueReport;
 use App\Models\DeviceReferenceItem;
@@ -72,6 +73,7 @@ class AppServiceProvider extends ServiceProvider
             'tutor' => Tutor::class,
             'follow_up' => FollowUp::class,
             'device_reference' => DeviceReferenceItem::class,
+            'assessment_activity' => AssessmentActivity::class,
             'document_type' => DocumentType::class,
             'document_obligation' => DocumentObligation::class,
             'device' => Device::class,

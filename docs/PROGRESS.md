@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA4.2 — Kegiatan penilaian (AD-13) (2026-12-13)
+
+- **Selesai:** buat/ubah/nonaktifkan kegiatan per sekolah+program, pilih Pertemuan atau rentang tanggal, siswa sasaran, pemeriksaan kegiatan wajib (`missingRequired`), penanda Perlu Ditinjau. 17 test baru; suite 883 lulus.
+- **Ditunda:** pengisian nilai/portofolio dan blokir pengiriman laporan oleh Tentor (TN-07).
+
 ### TA4.1 — Kewajiban dokumen dan kelengkapan (AD-11) (2026-12-13)
 
 - **Selesai:** pengaturan 6 jenis dokumen, kewajiban otomatis dari penerbitan jadwal, batal dengan alasan, kelengkapan administrasi + koreksi. 12 test baru; suite 872 lulus.

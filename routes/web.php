@@ -157,6 +157,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Kegiatan penilaian (AD-13).
+    Route::prefix('kegiatan-penilaian')->name('kegiatan-penilaian')->controller(Admin\KegiatanPenilaianController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::patch('/{assessmentActivity}', 'update')->name('.update');
+        Route::post('/{assessmentActivity}/alih', 'toggle')->name('.toggle');
+    });
+
     // Kewajiban dokumen dan kelengkapan administrasi (AD-11).
     Route::prefix('kewajiban-dokumen')->name('kewajiban-dokumen')->controller(Admin\KewajibanDokumenController::class)->group(function () {
         Route::get('/', 'index')->name('');
