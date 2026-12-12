@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA3.5 — Laporan kendala perangkat (AD-33) (2026-12-13)
+
+- **Selesai:** daftar+filter+prioritas, tolak, konfirmasi kerusakan (tiket perbaikan), tutup bukan kerusakan, konfirmasi tidak dapat diperbaiki, detail dengan riwayat dan penugasan; AC-31.7 (penugasan dari laporan). 16 test baru; suite 860 lulus.
+- **Ditunda:** pelaporan oleh Tentor/Kurir dan pengajuan Teknisi menunggu modul peran tersebut (domain siap).
+
 ### TA3.4 — Distribusi dan serah terima (AD-31, AD-32) (2026-12-13)
 
 - **Selesai:** penugasan Kurir (pengantaran/penjemputan/cadangan), unit layak pilih + cegah tumpang tindih, ubah/ganti Kurir/batal, saring, pantau unit, konfirmasi hilang, notifikasi, perubahan jadwal Pertemuan memberi tahu Admin. `InventoryDeviceCounts` menggantikan `NullDeviceCounts` (AD-10 kini terhubung). 17 test baru; suite 850 lulus.

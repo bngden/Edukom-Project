@@ -36,7 +36,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | AC-AD-31.4 | Hanya Kurir aktif yang dapat ditunjuk, dan Kurir menerima pemberitahuan penugasan. | ✅ | Hanya pengguna Kurir aktif; notifikasi `distribution.assigned`. |
 | AC-AD-31.5 | Status penugasan adalah Ditugaskan, Sedang Berjalan, Selesai, dan Dibatalkan. | ✅ | Enum `DistributionStatus`: Ditugaskan, Sedang Berjalan, Selesai, Dibatalkan. |
 | AC-AD-31.6 | Selama belum berjalan, Admin dapat mengubah rincian, mengganti Kurir, atau membatalkan penugasan dengan alasan. Setelah berjalan, Admin hanya dapat mengganti Kurir atau mengeluarkan dan mengganti unit yang belum dipindai. | ✅ | Ubah/batal (alasan wajib) hanya Ditugaskan; ganti Kurir saat aktif; setelah berjalan hanya mengeluarkan/menambah unit belum dipindai. |
-| AC-AD-31.7 | Admin dapat membuat penugasan pengantaran unit cadangan atau penjemputan langsung dari laporan kendala yang dikonfirmasi. | ⏸ | Jenis `spare_delivery` dan kolom `source_issue_id` siap; pembuatan dari laporan kendala menunggu AD-33 (TA3.5). |
+| AC-AD-31.7 | Admin dapat membuat penugasan pengantaran unit cadangan atau penjemputan langsung dari laporan kendala yang dikonfirmasi. | ✅ | `source_issue_id` pada penugasan: pengantaran cadangan atau penjemputan unit pada laporan yang dikonfirmasi; sekolah harus sama (TA3.5). |
 | AC-AD-31.8 | Bila jadwal yang terkait penugasan berubah, Admin menerima informasi perubahan dan memutuskan penyesuaian penugasan. | ✅ | `MeetingChanges` memanggil `DistributionAssignments::meetingChanged`: rentang dihitung ulang, Admin diberi tahu, ditandai "Jadwal berubah" sampai ditinjau. |
 
 ## 4. Kondisi kode saat ini
@@ -69,3 +69,4 @@ TA3.4 (2026-12-13): sisi Admin selesai. Sisi Kurir (KR-02/KR-03: mulai, pindai, 
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
 | 2026-12-13 | TA3.4: AC-31.1–31.6, 31.8 ✅; AC-31.7 ⏸ menunggu AD-33; rancangan diisi |
+| 2026-12-13 | TA3.5: AC-31.7 ✅ |

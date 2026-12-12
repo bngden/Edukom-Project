@@ -23,6 +23,7 @@ class StoreDistributionAssignmentRequest extends FormRequest
             'device_ids' => ['required', 'array', 'min:1', 'max:200'],
             'device_ids.*' => ['integer'],
             'note' => ['nullable', 'string', 'max:1000'],
+            'source_issue_id' => ['nullable', 'integer', 'exists:device_issue_reports,id'],
         ];
     }
 

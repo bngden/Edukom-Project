@@ -13,6 +13,7 @@ use App\Http\Requests\Api\V1\DistributionReasonRequest;
 use App\Http\Requests\Api\V1\ListDistributionAssignmentsRequest;
 use App\Http\Requests\Api\V1\StoreDistributionAssignmentRequest;
 use App\Http\Requests\Api\V1\UpdateDistributionAssignmentRequest;
+use App\Models\DeviceIssueReport;
 use App\Models\DistributionAssignment;
 use App\Models\DistributionAssignmentUnit;
 use App\Models\Meeting;
@@ -46,11 +47,17 @@ class DistribusiController extends Controller
         $meetings = $schoolId ? Meeting::query()->with('group:id,name')->where('school_id', $schoolId)->where('status', MeetingStatus::Published)->whereDate('date', '>=', today())->orderBy('date')->orderBy('starts_at')->limit(100)->get() : collect();
         $meetingIds = array_map('intval', (array) request('meeting_ids'));
 
+        $issue = request('source_issue_id') ? DeviceIssueReport::query()->find((int) request('source_issue_id')) : null;
+        if ($issue && $kind === DistributionKind::Pickup && $issue->school_id === $schoolId) {
+            $pickupDevices = collect([$issue->device]);
+        }
+
         return view('admin.distribusi-buat', [
             'kinds' => DistributionKind::cases(), 'kind' => $kind, 'schoolId' => $schoolId, 'meetings' => $meetings, 'meetingIds' => $meetingIds,
             'schools' => School::query()->orderBy('name')->get(['id', 'name']),
             'couriers' => DistributionAssignments::couriers(),
-            'devices' => $schoolId && ($meetingIds || ! $kind->isDelivery()) ? DistributionAssignments::eligibleDevices($kind, $schoolId, $meetingIds) : collect(),
+            'issueId' => (int) request('source_issue_id') ?: null,
+            'devices' => $pickupDevices ?? ($schoolId && ($meetingIds || ! $kind->isDelivery()) ? DistributionAssignments::eligibleDevices($kind, $schoolId, $meetingIds) : collect()),
         ]);
     }
 

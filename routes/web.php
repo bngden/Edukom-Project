@@ -157,6 +157,18 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{followUp}/selesai', 'resolve')->name('.resolve');
     });
 
+    // Laporan kendala perangkat (AD-33).
+    Route::prefix('laporan-kendala')->name('laporan-kendala')->controller(Admin\LaporanKendalaController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/', 'store')->name('.store');
+        Route::post('/tiket/{repairTicket}/tidak-dapat-diperbaiki', 'confirmUnrepairable')->name('.unrepairable');
+        Route::get('/{deviceIssueReport}', 'show')->name('.show');
+        Route::get('/{deviceIssueReport}/foto', 'photo')->name('.photo');
+        Route::post('/{deviceIssueReport}/tolak', 'reject')->name('.reject');
+        Route::post('/{deviceIssueReport}/konfirmasi', 'confirm')->name('.confirm');
+        Route::post('/{deviceIssueReport}/tutup', 'close')->name('.close');
+    });
+
     // Distribusi perangkat (AD-31, AD-32).
     Route::prefix('distribusi')->name('distribusi')->controller(Admin\DistribusiController::class)->group(function () {
         Route::get('/', 'index')->name('');

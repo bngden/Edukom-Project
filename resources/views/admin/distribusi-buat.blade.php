@@ -46,6 +46,9 @@
             @csrf
             <input type="hidden" name="kind" value="{{ $kind->value }}">
             <input type="hidden" name="school_id" value="{{ $schoolId }}">
+            @if ($issueId)
+                <input type="hidden" name="source_issue_id" value="{{ $issueId }}">
+            @endif
             @foreach ($meetingIds as $id)
                 <input type="hidden" name="meeting_ids[]" value="{{ $id }}">
             @endforeach

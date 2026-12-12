@@ -33,6 +33,7 @@ return [
         DeviceReferenceItem::class => [
             ['devices', 'device_type_id'],
             ['procurement_request_items', 'device_type_id'],
+            ['device_issue_reports', 'category_id'],
         ],
         // Program yang sudah dipilih pada kesepakatan atau jadwal hanya dapat dinonaktifkan (AC-AD-03.2).
         Program::class => [

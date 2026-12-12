@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\DeviceIssueReportController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
 use App\Http\Controllers\Api\V1\DistributionAssignmentController;
 use App\Http\Controllers\Api\V1\EnrollmentController;
@@ -92,6 +93,16 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Laporan kendala perangkat (AD-33).
+    Route::get('/device-issues', [DeviceIssueReportController::class, 'index'])->name('device-issues.index');
+    Route::post('/device-issues', [DeviceIssueReportController::class, 'store'])->name('device-issues.store');
+    Route::get('/device-issues/{deviceIssueReport}', [DeviceIssueReportController::class, 'show'])->name('device-issues.show');
+    Route::get('/device-issues/{deviceIssueReport}/photo', [DeviceIssueReportController::class, 'photo'])->name('device-issues.photo');
+    Route::post('/device-issues/{deviceIssueReport}/reject', [DeviceIssueReportController::class, 'reject'])->name('device-issues.reject');
+    Route::post('/device-issues/{deviceIssueReport}/confirm', [DeviceIssueReportController::class, 'confirm'])->name('device-issues.confirm');
+    Route::post('/device-issues/{deviceIssueReport}/close', [DeviceIssueReportController::class, 'close'])->name('device-issues.close');
+    Route::post('/repair-tickets/{repairTicket}/confirm-unrepairable', [DeviceIssueReportController::class, 'confirmUnrepairable'])->name('repair-tickets.unrepairable');
 
     // Distribusi perangkat (AD-31, AD-32).
     Route::get('/distribution-assignments/eligible-devices', [DistributionAssignmentController::class, 'eligibleDevices'])->name('distribution-assignments.eligible');

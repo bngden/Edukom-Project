@@ -6,6 +6,7 @@ use App\Domain\Distribution\InventoryDeviceCounts;
 use App\Domain\Policy\PolicyParameters;
 use App\Domain\Readiness\DeviceCounts;
 use App\Models\Device;
+use App\Models\DeviceIssueReport;
 use App\Models\DeviceReferenceItem;
 use App\Models\DistributionAssignment;
 use App\Models\FollowUp;
@@ -18,6 +19,7 @@ use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
 use App\Models\ProcurementRequest;
 use App\Models\Program;
+use App\Models\RepairTicket;
 use App\Models\RetentionRun;
 use App\Models\School;
 use App\Models\TransportTierSet;
@@ -69,6 +71,8 @@ class AppServiceProvider extends ServiceProvider
             'follow_up' => FollowUp::class,
             'device_reference' => DeviceReferenceItem::class,
             'device' => Device::class,
+            'device_issue_report' => DeviceIssueReport::class,
+            'repair_ticket' => RepairTicket::class,
             'distribution_assignment' => DistributionAssignment::class,
             'procurement_request' => ProcurementRequest::class,
             'meeting' => Meeting::class,

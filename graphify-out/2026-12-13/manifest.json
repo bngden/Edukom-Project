@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1797097093.6269724,
-    "seen": 1797097285.8923435,
-    "ast_hash": "b7978226d1e7ab44047caa82050227d8",
+    "mtime": 1797097664.8894072,
+    "seen": 1797097895.3954694,
+    "ast_hash": "836774972c22228598285055cbbc31bc",
     "semantic_hash": ""
   },
   "artisan": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797097044.4431925,
-    "seen": 1797097285.8925245,
-    "ast_hash": "5b3f56b6a694e864609f683b045f24b5",
+    "mtime": 1797097538.7559767,
+    "seen": 1797097895.3956387,
+    "ast_hash": "7c3b00d9e975137e96e66396fe470ea7",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797097094.3139694,
-    "seen": 1797097285.8925223,
-    "ast_hash": "93959f34409d393d7df18d8395f1a146",
+    "mtime": 1797097538.7569766,
+    "seen": 1797097895.3956366,
+    "ast_hash": "66e052d65b2816bb0923e0ca04ac946f",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797097282.1611288,
-    "seen": 1797097285.8925996,
-    "ast_hash": "f1adfb0a898484b408da5a44342cd561",
+    "mtime": 1797097891.1013854,
+    "seen": 1797097895.3957145,
+    "ast_hash": "f4cdae545b4f0c53f6ab5bf434b545ff",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797097044.4451926,
-    "seen": 1797097285.8918705,
-    "ast_hash": "00a7daa5d06db38fbc6e2b85c2cab7c2",
+    "mtime": 1797097538.7569766,
+    "seen": 1797097895.3949566,
+    "ast_hash": "51af9d94b571fbcdf532cd614a84c163",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797097093.1079748,
-    "seen": 1797097285.8918755,
-    "ast_hash": "f5c5ac3b5be7fb48e8cb894d48ddb6a6",
+    "mtime": 1797097664.2864099,
+    "seen": 1797097895.3949618,
+    "ast_hash": "6bcfd953471dd32d0022d0adf64efe62",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3372,15 +3372,15 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-31-distribusi-kurir.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780428,
-    "ast_hash": "f6d9f6f6157339ed5492e28b08b5d56c",
+    "mtime": 1797097880.7204323,
+    "seen": 1797097895.3957918,
+    "ast_hash": "928451b50a74f020c92aa3f77bc96610",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-32-serah-terima-unit-hilang.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.778044,
-    "ast_hash": "97d0c979cbc891ce4b25c2387da30473",
+    "mtime": 1797097880.7204323,
+    "seen": 1797097895.395793,
+    "ast_hash": "b9188ea63416390277114a7733d3d41c",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-33-laporan-kendala-perangkat.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797097282.1581287,
-    "seen": 1797097285.8926866,
-    "ast_hash": "d61f74597d4e2c54b39232e9c97cdea7",
+    "mtime": 1797097891.1003852,
+    "seen": 1797097895.3958037,
+    "ast_hash": "af8fb37a68d931f91c89c09edd02472d",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -3984,9 +3984,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Scheduling/MeetingChanges.php": {
-    "mtime": 1797094102.970851,
-    "seen": 1797095312.7773662,
-    "ast_hash": "d2989a3e73e11aa9d7cda5ab8f9183c7",
+    "mtime": 1797097665.3944046,
+    "seen": 1797097895.3950381,
+    "ast_hash": "92fef4c7248b63304e86a29a3aecdca1",
     "semantic_hash": ""
   },
   "app/Enums/MeetingCancelCategory.php": {
@@ -4569,6 +4569,150 @@
     "mtime": 1797097282.2421284,
     "seen": 1797097285.8927424,
     "ast_hash": "62c196f81a82c9d88d67bf2d7dfe47d6",
+    "semantic_hash": ""
+  },
+  "app/Domain/Distribution/DistributionAssignments.php": {
+    "mtime": 1797097789.8658426,
+    "seen": 1797097895.3949773,
+    "ast_hash": "d1089d2e1acf1779a8652b8710a064e9",
+    "semantic_hash": ""
+  },
+  "app/Domain/Distribution/InventoryDeviceCounts.php": {
+    "mtime": 1797097428.2314749,
+    "seen": 1797097895.3949788,
+    "ast_hash": "ca01fc3c8dfd3978e65017affcdc45ba",
+    "semantic_hash": ""
+  },
+  "app/Enums/DistributionKind.php": {
+    "mtime": 1797097428.230475,
+    "seen": 1797097895.395062,
+    "ast_hash": "d0d0815d7246ecdfb3b0e33b89f4f2e2",
+    "semantic_hash": ""
+  },
+  "app/Enums/DistributionStatus.php": {
+    "mtime": 1797097428.2314749,
+    "seen": 1797097895.3950634,
+    "ast_hash": "f5b2f60f8045011a7eb0f8e265ec61d1",
+    "semantic_hash": ""
+  },
+  "app/Enums/DistributionUnitStatus.php": {
+    "mtime": 1797097428.2314749,
+    "seen": 1797097895.3950646,
+    "ast_hash": "9f7a953305003058a7d8423a0ceb6ccb",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/DistributionAssignmentController.php": {
+    "mtime": 1797097538.7559767,
+    "seen": 1797097895.39511,
+    "ast_hash": "cfcdad1445ae56f67766ac13709369de",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/DistribusiController.php": {
+    "mtime": 1797097538.7559767,
+    "seen": 1797097895.3951366,
+    "ast_hash": "5e1481d2c6c2231e7ca375982eb81875",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/AddDistributionUnitRequest.php": {
+    "mtime": 1797097664.7924075,
+    "seen": 1797097895.3951676,
+    "ast_hash": "2f8aec3ed7f1d5f45747f451caa69f9e",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ChangeCourierRequest.php": {
+    "mtime": 1797097664.8154073,
+    "seen": 1797097895.3951766,
+    "ast_hash": "5cf3470789587b56b1a15076170ec030",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/DistributionReasonRequest.php": {
+    "mtime": 1797097664.7584076,
+    "seen": 1797097895.3951907,
+    "ast_hash": "a602a994ddc24e615f36a621e6e3617a",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/EligibleDevicesRequest.php": {
+    "mtime": 1797097664.7484076,
+    "seen": 1797097895.3951921,
+    "ast_hash": "90ed05f2cd9501c82e03e4e9a82dc3cc",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ListDistributionAssignmentsRequest.php": {
+    "mtime": 1797097664.8044074,
+    "seen": 1797097895.3952045,
+    "ast_hash": "9d64e7ac7bea5c6dce9733e7117d250e",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/StoreDistributionAssignmentRequest.php": {
+    "mtime": 1797097664.7714076,
+    "seen": 1797097895.3952374,
+    "ast_hash": "724eb89d185b1e7f300887e440add110",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/UpdateDistributionAssignmentRequest.php": {
+    "mtime": 1797097664.7834074,
+    "seen": 1797097895.3952675,
+    "ast_hash": "f349f310ecd948718ee6aaec5d7fe20a",
+    "semantic_hash": ""
+  },
+  "app/Http/Resources/V1/DistributionAssignmentResource.php": {
+    "mtime": 1797097538.7559767,
+    "seen": 1797097895.3953543,
+    "ast_hash": "c65392c47bdecf438032050cef6c4885",
+    "semantic_hash": ""
+  },
+  "app/Models/DistributionAssignment.php": {
+    "mtime": 1797097428.2314749,
+    "seen": 1797097895.3953917,
+    "ast_hash": "33f843e7f0a18e9c96f447a7680e597d",
+    "semantic_hash": ""
+  },
+  "app/Models/DistributionAssignmentUnit.php": {
+    "mtime": 1797097428.2314749,
+    "seen": 1797097895.3953931,
+    "ast_hash": "a78872b6808639da001235b4fc7c4f2c",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_13_000005_create_distribution_tables.php": {
+    "mtime": 1797097771.2379267,
+    "seen": 1797097895.395547,
+    "ast_hash": "390f6d60a6db84877418e5221e5ecbc6",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/distribusi-buat.blade.php": {
+    "mtime": 1797097664.2864099,
+    "seen": 1797097895.3955731,
+    "ast_hash": "e93b4dd98b9efd11ef55945ce894b4b5",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/distribusi-detail.blade.php": {
+    "mtime": 1797097664.2864099,
+    "seen": 1797097895.3955743,
+    "ast_hash": "84eb7f37c989a691a08edddc6a6b05bf",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/distribusi.blade.php": {
+    "mtime": 1797097664.2864099,
+    "seen": 1797097895.3955753,
+    "ast_hash": "757ba00d298f255f76dbe6b7f7a7d24a",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/DistributionAssignmentTest.php": {
+    "mtime": 1797097720.3541565,
+    "seen": 1797097895.39565,
+    "ast_hash": "b83ebd72770ebf654394c8250488f768",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta3-4-distribusi-kurir.md": {
+    "mtime": 1797097891.1013854,
+    "seen": 1797097895.3957508,
+    "ast_hash": "70e450324f1db683620dd72a5e3947da",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261212_175131_34d90d3d_apa_yang_dikerjakan_ta3_4__ad_31__ad_32.md": {
+    "mtime": 1797097891.5373833,
+    "seen": 1797097895.3958619,
+    "ast_hash": "b6eb4594b970501ddcdef47793e94a61",
     "semantic_hash": ""
   }
 }

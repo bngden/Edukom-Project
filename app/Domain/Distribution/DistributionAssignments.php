@@ -12,10 +12,12 @@ use App\Enums\DeviceStatus;
 use App\Enums\DistributionKind;
 use App\Enums\DistributionStatus;
 use App\Enums\DistributionUnitStatus;
+use App\Enums\IssueReportStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\Role;
 use App\Exceptions\ApiException;
 use App\Models\Device;
+use App\Models\DeviceIssueReport;
 use App\Models\DistributionAssignment;
 use App\Models\DistributionAssignmentUnit;
 use App\Models\Meeting;
@@ -89,7 +91,10 @@ class DistributionAssignments
             $courier = self::assertCourier((int) $data['courier_id']);
             $meetings = self::assertMeetings((int) $data['school_id'], $data['meeting_ids']);
             $deviceIds = array_values(array_unique(array_map('intval', $data['device_ids'])));
-            self::assertDevices($kind, (int) $data['school_id'], $meetings, $deviceIds, null);
+            $issue = self::resolveIssue($data['source_issue_id'] ?? null, $kind, (int) $data['school_id'], $deviceIds);
+            if (! ($issue && $kind === DistributionKind::Pickup)) {
+                self::assertDevices($kind, (int) $data['school_id'], $meetings, $deviceIds, null, checkNeed: $issue === null);
+            }
 
             [$start, $end] = self::window($meetings);
             $assignment = new DistributionAssignment;
@@ -342,7 +347,8 @@ class DistributionAssignments
             $device = Device::query()->lockForUpdate()->findOrFail($deviceId);
             $device->forceFill($assignment->kind->isDelivery()
                 ? ['status' => DeviceStatus::Distributed, 'school_id' => $assignment->school_id]
-                : ['status' => DeviceStatus::Available, 'school_id' => null])->save();
+                // Unit rusak yang dijemput dari laporan kendala tetap Perbaikan (ditangani Teknisi).
+                : ['status' => $assignment->source_issue_id ? $device->status : DeviceStatus::Available, 'school_id' => null])->save();
             Audit::record('distribution.unit_scanned', $assignment, null, ['Unit' => $device->asset_code, 'status' => $device->status->value]);
 
             return $unit;
@@ -544,6 +550,29 @@ class DistributionAssignments
         $year = $meetings->first()?->schedule?->academic_year;
 
         return $year !== null && School::query()->find($schoolId)?->deviceSourceFor($year) === DeviceSource::EdukomLaptop;
+    }
+
+    /**
+     * Penugasan dari laporan kendala yang dikonfirmasi (AC-AD-31.7): pengantaran unit cadangan, atau penjemputan
+     * unit yang dilaporkan (berstatus Perbaikan di sekolah tersebut).
+     *
+     * @param  list<int>  $deviceIds
+     */
+    private static function resolveIssue(?int $issueId, DistributionKind $kind, int $schoolId, array $deviceIds): ?DeviceIssueReport
+    {
+        if ($issueId === null) {
+            return null;
+        }
+
+        $issue = DeviceIssueReport::query()->find($issueId);
+        if (! $issue || $issue->status !== IssueReportStatus::Confirmed || $issue->school_id !== $schoolId || $kind === DistributionKind::Delivery) {
+            throw ApiException::validation('Laporan kendala tidak dapat dipakai.', ['source_issue_id' => ['Pilih laporan kerusakan yang sudah dikonfirmasi pada sekolah yang sama, dengan jenis Pengantaran Cadangan atau Penjemputan.']]);
+        }
+        if ($kind === DistributionKind::Pickup && $deviceIds !== [$issue->device_id]) {
+            throw ApiException::validation('Unit tidak sesuai.', ['device_ids' => ['Penjemputan dari laporan kendala hanya untuk unit yang dilaporkan.']]);
+        }
+
+        return $issue;
     }
 
     private static function assertActive(DistributionAssignment $assignment): void
