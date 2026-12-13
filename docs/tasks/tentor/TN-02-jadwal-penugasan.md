@@ -32,7 +32,7 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
 | AC-TN-02.1 | Tentor hanya melihat Pertemuan terbit yang memiliki Penugasan Sah atas namanya, beserta sekolah, program, kelompok, tanggal, jam, dan nama tentor lain bila Pertemuan diajar dua tentor. | ✅ | `TutorSchedule::meetings`, `GET /api/v1/tentor/meetings`, halaman `/tentor/jadwal` dan detail. Draf/Siap Terbit tidak tampil; milik tentor lain 404. |
-| AC-TN-02.2 | Setiap Pertemuan menampilkan status materi rencana, status laporan, dan kegiatan penilaian yang berlaku. | 🟡 | Status laporan dan kegiatan penilaian tampil; status materi rencana ⏸ menunggu TN-03 (tampil "Belum tersedia"). |
+| AC-TN-02.2 | Setiap Pertemuan menampilkan status materi rencana, status laporan, dan kegiatan penilaian yang berlaku. | ✅ | Status materi dari `LessonPlans::status` (TT2.2) |
 | AC-TN-02.3 | Tentor menerima pemberitahuan saat jadwal baru terbit, dijadwalkan ulang, dibatalkan, atau saat ia disahkan sebagai pengganti. | 🟡 | Notifikasi terbit, jadwal ulang, dan batal ada; tautannya kini menuju `/tentor/jadwal` (`TentorNotificationLinks`). Notifikasi saat disahkan sebagai pengganti belum diverifikasi ⏸ (TT3.x). |
 | AC-TN-02.4 | Tentor dapat mengunduh jadwal resmi miliknya per sekolah dan semester beserta jumlah minggu efektif. Unduhan ini menggantikan dokumen Jadwal Pembelajaran sehingga tidak perlu diunggah. | ✅ | `GET /api/v1/tentor/schedules/export` (cetak HTML/CSV) memuat jumlah minggu efektif = minggu kalender yang memuat Pertemuan Terbit tentor. |
 

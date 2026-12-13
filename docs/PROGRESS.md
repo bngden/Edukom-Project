@@ -866,6 +866,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** `AttendanceCheckIns` (area sekolah Haversine, rentang waktu, ketelitian, libur/batal/ganda, terlambat → klarifikasi, pulang+masuk, riwayat, pengingat), API `/api/v1/tentor/attendance/*` dan `/meetings/{id}/check-in|check-out`, halaman `/tentor/presensi` dengan antrean offline localStorage; presensi offline memakai jam HP wajar (≤120 mnt) dan diverifikasi Admin. AC-TN-14 ✅ kecuali 14.8 🟡 (menunggu TN-15).
 - **Test:** TentorCheckInTest 18; suite 1137
 
+### TT2.2 — Materi rencana Tentor (2026-12-13)
+- **Branch:** feat/TT2.2-materi-rencana
+- **Ringkasan perubahan:** Tabel `meeting_lesson_plans` berversi + `lesson_plan_reminders`, domain `LessonPlans` (simpan, kunci setelah laporan, materi rekan baca-saja, status Materi Belum Terisi, pengingat per jam), API GET/PUT `/api/v1/tentor/meetings/{id}/lesson-plan`, formulir di detail jadwal. AC-TN-03.1–03.5 ✅; AC-TN-02.2 ✅.
+- **Test:** TentorLessonPlanTest 13; suite 1152
+
 ### Templat
 
 ```markdown

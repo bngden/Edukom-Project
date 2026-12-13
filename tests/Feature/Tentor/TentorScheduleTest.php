@@ -75,7 +75,7 @@ it('Pengganti melihat Pertemuan yang digantikan, tentor asal tidak', function ()
 
 it('AC-TN-02.2: status laporan tampil per Pertemuan', function () {
     $d = TutorSchedule::detail($this->tutor, $this->meeting->id);
-    expect($d['report_status'])->toBeNull()->and($d['report_status_label'])->toBe('Belum dibuat')->and($d['material_status_label'])->toBe('Belum tersedia');
+    expect($d['report_status'])->toBeNull()->and($d['report_status_label'])->toBe('Belum dibuat')->and($d['material_status_label'])->toBe('Belum diisi');
 });
 
 it('AC-TN-02.4: unduhan jadwal resmi memuat minggu efektif; cetak dan CSV', function () {

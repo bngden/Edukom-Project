@@ -74,9 +74,8 @@ class TutorSchedule
             'co_tutors' => $m->tutors->where('tutor_id', '!=', $tutor->id)->where('is_valid_assignment', true)->map(fn ($mt) => ['id' => $mt->tutor_id, 'name' => $mt->tutor->name])->values()->all(),
             'report_status' => $reports->get($m->id)?->status->value,
             'report_status_label' => $reports->get($m->id)?->status->label() ?? 'Belum dibuat',
-            // Materi rencana dibangun di TN-03; sampai saat itu statusnya belum tersedia.
-            'material_status' => null,
-            'material_status_label' => 'Belum tersedia',
+            'material_status' => $ms = LessonPlans::status($m, $tutor),
+            'material_status_label' => LessonPlans::statusLabel($ms),
             'assessment_activities' => collect($activities->get($m->id, []))->map(fn ($a) => ['id' => $a->id, 'name' => $a->name, 'is_required' => (bool) $a->is_required])->values()->all(),
         ])->values()->all();
     }

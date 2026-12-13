@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/jadwal` |
 | Task | TT2.2 |
-| Status | ⬜ |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-14 (verifikasi laporan), parameter `lesson_plan_deadline` (K5) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-03 |
 | Diperbarui | 2026-12-13 |
@@ -29,22 +29,22 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-03.1 | Tentor hanya dapat mengisi dan mengubah materi rencana miliknya. Materi rencana tentor lain pada Pertemuan yang sama dapat dilihat, tetapi tidak dapat diubah. | ⬜ |  |
-| AC-TN-03.2 | Setiap penyimpanan materi rencana tercatat sebagai riwayat. | ⬜ |  |
-| AC-TN-03.3 | Materi rencana yang belum diisi sampai tenggat diberi penanda Materi Belum Terisi, dan tentor menerima pengingat. | ⬜ |  |
-| AC-TN-03.4 | Materi rencana dapat diubah sampai laporan Pertemuan dikirim, lalu terkunci. | ⬜ |  |
-| AC-TN-03.5 | Setelah pengganti disahkan, tentor asal tidak dapat lagi mengisi materi rencana pada Pertemuan tersebut, dan tentor pengganti mengisi materi rencananya sendiri. | ⬜ |  |
+| AC-TN-03.1 | Tentor hanya dapat mengisi dan mengubah materi rencana miliknya. Materi rencana tentor lain pada Pertemuan yang sama dapat dilihat, tetapi tidak dapat diubah. | ✅ | `LessonPlans`, `TentorLessonPlanTest` |
+| AC-TN-03.2 | Setiap penyimpanan materi rencana tercatat sebagai riwayat. | ✅ | `LessonPlans`, `TentorLessonPlanTest` |
+| AC-TN-03.3 | Materi rencana yang belum diisi sampai tenggat diberi penanda Materi Belum Terisi, dan tentor menerima pengingat. | ✅ | `LessonPlans`, `TentorLessonPlanTest` |
+| AC-TN-03.4 | Materi rencana dapat diubah sampai laporan Pertemuan dikirim, lalu terkunci. | ✅ | `LessonPlans`, `TentorLessonPlanTest` |
+| AC-TN-03.5 | Setelah pengganti disahkan, tentor asal tidak dapat lagi mengisi materi rencana pada Pertemuan tersebut, dan tentor pengganti mengisi materi rencananya sendiri. | ✅ | `LessonPlans`, `TentorLessonPlanTest` |
 
-## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
+## 4. Kondisi kode saat ini (branch `feat/TT2.2-materi-rencana`)
 
-- Parameter `lesson_plan_deadline` sudah ada di `ParameterCatalog` (default K5: H-1 23.59 WIB). Belum ada tabel materi rencana.
+- Tabel `meeting_lesson_plans` (berversi) dan `lesson_plan_reminders` (satu pengingat per Pertemuan+tentor). Domain `App\Domain\Tutor\LessonPlans`; `TentorLessonPlanController`; bagian materi di `/tentor/jadwal/{meeting}`; penjadwal `edukom:lesson-plan-reminders` tiap jam. Terkunci bila ada laporan Pertemuan untuk Pertemuan itu (dihitung dinamis, tanpa kolom `locked_at`). Status materi muncul di daftar/detail jadwal (AC-TN-02.2).
 
 ## 5. Pekerjaan
 
-- [ ] Tabel `meeting_lesson_plans` (per meeting + tentor, berversi tiap simpan; `locked_at` saat laporan dikirim).
-- [ ] Domain `LessonPlans::save()` — tolak bila bukan Penugasan Sah tentor, bila laporan sudah dikirim, atau bila tentor sudah digantikan.
-- [ ] Penjadwal harian: tandai **Materi Belum Terisi** + notifikasi pengingat setelah tenggat.
-- [ ] Tampilkan materi rekan (baca saja) pada Pertemuan dua tentor.
+- [x] Tabel `meeting_lesson_plans` (per meeting + tentor, berversi tiap simpan; `locked_at` saat laporan dikirim).
+- [x] Domain `LessonPlans::save()` — tolak bila bukan Penugasan Sah tentor, bila laporan sudah dikirim, atau bila tentor sudah digantikan.
+- [x] Penjadwal harian: tandai **Materi Belum Terisi** + notifikasi pengingat setelah tenggat.
+- [x] Tampilkan materi rekan (baca saja) pada Pertemuan dua tentor.
 
 ## 6. Rancangan data
 
@@ -65,11 +65,11 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Materi rekan terlihat tapi PUT ke milik rekan 403.
-- [ ] Setiap simpan menambah versi.
-- [ ] Lewat tenggat → penanda + satu notifikasi pengingat.
-- [ ] Terkunci setelah laporan dikirim.
-- [ ] Tentor asal ditolak setelah pengganti disahkan.
+- [x] Materi rekan terlihat tapi PUT ke milik rekan 403.
+- [x] Setiap simpan menambah versi.
+- [x] Lewat tenggat → penanda + satu notifikasi pengingat.
+- [x] Terkunci setelah laporan dikirim.
+- [x] Tentor asal ditolak setelah pengganti disahkan.
 
 ## 10. Pertanyaan terbuka
 
@@ -80,3 +80,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT2.2 selesai |

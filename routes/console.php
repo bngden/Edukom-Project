@@ -5,6 +5,7 @@ use App\Domain\Attendance\AttendanceValidation;
 use App\Domain\FollowUp\FollowUpSync;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\SubstituteRequests;
+use App\Domain\Tutor\LessonPlans;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -65,5 +66,12 @@ Schedule::call(function () {
 Schedule::call(fn () => AttendanceCheckIns::sendCheckoutReminders())
     ->name('edukom:checkout-reminders')
     ->everyFiveMinutes()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+// Pengingat materi rencana yang belum terisi setelah tenggat (TN-03).
+Schedule::call(fn () => LessonPlans::sendReminders())
+    ->name('edukom:lesson-plan-reminders')
+    ->hourly()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

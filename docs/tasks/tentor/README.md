@@ -63,7 +63,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | 1 Jadwal | TT1.1 | Jadwal & penugasan, detail Pertemuan, unduh jadwal resmi | TN-02 | TT0.1 | ✅ 2026-12-13 |
 | | TT1.2 | Ketersediaan + sambungan ke pemeriksaan jadwal & calon pengganti | TN-01 | TT0.1 | ✅ 2026-12-13 |
 | 2 Pelaksanaan | TT2.1 | Presensi masuk/pulang dengan lokasi | TN-14 | TT1.1 | ✅ 2026-12-13 |
-| | TT2.2 | Materi rencana + pengingat | TN-03 | TT1.1 | ⬜ |
+| | TT2.2 | Materi rencana + pengingat | TN-03 | TT1.1 | ✅ 2026-12-13 |
 | | TT2.3 | Laporan Pertemuan (draf, isian wajib, Terlambat/Tanpa Presensi, offline, perbaikan) | TN-07 | TT2.1, TT2.2 | ⬜ |
 | | TT2.4 | Nilai & portofolio | TN-06 | TT2.3 | ⬜ |
 | | TT2.5 | Koreksi presensi & klarifikasi | TN-15 | TT2.1 | ⬜ |
@@ -122,7 +122,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 |---|---|---|---|
 | TN-01 | [Pengisian Ketersediaan Waktu Mengajar](TN-01-ketersediaan.md) | TT1.2 | ✅ |
 | TN-02 | [Melihat Jadwal Mengajar dan Penugasan](TN-02-jadwal-penugasan.md) | TT1.1 | 🟡 |
-| TN-03 | [Pengisian Materi Rencana](TN-03-materi-rencana.md) | TT2.2 | ⬜ |
+| TN-03 | [Pengisian Materi Rencana](TN-03-materi-rencana.md) | TT2.2 | ✅ |
 | TN-04 | [Pengunggahan Lampiran Kurikulum Sekolah](TN-04-lampiran-kurikulum.md) | TT4.2 | ⬜ |
 | TN-05 | [Pengunggahan dan Perbaikan Dokumen Administrasi](TN-05-dokumen-administrasi.md) | TT4.1 | 🟡 |
 | TN-06 | [Pencatatan Nilai dan Portofolio Siswa](TN-06-nilai-portofolio.md) | TT2.4 | 🟡 |
