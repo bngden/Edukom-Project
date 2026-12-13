@@ -5,6 +5,8 @@ namespace App\Domain\Scheduling;
 use App\Domain\Calendar\ClockTime;
 use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\Policy\PolicyParameters;
+use App\Domain\Tutor\TutorAvailabilities;
+use App\Enums\AvailabilityStatus;
 use App\Enums\DeviceSource;
 use App\Enums\MeetingStatus;
 use App\Enums\ScheduleCheckResult as R;
@@ -269,18 +271,28 @@ class ScheduleChecks
     }
 
     /**
-     * 5. Ketersediaan Tersedia, atau Belum Mengisi disertai dasar koordinasi. Ketersediaan tentor (TN-01) belum
-     * dibangun, jadi setiap tentor Belum Mengisi (AC-AD-07.6).
+     * 5. Ketersediaan Tersedia (TN-01), atau Belum Mengisi disertai dasar koordinasi (AC-AD-07.6).
+     * Tentor yang menyatakan Tidak Tersedia pada waktu itu selalu gagal, dengan atau tanpa dasar koordinasi.
      */
     private static function availability(Meeting $meeting): array
     {
-        $missing = $meeting->tutors
-            ->filter(fn (MeetingTutor $mt) => blank($mt->coordination_note))
-            ->map(fn (MeetingTutor $mt) => $mt->tutor?->name);
+        $problems = [];
 
-        return $missing->isEmpty()
-            ? self::pass()
-            : self::fail(['Ketersediaan '.$missing->join(', ').' Belum Mengisi; catat dasar koordinasi dengan tentor.']);
+        foreach ($meeting->tutors as $mt) {
+            if ($mt->tutor === null) {
+                continue;
+            }
+
+            $status = TutorAvailabilities::statusForMeeting($mt->tutor, $meeting);
+
+            if ($status === AvailabilityStatus::Unavailable) {
+                $problems[] = "Ketersediaan {$mt->tutor->name} Tidak Tersedia pada waktu ini.";
+            } elseif ($status === AvailabilityStatus::NotFilled && blank($mt->coordination_note)) {
+                $problems[] = "Ketersediaan {$mt->tutor->name} Belum Mengisi; catat dasar koordinasi dengan tentor.";
+            }
+        }
+
+        return $problems === [] ? self::pass() : self::fail($problems);
     }
 
     /**

@@ -856,6 +856,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** `TutorSchedule` (Pertemuan Terbit + Penugasan Sah; pengganti melihat, tentor asal tidak), `GET /api/v1/tentor/meetings[/{id}]`, `/api/v1/tentor/schedules/export` (cetak/CSV dengan minggu efektif), halaman `/tentor/jadwal`, detail, dan unduhan. AC-TN-02.1 dan 02.4 ✅; 02.2 dan 02.3 🟡 (materi TN-03 dan notifikasi pengganti ditunda).
 - **Test:** TentorScheduleTest 9; suite 1099
 
+### TT1.2 — Ketersediaan Tentor (2026-12-13)
+- **Branch:** feat/TT1.2-ketersediaan
+- **Ringkasan perubahan:** Tabel `tutor_availabilities` berversi, `TutorAvailabilities` (confirm/statusFor), API `/api/v1/tentor/availabilities`, halaman `/tentor/ketersediaan`, pemeriksaan jadwal 5 dan urutan calon pengganti memakai ketersediaan, penanda Perlu Ditinjau (`FollowUpCause::TutorAvailability`). AC-TN-01.1–01.4 ✅.
+- **Test:** TentorAvailabilityTest 13; suite 1114
+
 ### Templat
 
 ```markdown

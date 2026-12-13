@@ -9,6 +9,8 @@ use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\FollowUp\FollowUps;
 use App\Domain\Notification\Notifier;
 use App\Domain\School\Schools;
+use App\Domain\Tutor\TutorAvailabilities;
+use App\Enums\AvailabilityStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\ScheduleStatus;
 use App\Exceptions\ApiException;
@@ -412,8 +414,8 @@ class Schedules
                     [
                         'position' => $position + 1,
                         'coordination_note' => filled($note) ? trim($note) : null,
-                        // Ketersediaan tentor (TN-01) belum ada: setiap tentor Belum Mengisi (AC-AD-07.6).
-                        'availability_unconfirmed' => true,
+                        // Belum Mengisi bila tentor belum menyatakan ketersediaan pada hari dan tanggal ini (AC-AD-07.6).
+                        'availability_unconfirmed' => ($tutor = Tutor::query()->find($tutorId)) === null || TutorAvailabilities::statusForMeeting($tutor, $meeting) !== AvailabilityStatus::Available,
                     ],
                 );
             }

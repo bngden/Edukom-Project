@@ -15,6 +15,7 @@ use App\Models\Schedule;
 use App\Models\ScheduleAgreementRow;
 use App\Models\ScheduleRow;
 use App\Models\Tutor;
+use App\Models\TutorAvailability;
 use Illuminate\Support\Collection;
 
 /**
@@ -71,7 +72,7 @@ class ScheduleBoard
 
     /**
      * Tentor berstatus Aktif, ketersediaannya, dan Pertemuan mereka di sekolah lain selama masa kesepakatan
-     * (AC-AD-07.2). Ketersediaan selalu Belum Mengisi sampai TN-01 dibangun.
+     * (AC-AD-07.2). Ketersediaan: Sudah Mengisi bila tentor punya ketersediaan aktif (TN-01), selain itu Belum Mengisi.
      *
      * @return list<array{id: int, name: string, availability: string, other_schools: list<array{weekday: string, time: string, school: string}>}>
      */
@@ -104,10 +105,12 @@ class ScheduleBoard
             }
         }
 
+        $filled = TutorAvailability::query()->whereIn('tutor_id', $tutors->modelKeys())->whereNull('superseded_at')->distinct()->pluck('tutor_id')->all();
+
         return $tutors->map(fn (Tutor $t) => [
             'id' => $t->id,
             'name' => $t->name,
-            'availability' => 'Belum Mengisi',
+            'availability' => in_array($t->id, $filled, true) ? 'Sudah Mengisi' : 'Belum Mengisi',
             'other_schools' => collect($slots[$t->id] ?? [])->sortBy([['day', 'asc'], ['time', 'asc']])
                 ->map(fn ($s) => ['weekday' => $s['weekday'], 'time' => $s['time'], 'school' => $s['school']])->values()->all(),
         ])->all();

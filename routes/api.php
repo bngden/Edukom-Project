@@ -40,6 +40,7 @@ use App\Http\Controllers\Api\V1\SchoolController;
 use App\Http\Controllers\Api\V1\SchoolCooperationController;
 use App\Http\Controllers\Api\V1\TentorBerandaController;
 use App\Http\Controllers\Api\V1\TentorJadwalController;
+use App\Http\Controllers\Api\V1\TentorKetersediaanController;
 use App\Http\Controllers\Api\V1\TentorProfileController;
 use App\Http\Controllers\Api\V1\TutorController;
 use App\Http\Controllers\Api\V1\UserAccountController;
@@ -74,6 +75,8 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::get('/meetings', [TentorJadwalController::class, 'index'])->name('meetings.index');
     Route::get('/meetings/{meeting}', [TentorJadwalController::class, 'show'])->name('meetings.show');
     Route::get('/schedules/export', [TentorJadwalController::class, 'export'])->name('schedules.export');
+    Route::get('/availabilities', [TentorKetersediaanController::class, 'index'])->name('availabilities.index');
+    Route::post('/availabilities', [TentorKetersediaanController::class, 'store'])->name('availabilities.store');
     Route::get('/profile', [TentorProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [TentorProfileController::class, 'update'])->name('profile.update');
 });

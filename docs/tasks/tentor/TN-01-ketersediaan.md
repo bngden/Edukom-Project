@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/ketersediaan` |
 | Task | TT1.2 |
-| Status | ⬜ |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-07 (bahan penyusunan), AD-17 (rekomendasi pengganti), AD-15 (Perlu Ditinjau) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-01 |
 | Diperbarui | 2026-12-13 |
@@ -31,22 +31,22 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-01.1 | Tentor hanya dapat mengisi ketersediaan atas namanya sendiri. | ⬜ |  |
-| AC-TN-01.2 | Hari, jam mulai, jam selesai, tanggal mulai, dan tanggal akhir wajib diisi. Sistem menolak jam selesai yang tidak lebih akhir dari jam mulai dan tanggal akhir yang mendahului tanggal mulai. | ⬜ |  |
-| AC-TN-01.3 | Tentor menyimpan ketersediaan melalui tindakan Simpan dan Konfirmasi. Ketersediaan baru menggantikan ketersediaan lama hanya pada hari dan tanggal yang beririsan, dan ketersediaan lama tetap tersimpan sebagai riwayat. | ⬜ |  |
-| AC-TN-01.4 | Perubahan ketersediaan tidak mengubah jadwal yang sudah terbit. Bila perubahan membuat tentor tidak tersedia pada Pertemuan yang sudah terbit, Admin menerima penanda Perlu Ditinjau pada Daftar Tindak Lanjut (AD-15). | ⬜ |  |
+| AC-TN-01.1 | Tentor hanya dapat mengisi ketersediaan atas namanya sendiri. | ✅ | `TutorAvailabilities`, `TentorAvailabilityTest` |
+| AC-TN-01.2 | Hari, jam mulai, jam selesai, tanggal mulai, dan tanggal akhir wajib diisi. Sistem menolak jam selesai yang tidak lebih akhir dari jam mulai dan tanggal akhir yang mendahului tanggal mulai. | ✅ | `TutorAvailabilities`, `TentorAvailabilityTest` |
+| AC-TN-01.3 | Tentor menyimpan ketersediaan melalui tindakan Simpan dan Konfirmasi. Ketersediaan baru menggantikan ketersediaan lama hanya pada hari dan tanggal yang beririsan, dan ketersediaan lama tetap tersimpan sebagai riwayat. | ✅ | `TutorAvailabilities`, `TentorAvailabilityTest` |
+| AC-TN-01.4 | Perubahan ketersediaan tidak mengubah jadwal yang sudah terbit. Bila perubahan membuat tentor tidak tersedia pada Pertemuan yang sudah terbit, Admin menerima penanda Perlu Ditinjau pada Daftar Tindak Lanjut (AD-15). | ✅ | `TutorAvailabilities`, `TentorAvailabilityTest` |
 
-## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
+## 4. Kondisi kode saat ini (branch `feat/TT1.2-ketersediaan`)
 
 - Belum ada tabel ketersediaan. `ScheduleChecks` (AD-07) menganggap semua tentor **Belum Mengisi** dan meminta dasar koordinasi; `Replacements::candidates` (AD-17) belum memakai ketersediaan.
 
 ## 5. Pekerjaan
 
-- [ ] Tabel `tutor_availabilities` (berversi: baris baru menggantikan baris lama hanya pada hari + rentang tanggal yang beririsan; lama tetap tersimpan, `superseded_by`).
-- [ ] Domain `TutorAvailabilities::confirm()` (Simpan dan Konfirmasi), `::statusFor(Tutor, date, start, end)` → Tersedia / Tidak Tersedia / Belum Mengisi.
-- [ ] Sambungkan ke `ScheduleChecks` pemeriksaan ketersediaan dan urutan calon di `Replacements::candidates` + `SubstituteRequests::candidatesFor`.
-- [ ] Setelah konfirmasi: cari Pertemuan Terbit tentor yang kini di luar ketersediaan → `FollowUps` Perlu Ditinjau (AD-15).
-- [ ] Halaman `/tentor/ketersediaan`: grid Senin–Sabtu, form hari/jam/periode/catatan, riwayat versi.
+- [x] Tabel `tutor_availabilities` (berversi: baris baru menggantikan baris lama hanya pada hari + rentang tanggal yang beririsan; lama tetap tersimpan, `superseded_by`).
+- [x] Domain `TutorAvailabilities::confirm()` (Simpan dan Konfirmasi), `::statusFor(Tutor, date, start, end)` → Tersedia / Tidak Tersedia / Belum Mengisi.
+- [x] `ScheduleChecks` (pemeriksaan 5), `Schedules` (`availability_unconfirmed`), `ScheduleBoard::tutors`, dan urutan calon `Replacements::candidates` memakai ketersediaan. ⏸ `SubstituteRequests::candidatesFor` belum mengurutkan menurut ketersediaan.
+- [x] Setelah konfirmasi: cari Pertemuan Terbit tentor yang kini di luar ketersediaan → `FollowUps` Perlu Ditinjau (AD-15).
+- [x] Halaman `/tentor/ketersediaan`: grid Senin–Sabtu, form hari/jam/periode/catatan, riwayat versi.
 
 ## 6. Rancangan data
 
@@ -67,11 +67,11 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Tentor lain tidak dapat melihat/mengisi.
-- [ ] Jam selesai ≤ jam mulai dan tanggal akhir < mulai → 422.
-- [ ] Irisan menggantikan sebagian, riwayat tetap.
-- [ ] Pertemuan Terbit di luar ketersediaan → tindak lanjut Admin; jadwal tidak berubah.
-- [ ] Pemeriksaan jadwal AD-07 membaca Tersedia/Tidak Tersedia.
+- [x] Tentor lain tidak dapat melihat/mengisi.
+- [x] Jam selesai ≤ jam mulai dan tanggal akhir < mulai → 422.
+- [x] Irisan menggantikan sebagian, riwayat tetap.
+- [x] Pertemuan Terbit di luar ketersediaan → tindak lanjut Admin; jadwal tidak berubah.
+- [x] Pemeriksaan jadwal AD-07 membaca Tersedia/Tidak Tersedia.
 
 ## 10. Pertanyaan terbuka
 
@@ -82,3 +82,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT1.2 selesai: tabel `tutor_availabilities`, domain, API `/api/v1/tentor/availabilities`, halaman `/tentor/ketersediaan` |

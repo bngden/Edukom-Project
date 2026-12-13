@@ -23,5 +23,6 @@
         </dl>
     </section>
 
-    <a href="{{ route('akun.kata-sandi') }}" class="btn btn-secondary mt-8 min-h-12 w-full justify-center">Ganti kata sandi</a>
+    <a href="{{ route('tentor.ketersediaan') }}" class="btn btn-secondary mt-8 min-h-12 w-full justify-center">Ketersediaan mengajar</a>
+    <a href="{{ route('akun.kata-sandi') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Ganti kata sandi</a>
 </x-layouts.tentor>

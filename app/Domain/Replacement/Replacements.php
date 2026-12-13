@@ -6,6 +6,8 @@ use App\Domain\Audit\Audit;
 use App\Domain\Notification\Notifier;
 use App\Domain\Notification\Recipients;
 use App\Domain\Policy\PolicyParameters;
+use App\Domain\Tutor\TutorAvailabilities;
+use App\Enums\AvailabilityStatus;
 use App\Enums\LeaveStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\ReplacementCause;
@@ -88,11 +90,12 @@ class Replacements
             ->map(function (Tutor $t) use ($meeting, $willing) {
                 $problems = self::scheduleProblems($meeting, $t);
                 $km = $t->distanceTo($meeting->school)?->km;
+                $availability = TutorAvailabilities::statusForMeeting($t, $meeting);
 
-                return ['id' => $t->id, 'name' => $t->name, 'willing' => in_array($t->id, $willing, true), 'distance_km' => $km === null ? null : (float) $km,
+                return ['id' => $t->id, 'name' => $t->name, 'willing' => in_array($t->id, $willing, true), 'availability' => $availability->label(), 'availability_rank' => $availability === AvailabilityStatus::Available ? 0 : ($availability === AvailabilityStatus::NotFilled ? 1 : 2), 'distance_km' => $km === null ? null : (float) $km,
                     'eligible' => $problems === [], 'problems' => $problems];
             })
-            ->sortBy([['eligible', 'desc'], ['willing', 'desc'], fn ($a, $b) => ($a['distance_km'] ?? 9999) <=> ($b['distance_km'] ?? 9999), ['name', 'asc']])
+            ->sortBy([['eligible', 'desc'], ['willing', 'desc'], ['availability_rank', 'asc'], fn ($a, $b) => ($a['distance_km'] ?? 9999) <=> ($b['distance_km'] ?? 9999), ['name', 'asc']])
             ->values()
             ->map(fn (array $c, int $i) => $c + ['rank' => $i + 1]);
     }

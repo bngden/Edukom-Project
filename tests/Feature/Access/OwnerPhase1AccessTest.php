@@ -31,6 +31,8 @@ const OWNER_PHASE1_MATRIX = [
     ['GET', 'tentor/meetings', 'tentor'],
     ['GET', 'tentor/meetings/{meeting}', 'tentor'],
     ['GET', 'tentor/schedules/export', 'tentor'],
+    ['GET', 'tentor/availabilities', 'tentor'],
+    ['POST', 'tentor/availabilities', 'tentor'],
     ['GET', 'tentor/profile', 'tentor'],
     ['PUT', 'tentor/profile', 'tentor'],
     ['GET', 'audit-logs', 'owner,admin'],

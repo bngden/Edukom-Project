@@ -36,6 +36,8 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/jadwal', [Tentor\JadwalController::class, 'index'])->name('jadwal');
     Route::get('/jadwal/unduh', [Tentor\JadwalController::class, 'download'])->name('jadwal.unduh');
     Route::get('/jadwal/{meeting}', [Tentor\JadwalController::class, 'show'])->whereNumber('meeting')->name('jadwal.show');
+    Route::get('/ketersediaan', [Tentor\KetersediaanController::class, 'index'])->name('ketersediaan');
+    Route::post('/ketersediaan', [Tentor\KetersediaanController::class, 'store'])->name('ketersediaan.store');
     Route::get('/akun', [Tentor\AkunController::class, 'show'])->name('akun');
     Route::put('/akun', [Tentor\AkunController::class, 'update'])->name('akun.update');
     Route::get('/notifikasi', [Tentor\AkunController::class, 'notifications'])->name('notifikasi');

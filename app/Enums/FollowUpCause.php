@@ -21,6 +21,7 @@ enum FollowUpCause: string
     case Target = 'target';
     case Reminder = 'reminder';
     case Replacement = 'replacement';
+    case TutorAvailability = 'tutor_availability';
 
     public function label(): string
     {
@@ -38,6 +39,7 @@ enum FollowUpCause: string
             self::Target => 'Jumlah Pertemuan terbit kurang dari target',
             self::Reminder => 'Tanggal tidak efektif mendekat',
             self::Replacement => 'Kasus Penggantian menunggu penanganan',
+            self::TutorAvailability => 'Ketersediaan tentor berubah',
         };
     }
 
@@ -48,6 +50,7 @@ enum FollowUpCause: string
             self::TutorStatus => 'tutor_active',
             self::SchoolHours => 'school_hours',
             self::Calendar => 'calendar',
+            self::TutorAvailability => 'availability',
             default => null,
         };
     }

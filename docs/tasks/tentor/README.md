@@ -61,7 +61,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | 0 Fondasi | TT0.1 | Layout Tentor mobile-first (Stitch), rute `role:tentor` `/tentor`, `CurrentTutor` + pembatas data milik sendiri, beranda (Pertemuan hari ini, pekerjaan tertunda) | — | — | ✅ 2026-12-13 |
 | | TT0.2 | Akun, profil (kontak), notifikasi + tautan tindakan, batas akses tentor nonaktif | TN-19 | TT0.1 | ✅ 2026-12-13 |
 | 1 Jadwal | TT1.1 | Jadwal & penugasan, detail Pertemuan, unduh jadwal resmi | TN-02 | TT0.1 | ✅ 2026-12-13 |
-| | TT1.2 | Ketersediaan + sambungan ke pemeriksaan jadwal & calon pengganti | TN-01 | TT0.1 | ⬜ |
+| | TT1.2 | Ketersediaan + sambungan ke pemeriksaan jadwal & calon pengganti | TN-01 | TT0.1 | ✅ 2026-12-13 |
 | 2 Pelaksanaan | TT2.1 | Presensi masuk/pulang dengan lokasi | TN-14 | TT1.1 | ⬜ |
 | | TT2.2 | Materi rencana + pengingat | TN-03 | TT1.1 | ⬜ |
 | | TT2.3 | Laporan Pertemuan (draf, isian wajib, Terlambat/Tanpa Presensi, offline, perbaikan) | TN-07 | TT2.1, TT2.2 | ⬜ |
@@ -120,7 +120,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 
 | Kode | PRD | Task | Status |
 |---|---|---|---|
-| TN-01 | [Pengisian Ketersediaan Waktu Mengajar](TN-01-ketersediaan.md) | TT1.2 | ⬜ |
+| TN-01 | [Pengisian Ketersediaan Waktu Mengajar](TN-01-ketersediaan.md) | TT1.2 | ✅ |
 | TN-02 | [Melihat Jadwal Mengajar dan Penugasan](TN-02-jadwal-penugasan.md) | TT1.1 | 🟡 |
 | TN-03 | [Pengisian Materi Rencana](TN-03-materi-rencana.md) | TT2.2 | ⬜ |
 | TN-04 | [Pengunggahan Lampiran Kurikulum Sekolah](TN-04-lampiran-kurikulum.md) | TT4.2 | ⬜ |
