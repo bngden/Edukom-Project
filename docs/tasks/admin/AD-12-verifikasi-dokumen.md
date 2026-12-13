@@ -40,11 +40,11 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 4. Kondisi kode saat ini
 
-TA4.3 (2026-12-13): `App\Domain\Administration\DocumentReviews` (`queue`, `decide`, `submit` untuk TN-05), tabel `document_reviews`, kolom `version` pada `document_submissions`; API `/api/v1/document-reviews`; halaman `/admin/verifikasi-dokumen`. Unggahan oleh Tentor (TN-05) ⏸.
+TA4.3 (2026-12-13): `App\Domain\Administration\DocumentReviews` (`queue`, `decide`, `submit` untuk TN-05), tabel `document_reviews`, kolom `version` pada `document_submissions`; API `/api/v1/document-reviews`; halaman `/admin/verifikasi-dokumen`. Unggahan oleh Tentor (TN-05) tersedia sejak TT4.1; versi lama yang belum diperiksa menjadi `superseded`.
 
 ## 5. Ketergantungan
 
-- AD-11; ❌ TN-05 (unggah dokumen)
+- AD-11; ✅ TN-05 (unggah dokumen, TT4.1)
 
 ## 6. Rancangan data, API, dan halaman
 

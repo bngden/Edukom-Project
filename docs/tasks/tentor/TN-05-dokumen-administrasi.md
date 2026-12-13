@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/dokumen` |
 | Task | TT4.1 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-11 (kewajiban), AD-12 (verifikasi) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-05 |
 | Diperbarui | 2026-12-13 |
@@ -29,12 +29,12 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-05.1 | Tentor melihat kewajiban aktif miliknya beserta jenis dokumen, periode, cakupan, tenggat, dan status terakhir. | 🟡 | `document_obligations` + `DocumentObligations::query` ada; perlu filter milik tentor. |
-| AC-TN-05.2 | Berkas yang tidak sesuai jenis atau ukuran yang diizinkan ditolak beserta alasannya dan tidak mengubah status kewajiban. | 🟡 | Aturan jenis/ukuran per `document_types.accepted_extensions` + AD-38; endpoint Tentor belum. |
-| AC-TN-05.3 | Unggahan yang diterima berstatus Menunggu Pemeriksaan dan memperoleh nomor versi. | 🟡 | `DocumentReviews::submit` memberi versi dan status Menunggu Pemeriksaan. |
-| AC-TN-05.4 | Pada dokumen berstatus Perlu Perbaikan, tentor melihat catatan Admin dan mengirim perbaikan sebagai versi baru pada kewajiban yang sama. | 🟡 | Catatan pemeriksaan ada di `document_reviews`; tampilan Tentor belum. |
-| AC-TN-05.5 | Bila tentor mengunggah versi baru sebelum versi sebelumnya diperiksa, hanya versi terbaru yang diperiksa. | ⬜ | **Celah:** `DocumentReviews::submit` tidak menandai versi lama yang belum diperiksa, sehingga semua versi `submitted` masuk antrean AD-12. Tambah status `superseded` untuk versi lama. |
-| AC-TN-05.6 | Kalender Akademik yang diunggah tentor tidak mengubah tanggal tidak efektif maupun jadwal resmi. | ✅ | Unggahan Kalender Akademik tidak terhubung ke `non_effective_dates`. |
+| AC-TN-05.1 | Tentor melihat kewajiban aktif miliknya beserta jenis dokumen, periode, cakupan, tenggat, dan status terakhir. | ✅ | `TutorDocuments::list`: kewajiban aktif milik sendiri; halaman `/tentor/dokumen` (dari menu Akun). |
+| AC-TN-05.2 | Berkas yang tidak sesuai jenis atau ukuran yang diizinkan ditolak beserta alasannya dan tidak mengubah status kewajiban. | ✅ | `FileRules::reject` dengan ekstensi jenis dokumen dan ukuran `evidence_file_rule`; 422 tanpa mengubah status. |
+| AC-TN-05.3 | Unggahan yang diterima berstatus Menunggu Pemeriksaan dan memperoleh nomor versi. | ✅ | `DocumentReviews::submit` memberi versi dan status Menunggu Verifikasi. |
+| AC-TN-05.4 | Pada dokumen berstatus Perlu Perbaikan, tentor melihat catatan Admin dan mengirim perbaikan sebagai versi baru pada kewajiban yang sama. | ✅ | Catatan Admin tampil; perbaikan = versi baru pada kewajiban yang sama. |
+| AC-TN-05.5 | Bila tentor mengunggah versi baru sebelum versi sebelumnya diperiksa, hanya versi terbaru yang diperiksa. | ✅ | Versi lama berstatus Menunggu Verifikasi menjadi `superseded` (enum `SubmissionStatus::Superseded`). |
+| AC-TN-05.6 | Kalender Akademik yang diunggah tentor tidak mengubah tanggal tidak efektif maupun jadwal resmi. | ✅ | Diuji: unggahan Kalender Akademik tidak mengubah `non_effective_dates`. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -42,10 +42,10 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Endpoint + halaman Tentor: daftar kewajiban aktif miliknya (jenis, periode, cakupan, tenggat, status terakhir).
-- [ ] Unggah → validasi jenis & ukuran → `DocumentReviews::submit`.
-- [ ] Lihat catatan pemeriksaan + kirim perbaikan versi baru.
-- [ ] Perbaiki `DocumentReviews::submit`: versi lama berstatus Menunggu Pemeriksaan → `superseded`; test hanya versi terbaru masuk antrean AD-12.
+- [x] Endpoint + halaman Tentor: daftar kewajiban aktif miliknya (jenis, periode, cakupan, tenggat, status terakhir).
+- [x] Unggah → validasi jenis & ukuran → `DocumentReviews::submit`.
+- [x] Lihat catatan pemeriksaan + kirim perbaikan versi baru.
+- [x] Perbaiki `DocumentReviews::submit`: versi lama berstatus Menunggu Pemeriksaan → `superseded`; test hanya versi terbaru masuk antrean AD-12.
 
 ## 6. Rancangan data
 
@@ -53,7 +53,7 @@ Tidak ada tabel baru.
 
 ## 7. API dan halaman
 
-- `GET /api/v1/tentor/document-obligations` · `POST /api/v1/tentor/document-obligations/{id}/submissions`
+- `GET /api/v1/tentor/document-obligations` · `POST /api/v1/tentor/document-obligations/{id}/submissions` (field `file`)
 - Halaman `/tentor/dokumen`
 
 ## 8. Ditunda / ketergantungan
@@ -64,10 +64,10 @@ Tidak ada tabel baru.
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Kewajiban tentor lain 404.
-- [ ] Berkas salah jenis/terlalu besar 422 dan status tetap.
-- [ ] Versi bertambah; hanya versi terbaru diperiksa.
-- [ ] Kalender akademik tidak mengubah tanggal tidak efektif.
+- [x] Kewajiban tentor lain 404.
+- [x] Berkas salah jenis/terlalu besar 422 dan status tetap.
+- [x] Versi bertambah; hanya versi terbaru diperiksa.
+- [x] Kalender akademik tidak mengubah tanggal tidak efektif.
 
 ## 10. Pertanyaan terbuka
 
@@ -78,3 +78,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT4.1 selesai |

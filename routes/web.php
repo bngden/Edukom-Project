@@ -38,6 +38,7 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/jadwal/{meeting}', [Tentor\JadwalController::class, 'show'])->whereNumber('meeting')->name('jadwal.show');
     Route::get('/presensi', [Tentor\PresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/koreksi', [Tentor\KoreksiController::class, 'index'])->name('koreksi');
+    Route::get('/dokumen', [Tentor\DokumenController::class, 'index'])->name('dokumen');
     Route::get('/izin', [Tentor\IzinController::class, 'index'])->name('izin');
     Route::get('/permintaan-pengganti', [Tentor\PermintaanPenggantiController::class, 'index'])->name('permintaan-pengganti');
     Route::get('/izin/riwayat', [Tentor\IzinController::class, 'riwayat'])->name('izin.riwayat');

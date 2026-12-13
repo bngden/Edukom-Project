@@ -95,7 +95,7 @@ it('hanya versi terbaru yang dapat diperiksa dan keputusan tidak menular antarve
     $v2 = upload('prosem');
     $this->postJson("/api/v1/document-reviews/{$v1->id}/decision", ['results' => allMet($v1)])->assertStatus(409)->assertJsonPath('code', 'NOT_LATEST_VERSION');
     $this->postJson("/api/v1/document-reviews/{$v2->id}/decision", ['results' => allMet($v2, false), 'note' => 'Perbaiki'])->assertOk();
-    expect($v1->fresh()->status)->toBe(SubmissionStatus::Submitted)->and($v2->fresh()->status)->toBe(SubmissionStatus::Rejected);
+    expect($v1->fresh()->status)->toBe(SubmissionStatus::Superseded)->and($v2->fresh()->status)->toBe(SubmissionStatus::Rejected);
     $v3 = upload('prosem');
     expect($v3->version)->toBe(3)->and($v3->status)->toBe(SubmissionStatus::Submitted);
 });

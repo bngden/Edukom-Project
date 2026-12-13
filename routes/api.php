@@ -41,6 +41,7 @@ use App\Http\Controllers\Api\V1\SchoolCooperationController;
 use App\Http\Controllers\Api\V1\TentorAssessmentController;
 use App\Http\Controllers\Api\V1\TentorBerandaController;
 use App\Http\Controllers\Api\V1\TentorCorrectionController;
+use App\Http\Controllers\Api\V1\TentorDocumentController;
 use App\Http\Controllers\Api\V1\TentorJadwalController;
 use App\Http\Controllers\Api\V1\TentorKetersediaanController;
 use App\Http\Controllers\Api\V1\TentorLeaveController;
@@ -93,6 +94,8 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::get('/substitute-requests', [TentorSubstituteRequestController::class, 'index'])->name('substitute-requests.index');
     Route::post('/substitute-requests/items/{item}/respond', [TentorSubstituteRequestController::class, 'respond'])->name('substitute-requests.respond');
     Route::post('/substitute-requests/items/{item}/withdraw', [TentorSubstituteRequestController::class, 'withdraw'])->name('substitute-requests.withdraw');
+    Route::get('/document-obligations', [TentorDocumentController::class, 'index'])->name('documents.index');
+    Route::post('/document-obligations/{obligation}/submissions', [TentorDocumentController::class, 'submit'])->name('documents.submit');
     Route::get('/leave-history', [TentorLeaveController::class, 'history'])->name('leave.history');
     Route::get('/leave-requests', [TentorLeaveController::class, 'index'])->name('leave.index');
     Route::post('/leave-requests', [TentorLeaveController::class, 'store'])->name('leave.store');

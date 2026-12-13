@@ -920,3 +920,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT3.4-riwayat-izin
 - **Cakupan:** TN-13. Domain `LeaveHistory`; `GET /api/v1/tentor/leave-history`; halaman `/tentor/izin/riwayat` (izin saya, digantikan, menggantikan); notifikasi ke pemohon saat calon bersedia/menolak/kedaluwarsa dan saat kasus diteruskan ke Owner serta hasil keputusannya.
 - **Test:** 5 test baru; suite 1254 lulus; Pint bersih.
+
+### TT4.1 — Dokumen administrasi Tentor (2026-12-13)
+- **Branch:** feat/TT4.1-dokumen-administrasi
+- **Cakupan:** TN-05. Domain `TutorDocuments`; `GET /api/v1/tentor/document-obligations`, `POST …/{id}/submissions`; halaman `/tentor/dokumen`; status baru `SubmissionStatus::Superseded` (versi lama yang belum diperiksa tidak masuk antrean AD-12).
+- **Test:** 8 test baru; 1 test AD-12 disesuaikan (v1 kini `superseded`); suite 1264 lulus; Pint bersih.

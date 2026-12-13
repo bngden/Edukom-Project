@@ -55,6 +55,8 @@ class DocumentReviews
         return DB::transaction(function () use ($obligation, $path, $originalName) {
             DocumentObligation::query()->lockForUpdate()->findOrFail($obligation->id);
             $version = (int) DocumentSubmission::query()->where('document_obligation_id', $obligation->id)->max('version') + 1;
+            // Versi lama yang belum diperiksa tidak lagi diperiksa; hanya versi terbaru (AC-TN-05.5).
+            DocumentSubmission::query()->where('document_obligation_id', $obligation->id)->where('status', SubmissionStatus::Submitted)->update(['status' => SubmissionStatus::Superseded]);
             $s = DocumentSubmission::query()->create([
                 'document_obligation_id' => $obligation->id, 'version' => $version, 'file_path' => $path, 'original_name' => $originalName,
                 'status' => SubmissionStatus::Submitted, 'submitted_at' => now(),
