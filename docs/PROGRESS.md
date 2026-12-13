@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.5 — Perhitungan honorarium (AD-24) (2026-12-13)
+
+- **Selesai:** perhitungan per komponen, penanda jarak, penyesuaian, peringatan, rincian. 14 test baru; suite 998 lulus.
+- **Berikutnya:** pengajuan dan slip (AD-25).
+
 ### TA6.4 — Rekap presensi dan penutupan periode (AD-23) (2026-12-13)
 
 - **Selesai:** rekap, ekspor, penutupan dengan penghalang, kunci data, buka kembali. 16 test baru; suite 990 lulus.

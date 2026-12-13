@@ -190,6 +190,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/buka-kembali', 'reopen')->name('.reopen');
     });
 
+    // Perhitungan honorarium (AD-24).
+    Route::prefix('honorarium')->name('honorarium')->controller(Admin\HonorariumController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/tentor/{tutor}', 'show')->name('.show');
+        Route::post('/hitung', 'calculate')->name('.calculate');
+        Route::post('/jarak', 'fillDistance')->name('.distance');
+        Route::post('/penyesuaian', 'adjust')->name('.adjust');
+    });
+
     // Koreksi presensi (AD-21).
     Route::prefix('koreksi-presensi')->name('koreksi-presensi')->controller(Admin\KoreksiPresensiController::class)->group(function () {
         Route::get('/', 'index')->name('');

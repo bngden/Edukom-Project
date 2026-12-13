@@ -147,7 +147,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-21 | [Peninjauan Koreksi Presensi](AD-21-koreksi-presensi.md) | TA6.2 | 🟡 selesai sisi Admin 2026-12-13; pengajuan koreksi oleh Tentor ⏸ TN-15 |
 | AD-22 | [Validasi Presensi](AD-22-validasi-presensi.md) | TA6.3 | 🟡 selesai sisi Admin 2026-12-13; alasan terlambat oleh Tentor ⏸ TN-14 |
 | AD-23 | [Rekap Presensi dan Penutupan Periode](AD-23-rekap-presensi-periode.md) | TA6.4 | ✅ selesai 2026-12-13; status Disetujui oleh Owner ⏸ OW-07/08 |
-| AD-24 | [Perhitungan Honorarium](AD-24-perhitungan-honorarium.md) | TA6.5 | ⬜ |
+| AD-24 | [Perhitungan Honorarium](AD-24-perhitungan-honorarium.md) | TA6.5 | ✅ selesai 2026-12-13 |
 | AD-25 | [Pengajuan Honorarium dan Pemantauan Slip](AD-25-pengajuan-honorarium-slip.md) | TA6.6 | ⬜ |
 | AD-26 | [Penanganan Sanggahan Honorarium](AD-26-sanggahan-honorarium.md) | TA6.7 | ⬜ |
 | AD-27 | [Pencatatan Pembayaran Honorarium](AD-27-pembayaran-honorarium.md) | TA6.8 | ⬜ |

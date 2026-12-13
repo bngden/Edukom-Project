@@ -21,6 +21,7 @@ use App\Models\LeaveRequest;
 use App\Models\Meeting;
 use App\Models\MeetingReport;
 use App\Models\PayrollPeriod;
+use App\Models\PayrollRun;
 use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
 use App\Models\ProcurementRequest;
@@ -73,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             'leave_rejection_reason' => LeaveRejectionReason::class,
             'retention_run' => RetentionRun::class,
             'payroll_period' => PayrollPeriod::class,
+            'payroll_run' => PayrollRun::class,
             'school' => School::class,
             'program' => Program::class,
             'tutor' => Tutor::class,
