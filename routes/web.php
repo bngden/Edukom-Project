@@ -39,6 +39,7 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/presensi', [Tentor\PresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/koreksi', [Tentor\KoreksiController::class, 'index'])->name('koreksi');
     Route::get('/izin', [Tentor\IzinController::class, 'index'])->name('izin');
+    Route::get('/izin/{leave}/calon', [Tentor\IzinController::class, 'calon'])->whereNumber('leave')->name('izin.calon');
     Route::get('/ketersediaan', [Tentor\KetersediaanController::class, 'index'])->name('ketersediaan');
     Route::post('/ketersediaan', [Tentor\KetersediaanController::class, 'store'])->name('ketersediaan.store');
     Route::get('/jadwal/{meeting}/laporan', [Tentor\LaporanController::class, 'show'])->whereNumber('meeting')->name('jadwal.laporan');

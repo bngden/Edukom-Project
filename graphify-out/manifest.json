@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797166406.735079,
-    "seen": 1797166764.7848349,
-    "ast_hash": "b2f157b59059c953d0b236be81517e95",
+    "mtime": 1797166912.0808897,
+    "seen": 1797167144.7643325,
+    "ast_hash": "b6a7f4f2500b0380de194c8cb4082bba",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797166406.735079,
-    "seen": 1797166764.784832,
-    "ast_hash": "80e7efd924aa3129076605f0996f888a",
+    "mtime": 1797166912.0798895,
+    "seen": 1797167144.76433,
+    "ast_hash": "d1affa69869085dd9361ee52aaa464f8",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797166756.4805386,
-    "seen": 1797166764.784958,
-    "ast_hash": "d0b527c87e562818bcba88792177962c",
+    "mtime": 1797167139.1448927,
+    "seen": 1797167144.7644951,
+    "ast_hash": "2430a2b2ec3ab9b58813459990abca59",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797166406.736079,
-    "seen": 1797166764.7837713,
-    "ast_hash": "80d5624087160113083943d66860c42d",
+    "mtime": 1797166912.0808897,
+    "seen": 1797167144.7632458,
+    "ast_hash": "2e805389c8557e0f771248aef53a55ea",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797166428.8739793,
-    "seen": 1797166764.784837,
-    "ast_hash": "e50936a84ef65fdfea0478f374d3676a",
+    "mtime": 1797166912.0818896,
+    "seen": 1797167144.7643352,
+    "ast_hash": "f51b486d725b22d38f33491b48d46997",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -3282,9 +3282,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-16-izin-pengganti.md": {
-    "mtime": 1797166756.4795384,
-    "seen": 1797166764.7850637,
-    "ast_hash": "d15fbb7433595030182de70f06d91ad0",
+    "mtime": 1797167139.1468928,
+    "seen": 1797167144.7646031,
+    "ast_hash": "eb3e701ef16a828f6004cc51d88cf6c0",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-17-penggantian-tentor-nonaktif.md": {
@@ -5322,9 +5322,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Replacement/SubstituteRequests.php": {
-    "mtime": 1797143393.5678852,
-    "seen": 1797143556.804669,
-    "ast_hash": "5b95c7460c1a2370e5225eed6d442653",
+    "mtime": 1797166888.1509917,
+    "seen": 1797167144.7633486,
+    "ast_hash": "e9d749daffa0854d145af90ee08f8e5a",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/SubstituteRequestTest.php": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797166746.7695792,
-    "seen": 1797166764.7851198,
-    "ast_hash": "d28ef2ba5b746da0d104f144edd8123d",
+    "mtime": 1797167139.1438928,
+    "seen": 1797167144.7646606,
+    "ast_hash": "d67056b1a6b270661eba8937acd3b61c",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6402,9 +6402,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-09-izin-terencana.md": {
-    "mtime": 1797166756.4795384,
-    "seen": 1797166764.7851312,
-    "ast_hash": "2beb82560585bc18c5f43f8892f4adbe",
+    "mtime": 1797167139.1428928,
+    "seen": 1797167144.764672,
+    "ast_hash": "9b3b047c3ea1ac36ca6c01d72c1eb85c",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-10-izin-mendesak.md": {
@@ -6414,9 +6414,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-11-pilih-calon-pengganti.md": {
-    "mtime": 1797151994.3425164,
-    "seen": 1797152459.9257548,
-    "ast_hash": "5b9fa745d71b65a1392de2e2006dc88d",
+    "mtime": 1797167139.1438928,
+    "seen": 1797167144.7646747,
+    "ast_hash": "dc2affe6e26a051a1d1af1886ac83ed5",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-12-tanggapan-pengganti.md": {
@@ -6930,15 +6930,15 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/TentorLeaveController.php": {
-    "mtime": 1797166406.735079,
-    "seen": 1797166764.7840445,
-    "ast_hash": "47b0f0af89772e1503113a5aecd2a556",
+    "mtime": 1797166912.0798895,
+    "seen": 1797167144.76355,
+    "ast_hash": "7514bffe82eb42f009a1cce3a65f1c04",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Tentor/IzinController.php": {
-    "mtime": 1797166559.160396,
-    "seen": 1797166764.7841156,
-    "ast_hash": "d0b04df8f38cea2e84266c949c1b6a92",
+    "mtime": 1797166949.9317262,
+    "seen": 1797167144.7636218,
+    "ast_hash": "9f8e913c63846173c916e8dc60f8cb2e",
     "semantic_hash": ""
   },
   "database/migrations/2026_12_18_000007_add_tentor_columns_to_leave_requests.php": {
@@ -6948,9 +6948,9 @@
     "semantic_hash": ""
   },
   "resources/views/tentor/izin.blade.php": {
-    "mtime": 1797166432.1619647,
-    "seen": 1797166764.784821,
-    "ast_hash": "eacc0e128bd5f22f6f68d456797aa8dd",
+    "mtime": 1797166912.0808897,
+    "seen": 1797167144.7643192,
+    "ast_hash": "ece0c3f074eede30fe68b3c8c0f711f8",
     "semantic_hash": ""
   },
   "tests/Feature/Tentor/TentorLeaveTest.php": {
@@ -6969,6 +6969,36 @@
     "mtime": 1797166759.3645265,
     "seen": 1797166764.785221,
     "ast_hash": "afa9c91dccf38bc091e9facfdbbcec82",
+    "semantic_hash": ""
+  },
+  "app/Domain/Replacement/TutorSubstitutes.php": {
+    "mtime": 1797166950.0777256,
+    "seen": 1797167144.763351,
+    "ast_hash": "53e1319883e04088cc0458b9094e0dde",
+    "semantic_hash": ""
+  },
+  "resources/views/tentor/izin-calon.blade.php": {
+    "mtime": 1797166912.0808897,
+    "seen": 1797167144.7643175,
+    "ast_hash": "e79b0fad2b73cc6a0c0a128321a2dbbf",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorSubstituteChoiceTest.php": {
+    "mtime": 1797166950.3827243,
+    "seen": 1797167144.7644608,
+    "ast_hash": "4d0b32d698ea240e19ec21ca9a40aada",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt3-2-pilih-calon-pengganti.md": {
+    "mtime": 1797167139.1448927,
+    "seen": 1797167144.764578,
+    "ast_hash": "dc2ce02c6eaf4c27baec9200af030cb1",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_130539_288449d1_apa_yang_dikerjakan_tt3_2_pilih_calon_pengganti_te.md": {
+    "mtime": 1797167139.2278924,
+    "seen": 1797167144.7647626,
+    "ast_hash": "5e236861971a892bbd050f1f2fe4bddd",
     "semantic_hash": ""
   }
 }

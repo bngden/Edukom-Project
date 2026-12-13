@@ -88,9 +88,9 @@ class SubstituteRequests
      *
      * @param  list<int>  $caseIds
      */
-    public static function send(Tutor $candidate, array $caseIds): SubstituteRequest
+    public static function send(Tutor $candidate, array $caseIds, bool $allowPending = false): SubstituteRequest
     {
-        return DB::transaction(function () use ($candidate, $caseIds) {
+        return DB::transaction(function () use ($candidate, $caseIds, $allowPending) {
             $cases = ReplacementCase::query()->with(['meeting', 'originalTutor'])->lockForUpdate()->whereIn('id', $caseIds)->get();
             if ($cases->count() !== count(array_unique($caseIds))) {
                 throw ApiException::validation('Ada kasus yang tidak ditemukan.', ['case_ids' => ['Kasus tidak ditemukan.']]);
@@ -99,7 +99,11 @@ class SubstituteRequests
                 throw ApiException::validation('Kasus harus berasal dari tentor asal yang sama.', ['case_ids' => ['Pilih kasus dari satu tentor asal.']]);
             }
             foreach ($cases as $c) {
-                if (! in_array($c->status, [ReplacementStatus::WaitingSubstitute, ReplacementStatus::NeedsFollowUp, ReplacementStatus::Escalated], true)) {
+                $allowed = [ReplacementStatus::WaitingSubstitute, ReplacementStatus::NeedsFollowUp, ReplacementStatus::Escalated];
+                if ($allowPending) {
+                    $allowed[] = ReplacementStatus::WaitingConfirmation; // izin mendesak: beberapa calon sekaligus (AC-TN-11.4)
+                }
+                if (! in_array($c->status, $allowed, true)) {
                     throw ApiException::conflict("Kasus #{$c->id} berstatus {$c->status->label()} dan tidak dapat dikirimi permintaan.", [], 'CASE_STATE_CONFLICT');
                 }
             }
@@ -142,9 +146,12 @@ class SubstituteRequests
             $case = $item->replacementCase;
             $item->forceFill(['status' => $accept ? SubstituteItemStatus::Accepted : SubstituteItemStatus::Declined, 'rejection_reason_id' => $accept ? null : $reasonId,
                 'note' => $note, 'responded_at' => now()])->save();
-            $case->forceFill($accept
-                ? ['status' => ReplacementStatus::WaitingAdmin, 'candidate_tutor_id' => $item->request->candidate_tutor_id, 'is_direct' => false]
-                : ['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
+            if ($accept) {
+                $case->forceFill(['status' => ReplacementStatus::WaitingAdmin, 'candidate_tutor_id' => $item->request->candidate_tutor_id, 'is_direct' => false])->save();
+                self::cancelOtherWaiting($item); // calon pertama yang menerima dipakai (AC-TN-11.4)
+            } elseif (! self::hasOtherWaiting($item)) {
+                $case->forceFill(['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
+            }
             self::closeIfDone($item->request);
 
             return $item;
@@ -163,7 +170,9 @@ class SubstituteRequests
                 $items = $request->items()->where('status', SubstituteItemStatus::WaitingResponse)->with('replacementCase')->get();
                 foreach ($items as $i) {
                     $i->forceFill(['status' => SubstituteItemStatus::Expired])->save();
-                    $i->replacementCase->forceFill(['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
+                    if (! self::hasOtherWaiting($i)) {
+                        $i->replacementCase->forceFill(['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
+                    }
                     $count++;
                 }
                 self::closeIfDone($request);
@@ -192,6 +201,26 @@ class SubstituteRequests
 
             return $request->refresh();
         });
+    }
+
+    private static function hasOtherWaiting(SubstituteRequestItem $item): bool
+    {
+        return SubstituteRequestItem::query()->where('replacement_case_id', $item->replacement_case_id)->where('id', '!=', $item->id)
+            ->where('status', SubstituteItemStatus::WaitingResponse)->whereHas('request', fn ($r) => $r->where('expires_at', '>', now()))->exists();
+    }
+
+    /** Permintaan lain atas kasus yang sama dibatalkan saat satu calon menerima; calonnya diberi tahu. */
+    private static function cancelOtherWaiting(SubstituteRequestItem $item): void
+    {
+        $others = SubstituteRequestItem::query()->with('request.candidate.user')->where('replacement_case_id', $item->replacement_case_id)->where('id', '!=', $item->id)
+            ->where('status', SubstituteItemStatus::WaitingResponse)->get();
+        foreach ($others as $o) {
+            $o->forceFill(['status' => SubstituteItemStatus::Cancelled])->save();
+            self::closeIfDone($o->request);
+            if ($o->request->candidate?->user) {
+                Notifier::send($o->request->candidate->user, new EdukomNotification('substitute_request.cancelled', 'Permintaan dibatalkan', 'Pertemuan yang diminta sudah dijawab calon lain; permintaan kepada Anda dibatalkan.', 'substitute_request', $o->request->id));
+            }
+        }
     }
 
     private static function closeIfDone(SubstituteRequest $request): void

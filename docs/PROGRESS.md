@@ -905,3 +905,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT3.1-izin-pengganti
 - **Cakupan:** TN-09 (AC-09.3 menunggu TT3.2), TN-10. Domain `LeaveRequests` (`submit`, `withdraw`, jenis terencana/mendesak dari jam server), API `/api/v1/tentor/leave-requests`, lampiran `/api/v1/leave-requests/{id}/attachment` (Admin/Owner), halaman `/tentor/izin`, migration `2026_12_18_000007`.
 - **Test:** 12 test baru; suite 1222 lulus; Pint bersih.
+
+### TT3.2 — Pemilihan calon pengganti (2026-12-13)
+- **Branch:** feat/TT3.2-pilih-calon-pengganti
+- **Cakupan:** TN-11 (AC-11.3 tanpa test khusus), melengkapi TN-09 AC-09.3. Domain `TutorSubstitutes`; `SubstituteRequests::send` + `$allowPending`; `respond`/`expireOverdue` mendukung banyak calon (penerima pertama dipakai, lainnya dibatalkan). API `GET …/candidates`, `POST …/substitute-requests`, `POST …/no-substitute`; halaman `/tentor/izin/{id}/calon`.
+- **Test:** 10 test baru; suite 1235 lulus; Pint bersih.

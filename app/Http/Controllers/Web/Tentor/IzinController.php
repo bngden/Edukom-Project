@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Tentor;
 
 use App\Domain\Replacement\LeaveRequests;
 use App\Domain\Replacement\Replacements;
+use App\Domain\Replacement\TutorSubstitutes;
 use App\Domain\Tutor\CurrentTutor;
 use App\Enums\ReplacementStatus;
 use App\Http\Controllers\Controller;
@@ -28,5 +29,13 @@ class IzinController extends Controller
             'leaves' => LeaveRequest::query()->with('cases.meeting.school:id,name')->where('tutor_id', $tutor->id)->orderByDesc('id')->limit(30)->get()->map(fn ($l) => LeaveRequests::resource($l)),
             'serverNow' => now()->toIso8601String(),
         ]);
+    }
+
+    public function calon(Request $request, string $leave): View
+    {
+        $tutor = CurrentTutor::for($request->user());
+        $l = LeaveRequest::query()->with('cases.meeting.school:id,name')->where('tutor_id', $tutor->id)->whereKey($leave)->firstOrFail();
+
+        return view('tentor.izin-calon', ['leave' => LeaveRequests::resource($l), 'candidates' => TutorSubstitutes::candidates($l), 'requests' => TutorSubstitutes::requests($l)]);
     }
 }

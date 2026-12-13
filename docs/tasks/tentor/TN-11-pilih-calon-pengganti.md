@@ -31,11 +31,11 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-11.1 | Daftar calon hanya berisi tentor aktif yang tidak bentrok jadwal dan belum ditugaskan pada Pertemuan yang sama. | 🟡 | `Replacements::candidates` + `scheduleProblems` sudah memfilter tentor aktif & bentrok. |
-| AC-TN-11.2 | Daftar diurutkan berdasarkan ketersediaan, kemudian jarak terdekat ke sekolah. Sistem hanya menampilkan nama dan perkiraan jarak, tanpa alamat calon. | 🟡 | Jarak dari `TutorDistances`; urutan ketersediaan menunggu TN-01; respons harus tanpa alamat. |
-| AC-TN-11.3 | Sistem menampilkan peringatan bila jeda waktu calon antara dua sekolah tidak mencukupi. | 🟡 | Parameter `inter_school_gap_warning_minutes` + pemeriksaan jeda ada. |
-| AC-TN-11.4 | Pada izin terencana, permintaan dikirim kepada satu calon pada satu waktu. Pada izin mendesak, permintaan dapat dikirim kepada beberapa calon sekaligus dan calon pertama yang menerima yang dipakai. | 🟡 | `SubstituteRequests::send(candidate, caseIds)` ada; aturan satu-calon (terencana) vs banyak (mendesak) perlu ditegakkan. |
-| AC-TN-11.5 | Bila calon menerima, kasus diteruskan kepada Admin untuk disahkan. Bila tidak ada calon atau seluruh calon menolak, kasus menjadi Perlu Tindak Lanjut, dan tentor dapat menandai kondisi tanpa pengganti secara manual. | 🟡 | `NoSubstitute` menandai Perlu Tindak Lanjut; tombol "tanpa pengganti" dari Tentor belum. |
+| AC-TN-11.1 | Daftar calon hanya berisi tentor aktif yang tidak bentrok jadwal dan belum ditugaskan pada Pertemuan yang sama. | ✅ | `TutorSubstitutes::candidates` (aktif, tidak bentrok, belum ditugaskan; semua Pertemuan dalam izin). |
+| AC-TN-11.2 | Daftar diurutkan berdasarkan ketersediaan, kemudian jarak terdekat ke sekolah. Sistem hanya menampilkan nama dan perkiraan jarak, tanpa alamat calon. | ✅ | Urutan dapat dipilih → ketersediaan (TN-01) → jarak → nama; hanya nama, ketersediaan, perkiraan jarak (diuji tanpa alamat/koordinat). |
+| AC-TN-11.3 | Sistem menampilkan peringatan bila jeda waktu calon antara dua sekolah tidak mencukupi. | 🟡 | Peringatan "Jeda …" ditampilkan dan calon tidak dapat dipilih; belum ada test khusus jeda. |
+| AC-TN-11.4 | Pada izin terencana, permintaan dikirim kepada satu calon pada satu waktu. Pada izin mendesak, permintaan dapat dikirim kepada beberapa calon sekaligus dan calon pertama yang menerima yang dipakai. | ✅ | Terencana 409 `REQUEST_PENDING`; mendesak beberapa calon, penerima pertama dipakai, lainnya dibatalkan dan diberi tahu (`SubstituteRequests::respond`). |
+| AC-TN-11.5 | Bila calon menerima, kasus diteruskan kepada Admin untuk disahkan. Bila tidak ada calon atau seluruh calon menolak, kasus menjadi Perlu Tindak Lanjut, dan tentor dapat menandai kondisi tanpa pengganti secara manual. | ✅ | Semua menolak → Perlu Tindak Lanjut; `POST …/no-substitute` menandai manual dan memberi tahu Admin. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -43,9 +43,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Endpoint calon untuk Tentor (nama + perkiraan jarak + peringatan jeda saja).
-- [ ] Kirim permintaan: terencana satu per satu; mendesak beberapa sekaligus, pertama menerima dipakai.
-- [ ] Tandai tanpa pengganti secara manual.
+- [x] Endpoint calon untuk Tentor (nama + perkiraan jarak + peringatan jeda saja).
+- [x] Kirim permintaan: terencana satu per satu; mendesak beberapa sekaligus, pertama menerima dipakai.
+- [x] Tandai tanpa pengganti secara manual.
 
 ## 6. Rancangan data
 
@@ -63,10 +63,10 @@ Tidak ada tabel baru.
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Respons tidak memuat alamat/koordinat.
-- [ ] Terencana: permintaan kedua ditolak selama yang pertama menunggu.
-- [ ] Mendesak: penerima pertama dipakai, lainnya dibatalkan.
-- [ ] Semua menolak → Perlu Tindak Lanjut.
+- [x] Respons tidak memuat alamat/koordinat.
+- [x] Terencana: permintaan kedua ditolak selama yang pertama menunggu.
+- [x] Mendesak: penerima pertama dipakai, lainnya dibatalkan.
+- [x] Semua menolak → Perlu Tindak Lanjut.
 
 ## 10. Pertanyaan terbuka
 
@@ -77,3 +77,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT3.2: calon, permintaan, tanpa pengganti; AC-11.3 tanpa test khusus |

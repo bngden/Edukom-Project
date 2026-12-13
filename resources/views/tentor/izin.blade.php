@@ -42,7 +42,7 @@
                             @foreach ($l['cases'] as $c)<li>{{ \Carbon\Carbon::parse($c['date'])->format('d/m/Y') }} {{ $c['time'] }} · {{ $c['school'] }} — {{ $c['status_label'] }}</li>@endforeach
                         </ul>
                         @if ($l['decision_note'])<p class="whitespace-pre-line">Catatan Admin: {{ $l['decision_note'] }}</p>@endif
-                        @if (\Illuminate\Support\Facades\Route::has('tentor.pengganti') && $l['status'] === 'pending')<a href="{{ route('tentor.pengganti') }}" class="mt-2 inline-flex min-h-12 items-center underline">Pilih calon pengganti</a>@endif
+                        @if ($l['status'] === 'pending')<a href="{{ route('tentor.izin.calon', $l['id']) }}" class="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-card border border-line font-medium">Pilih calon pengganti</a>@endif
                         @if ($l['can_withdraw'])<button type="button" class="withdraw btn mt-2 min-h-12 w-full border border-line">Tarik pengajuan</button>@endif
                     </li>
                 @empty

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Files\FileRules;
 use App\Domain\Replacement\LeaveRequests;
+use App\Domain\Replacement\TutorSubstitutes;
 use App\Domain\Tutor\CurrentTutor;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
@@ -52,6 +53,42 @@ class TentorLeaveController extends Controller
     public function withdraw(Request $request, string $leave): JsonResponse
     {
         return response()->json(['data' => LeaveRequests::resource(LeaveRequests::withdraw(self::own($request, $leave)))]);
+    }
+
+    /**
+     * Calon pengganti untuk izin saya
+     *
+     * Hanya nama, ketersediaan, perkiraan jarak, dan peringatan jeda antarsekolah; tanpa alamat atau koordinat calon.
+     */
+    public function candidates(Request $request, string $leave): JsonResponse
+    {
+        $l = self::own($request, $leave);
+
+        return response()->json(['data' => TutorSubstitutes::candidates($l), 'requests' => TutorSubstitutes::requests($l), 'is_urgent' => $l->kind->value === 'urgent']);
+    }
+
+    /**
+     * Kirim permintaan kesediaan kepada calon
+     *
+     * Izin terencana: satu calon pada satu waktu (409 `REQUEST_PENDING`). Izin mendesak: beberapa calon sekaligus; yang pertama menerima dipakai.
+     */
+    public function substituteRequest(Request $request, string $leave): JsonResponse
+    {
+        $l = self::own($request, $leave);
+        $d = $request->validate(['candidate_tutor_id' => ['required', 'integer']]);
+        $candidate = Tutor::query()->findOrFail($d['candidate_tutor_id']);
+
+        return response()->json(['data' => TutorSubstitutes::send($l, $candidate)], 201);
+    }
+
+    /**
+     * Tandai tanpa pengganti
+     */
+    public function noSubstitute(Request $request, string $leave): JsonResponse
+    {
+        $d = $request->validate(['note' => ['nullable', 'string', 'max:1000']]);
+
+        return response()->json(['data' => LeaveRequests::resource(TutorSubstitutes::markNoSubstitute(self::own($request, $leave), $d['note'] ?? null))]);
     }
 
     private static function tutor(Request $request): Tutor

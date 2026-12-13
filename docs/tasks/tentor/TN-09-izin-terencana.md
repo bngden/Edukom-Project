@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/izin` |
 | Task | TT3.1 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-16 (peninjauan izin), AD-17, AD-19 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-09 |
 | Diperbarui | 2026-12-13 |
@@ -31,7 +31,7 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 |---|---|---|---|
 | AC-TN-09.1 | Tentor memilih Pertemuan miliknya yang sudah terbit dan belum berlangsung, mengisi alasan, lalu mengajukan izin. | ✅ | `LeaveRequests::submit`, halaman `/tentor/izin`, `POST /api/v1/tentor/leave-requests` (TT3.1). |
 | AC-TN-09.2 | Izin yang diajukan setelah batas waktu izin terencana diarahkan ke izin mendesak (TN-10). | ✅ | Jenis ditetapkan server dari `planned_leave_deadline` dengan jam server; layar hanya memberi petunjuk. |
-| AC-TN-09.3 | Setelah mengajukan, tentor melanjutkan dengan memilih calon pengganti (TN-11). | 🟡 | Tautan "Pilih calon pengganti" muncul setelah rute TN-11 tersedia (TT3.2). |
+| AC-TN-09.3 | Setelah mengajukan, tentor melanjutkan dengan memilih calon pengganti (TN-11). | ✅ | Tombol "Pilih calon pengganti" di `/tentor/izin` menuju `/tentor/izin/{id}/calon` (TT3.2). |
 | AC-TN-09.4 | Selama Admin belum memutuskan, penugasan tidak berubah. | ✅ | Penugasan baru berubah saat Admin mengesahkan (`Replacements::approveMany`). |
 | AC-TN-09.5 | Tentor dapat menarik pengajuan selama belum disetujui, dan calon pengganti yang sudah diminta menerima pemberitahuan. | ✅ | `LeaveRequests::withdraw`; permintaan ke calon dibatalkan dan calon diberi tahu. |
 | AC-TN-09.6 | Satu Pertemuan hanya dapat berada pada satu pengajuan izin yang masih aktif. | ✅ | 409 `LEAVE_ALREADY_ACTIVE` bila Pertemuan masih di kasus terbuka. |
@@ -80,3 +80,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
 | 2026-12-13 | TT3.1: pengajuan, tarik, halaman `/tentor/izin`; AC-09.3 menunggu TT3.2 |
+| 2026-12-13 | TT3.2: AC-09.3 terpenuhi |

@@ -68,7 +68,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | | TT2.4 | Nilai & portofolio | TN-06 | TT2.3 | ✅ 2026-12-13 |
 | | TT2.5 | Koreksi presensi & klarifikasi | TN-15 | TT2.1 | ✅ 2026-12-13 |
 | 3 Izin & pengganti | TT3.1 | Pengajuan izin terencana & mendesak, tarik pengajuan | TN-09, TN-10 | TT1.1 | ✅ 2026-12-13 |
-| | TT3.2 | Pemilihan calon pengganti | TN-11 | TT3.1, TT1.2 | ⬜ |
+| | TT3.2 | Pemilihan calon pengganti | TN-11 | TT3.1, TT1.2 | ✅ 2026-12-13 |
 | | TT3.3 | Tanggapan permintaan menjadi pengganti | TN-12 | TT3.2 | ⬜ |
 | | TT3.4 | Riwayat izin & penggantian | TN-13 | TT3.1 | ⬜ |
 | 4 Administrasi | TT4.1 | Dokumen administrasi | TN-05 | TT0.1 | ⬜ |
@@ -128,9 +128,9 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-06 | [Pencatatan Nilai dan Portofolio Siswa](TN-06-nilai-portofolio.md) | TT2.4 | ✅ |
 | TN-07 | [Pengisian dan Pengiriman Laporan Pertemuan](TN-07-laporan-pertemuan.md) | TT2.3 | ✅ |
 | TN-08 | [Rekap Administrasi Pribadi](TN-08-rekap-administrasi.md) | TT4.3 | 🟡 |
-| TN-09 | [Pengajuan Izin Terencana](TN-09-izin-terencana.md) | TT3.1 | 🟡 (tinggal AC-09.3, menunggu TT3.2) |
+| TN-09 | [Pengajuan Izin Terencana](TN-09-izin-terencana.md) | TT3.1 | ✅ |
 | TN-10 | [Pengajuan Izin Mendesak](TN-10-izin-mendesak.md) | TT3.1 | ✅ |
-| TN-11 | [Pemilihan Calon Tentor Pengganti](TN-11-pilih-calon-pengganti.md) | TT3.2 | 🟡 |
+| TN-11 | [Pemilihan Calon Tentor Pengganti](TN-11-pilih-calon-pengganti.md) | TT3.2 | 🟡 (AC-11.3 belum diuji) |
 | TN-12 | [Tanggapan atas Permintaan Menjadi Tentor Pengganti](TN-12-tanggapan-pengganti.md) | TT3.3 | 🟡 |
 | TN-13 | [Riwayat Izin dan Penggantian](TN-13-riwayat-izin.md) | TT3.4 | 🟡 |
 | TN-14 | [Presensi Masuk dan Pulang](TN-14-presensi.md) | TT2.1 | 🟡 |

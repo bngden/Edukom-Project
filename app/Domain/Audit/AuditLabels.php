@@ -126,6 +126,7 @@ class AuditLabels
         'attendance_correction.withdrawn' => 'Menarik pengajuan koreksi presensi',
         'leave.submitted' => 'Mengajukan izin',
         'leave.withdrawn' => 'Menarik pengajuan izin',
+        'leave.no_substitute_marked' => 'Menandai tanpa pengganti',
         'attendance.clarified' => 'Mengisi klarifikasi sesi',
         'assessment_entry.changed' => 'Mengubah nilai/portofolio siswa',
         'meeting_report.submitted' => 'Mengirim laporan Pertemuan',
