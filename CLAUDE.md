@@ -14,6 +14,8 @@ Domain yang sama; desain dari Stitch).
 | `docs/tasks/owner/` | Irisan Owner: `TASK_OWNER.md` (rencana), `T*.md` (satu task per file), `API_OWNER.md` | **Tidak** |
 | `docs/tasks/admin/README.md` | Rencana irisan Admin: peta penomoran, fase & task TA-R*/TA*, status, indeks PRD | Ya, hanya kolom status/catatan |
 | `docs/tasks/admin/AD-xx-*.md` | PRD per fitur Admin (AD-01–AD-40): kebutuhan, user story, AC + status, kondisi kode, pekerjaan, data, API, halaman, test | Ya: kolom status AC, "Kondisi kode", centang "Pekerjaan", "Riwayat dokumen" |
+| `docs/tasks/tentor/README.md` | Rencana irisan Tentor: prinsip, fondasi dari Admin, pasangan TN↔AD, task TT*, status, indeks PRD | Ya, hanya kolom status/catatan |
+| `docs/tasks/tentor/TN-xx-*.md` | PRD per fitur Tentor (TN-01–TN-19), format sama dengan PRD Admin | Ya: kolom status AC, "Kondisi kode", centang "Pekerjaan", "Riwayat dokumen" |
 | `docs/srs/SRS_Edukom_Revisi.md` | SRS terbaru (revisi dosen 2026-12-07): kebutuhan per peran OW, AD (AD-01–AD-40), TN, KR, TK. KU lama dipindah ke peran (AD-37–AD-40, OW-14) | **Tidak** |
 | `docs/srs/arsip/SRS_Edukom_Revisi_2026-11.md` | SRS revisi sebelumnya (AD-01–AD-34 + KU-01–KU-10). Hanya untuk menelusuri kode lama | **Tidak** |
 | `docs/srs/SRS_Edukom_Lama.md` | SRS lama per modul (ADM, IZN, PAY, AST, RPT, SET) — rincian angka/aturan yang hilang di revisi | **Tidak** |

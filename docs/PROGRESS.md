@@ -47,6 +47,13 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TT-DOCS — Rencana dan PRD irisan Tentor (2026-12-13)
+- **Permintaan user:** analisis SRS untuk menyusun docs task Tentor dengan struktur seperti Admin.
+- **Hasil:** `docs/tasks/tentor/README.md` (prinsip data milik sendiri, fondasi yang sudah dibangun Admin, pasangan TN↔AD, task TT0.1–TT5.3, pertanyaan Q1–Q7, indeks) + 19 PRD `TN-xx-*.md` (narasi, user story, AC dari SRS + status per AC, kondisi kode, pekerjaan, rancangan data/API/halaman, test, pertanyaan). Jumlah AC tiap PRD dicocokkan dengan SRS.
+- **Celah sisi Admin yang ditemukan:** `DocumentReviews::submit` tidak menandai versi lama (AC-TN-05.5); `DeviceIssues::report` selalu menandai Rusak (AC-TN-18.3); `assessment_entries` belum punya `tutor_id` (AC-TN-06.4).
+- **Test:** tidak ada perubahan kode.
+- **Berikutnya:** jawab Q1–Q7 di README Tentor, lalu TT0.1.
+
 ### TA7.4 — TA7.4 profil dan notifikasi Admin (AD-40)
 - Tanggal: 2026-12-13. Profil (`/admin/akun/profil`, `PUT /api/v1/auth/profile`), halaman Notifikasi dengan status baca dan tandai semua. Suite 1058 lulus.
 

@@ -37,3 +37,4 @@ Status: ⏳ Menunggu konfirmasi (default dipakai) · ✅ Dikonfirmasi · ✏️ 
 | D9 | 2026-12-07 | Baris kesepakatan di luar jam sekolah **ditolak** (menggantikan persetujuan 2026-11-30 "hanya peringatan") | AC-AD-06.7 revisi | TA-R4 |
 | D10 | 2026-12-07 | Penetapan program (program_assignments) dihapus; program dipilih pada baris kesepakatan | AD-03/AD-06 revisi | TA-R4 |
 | D11 | 2026-12-07 | Dokumen dipusatkan di `docs/tasks/<peran>/`; Admin memakai satu PRD per kode AD | Arahan user | semua |
+| D12 | 2026-12-13 | Irisan Tentor memakai `docs/tasks/tentor/` (satu PRD per TN, task TT*), dibangun di atas domain Admin yang sudah ada; data tentor lain dijawab 404 | Arahan user | TT0.1–TT5.3 |
