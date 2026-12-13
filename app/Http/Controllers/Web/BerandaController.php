@@ -22,6 +22,10 @@ class BerandaController extends Controller
             return redirect()->route('admin.beranda');
         }
 
+        if ($role === Role::Tentor) {
+            return redirect()->route('tentor.beranda');
+        }
+
         return view('beranda', ['roleLabel' => $role->label()]);
     }
 }

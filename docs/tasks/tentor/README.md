@@ -58,7 +58,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 
 | Fase | Task | Isi | TN | Ketergantungan | Status |
 |---|---|---|---|---|---|
-| 0 Fondasi | TT0.1 | Layout Tentor mobile-first (Stitch), rute `role:tentor` `/tentor`, `CurrentTutor` + pembatas data milik sendiri, beranda (Pertemuan hari ini, pekerjaan tertunda) | — | — | ⬜ |
+| 0 Fondasi | TT0.1 | Layout Tentor mobile-first (Stitch), rute `role:tentor` `/tentor`, `CurrentTutor` + pembatas data milik sendiri, beranda (Pertemuan hari ini, pekerjaan tertunda) | — | — | ✅ 2026-12-13 |
 | | TT0.2 | Akun, profil (kontak), notifikasi + tautan tindakan, batas akses tentor nonaktif | TN-19 | TT0.1 | ⬜ |
 | 1 Jadwal | TT1.1 | Jadwal & penugasan, detail Pertemuan, unduh jadwal resmi | TN-02 | TT0.1 | ⬜ |
 | | TT1.2 | Ketersediaan + sambungan ke pemeriksaan jadwal & calon pengganti | TN-01 | TT0.1 | ⬜ |

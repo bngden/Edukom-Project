@@ -89,14 +89,14 @@ it('mengarahkan Admin ke beranda Admin', function () {
         ->assertRedirect('/admin');
 });
 
-it('menampilkan pesan modul belum tersedia untuk peran selain Owner dan Admin', function (Role $role) {
+it('menampilkan pesan modul belum tersedia untuk peran selain Owner, Admin, dan Tentor', function (Role $role) {
     $user = User::factory()->role($role)->create();
 
     $this->actingAs($user)
         ->get('/beranda')
         ->assertOk()
         ->assertSee("Modul untuk peran {$role->label()} belum tersedia");
-})->with([Role::Tentor, Role::Kurir, Role::Teknisi]);
+})->with([Role::Kurir, Role::Teknisi]);
 
 it('mengganti kata sandi dan mengeluarkan perangkat lain', function () {
     DB::table('sessions')->insert([

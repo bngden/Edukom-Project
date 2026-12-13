@@ -27,6 +27,7 @@ const OWNER_PHASE1_MATRIX = [
     ['GET', 'notifications/unread-count', 'all'],
     ['POST', 'notifications/read-all', 'all'],
     ['POST', 'notifications/{id}/read', 'all'],
+    ['GET', 'tentor/beranda', 'tentor'],
     ['GET', 'audit-logs', 'owner,admin'],
     ['GET', 'owner/overview', 'owner'],
     ['GET', 'policy-parameters', 'owner,admin'],

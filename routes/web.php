@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Owner;
 use App\Http\Controllers\Web\PasswordController;
+use App\Http\Controllers\Web\Tentor;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/beranda');
@@ -27,6 +28,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/akun/kata-sandi', [PasswordController::class, 'update'])->name('akun.kata-sandi.update');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.baca-semua');
     Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'read'])->name('notifikasi.baca');
+});
+
+// Irisan Tentor (TT0.1): hanya data milik tentor yang sedang masuk.
+Route::middleware(['auth', 'role:tentor'])->prefix('tentor')->name('tentor.')->group(function () {
+    Route::get('/', Tentor\BerandaController::class)->name('beranda');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {

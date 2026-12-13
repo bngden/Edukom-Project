@@ -38,6 +38,7 @@ use App\Http\Controllers\Api\V1\RetentionController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
 use App\Http\Controllers\Api\V1\SchoolCooperationController;
+use App\Http\Controllers\Api\V1\TentorBerandaController;
 use App\Http\Controllers\Api\V1\TutorController;
 use App\Http\Controllers\Api\V1\UserAccountController;
 use Illuminate\Support\Facades\Route;
@@ -64,6 +65,10 @@ Route::middleware('auth:sanctum')->prefix('notifications')->name('api.v1.notific
     Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
     Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
     Route::post('/{id}/read', [NotificationController::class, 'markRead'])->name('read');
+});
+
+Route::middleware(['auth:sanctum', 'role:tentor'])->name('api.v1.tentor.')->prefix('tentor')->group(function () {
+    Route::get('/beranda', TentorBerandaController::class)->name('beranda');
 });
 
 Route::middleware(['auth:sanctum', 'role:owner,admin'])->name('api.v1.')->group(function () {

@@ -841,6 +841,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
   - Pengguna nonaktif yang sedang login tidak otomatis diputus sesinya (belum diminta; cocok untuk T0.2).
 - **Catatan untuk task berikutnya:** feature test API memakai `spaHeaders()` dari `tests/Pest.php`. Lempar `App\Exceptions\ApiException` untuk galat bisnis (tidak masuk laravel.log). Semua query harus terparsial (paginasi/kolom terpilih/indeks).
 
+### TT0.1 — Layout Tentor dan beranda (2026-12-13)
+- **Branch:** feat/TT0.1-layout-tentor
+- **Ringkasan perubahan:** Layout mobile-first `layouts.tentor` (header, navigasi bawah Beranda/Jadwal/Presensi/Izin/Akun), rute `role:tentor` `/tentor`, `CurrentTutor` (pembatas data milik sendiri, 404 bila bukan miliknya, hak mengikuti Penugasan Sah), `TutorHome` (Pertemuan hari ini + pekerjaan tertunda), `GET /api/v1/tentor/beranda`; `/beranda` mengalihkan Tentor ke `/tentor`.
+- **Test:** TentorHomeTest 10 lulus; suite 1070
+
 ### Templat
 
 ```markdown
