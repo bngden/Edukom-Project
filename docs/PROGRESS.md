@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.2 — Koreksi presensi (AD-21) (2026-12-13)
+
+- **Selesai:** antrean, tinjauan, keputusan (terima/tolak/minta info), jam pulang koreksi tanpa mengubah data asli. 14 test baru; suite 965 lulus.
+- **Ditunda:** pengajuan dan unggah bukti oleh Tentor (TN-15).
+
 ### TA6.1 — Presensi harian (AD-20) (2026-12-13)
 
 - **Selesai:** daftar presensi berpenyaring, penanda, catatan percobaan. 11 test baru; suite 957 lulus.

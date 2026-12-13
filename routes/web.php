@@ -182,6 +182,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{replacementCase}/catat', 'applyDecision')->name('.apply');
     });
 
+    // Koreksi presensi (AD-21).
+    Route::prefix('koreksi-presensi')->name('koreksi-presensi')->controller(Admin\KoreksiPresensiController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/{correction}', 'show')->name('.show');
+        Route::post('/{correction}/putuskan', 'decide')->name('.decide');
+    });
+
     // Presensi harian (AD-20).
     Route::prefix('presensi')->name('presensi')->controller(Admin\PresensiController::class)->group(function () {
         Route::get('/', 'index')->name('');

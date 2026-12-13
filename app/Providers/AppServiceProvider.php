@@ -6,6 +6,7 @@ use App\Domain\Distribution\InventoryDeviceCounts;
 use App\Domain\Policy\PolicyParameters;
 use App\Domain\Readiness\DeviceCounts;
 use App\Models\AssessmentActivity;
+use App\Models\AttendanceCorrection;
 use App\Models\Device;
 use App\Models\DeviceIssueReport;
 use App\Models\DeviceReferenceItem;
@@ -89,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
             'meeting_report' => MeetingReport::class,
             'replacement_case' => ReplacementCase::class,
             'substitute_request' => SubstituteRequest::class,
+            'attendance_correction' => AttendanceCorrection::class,
             'leave_request' => LeaveRequest::class,
         ]);
 

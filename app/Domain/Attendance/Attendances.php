@@ -16,7 +16,7 @@ use Illuminate\Support\Collection;
  */
 class Attendances
 {
-    public const FLAGS = ['late' => 'Terlambat', 'late_over_tolerance' => 'Terlambat Melebihi Toleransi', 'missing_checkout' => 'Belum Presensi Pulang', 'off_schedule' => 'Tidak Sesuai Jadwal', 'substitute' => 'Tentor Pengganti'];
+    public const FLAGS = ['late' => 'Terlambat', 'late_over_tolerance' => 'Terlambat Melebihi Toleransi', 'missing_checkout' => 'Belum Presensi Pulang', 'off_schedule' => 'Tidak Sesuai Jadwal', 'substitute' => 'Tentor Pengganti', 'corrected' => 'Dikoreksi'];
 
     /**
      * Daftar presensi pada rentang tanggal Pertemuan (AC-AD-20.1). Tanpa tanggal = hari ini.
@@ -73,8 +73,11 @@ class Attendances
         if ($a->check_in_at !== null && $a->check_in_at->gt($start)) {
             $flags[] = $a->check_in_at->gt($start->addMinutes($tolerance)) ? 'late_over_tolerance' : 'late';
         }
-        if ($a->check_in_at !== null && $a->check_out_at === null && now()->gt($end)) {
+        if ($a->check_in_at !== null && $a->check_out_at === null && $a->corrected_check_out_at === null && now()->gt($end)) {
             $flags[] = 'missing_checkout';
+        }
+        if ($a->corrected) {
+            $flags[] = 'corrected';
         }
         if ($a->off_schedule) {
             $flags[] = 'off_schedule';
@@ -93,6 +96,14 @@ class Attendances
      */
     public static function attempts(Attendance $a): Collection
     {
-        return AttendanceAttempt::query()->where('meeting_id', $a->meeting_id)->where('tutor_id', $a->tutor_id)->orderBy('attempted_at')->orderBy('id')->get();
+        return self::attemptsFor($a->meeting_id, $a->tutor_id);
+    }
+
+    /**
+     * @return Collection<int, AttendanceAttempt>
+     */
+    public static function attemptsFor(int $meetingId, int $tutorId): Collection
+    {
+        return AttendanceAttempt::query()->where('meeting_id', $meetingId)->where('tutor_id', $tutorId)->orderBy('attempted_at')->orderBy('id')->get();
     }
 }

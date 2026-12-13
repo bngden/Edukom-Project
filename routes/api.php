@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AdminOverviewController;
 use App\Http\Controllers\Api\V1\AssessmentActivityController;
 use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\AttendanceCorrectionController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
@@ -111,6 +112,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Pengesahan pengganti (AD-16).
     Route::get('/replacement-cases', [ReplacementCaseController::class, 'index'])->name('replacement-cases.index');
     Route::post('/replacement-cases/approve', [ReplacementCaseController::class, 'approve'])->name('replacement-cases.approve');
+    Route::get('/attendance-corrections', [AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
+    Route::get('/attendance-corrections/{correction}', [AttendanceCorrectionController::class, 'show'])->name('attendance-corrections.show');
+    Route::post('/attendance-corrections/{correction}/decide', [AttendanceCorrectionController::class, 'decide'])->name('attendance-corrections.decide');
     Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
     Route::get('/attendances/{attendance}/attempts', [AttendanceController::class, 'attempts'])->name('attendances.attempts');
     Route::get('/leave-recap', [LeaveRecapController::class, 'index'])->name('leave-recap.index');

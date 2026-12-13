@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/koreksi-presensi` |
 | Task | TA6.2 |
-| Status | ⬜ |
+| Status | 🟡 selesai sisi Admin 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-21 |
 | Diperbarui | 2026-12-07 |
 
@@ -30,15 +30,15 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-21.1 | Admin menerima pemberitahuan setiap ada pengajuan koreksi baru. | ⬜ |  |
-| AC-AD-21.2 | Admin memutuskan Diterima atau Ditolak dengan catatan, atau meminta informasi tambahan kepada tentor. | ⬜ |  |
-| AC-AD-21.3 | Koreksi yang diterima menjadikan sesi sah dengan penanda Dikoreksi, sedangkan koreksi yang ditolak menjadikan sesi tidak sah. | ⬜ |  |
-| AC-AD-21.4 | Pada koreksi lupa presensi pulang yang diterima, Admin mengisi jam pulang koreksi. Data presensi asli tidak diubah. | ⬜ |  |
-| AC-AD-21.5 | Lembar presensi fisik hanya menjadi bukti pendukung dan bukan syarat sesi sah. | ⬜ |  |
+| AC-AD-21.1 | Admin menerima pemberitahuan setiap ada pengajuan koreksi baru. | ✅ | Pengajuan baru memberi notifikasi in-app ke seluruh Admin (`AttendanceCorrections::submit`); pengajuan oleh Tentor menunggu TN-15. |
+| AC-AD-21.2 | Admin memutuskan Diterima atau Ditolak dengan catatan, atau meminta informasi tambahan kepada tentor. | ✅ | Keputusan Diterima/Ditolak/Minta informasi tambahan, catatan wajib; antrean /admin/koreksi-presensi dan API /api/v1/attendance-corrections. |
+| AC-AD-21.3 | Koreksi yang diterima menjadikan sesi sah dengan penanda Dikoreksi, sedangkan koreksi yang ditolak menjadikan sesi tidak sah. | ✅ | Diterima → sesi Sah + penanda Dikoreksi (sesi dibentuk bila belum ada presensi); Ditolak → Tidak Sah. |
+| AC-AD-21.4 | Pada koreksi lupa presensi pulang yang diterima, Admin mengisi jam pulang koreksi. Data presensi asli tidak diubah. | ✅ | Lupa presensi pulang diterima wajib jam pulang koreksi (setelah jam masuk) pada kolom terpisah; `check_out_at` asli tidak diubah. |
+| AC-AD-21.5 | Lembar presensi fisik hanya menjadi bukti pendukung dan bukan syarat sesi sah. | ✅ | Lembar fisik hanya penanda bukti pendukung; koreksi tanpa lembar tetap dapat diterima. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Tabel `attendance_corrections` + kolom `corrected`/`corrected_check_out_at` pada `attendances` (migration `2026_12_16_000002`), `App\Domain\Attendance\AttendanceCorrections` (`submit`, `provideInfo`, `queue`, `decide`), `AttendanceCorrectionController`, `KoreksiPresensiController`, halaman antrean dan tinjauan. Ditunda (D8): pengajuan dan unggah bukti oleh Tentor (TN-15). 14 test baru. Suite 965 lulus.
 
 ## 5. Ketergantungan
 
@@ -64,3 +64,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA6.2 selesai sisi Admin |

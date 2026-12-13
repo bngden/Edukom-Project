@@ -13,7 +13,7 @@ class Attendance extends Model
 
     protected function casts(): array
     {
-        return ['status' => AttendanceStatus::class, 'check_in_at' => 'immutable_datetime', 'check_out_at' => 'immutable_datetime', 'off_schedule' => 'boolean',
+        return ['status' => AttendanceStatus::class, 'check_in_at' => 'immutable_datetime', 'check_out_at' => 'immutable_datetime', 'off_schedule' => 'boolean', 'corrected' => 'boolean', 'corrected_check_out_at' => 'immutable_datetime',
             'check_in_lat' => 'float', 'check_in_lng' => 'float', 'check_out_lat' => 'float', 'check_out_lng' => 'float'];
     }
 
