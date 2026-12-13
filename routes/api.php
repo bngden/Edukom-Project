@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\TentorAssessmentController;
 use App\Http\Controllers\Api\V1\TentorBerandaController;
 use App\Http\Controllers\Api\V1\TentorCorrectionController;
 use App\Http\Controllers\Api\V1\TentorCurriculumController;
+use App\Http\Controllers\Api\V1\TentorDeviceIssueController;
 use App\Http\Controllers\Api\V1\TentorDocumentController;
 use App\Http\Controllers\Api\V1\TentorJadwalController;
 use App\Http\Controllers\Api\V1\TentorKetersediaanController;
@@ -108,6 +109,9 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::post('/payroll-slips/{id}/objections', [TentorObjectionController::class, 'store'])->name('honorarium.objection.store');
     Route::post('/objections/{id}/withdraw', [TentorObjectionController::class, 'withdraw'])->name('honorarium.objection.withdraw');
     Route::post('/objections/{id}/info', [TentorObjectionController::class, 'info'])->name('honorarium.objection.info');
+    Route::get('/devices/lookup', [TentorDeviceIssueController::class, 'lookup'])->name('kendala.lookup');
+    Route::get('/device-issue-reports', [TentorDeviceIssueController::class, 'index'])->name('kendala.index');
+    Route::post('/device-issue-reports', [TentorDeviceIssueController::class, 'store'])->name('kendala.store');
     Route::get('/recap', [TentorRecapController::class, 'show'])->name('recap');
     Route::get('/curriculum-attachments', [TentorCurriculumController::class, 'index'])->name('curriculum.index');
     Route::post('/curriculum-attachments', [TentorCurriculumController::class, 'store'])->name('curriculum.store');

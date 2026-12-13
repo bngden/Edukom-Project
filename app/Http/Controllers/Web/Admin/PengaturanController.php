@@ -39,7 +39,7 @@ class PengaturanController extends Controller
 
     public function update(UpdateDeviceReferenceFormRequest $request, DeviceReferenceItem $item): RedirectResponse
     {
-        DeviceReferences::rename($item, $request->validated('name'));
+        DeviceReferences::rename($item, $request->validated('name'), $item->kind === DeviceReferenceKind::IssueCategory ? $request->boolean('is_damage') : null);
 
         return back()->with('status', 'Nama disimpan.');
     }

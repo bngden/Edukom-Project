@@ -76,7 +76,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | | TT4.3 | Rekap administrasi pribadi | TN-08 | TT4.1, TT2.3 | ✅ 2026-12-13 |
 | 5 Honor & perangkat | TT5.1 | Slip & status pembayaran | TN-17 | TT0.1 | ✅ 2026-12-13 |
 | | TT5.2 | Sanggahan honorarium | TN-16 | TT5.1 | ✅ 2026-12-13 |
-| | TT5.3 | Laporan kendala perangkat (QR / kode aset) | TN-18 | TT0.1 | ⬜ |
+| | TT5.3 | Laporan kendala perangkat (QR / kode aset) | TN-18 | TT0.1 | ✅ 2026-12-13 |
 
 Urutan ini mengutamakan alur harian tentor (jadwal → presensi → laporan) karena TN-07 dan TN-14 membuka banyak ⏸ di sisi Admin (AD-03, AD-09, AD-14, AD-15, AD-20).
 
@@ -101,7 +101,7 @@ Urutan ini mengutamakan alur harian tentor (jadwal → presensi → laporan) kar
 | TN-07 | 🟡 | TN-08 | 🟡 | TN-09 | 🟡 |
 | TN-10 | 🟡 | TN-11 | 🟡 | TN-12 | 🟡 |
 | TN-13 | 🟡 | TN-14 | 🟡 | TN-15 | 🟡 |
-| TN-16 | 🟡 | TN-17 | 🟡 | TN-18 | 🟡 |
+| TN-16 | ✅ | TN-17 | ✅ | TN-18 | ✅ |
 | TN-19 | 🟡 |  |  |  |  |
 
 ## 7. Cara kerja
@@ -137,5 +137,5 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-15 | [Pengajuan Koreksi Presensi dan Klarifikasi Sesi](TN-15-koreksi-presensi.md) | TT2.5 | ✅ |
 | TN-16 | [Pengajuan Sanggahan Honorarium](TN-16-sanggahan-honorarium.md) | TT5.2 | ✅ |
 | TN-17 | [Slip dan Status Pembayaran Honorarium](TN-17-slip-pembayaran.md) | TT5.1 | ✅ |
-| TN-18 | [Pelaporan Kendala Perangkat](TN-18-kendala-perangkat.md) | TT5.3 | 🟡 |
+| TN-18 | [Pelaporan Kendala Perangkat](TN-18-kendala-perangkat.md) | TT5.3 | ✅ |
 | TN-19 | [Akun, Profil, dan Notifikasi Tentor](TN-19-akun-profil-notifikasi.md) | TT0.2 | ✅ |

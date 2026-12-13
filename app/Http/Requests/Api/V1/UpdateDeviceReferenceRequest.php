@@ -13,7 +13,7 @@ class UpdateDeviceReferenceRequest extends FormRequest
     {
         $item = $this->route('item');
 
-        return [...DeviceReferenceNameRules::rules($item->kind, $item->id), 'is_active' => ['prohibited'], 'kind' => ['prohibited']];
+        return [...DeviceReferenceNameRules::rules($item->kind, $item->id), 'is_damage' => ['sometimes', 'boolean'], 'is_active' => ['prohibited'], 'kind' => ['prohibited']];
     }
 
     /**

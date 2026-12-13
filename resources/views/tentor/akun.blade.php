@@ -27,6 +27,7 @@
     <a href="{{ route('tentor.honorarium') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Slip honorarium</a>
     <a href="{{ route('tentor.rekap') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Rekap administrasi</a>
     <a href="{{ route('tentor.kurikulum') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Kurikulum sekolah</a>
+    <a href="{{ route('tentor.kendala') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Kendala perangkat</a>
     <a href="{{ route('tentor.ketersediaan') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Ketersediaan mengajar</a>
     <a href="{{ route('akun.kata-sandi') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Ganti kata sandi</a>
 </x-layouts.tentor>

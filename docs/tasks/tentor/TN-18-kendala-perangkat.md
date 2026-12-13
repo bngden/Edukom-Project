@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/kendala-perangkat` |
 | Task | TT5.3 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-33 (verifikasi), AD-30 (inventaris & label QR), TK-01 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-18 |
 | Diperbarui | 2026-12-13 |
@@ -29,10 +29,10 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-18.1 | Pemindaian label QR atau pengetikan kode aset membuka formulir laporan untuk perangkat tersebut, dan tentor dapat melihat profil singkat perangkat. | 🟡 | Label QR (`DeviceLabels`) + pencarian kode aset (`Devices`) ada; pemindai kamera belum. |
-| AC-TN-18.2 | Kategori kendala, uraian, dan foto perangkat wajib diisi. | 🟡 | `DeviceIssues::report` mewajibkan kategori & uraian; pastikan foto wajib untuk Tentor. |
-| AC-TN-18.3 | Laporan kerusakan langsung mengubah status perangkat menjadi Rusak sehingga perangkat tidak dapat dipakai pada pengantaran berikutnya. Laporan kendala yang bukan kerusakan tidak mengubah status perangkat. | 🟡 | **Celah:** `DeviceIssues::report` selalu mengubah perangkat menjadi Rusak. Perlu penanda kategori kerusakan vs bukan kerusakan (`device_reference_items`). |
-| AC-TN-18.4 | Laporan diteruskan kepada Admin, dan tentor menerima pemberitahuan atas hasil verifikasinya. Bila sambungan internet terputus, laporan dikirim saat sambungan kembali. | 🟡 | Verifikasi AD-33 + notifikasi ke pelapor; kirim saat online kembali belum. |
+| AC-TN-18.1 | Pemindaian label QR atau pengetikan kode aset membuka formulir laporan untuk perangkat tersebut, dan tentor dapat melihat profil singkat perangkat. | ✅ | Halaman `/tentor/kendala-perangkat`: ketik kode aset (isi QR = kode aset) atau pindai kamera lewat `BarcodeDetector` bawaan browser (tanpa pustaka CDN; tersembunyi bila browser tidak mendukung). Profil singkat dari `GET /api/v1/tentor/devices/lookup`; hanya perangkat di sekolah tempat tentor punya Penugasan Sah, selain itu 404. |
+| AC-TN-18.2 | Kategori kendala, uraian, dan foto perangkat wajib diisi. | ✅ | Kategori, uraian, dan foto JPG/PNG maks. 5 MB wajib (422). Perangkat, sekolah, pelapor, dan waktu (jam server) terisi otomatis. |
+| AC-TN-18.3 | Laporan kerusakan langsung mengubah status perangkat menjadi Rusak sehingga perangkat tidak dapat dipakai pada pengantaran berikutnya. Laporan kendala yang bukan kerusakan tidak mengubah status perangkat. | ✅ | `device_reference_items.is_damage` (default true; Admin mengubahnya di Pengaturan > kategori kendala). `DeviceIssues::report` hanya menandai Rusak untuk kategori kerusakan; berlaku juga untuk Kurir. Penolakan/penutupan memulihkan status hanya bila perangkat masih Rusak. |
+| AC-TN-18.4 | Laporan diteruskan kepada Admin, dan tentor menerima pemberitahuan atas hasil verifikasinya. Bila sambungan internet terputus, laporan dikirim saat sambungan kembali. | ✅ | Admin diberi notifikasi; pelapor menerima `device_issue.decided` (tautan ke halaman kendala). Offline: laporan masuk antrean localStorage dan dikirim otomatis saat online (foto ≤ 3 MB); tanpa service worker. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -40,14 +40,14 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Halaman pindai QR (kamera via `BarcodeDetector` / pustaka CDN — tanya) atau ketik kode aset → profil singkat → form.
-- [ ] Batasi ke perangkat yang terkait sekolah/Pertemuan tentor (tanya bila perlu).
-- [ ] Antrean offline (localStorage) seperti TN-07.
-- [ ] Perbaiki `DeviceIssues::report`: hanya kategori kerusakan yang mengubah status Rusak (berdampak juga pada KR-04).
+- [x] Halaman pindai QR (kamera via `BarcodeDetector` / pustaka CDN — tanya) atau ketik kode aset → profil singkat → form.
+- [x] Batasi ke perangkat yang terkait sekolah/Pertemuan tentor (tanya bila perlu).
+- [x] Antrean offline (localStorage) seperti TN-07.
+- [x] Perbaiki `DeviceIssues::report`: hanya kategori kerusakan yang mengubah status Rusak (berdampak juga pada KR-04).
 
 ## 6. Rancangan data
 
-Tidak ada tabel baru.
+Kolom baru `device_reference_items.is_damage` (boolean, default true) untuk kategori kendala.
 
 ## 7. API dan halaman
 
@@ -61,9 +61,9 @@ Tidak ada tabel baru.
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Foto, kategori, uraian wajib.
-- [ ] Kerusakan → perangkat Rusak; nonkerusakan tidak.
-- [ ] Pelapor menerima notifikasi hasil verifikasi.
+- [x] Foto, kategori, uraian wajib.
+- [x] Kerusakan → perangkat Rusak; nonkerusakan tidak.
+- [x] Pelapor menerima notifikasi hasil verifikasi.
 
 ## 10. Pertanyaan terbuka
 
@@ -74,3 +74,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT5.3 selesai |

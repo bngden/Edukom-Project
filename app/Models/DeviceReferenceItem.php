@@ -19,6 +19,7 @@ class DeviceReferenceItem extends Model implements TracksUsage
         return [
             'kind' => DeviceReferenceKind::class,
             'is_active' => 'boolean',
+            'is_damage' => 'boolean',
             'sort_order' => 'integer',
             'deactivated_at' => 'immutable_datetime',
         ];

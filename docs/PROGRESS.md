@@ -945,3 +945,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT5.2-sanggahan-honorarium
 - **Cakupan:** TN-16. Status sanggahan baru Ditarik Tentor + kolom `payroll_objections.withdrawn_at`; `PayrollObjections::withdraw`; `GET /api/v1/tentor/objections`, `POST …/payroll-slips/{id}/objections`, `…/objections/{id}/withdraw|info`; bagian Sanggahan di `/tentor/honorarium/{id}`. Pengajuan sanggahan kini masuk audit.
 - **Test:** 7 test baru; satu asersi audit di `PayrollObjectionTest` disesuaikan (2 → 3); suite 1295 lulus; Pint bersih.
+
+### TT5.3 — Kendala perangkat oleh Tentor (2026-12-13)
+- **Branch:** feat/TT5.3-kendala-perangkat
+- **Cakupan:** TN-18. Kolom `device_reference_items.is_damage` (Admin mengubah di Pengaturan); `DeviceIssues::report` hanya menandai Rusak untuk kategori kerusakan (juga berlaku untuk Kurir); `TutorDevices`; `GET /api/v1/tentor/devices/lookup`, `GET|POST /api/v1/tentor/device-issue-reports`; halaman `/tentor/kendala-perangkat` (ketik kode aset / pindai `BarcodeDetector`, antrean offline localStorage).
+- **Test:** 7 test baru; suite 1302 lulus; Pint bersih. **Seluruh 19 task irisan Tentor (TT0.1–TT5.3) selesai.**

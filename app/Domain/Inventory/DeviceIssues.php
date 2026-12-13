@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Laporan kendala perangkat dan tiket perbaikan (AD-33).
  *
- * Saat dilaporkan perangkat menjadi Rusak; ditolak atau ditutup bukan kerusakan memulihkan status semula;
+ * Saat dilaporkan perangkat menjadi Rusak (hanya untuk kategori kerusakan); ditolak atau ditutup bukan kerusakan memulihkan status semula;
  * dikonfirmasi rusak menjadi Perbaikan dan membuat tiket untuk Teknisi (modul Teknisi belum ada: `proposeUnrepairable`
  * dipakai kelak). Dipakai Admin; Tentor dan Kurir akan memakai `report` yang sama.
  */
@@ -42,7 +42,7 @@ class DeviceIssues
     public static function query(array $filters = []): Builder
     {
         return DeviceIssueReport::query()
-            ->with(['device:id,asset_code,device_type_id,status', 'device.type:id,name', 'school:id,name', 'reporter:id,name', 'category:id,name', 'ticket'])
+            ->with(['device:id,asset_code,device_type_id,status', 'device.type:id,name', 'school:id,name', 'reporter:id,name', 'category:id,name,is_damage', 'ticket'])
             ->when(filled($filters['status'] ?? null), fn (Builder $q) => $q->where('status', $filters['status']))
             ->when(filled($filters['school_id'] ?? null), fn (Builder $q) => $q->where('school_id', $filters['school_id']))
             ->when(filled($filters['from'] ?? null), fn (Builder $q) => $q->whereDate('reported_at', '>=', $filters['from']))
@@ -89,8 +89,11 @@ class DeviceIssues
             ])->save();
             $report->forceFill(['number' => sprintf('LKP-%06d', $report->id)])->save();
 
-            $device->forceFill(['status' => DeviceStatus::Damaged])->save();
-            self::event($report, 'reported', DeviceStatus::Damaged, null);
+            // Hanya kategori kerusakan yang menandai perangkat Rusak; kendala lain tidak mengubah status (AC-TN-18.3).
+            if ($category->is_damage) {
+                $device->forceFill(['status' => DeviceStatus::Damaged])->save();
+            }
+            self::event($report, 'reported', $device->status, null);
             Audit::record('device_issue.reported', $report, null, ['Perangkat' => $device->asset_code, 'Kategori' => $category->name]);
             Notifier::send(Recipients::admins(), new EdukomNotification('device_issue.reported', 'Laporan kendala perangkat', "{$device->asset_code}: {$category->name}. Verifikasi laporan {$report->number}.", 'device_issue_report', $report->id, '/admin/laporan-kendala'));
 
@@ -207,7 +210,9 @@ class DeviceIssues
             $device = Device::query()->lockForUpdate()->findOrFail($report->device_id);
 
             $report->forceFill(['status' => $status, 'verified_by' => auth()->id(), 'verified_at' => now(), 'decision_note' => $note])->save();
-            $device->forceFill(['status' => $report->previous_device_status])->save();
+            if ($device->status === DeviceStatus::Damaged) {
+                $device->forceFill(['status' => $report->previous_device_status])->save();
+            }
 
             self::event($report, $event, $report->previous_device_status, $note);
             Audit::record("device_issue.{$event}", $report, ['status' => 'submitted'], ['status' => $status->value, 'Perangkat' => $report->previous_device_status->label()], $note);
@@ -257,6 +262,6 @@ class DeviceIssues
 
     private static function fresh(DeviceIssueReport $report): DeviceIssueReport
     {
-        return DeviceIssueReport::query()->with(['device.type:id,name', 'school:id,name', 'reporter:id,name', 'category:id,name', 'ticket', 'events', 'assignments:id,number,kind,status,source_issue_id'])->findOrFail($report->id);
+        return DeviceIssueReport::query()->with(['device.type:id,name', 'school:id,name', 'reporter:id,name', 'category:id,name,is_damage', 'ticket', 'events', 'assignments:id,number,kind,status,source_issue_id'])->findOrFail($report->id);
     }
 }

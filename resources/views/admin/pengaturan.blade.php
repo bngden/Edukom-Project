@@ -97,6 +97,12 @@
                                 <input name="name" required maxlength="150" value="{{ $mine ? old('name') : $item->name }}" class="field" @if ($mine && $edit->has('name')) aria-invalid="true" @endif>
                                 @if ($mine && $edit->has('name'))<span class="text-caption text-danger">{{ $edit->first('name') }}</span>@endif
                             </label>
+                            @if ($item->kind === \App\Enums\DeviceReferenceKind::IssueCategory)
+                                <label class="flex min-h-12 items-center gap-3">
+                                    <input type="checkbox" name="is_damage" value="1" @checked($item->is_damage)>
+                                    <span>Kerusakan (perangkat langsung ditandai Rusak saat dilaporkan)</span>
+                                </label>
+                            @endif
                             <div class="flex justify-end gap-3">
                                 <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
                                 <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Simpan</button>

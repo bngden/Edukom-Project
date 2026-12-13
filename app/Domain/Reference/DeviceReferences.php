@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class DeviceReferences
 {
-    private const AUDITED = ['kind', 'name', 'sort_order', 'is_active'];
+    private const AUDITED = ['kind', 'name', 'is_damage', 'sort_order', 'is_active'];
 
     /**
      * @return Collection<int, DeviceReferenceItem> dengan atribut usage_count
@@ -59,14 +59,14 @@ class DeviceReferences
         });
     }
 
-    public static function rename(DeviceReferenceItem $item, string $name): DeviceReferenceItem
+    public static function rename(DeviceReferenceItem $item, string $name, ?bool $isDamage = null): DeviceReferenceItem
     {
-        return DB::transaction(function () use ($item, $name) {
+        return DB::transaction(function () use ($item, $name, $isDamage) {
             $item = $item->newQuery()->lockForUpdate()->findOrFail($item->id);
-            $before = $item->only(['name']);
-            $item->forceFill(['name' => trim($name)])->save();
+            $before = $item->only(['name', 'is_damage']);
+            $item->forceFill(['name' => trim($name)] + ($isDamage === null || $item->kind !== DeviceReferenceKind::IssueCategory ? [] : ['is_damage' => $isDamage]))->save();
 
-            Audit::record('device_reference.renamed', $item, $before, $item->only(['name']));
+            Audit::record('device_reference.renamed', $item, $before, $item->only(['name', 'is_damage']));
 
             return $item;
         });

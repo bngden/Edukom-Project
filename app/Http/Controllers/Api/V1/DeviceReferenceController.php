@@ -48,7 +48,7 @@ class DeviceReferenceController extends Controller
      */
     public function update(UpdateDeviceReferenceRequest $request, DeviceReferenceItem $item): DeviceReferenceResource
     {
-        return new DeviceReferenceResource(DeviceReferences::rename($item, $request->validated('name')));
+        return new DeviceReferenceResource(DeviceReferences::rename($item, $request->validated('name'), $request->validated('is_damage')));
     }
 
     /**

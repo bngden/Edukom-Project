@@ -42,6 +42,7 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/honorarium', [Tentor\HonorariumController::class, 'index'])->name('honorarium');
     Route::get('/honorarium/{slip}', [Tentor\HonorariumController::class, 'show'])->whereNumber('slip')->name('honorarium.show');
     Route::get('/rekap', [Tentor\RekapController::class, 'index'])->name('rekap');
+    Route::get('/kendala-perangkat', [Tentor\KendalaController::class, 'index'])->name('kendala');
     Route::get('/kurikulum', [Tentor\KurikulumController::class, 'index'])->name('kurikulum');
     Route::get('/izin', [Tentor\IzinController::class, 'index'])->name('izin');
     Route::get('/permintaan-pengganti', [Tentor\PermintaanPenggantiController::class, 'index'])->name('permintaan-pengganti');
