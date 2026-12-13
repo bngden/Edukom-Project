@@ -182,6 +182,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{replacementCase}/catat', 'applyDecision')->name('.apply');
     });
 
+    // Presensi harian (AD-20).
+    Route::prefix('presensi')->name('presensi')->controller(Admin\PresensiController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/{attendance}', 'show')->name('.show');
+    });
+
     // Rekap izin dan penggantian (AD-19).
     Route::prefix('rekap-izin')->name('rekap-izin')->controller(Admin\RekapIzinController::class)->group(function () {
         Route::get('/', 'index')->name('');

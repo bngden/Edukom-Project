@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/presensi-harian` |
 | Task | TA6.1 |
-| Status | ⬜ |
+| Status | 🟡 selesai sisi Admin 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-20 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,13 +28,13 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-20.1 | Admin melihat daftar presensi dengan penyaring tanggal, sekolah, tentor, status, dan penanda. | ⬜ |  |
-| AC-AD-20.2 | Setiap presensi menampilkan sesi, sekolah, tentor, jam masuk, jam pulang, status, dan penanda seperti Terlambat atau Belum Presensi Pulang. | ⬜ |  |
-| AC-AD-20.3 | Admin dapat melihat catatan percobaan presensi pada setiap sesi, termasuk yang ditolak beserta alasannya. | ⬜ |  |
+| AC-AD-20.1 | Admin melihat daftar presensi dengan penyaring tanggal, sekolah, tentor, status, dan penanda. | ✅ | Daftar presensi dengan penyaring tanggal (rentang), sekolah, tentor, status, penanda; API /api/v1/attendances, halaman /admin/presensi. |
+| AC-AD-20.2 | Setiap presensi menampilkan sesi, sekolah, tentor, jam masuk, jam pulang, status, dan penanda seperti Terlambat atau Belum Presensi Pulang. | ✅ | Menampilkan sesi, sekolah, tentor, jam masuk/pulang, status, dan penanda Terlambat, Terlambat Melebihi Toleransi (late_tolerance_minutes), Belum Presensi Pulang, Tidak Sesuai Jadwal, Tentor Pengganti. |
+| AC-AD-20.3 | Admin dapat melihat catatan percobaan presensi pada setiap sesi, termasuk yang ditolak beserta alasannya. | ✅ | Catatan percobaan (diterima dan ditolak beserta alasan, akurasi, jarak) pada /api/v1/attendances/{id}/attempts dan halaman detail. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Tabel `attendances` dan `attendance_attempts` (migration `2026_12_16_000001`), `App\Domain\Attendance\Attendances` (`query`, `rows`, `flags`, `attempts`), `AttendanceController`, `PresensiController`, enum `AttendanceStatus`. Ditunda (D8): pembuatan presensi dan percobaan oleh Tentor (TN-14). 11 test baru; suite 957 lulus.
 
 ## 5. Ketergantungan
 
@@ -60,3 +60,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA6.1 selesai sisi Admin |

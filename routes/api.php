@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AdminOverviewController;
 use App\Http\Controllers\Api\V1\AssessmentActivityController;
+use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
@@ -110,6 +111,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Pengesahan pengganti (AD-16).
     Route::get('/replacement-cases', [ReplacementCaseController::class, 'index'])->name('replacement-cases.index');
     Route::post('/replacement-cases/approve', [ReplacementCaseController::class, 'approve'])->name('replacement-cases.approve');
+    Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
+    Route::get('/attendances/{attendance}/attempts', [AttendanceController::class, 'attempts'])->name('attendances.attempts');
     Route::get('/leave-recap', [LeaveRecapController::class, 'index'])->name('leave-recap.index');
     Route::get('/leave-recap/export', [LeaveRecapController::class, 'export'])->name('leave-recap.export');
     Route::post('/replacement-cases/candidates', [ReplacementCaseController::class, 'candidatesFor'])->name('replacement-cases.candidates-for');

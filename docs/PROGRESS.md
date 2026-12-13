@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.1 — Presensi harian (AD-20) (2026-12-13)
+
+- **Selesai:** daftar presensi berpenyaring, penanda, catatan percobaan. 11 test baru; suite 957 lulus.
+- **Ditunda:** pencatatan presensi dan percobaan oleh Tentor (TN-14).
+
 ### TA5.4 — Rekap izin dan penggantian (AD-19) (2026-12-13)
 
 - **Selesai:** rekap per tentor, penanda ambang, ekspor CSV beraudit dan berbatas. 11 test baru; suite 946 lulus.

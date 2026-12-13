@@ -143,7 +143,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-17 | [Penanganan Penggantian karena Tentor Nonaktif](AD-17-penggantian-tentor-nonaktif.md) | TA5.2 | 🟡 selesai sisi Admin 2026-12-13; jawaban kesediaan oleh Tentor ⏸ TN-10 |
 | AD-18 | [Penanganan Izin tanpa Pengganti](AD-18-izin-tanpa-pengganti.md) | TA5.3 | 🟡 selesai sisi Admin 2026-12-13; keputusan Owner ⏸ OW-05 |
 | AD-19 | [Pemantauan Rekap Izin dan Penggantian](AD-19-rekap-izin.md) | TA5.4 | 🟡 selesai 2026-12-13; cetak dan ekspor asinkron ⏸ AD-35 |
-| AD-20 | [Pemantauan Presensi Harian](AD-20-presensi-harian.md) | TA6.1 | ⬜ |
+| AD-20 | [Pemantauan Presensi Harian](AD-20-presensi-harian.md) | TA6.1 | 🟡 selesai sisi Admin 2026-12-13; pencatatan presensi oleh Tentor ⏸ TN-14 |
 | AD-21 | [Peninjauan Koreksi Presensi](AD-21-koreksi-presensi.md) | TA6.2 | ⬜ |
 | AD-22 | [Validasi Presensi](AD-22-validasi-presensi.md) | TA6.3 | ⬜ |
 | AD-23 | [Rekap Presensi dan Penutupan Periode](AD-23-rekap-presensi-periode.md) | TA6.4 | ⬜ |

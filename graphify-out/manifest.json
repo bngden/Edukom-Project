@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797143918.7804484,
-    "seen": 1797144071.9207342,
-    "ast_hash": "2d87629d67c57a79324911d64b2c4784",
+    "mtime": 1797145060.632856,
+    "seen": 1797145196.3714402,
+    "ast_hash": "af75b89c6857933e79d2bceac8570a4f",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797143938.7333558,
-    "seen": 1797144071.9207315,
-    "ast_hash": "aa8efa046c297ce35e12cca209e94e14",
+    "mtime": 1797145079.4207685,
+    "seen": 1797145196.3714354,
+    "ast_hash": "678ceb480a6ad735df2dd86adafbb873",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797144067.6767569,
-    "seen": 1797144071.9208248,
-    "ast_hash": "467209b2783c44bbddb7afce46e0d00f",
+    "mtime": 1797145192.0432448,
+    "seen": 1797145196.3715322,
+    "ast_hash": "5d66363caab0d887968105d59652bc31",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,9 +846,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797143918.7814484,
-    "seen": 1797144071.9199152,
-    "ast_hash": "07f6c22ff8fba5665e08710510bc6613",
+    "mtime": 1797145060.6338558,
+    "seen": 1797145196.3705802,
+    "ast_hash": "371bb7780bed7f7e557a3ca3eacf72e0",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
@@ -3306,9 +3306,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-20-presensi-harian.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.77803,
-    "ast_hash": "bfb2b2c469b67233b5ba3861646fcafe",
+    "mtime": 1797145192.0412447,
+    "seen": 1797145196.3716452,
+    "ast_hash": "9dbd6391667de0ffe28e0df8ef2784bf",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-21-koreksi-presensi.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797144067.675757,
-    "seen": 1797144071.920959,
-    "ast_hash": "f909235a367e604c01e48c058804fa72",
+    "mtime": 1797145192.0422447,
+    "seen": 1797145196.3716705,
+    "ast_hash": "d34c76d20a09b3b95f2dab5347da4f1d",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -5433,6 +5433,84 @@
     "mtime": 1797144067.7627563,
     "seen": 1797144071.9210274,
     "ast_hash": "3ab5df85051508d71cdc33245a9b3452",
+    "semantic_hash": ""
+  },
+  "app/Domain/Attendance/Attendances.php": {
+    "mtime": 1797145079.0127704,
+    "seen": 1797145196.3705926,
+    "ast_hash": "89b3733092b975eb2658062987b21d7a",
+    "semantic_hash": ""
+  },
+  "app/Enums/AttendanceStatus.php": {
+    "mtime": 1797145030.776995,
+    "seen": 1797145196.3707058,
+    "ast_hash": "b9d9573fab84e6a461d43ebb01f9aac9",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/AttendanceController.php": {
+    "mtime": 1797145060.632856,
+    "seen": 1797145196.37078,
+    "ast_hash": "ef0ae7dcac34583c4e85cf9ee2913c6d",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/PresensiController.php": {
+    "mtime": 1797145060.632856,
+    "seen": 1797145196.3708436,
+    "ast_hash": "c57943aef77e42fe72465c0e667cb5e9",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ListAttendancesRequest.php": {
+    "mtime": 1797145078.7807715,
+    "seen": 1797145196.370919,
+    "ast_hash": "03704cb5ac2190a953bcfe86bb636a0f",
+    "semantic_hash": ""
+  },
+  "app/Models/Attendance.php": {
+    "mtime": 1797145030.776995,
+    "seen": 1797145196.3711352,
+    "ast_hash": "ee4c739b65690ae0502e40273ffbfcda",
+    "semantic_hash": ""
+  },
+  "app/Models/AttendanceAttempt.php": {
+    "mtime": 1797145030.776995,
+    "seen": 1797145196.3711364,
+    "ast_hash": "c7def0d94a2d531f6faace66b47c0e28",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_16_000001_create_attendance_tables.php": {
+    "mtime": 1797145030.776995,
+    "seen": 1797145196.3713098,
+    "ast_hash": "e8488e5d3c516534d190812bc311e6ab",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/presensi-detail.blade.php": {
+    "mtime": 1797145060.632856,
+    "seen": 1797145196.3713708,
+    "ast_hash": "c96b017935b3576aa56a497f50f0b965",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/presensi.blade.php": {
+    "mtime": 1797145060.632856,
+    "seen": 1797145196.3713717,
+    "ast_hash": "f8745e44ca48cd12d656ad7b5004d43c",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/AttendanceDailyTest.php": {
+    "mtime": 1797145078.3807733,
+    "seen": 1797145196.37145,
+    "ast_hash": "27520b4ff0b57e95f8882cf47ecd7c1f",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta6-1-presensi-harian.md": {
+    "mtime": 1797145192.0432448,
+    "seen": 1797145196.3715806,
+    "ast_hash": "8f728849f652d6c9816cbb2332a553b0",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_065952_871c63b3_apa_yang_dikerjakan_ta6_1_presensi_harian__ad_20.md": {
+    "mtime": 1797145192.1292443,
+    "seen": 1797145196.37174,
+    "ast_hash": "a02cc48cceb104b6fa46e045af5388da",
     "semantic_hash": ""
   }
 }
