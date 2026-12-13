@@ -115,6 +115,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::get('/attendance-corrections', [AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
     Route::get('/attendance-corrections/{correction}', [AttendanceCorrectionController::class, 'show'])->name('attendance-corrections.show');
     Route::post('/attendance-corrections/{correction}/decide', [AttendanceCorrectionController::class, 'decide'])->name('attendance-corrections.decide');
+    Route::post('/attendances/auto-validate', [AttendanceController::class, 'autoValidate'])->name('attendances.auto-validate');
+    Route::post('/attendances/bulk-decide', [AttendanceController::class, 'bulkDecide'])->name('attendances.bulk-decide');
+    Route::post('/attendances/{attendance}/decide', [AttendanceController::class, 'decide'])->name('attendances.decide');
     Route::get('/attendances', [AttendanceController::class, 'index'])->name('attendances.index');
     Route::get('/attendances/{attendance}/attempts', [AttendanceController::class, 'attempts'])->name('attendances.attempts');
     Route::get('/leave-recap', [LeaveRecapController::class, 'index'])->name('leave-recap.index');

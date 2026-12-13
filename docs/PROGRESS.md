@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.3 — Validasi presensi (AD-22) (2026-12-13)
+
+- **Selesai:** pengesahan otomatis, Perlu Klarifikasi, Tidak Hadir otomatis, keputusan manual dan massal. 15 test baru; suite 980 lulus.
+- **Ditunda:** alasan terlambat dari Tentor (TN-14).
+
 ### TA6.2 — Koreksi presensi (AD-21) (2026-12-13)
 
 - **Selesai:** antrean, tinjauan, keputusan (terima/tolak/minta info), jam pulang koreksi tanpa mengubah data asli. 14 test baru; suite 965 lulus.

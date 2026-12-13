@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Attendance\AttendanceValidation;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\SubstituteRequests;
 use Illuminate\Foundation\Inspiring;
@@ -39,5 +40,14 @@ Schedule::call(function () {
 })
     ->name('edukom:substitute-requests')
     ->everyFiveMinutes()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+Schedule::call(function () {
+    AttendanceValidation::markAbsent();
+    AttendanceValidation::run();
+})
+    ->name('edukom:attendance-validation')
+    ->everyFifteenMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

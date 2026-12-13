@@ -8,6 +8,20 @@
     </div>
     <p class="mt-3">Masuk: {{ $a->check_in_at?->format('H:i') ?? '—' }} · Pulang: {{ $a->check_out_at?->format('H:i') ?? '—' }}</p>
 
+    @if ($a->late_reason)<p class="mt-2">Alasan terlambat dari tentor: {{ $a->late_reason }}</p>@endif
+    @if ($a->status_note)<p class="mt-2">Catatan status: {{ $a->status_note }}</p>@endif
+    <p class="mt-2">Laporan Pertemuan: {{ $report ? $report['status'].' (dikirim '.$report['submitted_at'].')' : 'belum ada' }}</p>
+    @if ($errors->any())
+        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+    @endif
+    <form method="POST" action="{{ route('admin.presensi.decide', $a) }}" class="mt-4 grid max-w-xl gap-3">
+        @csrf
+        <input type="hidden" name="expected_status" value="{{ $a->status->value }}">
+        <label class="flex flex-col gap-1.5"><span class="font-medium">Keputusan</span><select name="decision" class="field"><option value="valid">Sah</option><option value="invalid">Tidak Sah</option></select></label>
+        <label class="flex flex-col gap-1.5"><span class="font-medium">Catatan</span><textarea name="note" class="field" rows="2" maxlength="2000" required></textarea></label>
+        <div><button type="submit" class="btn btn-primary">Simpan keputusan</button></div>
+    </form>
+
     <h3 class="mt-6 font-semibold">Catatan percobaan presensi</h3>
     @if ($attempts->isEmpty())
         <p class="mt-2 text-muted">Belum ada percobaan tercatat.</p>

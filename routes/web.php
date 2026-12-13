@@ -192,7 +192,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Presensi harian (AD-20).
     Route::prefix('presensi')->name('presensi')->controller(Admin\PresensiController::class)->group(function () {
         Route::get('/', 'index')->name('');
+        Route::post('/sahkan-otomatis', 'autoValidate')->name('.auto-validate');
+        Route::post('/putuskan-massal', 'bulkDecide')->name('.bulk-decide');
         Route::get('/{attendance}', 'show')->name('.show');
+        Route::post('/{attendance}/putuskan', 'decide')->name('.decide');
     });
 
     // Rekap izin dan penggantian (AD-19).
