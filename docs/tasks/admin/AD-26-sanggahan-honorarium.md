@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/sanggahan` |
 | Task | TA6.7 |
-| Status | ⬜ |
+| Status | 🟡 selesai sisi Admin 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-26 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,14 +28,14 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-26.1 | Admin menerima pemberitahuan sanggahan baru dan menanggapinya dalam batas waktu yang ditetapkan. | ⬜ |  |
-| AC-AD-26.2 | Admin dapat meminta informasi tambahan, menerima, atau menolak sanggahan dengan catatan. | ⬜ |  |
-| AC-AD-26.3 | Sanggahan yang diterima diajukan sebagai usulan penyesuaian kepada Owner (OW-08). | ⬜ |  |
-| AC-AD-26.4 | Periode yang sudah disetujui tidak dibuka kembali, dan penyesuaian dicatat pada periode berjalan. | ⬜ |  |
+| AC-AD-26.1 | Admin menerima pemberitahuan sanggahan baru dan menanggapinya dalam batas waktu yang ditetapkan. | ✅ | Sanggahan baru memberi notifikasi Admin; batas tanggapan `objection_admin_response_workdays` hari kerja, ditandai lewat batas dan dapat difilter. Pengajuan oleh Tentor ⏸ TN-16 (fungsi `submit` tersedia). |
+| AC-AD-26.2 | Admin dapat meminta informasi tambahan, menerima, atau menolak sanggahan dengan catatan. | ✅ | Admin meminta informasi tambahan, menolak, atau menerima; catatan wajib; tentor dinotifikasi. |
+| AC-AD-26.3 | Sanggahan yang diterima diajukan sebagai usulan penyesuaian kepada Owner (OW-08). | ✅ | Sanggahan diterima menjadi usulan penyesuaian (nominal bertanda wajib) dan Owner dinotifikasi. Keputusan Owner ⏸ OW-08 (`ownerDecide` tersedia). |
+| AC-AD-26.4 | Periode yang sudah disetujui tidak dibuka kembali, dan penyesuaian dicatat pada periode berjalan. | ✅ | Periode Disetujui tidak dibuka; penyesuaian dicatat pada periode berjalan yang belum disetujui setelah Owner menyetujui. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Migration `2026_12_16_000007` (`payroll_objections`), `App\Domain\Payroll\PayrollObjections` (`submit`, `provideInfo`, `respond`, `ownerDecide`, `runningPeriod`), `/api/v1/payroll-objections*`, halaman `/admin/sanggahan`. 11 test baru; suite 1014 lulus.
 
 ## 5. Ketergantungan
 
@@ -61,3 +61,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA6.7 selesai sisi Admin |

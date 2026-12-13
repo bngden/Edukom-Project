@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.7 — Sanggahan honorarium (AD-26) (2026-12-13)
+
+- **Selesai:** antrean, tanggapan, usulan penyesuaian, pencatatan pada periode berjalan. 11 test baru; suite 1014 lulus.
+- **Ditunda:** pengajuan Tentor (TN-16), keputusan Owner (OW-08).
+
 ### TA6.6 — Pengajuan honorarium dan slip (AD-25) (2026-12-13)
 
 - **Selesai:** ajukan, tarik, penolakan kembali ke Admin, penerbitan slip, revisi berversi. 11 test baru; suite 1009 lulus.

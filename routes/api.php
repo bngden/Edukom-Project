@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\PayrollController;
+use App\Http\Controllers\Api\V1\PayrollObjectionController;
 use App\Http\Controllers\Api\V1\PayrollPeriodController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
 use App\Http\Controllers\Api\V1\ProcurementRequestController;
@@ -118,6 +119,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::get('/period-recap/export', [PayrollPeriodController::class, 'export'])->name('period-recap.export');
     Route::post('/period-recap/close', [PayrollPeriodController::class, 'close'])->name('period-recap.close');
     Route::post('/period-recap/reopen', [PayrollPeriodController::class, 'reopen'])->name('period-recap.reopen');
+    Route::get('/payroll-objections', [PayrollObjectionController::class, 'index'])->name('payroll-objections.index');
+    Route::get('/payroll-objections/{objection}', [PayrollObjectionController::class, 'show'])->name('payroll-objections.show');
+    Route::post('/payroll-objections/{objection}/respond', [PayrollObjectionController::class, 'respond'])->name('payroll-objections.respond');
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
     Route::get('/payroll/tutors/{tutor}', [PayrollController::class, 'show'])->name('payroll.show');
     Route::post('/payroll/calculate', [PayrollController::class, 'calculate'])->name('payroll.calculate');

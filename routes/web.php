@@ -190,6 +190,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/buka-kembali', 'reopen')->name('.reopen');
     });
 
+    // Sanggahan honorarium (AD-26).
+    Route::prefix('sanggahan')->name('sanggahan')->controller(Admin\SanggahanController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/{objection}', 'show')->name('.show');
+        Route::post('/{objection}/tanggapi', 'respond')->name('.respond');
+    });
+
     // Perhitungan honorarium (AD-24).
     Route::prefix('honorarium')->name('honorarium')->controller(Admin\HonorariumController::class)->group(function () {
         Route::get('/', 'index')->name('');
