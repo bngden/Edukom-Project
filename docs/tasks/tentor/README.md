@@ -66,7 +66,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | | TT2.2 | Materi rencana + pengingat | TN-03 | TT1.1 | ✅ 2026-12-13 |
 | | TT2.3 | Laporan Pertemuan (draf, isian wajib, Terlambat/Tanpa Presensi, offline, perbaikan) | TN-07 | TT2.1, TT2.2 | ✅ 2026-12-13 |
 | | TT2.4 | Nilai & portofolio | TN-06 | TT2.3 | ✅ 2026-12-13 |
-| | TT2.5 | Koreksi presensi & klarifikasi | TN-15 | TT2.1 | ⬜ |
+| | TT2.5 | Koreksi presensi & klarifikasi | TN-15 | TT2.1 | ✅ 2026-12-13 |
 | 3 Izin & pengganti | TT3.1 | Pengajuan izin terencana & mendesak, tarik pengajuan | TN-09, TN-10 | TT1.1 | ⬜ |
 | | TT3.2 | Pemilihan calon pengganti | TN-11 | TT3.1, TT1.2 | ⬜ |
 | | TT3.3 | Tanggapan permintaan menjadi pengganti | TN-12 | TT3.2 | ⬜ |
@@ -134,7 +134,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-12 | [Tanggapan atas Permintaan Menjadi Tentor Pengganti](TN-12-tanggapan-pengganti.md) | TT3.3 | 🟡 |
 | TN-13 | [Riwayat Izin dan Penggantian](TN-13-riwayat-izin.md) | TT3.4 | 🟡 |
 | TN-14 | [Presensi Masuk dan Pulang](TN-14-presensi.md) | TT2.1 | 🟡 |
-| TN-15 | [Pengajuan Koreksi Presensi dan Klarifikasi Sesi](TN-15-koreksi-presensi.md) | TT2.5 | 🟡 |
+| TN-15 | [Pengajuan Koreksi Presensi dan Klarifikasi Sesi](TN-15-koreksi-presensi.md) | TT2.5 | ✅ |
 | TN-16 | [Pengajuan Sanggahan Honorarium](TN-16-sanggahan-honorarium.md) | TT5.2 | 🟡 |
 | TN-17 | [Slip dan Status Pembayaran Honorarium](TN-17-slip-pembayaran.md) | TT5.1 | 🟡 |
 | TN-18 | [Pelaporan Kendala Perangkat](TN-18-kendala-perangkat.md) | TT5.3 | 🟡 |

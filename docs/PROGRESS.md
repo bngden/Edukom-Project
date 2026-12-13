@@ -881,6 +881,12 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** `TutorAssessments` (nilai 0–100, kosong≠0, per tentor via `assessment_entries.tutor_id`, alasan wajib setelah kirim + riwayat `assessment_entry_changes`, kunci setelah terverifikasi 409), unggah/unduh portofolio dengan aturan berkas AD-38, API `/api/v1/tentor/meetings/{id}/assessments`, bagian Nilai pada halaman laporan. `missingRequired` dihitung per tentor. AC-TN-06.1–06.5 ✅.
 - **Test:** TentorAssessmentTest 14; suite 1191
 
+### TT2.5 — Koreksi presensi dan klarifikasi Tentor (2026-12-13)
+- **Branch:** feat/TT2.5-koreksi-presensi
+- **Ringkasan perubahan:** `AttendanceCorrections::submitMany/withdraw/reuploadEvidence` (banyak sesi sehari satu kiriman, satu sesi satu pengajuan aktif, tarik pengajuan, unggah ulang bukti dibatasi), `TutorClarifications` (daftar, isi alasan, pengingat harian), API `/api/v1/tentor/attendance-corrections[...]` dan `/attendances/{id}/clarification`, halaman `/tentor/presensi/koreksi`. AC-TN-15.1–15.5 ✅, AC-TN-14.8 ✅.
+- **Test:** TentorCorrectionTest 12; suite 1207
+- **Catatan:** Admin dapat memfilter status Ditarik di AD-21.
+
 ### Templat
 
 ```markdown

@@ -123,6 +123,8 @@ class AuditLabels
         'device_import.completed' => 'Mengunggah berkas perangkat',
         'retention.purged' => 'Membersihkan data lama',
         'tutor.contact_updated' => 'Mengubah kontak tentor',
+        'attendance_correction.withdrawn' => 'Menarik pengajuan koreksi presensi',
+        'attendance.clarified' => 'Mengisi klarifikasi sesi',
         'assessment_entry.changed' => 'Mengubah nilai/portofolio siswa',
         'meeting_report.submitted' => 'Mengirim laporan Pertemuan',
         'lesson_plan.saved' => 'Menyimpan materi rencana',

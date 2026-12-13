@@ -2,6 +2,7 @@
 
 use App\Domain\Attendance\AttendanceCheckIns;
 use App\Domain\Attendance\AttendanceValidation;
+use App\Domain\Attendance\TutorClarifications;
 use App\Domain\FollowUp\FollowUpSync;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\SubstituteRequests;
@@ -73,5 +74,12 @@ Schedule::call(fn () => AttendanceCheckIns::sendCheckoutReminders())
 Schedule::call(fn () => LessonPlans::sendReminders())
     ->name('edukom:lesson-plan-reminders')
     ->hourly()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+// Pengingat sesi Perlu Klarifikasi menjelang cut-off penggajian (TN-15).
+Schedule::call(fn () => TutorClarifications::sendReminders())
+    ->name('edukom:clarification-reminders')
+    ->dailyAt('08:00')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

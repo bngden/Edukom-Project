@@ -22,7 +22,7 @@ class AttendanceCorrectionController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $d = $request->validate(['status' => ['nullable', 'in:open,all,pending,info_requested,accepted,rejected'], 'tutor_id' => ['nullable', 'integer']]);
+        $d = $request->validate(['status' => ['nullable', 'in:open,all,pending,info_requested,accepted,rejected,withdrawn'], 'tutor_id' => ['nullable', 'integer']]);
 
         return response()->json(['data' => AttendanceCorrections::queue($d['status'] ?? 'open', $d['tutor_id'] ?? null)->get()->map(fn ($c) => self::resource($c))->values()]);
     }

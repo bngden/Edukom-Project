@@ -14,7 +14,7 @@ class AttendanceCorrection extends Model
     protected function casts(): array
     {
         return ['kind' => CorrectionKind::class, 'status' => CorrectionStatus::class, 'school_sheet_attached' => 'boolean', 'corrected_check_out_at' => 'immutable_datetime',
-            'decided_at' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime'];
+            'decided_at' => 'immutable_datetime', 'withdrawn_at' => 'immutable_datetime', 'evidence_first_at' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<Meeting, $this> */

@@ -8,6 +8,7 @@ enum CorrectionStatus: string
     case InfoRequested = 'info_requested';
     case Accepted = 'accepted';
     case Rejected = 'rejected';
+    case Withdrawn = 'withdrawn';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum CorrectionStatus: string
             self::InfoRequested => 'Menunggu Informasi Tambahan',
             self::Accepted => 'Diterima',
             self::Rejected => 'Ditolak',
+            self::Withdrawn => 'Ditarik',
         };
     }
 
@@ -26,6 +28,7 @@ enum CorrectionStatus: string
             self::InfoRequested => 'info',
             self::Accepted => 'success',
             self::Rejected => 'danger',
+            self::Withdrawn => 'neutral',
         };
     }
 

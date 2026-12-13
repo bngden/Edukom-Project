@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/presensi` |
 | Task | TT2.5 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-21 (peninjauan koreksi), AD-22 (Perlu Klarifikasi), AD-23 (periode) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-15 |
 | Diperbarui | 2026-12-13 |
@@ -29,25 +29,25 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-15.1 | Satu pengajuan dapat memuat beberapa sesi pada hari yang sama, dan satu sesi hanya dapat memiliki satu pengajuan yang masih aktif. | 🟡 | `AttendanceCorrections::submit(meeting, tutor, data)` per sesi; banyak sesi sehari + satu aktif per sesi perlu dicek. |
-| AC-TN-15.2 | Pengajuan hanya dapat dibuat dalam batas waktu yang ditetapkan dan selama periode penggajian sesi tersebut belum ditutup. | 🟡 | Parameter `attendance_correction_deadline_days` + `PeriodGuard` ada. |
-| AC-TN-15.3 | Tentor dapat memantau status pengajuan, menarik pengajuan yang belum diputuskan, dan melengkapi informasi bila diminta Admin. | 🟡 | `provideInfo` ada; tarik pengajuan belum. |
-| AC-TN-15.4 | Tentor menerima pengingat dan mengisi alasan pada sesi berstatus Perlu Klarifikasi sebelum periode ditutup. | 🟡 | Parameter `clarification_reminder_days_before_cutoff`; isian klarifikasi Tentor belum. |
+| AC-TN-15.1 | Satu pengajuan dapat memuat beberapa sesi pada hari yang sama, dan satu sesi hanya dapat memiliki satu pengajuan yang masih aktif. | ✅ | `AttendanceCorrections::submitMany` (satu kiriman, `group_key`, semua atau tidak sama sekali) + `submit` menolak pengajuan aktif ganda (409 `CORRECTION_ALREADY_ACTIVE`). |
+| AC-TN-15.2 | Pengajuan hanya dapat dibuat dalam batas waktu yang ditetapkan dan selama periode penggajian sesi tersebut belum ditutup. | ✅ | `attendance_correction_deadline_days` (409 `CORRECTION_DEADLINE_PASSED`) + `PeriodRecap::assertEditable` (423). |
+| AC-TN-15.3 | Tentor dapat memantau status pengajuan, menarik pengajuan yang belum diputuskan, dan melengkapi informasi bila diminta Admin. | ✅ | `withdraw` (status Ditarik, `withdrawn_at`), `provideInfo` + `reuploadEvidence` dibatasi `correction_reupload_limit`; daftar di `/tentor/presensi/koreksi`. |
+| AC-TN-15.4 | Tentor menerima pengingat dan mengisi alasan pada sesi berstatus Perlu Klarifikasi sebelum periode ditutup. | ✅ | `TutorClarifications` (daftar, isi alasan, pengingat harian 08:00 sekali per sesi). |
 | AC-TN-15.5 | Koreksi tidak mengubah waktu dan lokasi presensi asli. | ✅ | Koreksi di tabel terpisah; `attendances` asli tidak diubah. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
-- `attendance_corrections`, `AttendanceCorrections::submit/provideInfo/decide` (disiapkan untuk TN-15).
+- `AttendanceCorrections::submit/submitMany/withdraw/reuploadEvidence/provideInfo/decide`, `TutorClarifications`, `TentorCorrectionController`, halaman `/tentor/presensi/koreksi`, jadwal `edukom:clarification-reminders`.
 
 ## 5. Pekerjaan
 
-- [ ] Form koreksi (beberapa sesi satu hari, jenis, alasan, bukti; aturan unggah ulang `correction_reupload_limit`).
-- [ ] Tarik pengajuan; lengkapi info.
-- [ ] Daftar sesi Perlu Klarifikasi + isi alasan + pengingat.
+- [x] Form koreksi (beberapa sesi satu hari, jenis, alasan, bukti; aturan unggah ulang `correction_reupload_limit`).
+- [x] Tarik pengajuan; lengkapi info.
+- [x] Daftar sesi Perlu Klarifikasi + isi alasan + pengingat.
 
 ## 6. Rancangan data
 
-`attendance_corrections`: + `withdrawn_at`, `group_key` (satu pengajuan beberapa sesi).
+`attendance_corrections`: + `withdrawn_at`, `group_key`, `evidence_uploads`, `evidence_first_at`, `evidence_name`; `attendances.clarification_reminded_at`; status baru `withdrawn`; jenis baru `rejected_by_system`, `device_issue`.
 
 ## 7. API dan halaman
 
@@ -61,9 +61,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Satu sesi satu pengajuan aktif.
-- [ ] Lewat batas atau periode tutup → 422/409.
-- [ ] Data presensi asli tetap.
+- [x] Satu sesi satu pengajuan aktif.
+- [x] Lewat batas atau periode tutup → 422/409.
+- [x] Data presensi asli tetap.
 
 ## 10. Pertanyaan terbuka
 
@@ -74,3 +74,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT2.5 selesai: AC-TN-15.1–15.5 ✅ |

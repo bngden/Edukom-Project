@@ -40,7 +40,7 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 | AC-TN-14.5 | Presensi pulang hanya dapat dilakukan setelah presensi masuk pada hari yang sama. Tentor menerima pengingat bila belum melakukan presensi pulang. | ✅ | Pengingat dijadwalkan tiap 5 menit (jam selesai dan `checkout_reminder_time`). |
 | AC-TN-14.6 | Sesi yang dibatalkan, dijadwalkan ulang, atau jatuh pada hari libur tidak dapat dipresensi, dan presensi ganda pada sesi yang sama ditolak. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
 | AC-TN-14.7 | Tentor melihat riwayat presensinya beserta status, penanda, dan alasan penolakan. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
-| AC-TN-14.8 | Bila presensi gagal karena kendala teknis, tentor diarahkan ke pengajuan koreksi presensi (TN-15). | 🟡 | Pesan penolakan dan halaman mengarahkan ke koreksi; tombol ke formulir koreksi menunggu TN-15 (TT2.5). |
+| AC-TN-14.8 | Bila presensi gagal karena kendala teknis, tentor diarahkan ke pengajuan koreksi presensi (TN-15). | ✅ | Pesan penolakan dan halaman mengarahkan ke koreksi; tautan ke `/tentor/presensi/koreksi` tersedia (TT2.5). |
 | AC-TN-14.9 | Lokasi dibaca hanya saat tombol presensi ditekan dan hanya diterima bila ketelitiannya memenuhi batas yang ditetapkan Owner. Sistem tidak melacak lokasi tentor secara terus-menerus, dan setiap percobaan tercatat beserta waktu dan hasilnya. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
 | AC-TN-14.10 | Tentor wajib mengizinkan akses lokasi pada peramban. Bila izin ditolak, sistem menampilkan petunjuk untuk mengaktifkannya. | ✅ | Peta izin ditolak → petunjuk mengaktifkan lokasi di halaman. |
 

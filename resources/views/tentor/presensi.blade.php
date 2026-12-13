@@ -30,7 +30,7 @@
         @endforelse
 
         <p id="perm-help" class="mt-4 hidden rounded-card border border-line p-4 text-muted">Izin lokasi ditolak. Buka pengaturan situs di peramban (ikon gembok di bilah alamat), ubah Lokasi menjadi Izinkan, lalu muat ulang halaman.</p>
-        <p class="mt-4 text-caption text-muted">Lokasi hanya dibaca saat Anda menekan tombol presensi. Kendala teknis? Ajukan koreksi presensi setelah sesi.</p>
+        <p class="mt-4 text-caption text-muted">Lokasi hanya dibaca saat Anda menekan tombol presensi. Kendala teknis? <a href="{{ route('tentor.koreksi') }}" class="underline">Ajukan koreksi presensi</a> setelah sesi.</p>
 
         <h2 class="mt-8 text-[16px] leading-6 font-semibold">Riwayat presensi</h2>
         <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">

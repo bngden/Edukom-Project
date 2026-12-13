@@ -30,7 +30,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-21.1 | Admin menerima pemberitahuan setiap ada pengajuan koreksi baru. | ✅ | Pengajuan baru memberi notifikasi in-app ke seluruh Admin (`AttendanceCorrections::submit`); pengajuan oleh Tentor menunggu TN-15. |
+| AC-AD-21.1 | Admin menerima pemberitahuan setiap ada pengajuan koreksi baru. | ✅ | Pengajuan baru memberi notifikasi in-app ke seluruh Admin (`AttendanceCorrections::submit`); pengajuan oleh Tentor tersedia sejak TT2.5. |
 | AC-AD-21.2 | Admin memutuskan Diterima atau Ditolak dengan catatan, atau meminta informasi tambahan kepada tentor. | ✅ | Keputusan Diterima/Ditolak/Minta informasi tambahan, catatan wajib; antrean /admin/koreksi-presensi dan API /api/v1/attendance-corrections. |
 | AC-AD-21.3 | Koreksi yang diterima menjadikan sesi sah dengan penanda Dikoreksi, sedangkan koreksi yang ditolak menjadikan sesi tidak sah. | ✅ | Diterima → sesi Sah + penanda Dikoreksi (sesi dibentuk bila belum ada presensi); Ditolak → Tidak Sah. |
 | AC-AD-21.4 | Pada koreksi lupa presensi pulang yang diterima, Admin mengisi jam pulang koreksi. Data presensi asli tidak diubah. | ✅ | Lupa presensi pulang diterima wajib jam pulang koreksi (setelah jam masuk) pada kolom terpisah; `check_out_at` asli tidak diubah. |
@@ -38,11 +38,11 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 4. Kondisi kode saat ini
 
-Tabel `attendance_corrections` + kolom `corrected`/`corrected_check_out_at` pada `attendances` (migration `2026_12_16_000002`), `App\Domain\Attendance\AttendanceCorrections` (`submit`, `provideInfo`, `queue`, `decide`), `AttendanceCorrectionController`, `KoreksiPresensiController`, halaman antrean dan tinjauan. Ditunda (D8): pengajuan dan unggah bukti oleh Tentor (TN-15). 14 test baru. Suite 965 lulus.
+Tabel `attendance_corrections` + kolom `corrected`/`corrected_check_out_at` pada `attendances` (migration `2026_12_16_000002`), `App\Domain\Attendance\AttendanceCorrections` (`submit`, `provideInfo`, `queue`, `decide`), `AttendanceCorrectionController`, `KoreksiPresensiController`, halaman antrean dan tinjauan. Pengajuan, tarik, dan unggah bukti oleh Tentor selesai di TT2.5 (TN-15); status baru Ditarik. 14 test baru. Suite 965 lulus.
 
 ## 5. Ketergantungan
 
-- AD-20; ❌ TN-15
+- AD-20; ✅ TN-15
 
 ## 6. Rancangan data, API, dan halaman
 
