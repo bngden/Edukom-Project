@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797171872.783133,
-    "seen": 1797172082.2045271,
-    "ast_hash": "da96862b94a2d8a3a7e75a3622470f42",
+    "mtime": 1797174666.745362,
+    "seen": 1797174930.3325274,
+    "ast_hash": "cb1c12dd9b63c35839f4d4e6692f6601",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797172076.4302282,
-    "seen": 1797172082.2046702,
-    "ast_hash": "77dd913f37b7e11a8ac5dc38a07197bb",
+    "mtime": 1797174924.5990806,
+    "seen": 1797174930.332663,
+    "ast_hash": "b00872aa92d5ab02634494f9f33088f2",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797171856.897203,
-    "seen": 1797172082.2032735,
-    "ast_hash": "4f7f43089cc3f710ee52d637c0c87228",
+    "mtime": 1797174666.745362,
+    "seen": 1797174930.3313963,
+    "ast_hash": "007afdd56b581cd61aaf1c8a2f54b27f",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797171856.897203,
-    "seen": 1797172082.2045326,
-    "ast_hash": "1b1f70aceb72adcf1e38ab5555f223dc",
+    "mtime": 1797174692.2002351,
+    "seen": 1797174930.3325326,
+    "ast_hash": "4c8d9d6870f9d31fd79870c3bffee568",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -5820,15 +5820,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Payroll/PayrollObjections.php": {
-    "mtime": 1797147998.501453,
-    "seen": 1797148163.9173274,
-    "ast_hash": "46595593886a2d2495bbc75c59c14b71",
+    "mtime": 1797174666.745362,
+    "seen": 1797174930.3314831,
+    "ast_hash": "2218260e78036c88c52a2f8b1cd2b945",
     "semantic_hash": ""
   },
   "app/Enums/ObjectionStatus.php": {
-    "mtime": 1797147944.5597105,
-    "seen": 1797148163.917437,
-    "ast_hash": "c9f17ddc8a534d9d88d6715004a76b15",
+    "mtime": 1797174666.7443619,
+    "seen": 1797174930.331607,
+    "ast_hash": "609102a9215ce566e6bdfc947bb8f9b5",
     "semantic_hash": ""
   },
   "app/Enums/ObjectionSubject.php": {
@@ -5838,9 +5838,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/PayrollObjectionController.php": {
-    "mtime": 1797147976.5505579,
-    "seen": 1797148163.9175036,
-    "ast_hash": "2db1cf3d209cf08d69aa2cc6a0e568ae",
+    "mtime": 1797174666.7443619,
+    "seen": 1797174930.3316734,
+    "ast_hash": "82e457c27dbc5c7b552a2f3e9b53c4f4",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/SanggahanController.php": {
@@ -5856,9 +5856,9 @@
     "semantic_hash": ""
   },
   "app/Models/PayrollObjection.php": {
-    "mtime": 1797147944.5597105,
-    "seen": 1797148163.9178774,
-    "ast_hash": "327c2479b764893db214e5d16e876b66",
+    "mtime": 1797174666.7443619,
+    "seen": 1797174930.332129,
+    "ast_hash": "5c9663420d27743e44c2fdcff79b3479",
     "semantic_hash": ""
   },
   "database/migrations/2026_12_16_000007_create_payroll_objections.php": {
@@ -5880,9 +5880,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Admin/PayrollObjectionTest.php": {
-    "mtime": 1797148014.3363776,
-    "seen": 1797148163.9181652,
-    "ast_hash": "8573c26ac5c08038c93805894380ade5",
+    "mtime": 1797174901.2711961,
+    "seen": 1797174930.332567,
+    "ast_hash": "da7b26d66908a483de461189312a4dd3",
     "semantic_hash": ""
   },
   "docs/graphify/log/2026-12-13-ta6-7-sanggahan.md": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797172076.422228,
-    "seen": 1797172082.204868,
-    "ast_hash": "c14a4ed7f1aa346a47c1d700d748e589",
+    "mtime": 1797174924.5970805,
+    "seen": 1797174930.3328335,
+    "ast_hash": "69298e84a2f067dd684b3d4258b2e622",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6444,9 +6444,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-16-sanggahan-honorarium.md": {
-    "mtime": 1797151994.3435163,
-    "seen": 1797152459.9257603,
-    "ast_hash": "64161cdd6ef3847c9b336719e81182d5",
+    "mtime": 1797174924.5970805,
+    "seen": 1797174930.3328533,
+    "ast_hash": "1a84bcb9c0a19f9332f538bf88b6d086",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-17-slip-pembayaran.md": {
@@ -7218,9 +7218,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Payroll/TutorPayslips.php": {
-    "mtime": 1797171831.943313,
-    "seen": 1797172082.2033439,
-    "ast_hash": "dd877d6e6451e6db258843f92266577a",
+    "mtime": 1797174692.7632322,
+    "seen": 1797174930.331492,
+    "ast_hash": "d4bee75dbb21ef72c16c6af9c10bec1b",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/TentorPayslipController.php": {
@@ -7242,9 +7242,9 @@
     "semantic_hash": ""
   },
   "resources/views/tentor/honorarium-slip.blade.php": {
-    "mtime": 1797171831.943313,
-    "seen": 1797172082.2044895,
-    "ast_hash": "2230d46bd15fbdb9263b8c26b0dfa5b0",
+    "mtime": 1797174692.2002351,
+    "seen": 1797174930.332506,
+    "ast_hash": "56a8f24044d600a558473c5511e2413d",
     "semantic_hash": ""
   },
   "resources/views/tentor/honorarium.blade.php": {
@@ -7269,6 +7269,36 @@
     "mtime": 1797172076.5162277,
     "seen": 1797172082.2049828,
     "ast_hash": "ed014451b55073c490c07e5acc695d0e",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/TentorObjectionController.php": {
+    "mtime": 1797174666.745362,
+    "seen": 1797174930.3317027,
+    "ast_hash": "385e5474519425e26886e7a4b4f1549e",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000011_add_withdrawn_at_to_payroll_objections.php": {
+    "mtime": 1797174666.7443619,
+    "seen": 1797174930.3323066,
+    "ast_hash": "3a3429e5e29b56b1d5d5faedef9ebdfd",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorObjectionTest.php": {
+    "mtime": 1797174692.994231,
+    "seen": 1797174930.3326228,
+    "ast_hash": "30f3b5876b8047827afcaf6b9ec96c3e",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt5-2-sanggahan-honorarium.md": {
+    "mtime": 1797174924.5990806,
+    "seen": 1797174930.3327549,
+    "ast_hash": "6504f8470d9544adc1079841d106d934",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_151524_45264381_apa_yang_dikerjakan_tt5_2_sanggahan_honorarium_ten.md": {
+    "mtime": 1797174924.68208,
+    "seen": 1797174930.3329437,
+    "ast_hash": "c336e19fbdedaeaa7f38ff3183767597",
     "semantic_hash": ""
   }
 }

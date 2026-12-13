@@ -117,7 +117,7 @@ it('sanggahan diterima menjadi usulan ke Owner pada periode berjalan tanpa membu
     PayrollObjections::ownerDecide($o->fresh(), true, 'Setuju');
     $adj = PayrollAdjustment::query()->firstOrFail();
     expect($adj->amount)->toBe(5000)->and($adj->payroll_period_id)->not->toBe($approved->id)->and($o->fresh()->status)->toBe(ObjectionStatus::Settled)->and($approved->fresh()->status)->toBe(PayrollPeriodStatus::Approved);
-    expect(AuditLog::query()->where('action', 'like', 'payroll_objection.%')->count())->toBe(2);
+    expect(AuditLog::query()->where('action', 'like', 'payroll_objection.%')->count())->toBe(3);
 });
 
 it('usulan yang ditolak Owner tidak membuat penyesuaian', function () {

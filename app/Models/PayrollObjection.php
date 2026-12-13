@@ -13,7 +13,7 @@ class PayrollObjection extends Model
 
     protected function casts(): array
     {
-        return ['status' => ObjectionStatus::class, 'subject' => ObjectionSubject::class, 'due_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime', 'owner_decided_at' => 'immutable_datetime'];
+        return ['status' => ObjectionStatus::class, 'subject' => ObjectionSubject::class, 'due_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime', 'owner_decided_at' => 'immutable_datetime', 'withdrawn_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<Tutor, $this> */

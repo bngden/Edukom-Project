@@ -3,7 +3,10 @@
 namespace App\Domain\Payroll;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Policy\PolicyParameters;
+use App\Enums\ObjectionStatus;
 use App\Exceptions\ApiException;
+use App\Models\PayrollObjection;
 use App\Models\PayrollPayment;
 use App\Models\PayrollSlip;
 use App\Models\Tutor;
@@ -42,7 +45,14 @@ class TutorPayslips
         $versions = PayrollSlip::query()->where('payroll_period_id', $slip->payroll_period_id)->where('tutor_id', $slip->tutor_id)->orderByDesc('version')->get()
             ->map(fn ($v) => ['id' => $v->id, 'version' => $v->version, 'is_current' => $v->is_current, 'is_revision' => $v->is_revision, 'revision_reason' => $v->revision_reason, 'total' => (int) $v->total, 'issued_at' => $v->issued_at->toIso8601String()])->all();
 
-        return self::resource($slip) + ['content' => $slip->content, 'versions' => $versions];
+        $days = (int) (app(PolicyParameters::class)->getOrNull('objection_deadline_days') ?? 14);
+        $deadline = $slip->issued_at->addDays($days);
+        $objections = PayrollObjection::query()->with(['period', 'tutor'])->where('tutor_id', $slip->tutor_id)->where('payroll_period_id', $slip->payroll_period_id)->orderByDesc('id')->get();
+        $busy = $objections->contains(fn ($o) => in_array($o->status, [...ObjectionStatus::open(), ObjectionStatus::Proposed], true));
+
+        return self::resource($slip) + ['content' => $slip->content, 'versions' => $versions,
+            'objection_deadline' => $deadline->toIso8601String(), 'can_object' => $slip->is_current && now()->lte($deadline) && ! $busy,
+            'objections' => $objections->map(fn ($o) => self::objection($o))->all()];
     }
 
     /** @return array<string, mixed> */
@@ -59,6 +69,22 @@ class TutorPayslips
             'total' => (int) $s->total, 'issued_at' => $s->issued_at->toIso8601String(), 'opened' => $s->opened_at !== null,
             'payment' => ['status' => $st->value, 'status_label' => $st->label(), 'approved' => $approved, 'paid' => $paid, 'remaining' => max(0, $approved - $paid), 'planned_pay_on' => $p->planned_pay_on?->toDateString(), 'items' => $payments],
             'receipt_confirmed_at' => $s->receipt_confirmed_at?->toIso8601String()];
+    }
+
+    public static function ownObjection(Tutor $tutor, string $id): PayrollObjection
+    {
+        return PayrollObjection::query()->with(['period', 'tutor'])->where('tutor_id', $tutor->id)->whereKey($id)->firstOrFail();
+    }
+
+    /** @return array<string, mixed> */
+    public static function objection(PayrollObjection $o): array
+    {
+        return ['id' => $o->id, 'slip_id' => $o->payroll_slip_id, 'period' => $o->period->starts_on->format('Y-m'), 'subject' => $o->subject->value, 'subject_label' => $o->subject->label(),
+            'reason' => $o->reason, 'evidence_note' => $o->evidence_note, 'status' => $o->status->value, 'status_label' => $o->status->label(),
+            'needs_info' => $o->status === ObjectionStatus::InfoRequested, 'can_withdraw' => in_array($o->status, [...ObjectionStatus::open(), ObjectionStatus::Proposed], true),
+            'admin_note' => $o->decision_note, 'extra_info' => $o->extra_info, 'owner_note' => $o->owner_note,
+            'proposed_amount' => $o->status === ObjectionStatus::Settled ? ($o->proposed_amount === null ? null : (int) $o->proposed_amount) : null,
+            'submitted_at' => $o->created_at?->toIso8601String()];
     }
 
     public static function confirmReceipt(PayrollSlip $slip): PayrollSlip

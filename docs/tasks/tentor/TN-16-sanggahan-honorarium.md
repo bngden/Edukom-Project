@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/honorarium` |
 | Task | TT5.2 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-26 (tanggapan Admin), OW-08 (keputusan Owner) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-16 |
 | Diperbarui | 2026-12-13 |
@@ -29,9 +29,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-16.1 | Sanggahan dapat diajukan dalam batas waktu yang ditetapkan setelah slip terbit, termasuk atas honorarium yang sudah dibayar. | 🟡 | `PayrollObjections::submit(slip, subject, reason, …)` + `objection_deadline_days` ada. |
-| AC-TN-16.2 | Tentor dapat memantau status sanggahan, menarik sanggahan yang belum diputuskan, dan melengkapi informasi bila diminta. | 🟡 | `provideInfo` ada; tarik sanggahan belum. |
-| AC-TN-16.3 | Tentor menerima pemberitahuan atas tanggapan Admin dan keputusan Owner. Penyesuaian yang disetujui tampil pada slip periode berjalan. | 🟡 | Notifikasi `payroll.objection_responded/owner_decided` ada; tautan ke halaman Tentor. |
+| AC-TN-16.1 | Sanggahan dapat diajukan dalam batas waktu yang ditetapkan setelah slip terbit, termasuk atas honorarium yang sudah dibayar. | ✅ | `PayrollObjections::submit` (batas `objection_deadline_days`, satu sanggahan diproses per slip); boleh atas slip yang sudah dibayar. Diajukan dari `/tentor/honorarium/{id}`. |
+| AC-TN-16.2 | Tentor dapat memantau status sanggahan, menarik sanggahan yang belum diputuskan, dan melengkapi informasi bila diminta. | ✅ | Status tampil di slip; `withdraw` (status baru Ditarik Tentor, kolom `withdrawn_at`) untuk sanggahan belum diputuskan Owner; `provideInfo` saat Admin meminta informasi. |
+| AC-TN-16.3 | Tentor menerima pemberitahuan atas tanggapan Admin dan keputusan Owner. Penyesuaian yang disetujui tampil pada slip periode berjalan. | ✅ | Notifikasi `payroll.objection_responded/owner_decided` mengarah ke `/tentor/honorarium`; tanggapan Admin dan Owner tampil di slip; penyesuaian yang disetujui masuk slip periode berjalan. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -39,8 +39,8 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Form sanggahan dari slip (hal yang disanggah, alasan, bukti).
-- [ ] Pantau, tarik, lengkapi informasi.
+- [x] Form sanggahan dari slip (hal yang disanggah, alasan, bukti).
+- [x] Pantau, tarik, lengkapi informasi.
 
 ## 6. Rancangan data
 
@@ -48,7 +48,7 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 7. API dan halaman
 
-- `POST /api/v1/tentor/payroll-slips/{slip}/objections` · `POST /api/v1/tentor/objections/{id}/withdraw|info`
+- `GET /api/v1/tentor/objections` · `POST /api/v1/tentor/payroll-slips/{slip}/objections` (`subject`, `reason`, `evidence_note`) · `POST /api/v1/tentor/objections/{id}/withdraw|info` (`info`)
 - Halaman `/tentor/honorarium`
 
 ## 8. Ditunda / ketergantungan
@@ -59,9 +59,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Lewat batas ditolak.
-- [ ] Slip tentor lain 404.
-- [ ] Sanggahan atas slip yang sudah dibayar diterima.
+- [x] Lewat batas ditolak.
+- [x] Slip tentor lain 404.
+- [x] Sanggahan atas slip yang sudah dibayar diterima.
 
 ## 10. Pertanyaan terbuka
 
@@ -72,3 +72,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT5.2 selesai |

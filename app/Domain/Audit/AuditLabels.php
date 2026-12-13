@@ -79,6 +79,8 @@ class AuditLabels
         'payroll_objection.request_info' => 'Meminta informasi tambahan sanggahan',
         'payroll_objection.reject' => 'Menolak sanggahan honorarium',
         'payroll_objection.accept' => 'Menerima sanggahan dan mengusulkan penyesuaian',
+        'payroll_objection.withdrawn' => 'Tentor menarik sanggahan honorarium',
+        'payroll_objection.submitted' => 'Tentor mengajukan sanggahan honorarium',
         'payroll_objection.owner_decided' => 'Owner memutuskan usulan penyesuaian',
         'payroll_slip.receipt_confirmed' => 'Tentor mengonfirmasi penerimaan honorarium',
         'payroll_payment.recorded' => 'Mencatat pembayaran honorarium',

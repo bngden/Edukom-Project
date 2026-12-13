@@ -41,6 +41,7 @@ class PayrollObjections
         return DB::transaction(function () use ($slip, $subject, $reason, $evidence) {
             $o = PayrollObjection::query()->create(['payroll_slip_id' => $slip->id, 'payroll_period_id' => $slip->payroll_period_id, 'tutor_id' => $slip->tutor_id, 'subject' => $subject,
                 'reason' => trim($reason), 'evidence_note' => $evidence, 'status' => ObjectionStatus::Pending, 'due_at' => self::dueFrom(now()->toImmutable())]);
+            Audit::record('payroll_objection.submitted', $o, null, ['Periode' => $slip->period->starts_on->format('m/Y'), 'Hal' => $subject->label()]);
             Notifier::send(Recipients::admins(), new EdukomNotification('payroll.objection_submitted', 'Sanggahan honorarium baru', 'Sanggahan '.$subject->label().' dari '.$slip->tutor->name.' perlu ditanggapi.', 'payroll_objection', $o->id));
 
             return $o;
@@ -56,6 +57,25 @@ class PayrollObjections
         Notifier::send(Recipients::admins(), new EdukomNotification('payroll.objection_info', 'Informasi tambahan sanggahan', 'Tentor melengkapi sanggahan honorarium.', 'payroll_objection', $o->id));
 
         return $o;
+    }
+
+    /**
+     * Tentor menarik sanggahan yang belum diputuskan Owner (AC-TN-16.2). Tidak ada penyesuaian yang dibuat.
+     */
+    public static function withdraw(PayrollObjection $o): PayrollObjection
+    {
+        return DB::transaction(function () use ($o) {
+            $o = PayrollObjection::query()->lockForUpdate()->findOrFail($o->id);
+            if (! in_array($o->status, [...ObjectionStatus::open(), ObjectionStatus::Proposed], true)) {
+                throw ApiException::conflict('Sanggahan sudah diputuskan; tidak dapat ditarik.', [], 'OBJECTION_STATE_CONFLICT');
+            }
+            $before = $o->status->label();
+            $o->forceFill(['status' => ObjectionStatus::Withdrawn, 'withdrawn_at' => now()])->save();
+            Audit::record('payroll_objection.withdrawn', $o, ['status' => $before], ['status' => $o->status->label()]);
+            Notifier::send(Recipients::admins(), new EdukomNotification('payroll.objection_withdrawn', 'Sanggahan honorarium ditarik', 'Tentor menarik sanggahan honorarium.', 'payroll_objection', $o->id));
+
+            return $o;
+        });
     }
 
     /** Batas tanggapan = N hari kerja (Senin–Jumat) sejak waktu acuan. */

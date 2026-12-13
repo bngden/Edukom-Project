@@ -21,7 +21,7 @@ class PayrollObjectionController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $d = $request->validate(['status' => ['nullable', 'in:pending,info_requested,rejected,proposed,settled,owner_rejected'], 'tutor_id' => ['nullable', 'integer'], 'overdue' => ['nullable', 'boolean']]);
+        $d = $request->validate(['status' => ['nullable', 'in:pending,info_requested,rejected,proposed,settled,owner_rejected,withdrawn'], 'tutor_id' => ['nullable', 'integer'], 'overdue' => ['nullable', 'boolean']]);
 
         return response()->json(['data' => PayrollObjections::query($d)->get()->map(fn ($o) => self::resource($o))->values()]);
     }

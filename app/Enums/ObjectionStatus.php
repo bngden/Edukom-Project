@@ -10,6 +10,7 @@ enum ObjectionStatus: string
     case Proposed = 'proposed';
     case Settled = 'settled';
     case OwnerRejected = 'owner_rejected';
+    case Withdrawn = 'withdrawn';
 
     public function label(): string
     {
@@ -20,6 +21,7 @@ enum ObjectionStatus: string
             self::Proposed => 'Diajukan kepada Owner',
             self::Settled => 'Disetujui Owner',
             self::OwnerRejected => 'Ditolak Owner',
+            self::Withdrawn => 'Ditarik Tentor',
         };
     }
 
@@ -30,6 +32,7 @@ enum ObjectionStatus: string
             self::Proposed => 'info',
             self::Settled => 'success',
             self::Rejected, self::OwnerRejected => 'danger',
+            self::Withdrawn => 'neutral',
         };
     }
 

@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797171194.2591603,
-    "seen": 1797171412.8257787,
-    "ast_hash": "ef0eff37a28d975832598980fd9df678",
+    "mtime": 1797171831.9443128,
+    "seen": 1797172082.2045298,
+    "ast_hash": "01c6c380af532fff915e852cdf1e6751",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797171210.0710905,
-    "seen": 1797171412.825776,
-    "ast_hash": "310f57ea4117a6683aeb3cf25240fee7",
+    "mtime": 1797171872.783133,
+    "seen": 1797172082.2045271,
+    "ast_hash": "da96862b94a2d8a3a7e75a3622470f42",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797171407.0652113,
-    "seen": 1797171412.825906,
-    "ast_hash": "cdffc34392bda1dd507be420c183bdae",
+    "mtime": 1797172076.4302282,
+    "seen": 1797172082.2046702,
+    "ast_hash": "77dd913f37b7e11a8ac5dc38a07197bb",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797170078.5960782,
-    "seen": 1797170328.686415,
-    "ast_hash": "9c7a25167c84ca7f4ee3eba255b0884f",
+    "mtime": 1797171856.897203,
+    "seen": 1797172082.2032735,
+    "ast_hash": "4f7f43089cc3f710ee52d637c0c87228",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797171194.2601602,
-    "seen": 1797171412.8257813,
-    "ast_hash": "43240c15cdce733fa4a0fcdaac13dea6",
+    "mtime": 1797171856.897203,
+    "seen": 1797172082.2045326,
+    "ast_hash": "1b1f70aceb72adcf1e38ab5555f223dc",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -5784,9 +5784,9 @@
     "semantic_hash": ""
   },
   "app/Models/PayrollSlip.php": {
-    "mtime": 1797147707.1898823,
-    "seen": 1797147896.5163002,
-    "ast_hash": "27107a83a993c59863ba2573f1b54a68",
+    "mtime": 1797171872.783133,
+    "seen": 1797172082.2040863,
+    "ast_hash": "fbd339dc2d4c8d69ac78e4ec7fec776d",
     "semantic_hash": ""
   },
   "database/migrations/2026_12_16_000006_create_payroll_submission_and_slips.php": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797171226.450018,
-    "seen": 1797171412.8260715,
-    "ast_hash": "b17096f841a86c6f1f763160f633e4c2",
+    "mtime": 1797172076.422228,
+    "seen": 1797172082.204868,
+    "ast_hash": "c14a4ed7f1aa346a47c1d700d748e589",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6450,9 +6450,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-17-slip-pembayaran.md": {
-    "mtime": 1797151994.3435163,
-    "seen": 1797152459.9257612,
-    "ast_hash": "540e98c8177358e49f7fddfae4e61e18",
+    "mtime": 1797172076.422228,
+    "seen": 1797172082.2048912,
+    "ast_hash": "dc21e1cb10a3072d7295aa089d8c3864",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-18-kendala-perangkat.md": {
@@ -6510,9 +6510,9 @@
     "semantic_hash": ""
   },
   "resources/views/tentor/akun.blade.php": {
-    "mtime": 1797171194.2601602,
-    "seen": 1797171412.8257544,
-    "ast_hash": "c6e9305c9a57f6c87c51710660d60e22",
+    "mtime": 1797171831.9443128,
+    "seen": 1797172082.2044857,
+    "ast_hash": "f6f683203747f64021f77232293d43bc",
     "semantic_hash": ""
   },
   "resources/views/tentor/notifikasi.blade.php": {
@@ -7215,6 +7215,60 @@
     "mtime": 1797171407.149211,
     "seen": 1797171412.8261778,
     "ast_hash": "21465f54998b2091688c71c5d225804e",
+    "semantic_hash": ""
+  },
+  "app/Domain/Payroll/TutorPayslips.php": {
+    "mtime": 1797171831.943313,
+    "seen": 1797172082.2033439,
+    "ast_hash": "dd877d6e6451e6db258843f92266577a",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/TentorPayslipController.php": {
+    "mtime": 1797171857.2832012,
+    "seen": 1797172082.2036052,
+    "ast_hash": "33beb3a8d37c13807e5d10d1c59c6b95",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Tentor/HonorariumController.php": {
+    "mtime": 1797171831.943313,
+    "seen": 1797172082.2036865,
+    "ast_hash": "0a1a6e482de6eb597a2768e5d11edae2",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000010_add_receipt_confirmed_at_to_payroll_slips.php": {
+    "mtime": 1797171831.943313,
+    "seen": 1797172082.2042577,
+    "ast_hash": "372a4ae55cfbf20e5ef4aa64965b6782",
+    "semantic_hash": ""
+  },
+  "resources/views/tentor/honorarium-slip.blade.php": {
+    "mtime": 1797171831.943313,
+    "seen": 1797172082.2044895,
+    "ast_hash": "2230d46bd15fbdb9263b8c26b0dfa5b0",
+    "semantic_hash": ""
+  },
+  "resources/views/tentor/honorarium.blade.php": {
+    "mtime": 1797171831.943313,
+    "seen": 1797172082.204502,
+    "ast_hash": "ce04d9dea41aa4a426f1d4b82c704404",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorPayslipTest.php": {
+    "mtime": 1797171857.5152001,
+    "seen": 1797172082.2046285,
+    "ast_hash": "a49965d2de9bacba4440d978e3995f6b",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt5-1-slip-honorarium.md": {
+    "mtime": 1797172076.4232283,
+    "seen": 1797172082.2047832,
+    "ast_hash": "ceca7d8be6f142a752de4d82708f6569",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_142756_14ae5e96_apa_yang_dikerjakan_tt5_1_slip_honorarium_tentor.md": {
+    "mtime": 1797172076.5162277,
+    "seen": 1797172082.2049828,
+    "ast_hash": "ed014451b55073c490c07e5acc695d0e",
     "semantic_hash": ""
   }
 }

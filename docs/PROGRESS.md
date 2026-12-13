@@ -940,3 +940,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT5.1-slip-honorarium
 - **Cakupan:** TN-17. Kolom `payroll_slips.receipt_confirmed_at`; domain `TutorPayslips`; `GET /api/v1/tentor/payroll-slips`, `…/{id}`, `…/{id}/download`, `POST …/{id}/confirm-receipt`; halaman `/tentor/honorarium`.
 - **Test:** 6 test baru; suite 1287 lulus; Pint bersih.
+
+### TT5.2 — Sanggahan honorarium (2026-12-13)
+- **Branch:** feat/TT5.2-sanggahan-honorarium
+- **Cakupan:** TN-16. Status sanggahan baru Ditarik Tentor + kolom `payroll_objections.withdrawn_at`; `PayrollObjections::withdraw`; `GET /api/v1/tentor/objections`, `POST …/payroll-slips/{id}/objections`, `…/objections/{id}/withdraw|info`; bagian Sanggahan di `/tentor/honorarium/{id}`. Pengajuan sanggahan kini masuk audit.
+- **Test:** 7 test baru; satu asersi audit di `PayrollObjectionTest` disesuaikan (2 → 3); suite 1295 lulus; Pint bersih.
