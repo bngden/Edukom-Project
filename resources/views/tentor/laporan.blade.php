@@ -69,6 +69,33 @@
             <button type="submit" class="btn btn-primary min-h-12 w-full">Kirim laporan</button>
         </form>
 
+
+        @if ($as['activities'])
+            <section id="assess" class="mt-6" data-reason="{{ $as['reason_required'] ? 1 : 0 }}">
+                <h2 class="font-semibold">Nilai dan portofolio</h2>
+                <p class="text-muted">Nilai bulat {{ $as['range']['min'] }}–{{ $as['range']['max'] }}. Kosong berarti belum dinilai; 0 adalah nilai.</p>
+                @if ($as['locked'])<p class="mt-2 rounded-card border border-line bg-surface p-3">Laporan sudah terverifikasi. Nilai hanya dapat diubah setelah Owner membuka kembali laporan.</p>@endif
+                @foreach ($as['activities'] as $a)
+                    <div class="mt-3 rounded-card border border-line bg-white p-3" data-activity="{{ $a['id'] }}">
+                        <p class="font-medium">{{ $a['name'] }} @if ($a['is_required'])<x-chip tone="warning">Wajib</x-chip>@endif</p>
+                        @foreach ($a['students'] as $s)
+                            <div class="mt-2 border-t border-line pt-2" data-student="{{ $s['student_id'] }}">
+                                <label class="block">{{ $s['name'] }}
+                                    <input type="number" inputmode="numeric" min="{{ $as['range']['min'] }}" max="{{ $as['range']['max'] }}" step="1" value="{{ $s['score'] }}" placeholder="Belum dinilai" class="score mt-1 block min-h-12 w-full rounded-card border border-line px-3 text-[16px]" @disabled($as['locked'])></label>
+                                <label class="mt-1 block text-caption">Portofolio {{ $s['portfolio_name'] ? '('.$s['portfolio_name'].')' : '' }}
+                                    <input type="file" class="file mt-1 block w-full min-h-12" @disabled($as['locked'])></label>
+                            </div>
+                        @endforeach
+                        @unless ($as['locked'])
+                            @if ($as['reason_required'])<label class="mt-3 block">Alasan perubahan<input type="text" maxlength="500" class="reason mt-1 block min-h-12 w-full rounded-card border border-line px-3 text-[16px]"></label>@endif
+                            <button type="button" class="save-assess btn btn-primary mt-3 min-h-12 w-full">Simpan nilai</button>
+                            <p class="assess-msg mt-2 text-caption" role="status"></p>
+                        @endunless
+                    </div>
+                @endforeach
+            </section>
+        @endif
+
         @if ($f['peers'])
             <h2 class="mt-6 font-semibold">Laporan rekan mengajar (baca saja)</h2>
             @foreach ($f['peers'] as $p)
@@ -144,5 +171,24 @@
             $('errors').classList.remove('hidden'); $('errors').scrollIntoView({ block: 'center' });
         });
     })();
+    document.querySelectorAll('.save-assess').forEach((btn) => btn.addEventListener('click', async () => {
+        const box = btn.closest('[data-activity]'), msg = box.querySelector('.assess-msg'), base = document.getElementById('report').dataset.base, csrf = document.getElementById('report').dataset.csrf;
+        const reason = (box.querySelector('.reason') || {}).value || null;
+        const entries = [...box.querySelectorAll('[data-student]')].map(r => { const v = r.querySelector('.score').value; return { student_id: +r.dataset.student, score: v === '' ? null : parseInt(v, 10) }; });
+        const h = { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
+        msg.textContent = 'Menyimpan…';
+        try {
+            const r = await fetch(base + '/assessments', { method: 'PUT', credentials: 'same-origin', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ activity_id: +box.dataset.activity, entries, reason }) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) { msg.textContent = (Object.values(j.errors || {}).flat()[0]) || j.message || 'Nilai belum dapat disimpan.'; return; }
+            for (const row of box.querySelectorAll('[data-student]')) {
+                const f = row.querySelector('.file').files[0]; if (!f) continue;
+                const fd = new FormData(); fd.append('file', f); if (reason) fd.append('reason', reason);
+                const u = await fetch(base + '/assessments/' + box.dataset.activity + '/students/' + row.dataset.student + '/portfolio', { method: 'POST', credentials: 'same-origin', headers: h, body: fd });
+                if (!u.ok) { const uj = await u.json().catch(() => ({})); msg.textContent = (Object.values(uj.errors || {}).flat()[0]) || 'Portofolio belum dapat diunggah.'; return; }
+            }
+            msg.textContent = 'Nilai tersimpan.';
+        } catch (e) { msg.textContent = 'Tidak ada sinyal. Coba lagi saat tersambung.'; }
+    }));
     </script>
 </x-layouts.tentor>

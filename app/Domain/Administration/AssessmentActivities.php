@@ -146,7 +146,7 @@ class AssessmentActivities
      *
      * @return list<array{activity_id: int, name: string, missing_students: int}>
      */
-    public static function missingRequired(Meeting $meeting): array
+    public static function missingRequired(Meeting $meeting, ?int $tutorId = null): array
     {
         $targets = self::targetStudents($meeting)->pluck('id');
         $out = [];
@@ -157,7 +157,7 @@ class AssessmentActivities
             if (! self::meetingsOf($a)->contains('id', $meeting->id)) {
                 continue;
             }
-            $filled = AssessmentEntry::query()->where('assessment_activity_id', $a->id)->where('meeting_id', $meeting->id)
+            $filled = AssessmentEntry::query()->where('assessment_activity_id', $a->id)->where('meeting_id', $meeting->id)->when($tutorId, fn ($q) => $q->where('tutor_id', $tutorId))
                 ->where(fn ($q) => $q->whereNotNull('score')->orWhereNotNull('portfolio_path'))->pluck('student_id');
             $missing = $targets->diff($filled)->count();
             if ($missing > 0) {

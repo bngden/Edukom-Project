@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797155361.4309664,
-    "seen": 1797155585.7357547,
-    "ast_hash": "b805198f49a2d92bd922833cb2761c8e",
+    "mtime": 1797157435.0784452,
+    "seen": 1797157757.3358202,
+    "ast_hash": "58d62525488b49c102553d1f209651ef",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797155361.4299664,
-    "seen": 1797155585.735752,
-    "ast_hash": "a95e6b6a67ba9a3d34040acb50c3d54f",
+    "mtime": 1797157438.0184314,
+    "seen": 1797157757.3358178,
+    "ast_hash": "80116e8ed4dc2f73467420a15c5d1d30",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797155580.2279515,
-    "seen": 1797155585.735901,
-    "ast_hash": "faf039a1a457977c0efc94b190c4b2c6",
+    "mtime": 1797157751.8389702,
+    "seen": 1797157757.3359392,
+    "ast_hash": "36ef86b9fc57bde1040735d99ac58b70",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797155374.807905,
-    "seen": 1797155585.734763,
-    "ast_hash": "58f7fe69589cc075eefddc77c3fb801f",
+    "mtime": 1797157389.072659,
+    "seen": 1797157757.3347661,
+    "ast_hash": "83fee09045adeef2636a87db41f66f35",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2034,9 +2034,9 @@
     "semantic_hash": ""
   },
   "resources/views/admin/program.blade.php": {
-    "mtime": 1797094103.0418506,
-    "seen": 1797095312.777858,
-    "ast_hash": "a636c0d56eea837424dbcf6350fef3d4",
+    "mtime": 1797157435.077445,
+    "seen": 1797157757.3357215,
+    "ast_hash": "20536ff5b66848dbe92139a956cc0614",
     "semantic_hash": ""
   },
   "resources/views/admin/sekolah-mitra/index.blade.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797155374.8089051,
-    "seen": 1797155585.7357907,
-    "ast_hash": "91589e987f9017aaf2f7e0e1e0a30484",
+    "mtime": 1797157435.0784452,
+    "seen": 1797157757.3358226,
+    "ast_hash": "223225916ed36d7249a03272ad237007",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -3084,9 +3084,9 @@
     "semantic_hash": ""
   },
   "app/Models/Meeting.php": {
-    "mtime": 1797094705.6292322,
-    "seen": 1797095312.7777047,
-    "ast_hash": "e4add9030c77f6e038e045b6f25c1093",
+    "mtime": 1797157435.077445,
+    "seen": 1797157757.3354585,
+    "ast_hash": "b71f1255104ce6e6c37638203d2647a7",
     "semantic_hash": ""
   },
   "app/Models/MeetingTutor.php": {
@@ -3936,9 +3936,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Program/ProgramTargets.php": {
-    "mtime": 1797094102.969851,
-    "seen": 1797095312.777348,
-    "ast_hash": "86481c5374e07ae9d41da309ac2e4cd3",
+    "mtime": 1797157550.4969065,
+    "seen": 1797157757.334837,
+    "ast_hash": "53ab9f5f6597d5ef72a6c7376eb40345",
     "semantic_hash": ""
   },
   "app/Domain/Readiness/DeviceCounts.php": {
@@ -4014,9 +4014,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/ProgramTargetController.php": {
-    "mtime": 1797094102.973851,
-    "seen": 1797095312.7774606,
-    "ast_hash": "aeadd48990963d228256afc769904cb7",
+    "mtime": 1797157435.0784452,
+    "seen": 1797157757.335023,
+    "ast_hash": "26513bc69e58b5eaf511a20b1edc438f",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/ReadinessController.php": {
@@ -4188,9 +4188,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Program/ProgramTargetsTest.php": {
-    "mtime": 1797094103.0478506,
-    "seen": 1797095312.777936,
-    "ast_hash": "1475a1eef6815086ccbfa457b85663f7",
+    "mtime": 1797157727.5110843,
+    "seen": 1797157757.3358905,
+    "ast_hash": "ed4fd48d729eb274b318ce94a89c6213",
     "semantic_hash": ""
   },
   "docs/graphify/log/2026-12-08-ta-r8-pemantauan-target.md": {
@@ -5130,9 +5130,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Reporting/MeetingReportReviews.php": {
-    "mtime": 1797099339.2532053,
-    "seen": 1797143328.216533,
-    "ast_hash": "78c7c2c23dc4b945b33c6627ebf888f5",
+    "mtime": 1797157389.072659,
+    "seen": 1797157757.3348634,
+    "ast_hash": "55e934831d9358b1ae7b65adfe07a44d",
     "semantic_hash": ""
   },
   "app/Enums/LeaveKind.php": {
@@ -5238,9 +5238,9 @@
     "semantic_hash": ""
   },
   "app/Models/MeetingReport.php": {
-    "mtime": 1797099339.2532053,
-    "seen": 1797143328.2170556,
-    "ast_hash": "8a0f8dc32d89662e1d35db91402ce80d",
+    "mtime": 1797157389.071659,
+    "seen": 1797157757.3354638,
+    "ast_hash": "38142dcb94ba31b82be0cd2a50220bdb",
     "semantic_hash": ""
   },
   "app/Models/MeetingReportReview.php": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797155580.2269516,
-    "seen": 1797155585.7360544,
-    "ast_hash": "f3d32b7a2d844af2e1c49fa7ea0a2a9f",
+    "mtime": 1797157751.8379703,
+    "seen": 1797157757.336097,
+    "ast_hash": "88cbd0eec84826c1f6ed316acd04bdf2",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6390,9 +6390,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-07-laporan-pertemuan.md": {
-    "mtime": 1797151994.3425164,
-    "seen": 1797152459.9257503,
-    "ast_hash": "2665492acce8acf51a928bdcdb728c11",
+    "mtime": 1797157744.4690049,
+    "seen": 1797157757.3361058,
+    "ast_hash": "885dcfefe1d07d5d0c05c6047f75e193",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-08-rekap-administrasi.md": {
@@ -6570,9 +6570,9 @@
     "semantic_hash": ""
   },
   "resources/views/tentor/jadwal-detail.blade.php": {
-    "mtime": 1797155374.8089051,
-    "seen": 1797155585.7357461,
-    "ast_hash": "ab76011b0832444dbe4d3e4c0fbd86b6",
+    "mtime": 1797157435.0784452,
+    "seen": 1797157757.3357778,
+    "ast_hash": "d7f5e1651a0043ad5f8d859803e7191f",
     "semantic_hash": ""
   },
   "resources/views/tentor/jadwal.blade.php": {
@@ -6765,6 +6765,66 @@
     "mtime": 1797155580.3119512,
     "seen": 1797155585.7361472,
     "ast_hash": "7b9286f7b76b6e4b8727c1c37f0645a1",
+    "semantic_hash": ""
+  },
+  "app/Domain/Reporting/TutorReports.php": {
+    "mtime": 1797157389.072659,
+    "seen": 1797157757.3348675,
+    "ast_hash": "eaada4de68ff7cbd4dbaefe7b393ec31",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/TentorReportController.php": {
+    "mtime": 1797157435.8554416,
+    "seen": 1797157757.3350413,
+    "ast_hash": "59170e345e5a564927e0d98f6884384b",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Tentor/LaporanController.php": {
+    "mtime": 1797157435.0784452,
+    "seen": 1797157757.3351119,
+    "ast_hash": "95f87e983df7d6fcdf8f3a8b2bb4230c",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/TentorReportRequest.php": {
+    "mtime": 1797157435.0784452,
+    "seen": 1797157757.3352623,
+    "ast_hash": "41dd85b15eb5ff400aee1c0ddf968631",
+    "semantic_hash": ""
+  },
+  "app/Models/MeetingReportDraft.php": {
+    "mtime": 1797157389.071659,
+    "seen": 1797157757.335465,
+    "ast_hash": "59fe7da66a580a5d431d29f0396320ad",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000004_create_meeting_report_drafts_table.php": {
+    "mtime": 1797157389.071659,
+    "seen": 1797157757.3356364,
+    "ast_hash": "f36b41103f7e22e27050332b78b2f548",
+    "semantic_hash": ""
+  },
+  "resources/views/tentor/laporan.blade.php": {
+    "mtime": 1797157466.2123,
+    "seen": 1797157757.3358133,
+    "ast_hash": "578866adff61d5c691da8e4ac5b6582d",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorReportTest.php": {
+    "mtime": 1797157550.4989064,
+    "seen": 1797157757.3359044,
+    "ast_hash": "c250d93cf727b4fb8024d137150c1d84",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt2-3-laporan-pertemuan.md": {
+    "mtime": 1797157751.8389702,
+    "seen": 1797157757.3360174,
+    "ast_hash": "7fa46a1277ff62bf75609f59aa485d24",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_102911_f4b1e690_apa_yang_dikerjakan_tt2_3_laporan_pertemuan_tentor.md": {
+    "mtime": 1797157751.9239697,
+    "seen": 1797157757.3361924,
+    "ast_hash": "92442b832a315fcd8849aada00c13c3e",
     "semantic_hash": ""
   }
 }

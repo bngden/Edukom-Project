@@ -65,7 +65,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | 2 Pelaksanaan | TT2.1 | Presensi masuk/pulang dengan lokasi | TN-14 | TT1.1 | ✅ 2026-12-13 |
 | | TT2.2 | Materi rencana + pengingat | TN-03 | TT1.1 | ✅ 2026-12-13 |
 | | TT2.3 | Laporan Pertemuan (draf, isian wajib, Terlambat/Tanpa Presensi, offline, perbaikan) | TN-07 | TT2.1, TT2.2 | ✅ 2026-12-13 |
-| | TT2.4 | Nilai & portofolio | TN-06 | TT2.3 | ⬜ |
+| | TT2.4 | Nilai & portofolio | TN-06 | TT2.3 | ✅ 2026-12-13 |
 | | TT2.5 | Koreksi presensi & klarifikasi | TN-15 | TT2.1 | ⬜ |
 | 3 Izin & pengganti | TT3.1 | Pengajuan izin terencana & mendesak, tarik pengajuan | TN-09, TN-10 | TT1.1 | ⬜ |
 | | TT3.2 | Pemilihan calon pengganti | TN-11 | TT3.1, TT1.2 | ⬜ |
@@ -125,7 +125,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-03 | [Pengisian Materi Rencana](TN-03-materi-rencana.md) | TT2.2 | ✅ |
 | TN-04 | [Pengunggahan Lampiran Kurikulum Sekolah](TN-04-lampiran-kurikulum.md) | TT4.2 | ⬜ |
 | TN-05 | [Pengunggahan dan Perbaikan Dokumen Administrasi](TN-05-dokumen-administrasi.md) | TT4.1 | 🟡 |
-| TN-06 | [Pencatatan Nilai dan Portofolio Siswa](TN-06-nilai-portofolio.md) | TT2.4 | 🟡 |
+| TN-06 | [Pencatatan Nilai dan Portofolio Siswa](TN-06-nilai-portofolio.md) | TT2.4 | ✅ |
 | TN-07 | [Pengisian dan Pengiriman Laporan Pertemuan](TN-07-laporan-pertemuan.md) | TT2.3 | ✅ |
 | TN-08 | [Rekap Administrasi Pribadi](TN-08-rekap-administrasi.md) | TT4.3 | 🟡 |
 | TN-09 | [Pengajuan Izin Terencana](TN-09-izin-terencana.md) | TT3.1 | 🟡 |
