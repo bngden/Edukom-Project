@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/rekap` |
 | Task | TT4.3 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-11 (kelengkapan), AD-14, AD-20 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-08 |
 | Diperbarui | 2026-12-13 |
@@ -29,10 +29,10 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-08.1 | Tentor hanya melihat rekap miliknya sendiri. Pertemuan sebagai pengganti masuk rekap tentor pengganti, bukan rekap tentor asal. | ⬜ |  |
-| AC-TN-08.2 | Rekap dokumen menampilkan jumlah terkumpul dan terverifikasi dibandingkan jumlah kewajiban aktif, serta keterangan keterlambatan setiap kewajiban. | 🟡 | Data dari `document_obligations/submissions`. |
-| AC-TN-08.3 | Tentor melihat status kelengkapan administrasi Lengkap atau Belum Lengkap per sekolah beserta dokumen yang belum terverifikasi. | 🟡 | `AdministrationCompleteness::status(tutor, school, year, semester)` ada. |
-| AC-TN-08.4 | Tentor dapat membuka kewajiban atau Pertemuan asal dari setiap angka pada rekap. | ⬜ |  |
+| AC-TN-08.1 | Tentor hanya melihat rekap miliknya sendiri. Pertemuan sebagai pengganti masuk rekap tentor pengganti, bukan rekap tentor asal. | ✅ | `TutorRecap::for` memakai `CurrentTutor::meetings` (Penugasan Sah); diuji pengganti vs tentor asal. |
+| AC-TN-08.2 | Rekap dokumen menampilkan jumlah terkumpul dan terverifikasi dibandingkan jumlah kewajiban aktif, serta keterangan keterlambatan setiap kewajiban. | ✅ | Terkumpul, terverifikasi, dan terlambat per kewajiban dari `document_obligations/submissions`. |
+| AC-TN-08.3 | Tentor melihat status kelengkapan administrasi Lengkap atau Belum Lengkap per sekolah beserta dokumen yang belum terverifikasi. | ✅ | Memanggil `AdministrationCompleteness::status`; diuji sama dengan hasil AD-11. |
+| AC-TN-08.4 | Tentor dapat membuka kewajiban atau Pertemuan asal dari setiap angka pada rekap. | ✅ | Tiap angka bertaut ke `/tentor/dokumen#o{id}` atau `/tentor/jadwal/{id}`. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -40,9 +40,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Domain `TutorRecap::for(Tutor, filter tahun ajaran|semester|bulan)` — dokumen, kelengkapan per sekolah, penugasan, absensi siswa, nilai, portofolio, laporan.
-- [ ] Pertemuan sebagai pengganti dihitung untuk pengganti.
-- [ ] Setiap angka bertaut ke daftar asal.
+- [x] Domain `TutorRecap::for(Tutor, filter tahun ajaran|semester|bulan)` — dokumen, kelengkapan per sekolah, penugasan, absensi siswa, nilai, portofolio, laporan.
+- [x] Pertemuan sebagai pengganti dihitung untuk pengganti.
+- [x] Setiap angka bertaut ke daftar asal.
 
 ## 6. Rancangan data
 
@@ -60,9 +60,9 @@ Tidak ada tabel baru.
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Hanya data sendiri.
-- [ ] Pengganti dihitung di rekap pengganti.
-- [ ] Kelengkapan sama dengan AD-11.
+- [x] Hanya data sendiri.
+- [x] Pengganti dihitung di rekap pengganti.
+- [x] Kelengkapan sama dengan AD-11.
 
 ## 10. Pertanyaan terbuka
 
@@ -73,3 +73,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT4.3 selesai |

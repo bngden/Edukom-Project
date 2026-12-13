@@ -6,7 +6,7 @@
         <div id="errors" role="alert" class="mt-3 hidden rounded-card border border-line bg-danger-bg p-4 text-danger"></div>
         <ul class="mt-4 space-y-3">
             @forelse ($items as $o)
-                <li class="rounded-card border border-line bg-white p-4" data-id="{{ $o['id'] }}">
+                <li class="rounded-card border border-line bg-white p-4" id="o{{ $o['id'] }}" data-id="{{ $o['id'] }}">
                     <p class="font-semibold">{{ $o['type'] }}</p>
                     <p class="text-muted">{{ $o['school'] ?? 'Semua sekolah' }}@if ($o['program']) · {{ $o['program'] }}@endif · TA {{ $o['academic_year'] }}@if ($o['semester']) · {{ ucfirst($o['semester']) }}@endif</p>
                     <p>Tenggat {{ \Carbon\Carbon::parse($o['due_date'])->translatedFormat('d M Y') }}@if ($o['overdue']) · <strong class="text-danger">Lewat tenggat</strong>@endif</p>

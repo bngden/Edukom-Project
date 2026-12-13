@@ -49,6 +49,7 @@ use App\Http\Controllers\Api\V1\TentorLeaveController;
 use App\Http\Controllers\Api\V1\TentorLessonPlanController;
 use App\Http\Controllers\Api\V1\TentorPresensiController;
 use App\Http\Controllers\Api\V1\TentorProfileController;
+use App\Http\Controllers\Api\V1\TentorRecapController;
 use App\Http\Controllers\Api\V1\TentorReportController;
 use App\Http\Controllers\Api\V1\TentorSubstituteRequestController;
 use App\Http\Controllers\Api\V1\TutorController;
@@ -97,6 +98,7 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::post('/substitute-requests/items/{item}/withdraw', [TentorSubstituteRequestController::class, 'withdraw'])->name('substitute-requests.withdraw');
     Route::get('/document-obligations', [TentorDocumentController::class, 'index'])->name('documents.index');
     Route::post('/document-obligations/{obligation}/submissions', [TentorDocumentController::class, 'submit'])->name('documents.submit');
+    Route::get('/recap', [TentorRecapController::class, 'show'])->name('recap');
     Route::get('/curriculum-attachments', [TentorCurriculumController::class, 'index'])->name('curriculum.index');
     Route::post('/curriculum-attachments', [TentorCurriculumController::class, 'store'])->name('curriculum.store');
     Route::get('/leave-history', [TentorLeaveController::class, 'history'])->name('leave.history');

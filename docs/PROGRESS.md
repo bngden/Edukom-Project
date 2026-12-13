@@ -930,3 +930,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT4.2-lampiran-kurikulum
 - **Cakupan:** TN-04 dan AC-AD-03.6. Tabel `curriculum_attachments`; domain `CurriculumAttachments`; `GET/POST /api/v1/tentor/curriculum-attachments`; halaman `/tentor/kurikulum`; tautan "Kurikulum vN" di pemantauan target Admin.
 - **Test:** 7 test baru; suite 1273 lulus; Pint bersih.
+
+### TT4.3 — Rekap administrasi pribadi (2026-12-13)
+- **Branch:** feat/TT4.3-rekap-administrasi
+- **Cakupan:** TN-08. Domain `TutorRecap`; `GET /api/v1/tentor/recap`; halaman `/tentor/rekap` (dari Akun). Grup 4 (administrasi) tuntas.
+- **Test:** 6 test baru. Suite 1280 lulus; Pint bersih.
