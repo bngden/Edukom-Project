@@ -82,6 +82,9 @@ class Attendances
         if ($a->off_schedule) {
             $flags[] = 'off_schedule';
         }
+        if ($a->check_in_offline || $a->check_out_offline) {
+            $flags[] = 'offline';
+        }
         if (ReplacementCase::query()->where('meeting_id', $a->meeting_id)->where('status', ReplacementStatus::Approved)->where('candidate_tutor_id', $a->tutor_id)->exists()) {
             $flags[] = 'substitute';
         }

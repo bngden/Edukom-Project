@@ -11,7 +11,7 @@ class AttendanceAttempt extends Model
 
     protected function casts(): array
     {
-        return ['attempted_at' => 'immutable_datetime', 'accepted' => 'boolean', 'latitude' => 'float', 'longitude' => 'float'];
+        return ['attempted_at' => 'immutable_datetime', 'accepted' => 'boolean', 'offline' => 'boolean', 'latitude' => 'float', 'longitude' => 'float'];
     }
 
     /** @return BelongsTo<Tutor, $this> */

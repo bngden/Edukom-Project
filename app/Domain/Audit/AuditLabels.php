@@ -123,6 +123,8 @@ class AuditLabels
         'device_import.completed' => 'Mengunggah berkas perangkat',
         'retention.purged' => 'Membersihkan data lama',
         'tutor.contact_updated' => 'Mengubah kontak tentor',
+        'attendance.checked_in' => 'Presensi masuk tentor',
+        'attendance.checked_out' => 'Presensi pulang tentor',
         'tutor.availability_confirmed' => 'Mengonfirmasi ketersediaan tentor',
         'audit.purged' => 'Menghapus riwayat lama',
         'access.denied' => 'Akses ditolak',

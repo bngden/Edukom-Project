@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Attendance\AttendanceCheckIns;
 use App\Domain\Attendance\AttendanceValidation;
 use App\Domain\FollowUp\FollowUpSync;
 use App\Domain\Replacement\Replacements;
@@ -57,5 +58,12 @@ Schedule::call(function () {
 })
     ->name('edukom:attendance-validation')
     ->everyFifteenMinutes()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+// Pengingat presensi pulang bagi tentor yang belum pulang (TN-14).
+Schedule::call(fn () => AttendanceCheckIns::sendCheckoutReminders())
+    ->name('edukom:checkout-reminders')
+    ->everyFiveMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

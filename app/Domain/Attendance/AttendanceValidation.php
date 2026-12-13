@@ -33,7 +33,7 @@ class AttendanceValidation
             return false;
         }
         $flags = Attendances::flags($a);
-        if (array_intersect($flags, ['late_over_tolerance', 'off_schedule', 'substitute', 'missing_checkout']) !== []) {
+        if (array_intersect($flags, ['late_over_tolerance', 'off_schedule', 'substitute', 'missing_checkout', 'offline']) !== []) {
             return false;
         }
 

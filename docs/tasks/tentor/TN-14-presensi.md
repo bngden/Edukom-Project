@@ -33,33 +33,35 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-14.1 | Tentor melihat daftar sesi miliknya pada hari tersebut, termasuk sesi pengganti yang sudah disahkan, lalu memilih sesi yang akan dipresensi. | ⬜ |  |
-| AC-TN-14.2 | Presensi hanya diterima bila tentor berada di dalam area sekolah. Bila di luar area, sistem menampilkan jarak ke sekolah dan menolak presensi. | 🟡 | `schools.latitude/longitude/geofence_radius_m` + `attendance_attempts.distance_meters` ada; logika pemeriksaan belum. |
-| AC-TN-14.3 | Presensi masuk dan pulang hanya dapat dilakukan dalam rentang waktu yang ditetapkan Owner, dan waktu presensi mengikuti waktu sistem sehingga tidak dapat diubah tentor. | 🟡 | Parameter `checkin_open_minutes_before_start`, `checkout_open_minutes_before_end` ada. |
-| AC-TN-14.4 | Presensi masuk setelah sesi dimulai diberi penanda Terlambat. Keterlambatan yang melebihi toleransi tetap tercatat dan memerlukan klarifikasi. | 🟡 | Parameter `late_tolerance_minutes` ada. |
-| AC-TN-14.5 | Presensi pulang hanya dapat dilakukan setelah presensi masuk pada hari yang sama. Tentor menerima pengingat bila belum melakukan presensi pulang. | 🟡 | Parameter `checkout_reminder_time` ada; pengingat belum. |
-| AC-TN-14.6 | Sesi yang dibatalkan, dijadwalkan ulang, atau jatuh pada hari libur tidak dapat dipresensi, dan presensi ganda pada sesi yang sama ditolak. | ⬜ |  |
-| AC-TN-14.7 | Tentor melihat riwayat presensinya beserta status, penanda, dan alasan penolakan. | 🟡 | `attendance_attempts` (accepted, reject_reason) ada. |
-| AC-TN-14.8 | Bila presensi gagal karena kendala teknis, tentor diarahkan ke pengajuan koreksi presensi (TN-15). | ⬜ |  |
-| AC-TN-14.9 | Lokasi dibaca hanya saat tombol presensi ditekan dan hanya diterima bila ketelitiannya memenuhi batas yang ditetapkan Owner. Sistem tidak melacak lokasi tentor secara terus-menerus, dan setiap percobaan tercatat beserta waktu dan hasilnya. | 🟡 | `attendance_attempts.accuracy_meters` + parameter `max_location_accuracy_meters` ada. |
-| AC-TN-14.10 | Tentor wajib mengizinkan akses lokasi pada peramban. Bila izin ditolak, sistem menampilkan petunjuk untuk mengaktifkannya. | ⬜ |  |
+| AC-TN-14.1 | Tentor melihat daftar sesi miliknya pada hari tersebut, termasuk sesi pengganti yang sudah disahkan, lalu memilih sesi yang akan dipresensi. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
+| AC-TN-14.2 | Presensi hanya diterima bila tentor berada di dalam area sekolah. Bila di luar area, sistem menampilkan jarak ke sekolah dan menolak presensi. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
+| AC-TN-14.3 | Presensi masuk dan pulang hanya dapat dilakukan dalam rentang waktu yang ditetapkan Owner, dan waktu presensi mengikuti waktu sistem sehingga tidak dapat diubah tentor. | ✅ | Waktu server; antrean offline memakai jam HP bila selisih ≤ 120 menit dan ditandai Admin-verifikasi. |
+| AC-TN-14.4 | Presensi masuk setelah sesi dimulai diberi penanda Terlambat. Keterlambatan yang melebihi toleransi tetap tercatat dan memerlukan klarifikasi. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
+| AC-TN-14.5 | Presensi pulang hanya dapat dilakukan setelah presensi masuk pada hari yang sama. Tentor menerima pengingat bila belum melakukan presensi pulang. | ✅ | Pengingat dijadwalkan tiap 5 menit (jam selesai dan `checkout_reminder_time`). |
+| AC-TN-14.6 | Sesi yang dibatalkan, dijadwalkan ulang, atau jatuh pada hari libur tidak dapat dipresensi, dan presensi ganda pada sesi yang sama ditolak. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
+| AC-TN-14.7 | Tentor melihat riwayat presensinya beserta status, penanda, dan alasan penolakan. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
+| AC-TN-14.8 | Bila presensi gagal karena kendala teknis, tentor diarahkan ke pengajuan koreksi presensi (TN-15). | 🟡 | Pesan penolakan dan halaman mengarahkan ke koreksi; tombol ke formulir koreksi menunggu TN-15 (TT2.5). |
+| AC-TN-14.9 | Lokasi dibaca hanya saat tombol presensi ditekan dan hanya diterima bila ketelitiannya memenuhi batas yang ditetapkan Owner. Sistem tidak melacak lokasi tentor secara terus-menerus, dan setiap percobaan tercatat beserta waktu dan hasilnya. | ✅ | `AttendanceCheckIns`, `TentorCheckInTest` |
+| AC-TN-14.10 | Tentor wajib mengizinkan akses lokasi pada peramban. Bila izin ditolak, sistem menampilkan petunjuk untuk mengaktifkannya. | ✅ | Peta izin ditolak → petunjuk mengaktifkan lokasi di halaman. |
 
-## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
+## 4. Kondisi kode saat ini (branch `feat/TT2.1-presensi`)
 
-- Tabel `attendances` (check_in/out + lokasi, status), `attendance_attempts`; domain `Attendances` hanya baca (AD-20). Penandaan Tidak Hadir (`absent_marking_time`) di sisi Admin.
+- Tabel `attendances` dan `attendance_attempts` (kolom baru `check_in_offline`, `check_out_offline`, `checkout_reminders`, `received_at`, `offline`). `AttendanceCheckIns` (masuk/pulang/pulang+masuk/riwayat/pengingat), `TentorPresensiController`, halaman `/tentor/presensi` dengan antrean offline localStorage. Penandaan Tidak Hadir tetap di sisi Admin.
 
 ## 5. Pekerjaan
 
-- [ ] Domain `AttendanceCheckIns::checkIn/checkOut(Meeting, Tutor, lat, lng, accuracy)` — catat setiap percobaan; tolak di luar area (tampilkan jarak), di luar rentang waktu, ketelitian buruk, sesi batal/dijadwal ulang/libur, ganda.
-- [ ] Penanda Terlambat / melebihi toleransi → perlu klarifikasi (AD-22).
-- [ ] Sesi berurutan di sekolah sama: satu tindakan pulang + masuk.
-- [ ] Halaman `/tentor/presensi`: sesi hari ini, tombol presensi (Geolocation API, `enableHighAccuracy`), petunjuk izin lokasi, riwayat.
-- [ ] Penjadwal pengingat presensi pulang.
-- [ ] HTTPS wajib untuk Geolocation (catat di CLAUDE.md).
+- [x] Domain `AttendanceCheckIns::checkIn/checkOut(Meeting, Tutor, lat, lng, accuracy)` — catat setiap percobaan; tolak di luar area (tampilkan jarak), di luar rentang waktu, ketelitian buruk, sesi batal/dijadwal ulang/libur, ganda.
+- [x] Penanda Terlambat / melebihi toleransi → perlu klarifikasi (AD-22).
+- [x] Sesi berurutan di sekolah sama: satu tindakan pulang + masuk.
+- [x] Halaman `/tentor/presensi`: sesi hari ini, tombol presensi (Geolocation API, `enableHighAccuracy`), petunjuk izin lokasi, riwayat.
+- [x] Penjadwal pengingat presensi pulang.
+- [ ] HTTPS wajib untuk Geolocation (catat di CLAUDE.md) — ⏸ CLAUDE.md tidak boleh diubah agent; menunggu staging HTTPS.
 
 ## 6. Rancangan data
 
-Tabel ada. Tambah `attendances.late_minutes`, `needs_clarification` bila belum ada.
+Keterlambatan dihitung dari `check_in_at` vs jam mulai (tanpa kolom baru); klarifikasi memakai status `needs_clarification`. Migrasi `2026_12_18_000002_add_tentor_checkin_columns`.
+
+**Keputusan offline (pengguna, 2026-12-13):** presensi dari antrean offline memakai jam HP saat tombol ditekan bila selisih dengan jam server ≤ 120 menit (di luar itu jam server dipakai); ditandai `offline`, tidak disahkan otomatis, Admin memverifikasi.
 
 ## 7. API dan halaman
 
@@ -73,12 +75,12 @@ Tabel ada. Tambah `attendances.late_minutes`, `needs_clarification` bila belum a
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Di luar radius → ditolak + jarak; percobaan tercatat.
-- [ ] Di luar rentang waktu atau ketelitian > batas → ditolak.
-- [ ] Terlambat & melebihi toleransi ditandai.
-- [ ] Pulang tanpa masuk ditolak; ganda ditolak; sesi batal/libur ditolak.
-- [ ] Sesi pengganti yang disahkan dapat dipresensi.
-- [ ] Waktu dari server, bukan klien.
+- [x] Di luar radius → ditolak + jarak; percobaan tercatat.
+- [x] Di luar rentang waktu atau ketelitian > batas → ditolak.
+- [x] Terlambat & melebihi toleransi ditandai.
+- [x] Pulang tanpa masuk ditolak; ganda ditolak; sesi batal/libur ditolak.
+- [x] Sesi pengganti yang disahkan dapat dipresensi.
+- [x] Waktu dari server, bukan klien.
 
 ## 10. Pertanyaan terbuka
 
@@ -89,3 +91,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT2.1 selesai; keputusan presensi offline memakai jam HP wajar + verifikasi Admin |

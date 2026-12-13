@@ -156,15 +156,15 @@
     "semantic_hash": ""
   },
   "routes/console.php": {
-    "mtime": 1797149469.3749156,
-    "seen": 1797149668.7231605,
-    "ast_hash": "53dd4888e157a1482a89ade582d0674d",
+    "mtime": 1797154634.6573033,
+    "seen": 1797155008.3232548,
+    "ast_hash": "9456f17dcf396f36c1fd96a23bce3b2e",
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797154039.5010624,
-    "seen": 1797154248.3792434,
-    "ast_hash": "451ad2efc6e906b0d9eb15dbfe716f27",
+    "mtime": 1797154633.7623074,
+    "seen": 1797155008.3232558,
+    "ast_hash": "c3165fb88285b3320cc35f6f8a6271e5",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797154039.5010624,
-    "seen": 1797154248.379241,
-    "ast_hash": "c3a37af98c6614edf5ba1227321893d7",
+    "mtime": 1797154633.7633073,
+    "seen": 1797155008.3232534,
+    "ast_hash": "d922d2197d0284a30bbb872c6fa0ae34",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797154242.837109,
-    "seen": 1797154248.3793907,
-    "ast_hash": "5889c3ed906737fd89cf3b6de4716070",
+    "mtime": 1797155002.9046109,
+    "seen": 1797155008.323404,
+    "ast_hash": "39b8305ebb633baf2924880373b9391c",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797154039.5010624,
-    "seen": 1797154248.3782778,
-    "ast_hash": "fb1339a4c397bdba0b71d2381662f3ef",
+    "mtime": 1797154594.230489,
+    "seen": 1797155008.3222308,
+    "ast_hash": "ab731254dbac361f3c44ecf34462c4ab",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797154039.5010624,
-    "seen": 1797154248.379246,
-    "ast_hash": "0f11447bbe3fec6d92f74e53e8c5dc9e",
+    "mtime": 1797154633.7633073,
+    "seen": 1797155008.3232584,
+    "ast_hash": "ddf5228908d7299e4ebbb189a6894403",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -5436,9 +5436,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Attendance/Attendances.php": {
-    "mtime": 1797145263.093914,
-    "seen": 1797145412.4033067,
-    "ast_hash": "22aa0c32ba696cd3ee0744d5f4f813f1",
+    "mtime": 1797154594.230489,
+    "seen": 1797155008.322228,
+    "ast_hash": "274a1092226d3eb827c67adfbe27b4a7",
     "semantic_hash": ""
   },
   "app/Enums/AttendanceStatus.php": {
@@ -5466,15 +5466,15 @@
     "semantic_hash": ""
   },
   "app/Models/Attendance.php": {
-    "mtime": 1797145451.3090444,
-    "seen": 1797145806.6103897,
-    "ast_hash": "a2538ad7ab2c9facb264b20f49ac10e1",
+    "mtime": 1797154633.7623074,
+    "seen": 1797155008.3229165,
+    "ast_hash": "d2087324a29aafcdae986c17abb85143",
     "semantic_hash": ""
   },
   "app/Models/AttendanceAttempt.php": {
-    "mtime": 1797145030.776995,
-    "seen": 1797145196.3711364,
-    "ast_hash": "c7def0d94a2d531f6faace66b47c0e28",
+    "mtime": 1797154870.0022216,
+    "seen": 1797155008.3229182,
+    "ast_hash": "1692fdecb55af4c8a8a2ccb2a02540eb",
     "semantic_hash": ""
   },
   "database/migrations/2026_12_16_000001_create_attendance_tables.php": {
@@ -5592,9 +5592,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Attendance/AttendanceValidation.php": {
-    "mtime": 1797145902.0600016,
-    "seen": 1797146269.690581,
-    "ast_hash": "d728855296a48b54a6798bcc18841b2e",
+    "mtime": 1797154594.230489,
+    "seen": 1797155008.3222265,
+    "ast_hash": "471922b6a08f8f2ab014f55240f7398f",
     "semantic_hash": ""
   },
   "app/Http/Requests/Api/V1/BulkDecideAttendanceRequest.php": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797154242.8361092,
-    "seen": 1797154248.379556,
-    "ast_hash": "d410b36ba2956be27a0a07fb89784933",
+    "mtime": 1797155002.9036107,
+    "seen": 1797155008.3235934,
+    "ast_hash": "7c074ea293a056fff5bc6cec321bd00e",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6432,9 +6432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-14-presensi.md": {
-    "mtime": 1797151994.3425164,
-    "seen": 1797152459.9257581,
-    "ast_hash": "ed185f40cc96df040445bc7f9e23a11d",
+    "mtime": 1797155002.8986108,
+    "seen": 1797155008.323612,
+    "ast_hash": "75b1af64f277ff233a260708308e2da7",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-15-koreksi-presensi.md": {
@@ -6663,6 +6663,60 @@
     "mtime": 1797154242.922109,
     "seen": 1797154248.3796468,
     "ast_hash": "1f8d7092ebcbcfb8279008363d572ebd",
+    "semantic_hash": ""
+  },
+  "app/Domain/Attendance/AttendanceCheckIns.php": {
+    "mtime": 1797154594.229489,
+    "seen": 1797155008.3222222,
+    "ast_hash": "901901f83fb73476bed572c579a12e07",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/TentorPresensiController.php": {
+    "mtime": 1797154633.7623074,
+    "seen": 1797155008.3225522,
+    "ast_hash": "ebcbcf15d8b0c0e38ec2731a21e81fc4",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Tentor/PresensiController.php": {
+    "mtime": 1797154633.7623074,
+    "seen": 1797155008.3226233,
+    "ast_hash": "21ce9364a6bf48a6bb8ce0675f8c2683",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/TentorCheckInRequest.php": {
+    "mtime": 1797154633.7623074,
+    "seen": 1797155008.3227684,
+    "ast_hash": "bc7bd53d402dfb7072cc512356c1a88b",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000002_add_tentor_checkin_columns.php": {
+    "mtime": 1797154594.229489,
+    "seen": 1797155008.3231108,
+    "ast_hash": "4bf09fe543590e23522854b319cf5b7f",
+    "semantic_hash": ""
+  },
+  "resources/views/tentor/presensi.blade.php": {
+    "mtime": 1797154633.7633073,
+    "seen": 1797155008.3232522,
+    "ast_hash": "25358eaa9b9fd2db60a29f3f6a45ff57",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorCheckInTest.php": {
+    "mtime": 1797154689.362052,
+    "seen": 1797155008.3233683,
+    "ast_hash": "cb8008934aed943c0ec145caf57c4489",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt2-1-presensi.md": {
+    "mtime": 1797155002.9046109,
+    "seen": 1797155008.32351,
+    "ast_hash": "0a4612519455d661f78e574548242bac",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_094322_4eebb0c1_apa_yang_dikerjakan_tt2_1_presensi_tentor__masuk.md": {
+    "mtime": 1797155002.9916105,
+    "seen": 1797155008.3236892,
+    "ast_hash": "854e9f5a0a40c8306eeb641432e46d96",
     "semantic_hash": ""
   }
 }

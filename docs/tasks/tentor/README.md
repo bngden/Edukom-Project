@@ -62,7 +62,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | | TT0.2 | Akun, profil (kontak), notifikasi + tautan tindakan, batas akses tentor nonaktif | TN-19 | TT0.1 | ✅ 2026-12-13 |
 | 1 Jadwal | TT1.1 | Jadwal & penugasan, detail Pertemuan, unduh jadwal resmi | TN-02 | TT0.1 | ✅ 2026-12-13 |
 | | TT1.2 | Ketersediaan + sambungan ke pemeriksaan jadwal & calon pengganti | TN-01 | TT0.1 | ✅ 2026-12-13 |
-| 2 Pelaksanaan | TT2.1 | Presensi masuk/pulang dengan lokasi | TN-14 | TT1.1 | ⬜ |
+| 2 Pelaksanaan | TT2.1 | Presensi masuk/pulang dengan lokasi | TN-14 | TT1.1 | ✅ 2026-12-13 |
 | | TT2.2 | Materi rencana + pengingat | TN-03 | TT1.1 | ⬜ |
 | | TT2.3 | Laporan Pertemuan (draf, isian wajib, Terlambat/Tanpa Presensi, offline, perbaikan) | TN-07 | TT2.1, TT2.2 | ⬜ |
 | | TT2.4 | Nilai & portofolio | TN-06 | TT2.3 | ⬜ |

@@ -861,6 +861,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** Tabel `tutor_availabilities` berversi, `TutorAvailabilities` (confirm/statusFor), API `/api/v1/tentor/availabilities`, halaman `/tentor/ketersediaan`, pemeriksaan jadwal 5 dan urutan calon pengganti memakai ketersediaan, penanda Perlu Ditinjau (`FollowUpCause::TutorAvailability`). AC-TN-01.1–01.4 ✅.
 - **Test:** TentorAvailabilityTest 13; suite 1114
 
+### TT2.1 — Presensi Tentor (masuk, pulang, offline) (2026-12-13)
+- **Branch:** feat/TT2.1-presensi
+- **Ringkasan perubahan:** `AttendanceCheckIns` (area sekolah Haversine, rentang waktu, ketelitian, libur/batal/ganda, terlambat → klarifikasi, pulang+masuk, riwayat, pengingat), API `/api/v1/tentor/attendance/*` dan `/meetings/{id}/check-in|check-out`, halaman `/tentor/presensi` dengan antrean offline localStorage; presensi offline memakai jam HP wajar (≤120 mnt) dan diverifikasi Admin. AC-TN-14 ✅ kecuali 14.8 🟡 (menunggu TN-15).
+- **Test:** TentorCheckInTest 18; suite 1137
+
 ### Templat
 
 ```markdown
