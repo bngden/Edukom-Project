@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Domain\Administration\CurriculumAttachments;
 use App\Domain\Program\Programs;
 use App\Domain\Program\ProgramTargets;
 use App\Domain\Reference\ReferenceUsage;
@@ -9,11 +10,14 @@ use App\Enums\Semester;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\Admin\StoreProgramFormRequest;
 use App\Http\Requests\Web\Admin\UpdateProgramFormRequest;
+use App\Models\CurriculumAttachment;
 use App\Models\Program;
 use App\Models\School;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Halaman Program (AD-03): katalog program dan pemantauan target. Program dipilih pada baris kesepakatan jadwal (AD-06).
@@ -48,8 +52,16 @@ class ProgramController extends Controller
             'year' => $year,
             'semester' => $semester,
             'semesters' => Semester::cases(),
+            'curricula' => $school === null ? collect() : CurriculumAttachments::latestFor($school->id, $year),
             'targets' => $school === null ? null : ProgramTargets::forSchool($school, $year, $semester),
         ]);
+    }
+
+    public function curriculumFile(CurriculumAttachment $attachment): StreamedResponse
+    {
+        abort_unless(Storage::exists($attachment->file_path), 404);
+
+        return Storage::download($attachment->file_path, $attachment->original_name);
     }
 
     private function academicYear(Request $request): string

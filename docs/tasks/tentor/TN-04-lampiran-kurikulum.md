@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/jadwal` |
 | Task | TT4.2 |
-| Status | ⬜ |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-03.6 (tautan kurikulum di pemantauan target), AD-38 (aturan berkas) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-04 |
 | Diperbarui | 2026-12-13 |
@@ -27,9 +27,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-04.1 | Tentor hanya dapat mengunggah lampiran pada program sekolah yang ditugaskan kepadanya. | ⬜ |  |
-| AC-TN-04.2 | Unggahan ulang disimpan sebagai versi baru, dan versi lama tetap tersimpan. | ⬜ |  |
-| AC-TN-04.3 | Lampiran kurikulum tidak memengaruhi status kelengkapan administrasi maupun bonus. | ⬜ |  |
+| AC-TN-04.1 | Tentor hanya dapat mengunggah lampiran pada program sekolah yang ditugaskan kepadanya. | ✅ | `CurriculumAttachments::upload` memeriksa Penugasan Sah pada Pertemuan terbit untuk sekolah × program × tahun ajaran; selain itu 403. |
+| AC-TN-04.2 | Unggahan ulang disimpan sebagai versi baru, dan versi lama tetap tersimpan. | ✅ | Tabel `curriculum_attachments` dengan nomor versi; versi lama tidak dihapus. |
+| AC-TN-04.3 | Lampiran kurikulum tidak memengaruhi status kelengkapan administrasi maupun bonus. | ✅ | Diuji: tidak membuat kewajiban atau unggahan dokumen administrasi; tidak masuk perhitungan kelengkapan. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -37,9 +37,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Tabel `curriculum_attachments` (school_id, program_id, academic_year, version, file, uploaded_by).
-- [ ] Hanya untuk kombinasi sekolah + program yang punya Pertemuan dengan Penugasan Sah tentor tersebut.
-- [ ] Tidak tercatat sebagai kewajiban dokumen; tampil di panel target AD-03.
+- [x] Tabel `curriculum_attachments` (school_id, program_id, academic_year, version, file, uploaded_by).
+- [x] Hanya untuk kombinasi sekolah + program yang punya Pertemuan dengan Penugasan Sah tentor tersebut.
+- [x] Tidak tercatat sebagai kewajiban dokumen; tampil di panel target AD-03.
 
 ## 6. Rancangan data
 
@@ -49,7 +49,7 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 7. API dan halaman
 
-- `GET/POST /api/v1/tentor/curriculum-attachments` · halaman `/tentor/kurikulum`
+- `GET/POST /api/v1/tentor/curriculum-attachments` (field `school_id`, `program_id`, `academic_year`, `file`) · halaman `/tentor/kurikulum` · Admin: `/admin/program/kurikulum/{id}/berkas`
 
 ## 8. Ditunda / ketergantungan
 
@@ -59,9 +59,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Program yang tidak diampu → 403.
-- [ ] Unggah ulang = versi baru.
-- [ ] Status kelengkapan administrasi tidak berubah.
+- [x] Program yang tidak diampu → 403.
+- [x] Unggah ulang = versi baru.
+- [x] Status kelengkapan administrasi tidak berubah.
 
 ## 10. Pertanyaan terbuka
 
@@ -72,3 +72,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT4.2 selesai |

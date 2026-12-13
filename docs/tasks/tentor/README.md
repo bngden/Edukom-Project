@@ -72,7 +72,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | | TT3.3 | Tanggapan permintaan menjadi pengganti | TN-12 | TT3.2 | ✅ 2026-12-13 |
 | | TT3.4 | Riwayat izin & penggantian | TN-13 | TT3.1 | ✅ 2026-12-13 |
 | 4 Administrasi | TT4.1 | Dokumen administrasi | TN-05 | TT0.1 | ✅ 2026-12-13 |
-| | TT4.2 | Lampiran kurikulum | TN-04 | TT1.1 | ⬜ |
+| | TT4.2 | Lampiran kurikulum | TN-04 | TT1.1 | ✅ 2026-12-13 |
 | | TT4.3 | Rekap administrasi pribadi | TN-08 | TT4.1, TT2.3 | ⬜ |
 | 5 Honor & perangkat | TT5.1 | Slip & status pembayaran | TN-17 | TT0.1 | ⬜ |
 | | TT5.2 | Sanggahan honorarium | TN-16 | TT5.1 | ⬜ |
@@ -123,7 +123,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-01 | [Pengisian Ketersediaan Waktu Mengajar](TN-01-ketersediaan.md) | TT1.2 | ✅ |
 | TN-02 | [Melihat Jadwal Mengajar dan Penugasan](TN-02-jadwal-penugasan.md) | TT1.1 | 🟡 |
 | TN-03 | [Pengisian Materi Rencana](TN-03-materi-rencana.md) | TT2.2 | ✅ |
-| TN-04 | [Pengunggahan Lampiran Kurikulum Sekolah](TN-04-lampiran-kurikulum.md) | TT4.2 | ⬜ |
+| TN-04 | [Pengunggahan Lampiran Kurikulum Sekolah](TN-04-lampiran-kurikulum.md) | TT4.2 | ✅ |
 | TN-05 | [Pengunggahan dan Perbaikan Dokumen Administrasi](TN-05-dokumen-administrasi.md) | TT4.1 | ✅ |
 | TN-06 | [Pencatatan Nilai dan Portofolio Siswa](TN-06-nilai-portofolio.md) | TT2.4 | ✅ |
 | TN-07 | [Pengisian dan Pengiriman Laporan Pertemuan](TN-07-laporan-pertemuan.md) | TT2.3 | ✅ |

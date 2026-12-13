@@ -39,6 +39,7 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/presensi', [Tentor\PresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/koreksi', [Tentor\KoreksiController::class, 'index'])->name('koreksi');
     Route::get('/dokumen', [Tentor\DokumenController::class, 'index'])->name('dokumen');
+    Route::get('/kurikulum', [Tentor\KurikulumController::class, 'index'])->name('kurikulum');
     Route::get('/izin', [Tentor\IzinController::class, 'index'])->name('izin');
     Route::get('/permintaan-pengganti', [Tentor\PermintaanPenggantiController::class, 'index'])->name('permintaan-pengganti');
     Route::get('/izin/riwayat', [Tentor\IzinController::class, 'riwayat'])->name('izin.riwayat');
@@ -135,6 +136,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::patch('/{program}', 'update')->name('.update');
         Route::delete('/{program}', 'destroy')->name('.destroy');
     });
+
+    Route::get('/program/kurikulum/{attachment}/berkas', [Admin\ProgramController::class, 'curriculumFile'])->whereNumber('attachment')->name('program.kurikulum');
 
     // Tentor (AD-05).
     Route::scopeBindings()->prefix('tentor')->name('tentor')->controller(Admin\TentorController::class)->group(function () {

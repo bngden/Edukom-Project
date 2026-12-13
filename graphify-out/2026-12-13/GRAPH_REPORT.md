@@ -1,17 +1,17 @@
 # Graph Report - Edukom-Project  (2026-12-13)
 
 ## Corpus Check
-- 1123 files · ~458,603 words
+- 1130 files · ~460,037 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: (none) 6, .example 1, .zip 1)
 
 ## Summary
-- 8398 nodes · 20733 edges · 564 communities (338 shown, 226 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1866 edges (avg confidence: 0.89)
+- 8443 nodes · 20876 edges · 590 communities (331 shown, 259 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1889 edges (avg confidence: 0.89)
 - Token cost: 52,587 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c6195bff`
+- Built from commit: `1e21d41e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,13 +21,13 @@
 - Log task (WAJIB)
 - PRD AD-28 — Peninjauan Komponen Honorarium dan Parameter Kebijakan
 - spaHeaders
-- ProcurementRequestTest.php
+- ProcurementRequest
 - Composer Scripts
-- Schools
+- NonDeviceIssueStatus
 - Composer Plugin Settings
 - Semester
 - LoginTest.php
-- Tutor
+- DocumentObligation.php
 - Unit Tests
 - ScheduleTest.php
 - 3.4 Kebutuhan Fungsional Tentor (TN)
@@ -44,7 +44,7 @@
 - 3.1 Ketentuan Umum dan Layanan Bersama
 - Replacements.php
 - HonorComponent
-- LeaveRejectionReason
+- Controller
 - Illuminate\Http\Response
 - Illuminate\Support\Facades\DB
 - require-dev
@@ -67,27 +67,27 @@
 - Controller
 - actingAsRole
 - SchoolClass
-- NationalHoliday
+- DocumentSubmission
 - AuditTest.php
-- DistributionAssignments.php
+- .record
 - 3.2 Kebutuhan Fungsional Owner (OW)
 - TutorAssessments.php
 - Illuminate\Database\Eloquent\Builder
 - AdminPagesTest.php
-- FollowUp.php
+- StoreHonorComponentRequest
 - CalendarTest.php
 - Student
 - actingAsRole
-- SchoolTest.php
+- .candidatesFor
 - Illuminate\Database\Eloquent\Factories\HasFactory
 - 5.4 Mekanisme Inti
 - DocumentReviewTest.php
 - PRD TN-13 — Riwayat Izin dan Penggantian
 - StoreTutorRequest
 - Daftar endpoint
-- PayrollPeriod
-- SubstituteRequestItem.php
-- Illuminate\Database\Eloquent\Model
+- TASK 2026-12-13 — TA6.8 pembayaran honorarium (AD-27)
+- SubstituteRequests
+- Illuminate\Database\Eloquent\Relations\BelongsTo
 - owner/README.md
 - ReplacementReviewTest.php
 - User.php
@@ -96,28 +96,28 @@
 - ApiException.php
 - Illuminate\Foundation\Http\FormRequest
 - DistributionAssignment
-- TentorAssessmentTest.php
-- Illuminate\Http\Response
+- DeviceReferenceKind.php
+- TentorDocumentTest.php
 - DeviceReferenceItem
 - AssessmentActivity
 - TentorLeaveHistoryTest.php
-- TutorClarifications
+- Perubahan
 - FollowUpTest.php
 - ParameterType
 - 3.5 Kebutuhan Fungsional Kurir (KR)
-- KelompokController.php
+- GroupController.php
 - Audit
-- ReplacementStatus.php
+- ReplacementStatus
 - NoSubstituteTest.php
-- Illuminate\Http\Resources\Json\JsonResource
-- PayrollCalculation.php
+- Illuminate\Http\Request
+- .validation
 - DistributionAssignmentTest.php
 - TutorAccountTest.php
-- .decide
+- BulkDecideAttendanceRequest
 - RoleAccessTest.php
-- StoreProgramRequest
+- LearningGroup
 - PRD AD-05 — Pengelolaan Data dan Status Keaktifan Tentor
-- Illuminate\Database\Eloquent\Relations\BelongsTo
+- DistributionAssignmentUnit
 - AttendanceCorrection
 - Semester
 - SchoolCooperation
@@ -127,25 +127,25 @@
 - ReadinessTest.php
 - DeviceInventoryTest.php
 - StudentEnrollment
-- PRD AD-30 — Pengelolaan Inventaris Perangkat dan Label QR
+- DeviceIssueReport
 - FileRules
 - HonorRates
 - PRD AD-12 — Verifikasi Dokumen Administrasi Tentor
 - PRD AD-02 — Pengelolaan Formulir, Kelas, dan Peserta
-- TutorSubstitutes.php
-- SchoolCooperationFactory
+- LeaveStatus
+- DeviceSource
 - TentorAssessmentTest.php
 - School
 - PayrollObjectionTest.php
 - PRD TN-07 — Pengisian dan Pengiriman Laporan Pertemuan
 - KesepakatanKalenderController.php
-- ProgramTargetController.php
+- ProgramTargetRequest
 - PRD AD-16 — Peninjauan Izin dan Pengesahan Tentor Pengganti
-- PeriodRecapTest.php
+- UpdateDeviceRequest
 - graphify (CLAUDE.md section)
-- PesertaKelasController.php
+- ImportStudentsRequest
 - MeetingChangesTest.php
-- Illuminate\Http\Request
+- Illuminate\Http\JsonResponse
 - Log per task
 - PRD AD-17 — Penanganan Penggantian karena Tentor Nonaktif
 - DeviceIssueTest.php
@@ -155,29 +155,29 @@
 - StoreSchoolRequest
 - AuditLog.php
 - AuditLog
-- Illuminate\Support\Collection
+- ScheduleChecks
 - TentorReportTest.php
 - ProcurementRequestTest.php
 - GroupTest.php
 - MeetingReport
 - TentorLeaveTest.php
-- PolicyParameterController.php
+- rolesExcept
 - Meeting.php
 - VerifikasiLaporanController.php
-- Attendance
-- LeaveRequest.php
+- TentorCheckInTest.php
+- NotificationTest.php
 - AssessmentActivityTest.php
 - .filled
 - 2. Fondasi yang sudah tersedia (dibangun irisan Owner/Admin)
 - MeetingReportReviewTest.php
-- ProgramTargets
+- TA-R8 — AD-03 Pemantauan target per kelompok × program × semester (2026-12-08)
 - BAB IV KEBUTUHAN NON-FUNGSIONAL (REKAYASA ARSITEKTURAL)
 - Schedule.php
-- HonorComponentTest.php
+- ProgramTargetsTest.php
 - 1.3 Ruang Lingkup Sistem
 - StudentMatcherTest.php
 - PRD AD-11 — Pengaturan Kewajiban Dokumen dan Status Kelengkapan Administrasi
-- TentorAccountTest.php
+- DocumentObligationController.php
 - PRD AD-14 — Verifikasi Laporan Pertemuan
 - Carbon\CarbonInterface
 - 2.3 Karakteristik dan Pemetaan Pengguna
@@ -190,7 +190,7 @@
 - .submit
 - TentorAvailabilityTest.php
 - BAB IV KEBUTUHAN NON-FUNGSIONAL (REKAYASA ARSITEKTURAL)
-- DistanceSource
+- .report
 - Role.php
 - TutorAccounts.php
 - PRD AD-23 — Rekap Presensi dan Penutupan Periode
@@ -198,11 +198,11 @@
 - AkunController.php
 - AssessmentActivities
 - komponen-honor/show.blade.php
-- Semester
+- KesepakatanKalenderController.php
 - PRD AD-32 — Pemantauan Serah Terima dan Konfirmasi Unit Hilang
 - .paginate
 - AuthPagesTest.php
-- TutorAccounts
+- LeaveRejectionReasonTest.php
 - PRD AD-36 — Pengelolaan Akun Pengguna dan Hak Akses
 - TentorCorrectionTest.php
 - PRD AD-39 — Penelusuran Riwayat Perubahan Data Operasional
@@ -213,15 +213,15 @@
 - sekolah-mitra/index.blade.php
 - sekolah-mitra/show.blade.php
 - tentor/show.blade.php
-- TentorCheckInTest.php
+- ProcurementStatus
 - PRD AD-04 — Pembagian Kelompok dan Perencanaan Sesi
 - UserFactory.php
 - Illuminate\Console\Command
 - PRD TN-19 — Akun, Profil, dan Notifikasi Tentor
-- ScheduleAgreementRow
+- RepairTicketStatus
 - PRD AD-01 — Pengelolaan Data Sekolah Mitra dan Kerja Sama
 - Q: TASK 2026-12-01: Perbaikan ikon desktop_windows
-- ReplacementCase.php
+- SubstituteItemStatus
 - KesepakatanKalenderController.php
 - admin/README.md
 - TutorAvailability
@@ -247,10 +247,10 @@
 - 2026-11-29-redirect-admin.md
 - 2026-11-30-ta2-1-kesepakatan-kalender.md
 - 2026-12-01-ta2-2-kelompok.md
-- Tutors.php
-- Tutors
+- TentorCorrectionController
+- ProcurementRequestController.php
 - Q: TASK 2026-12-01: TA2.3a Jadwal draf dan pemeriksaan (AD-07)
-- .flags
+- DeviceIssueReportController
 - komponen-detail.blade.php
 - 2026-12-01-ikon-desktop-windows.md
 - 2026-12-01-ta2-3a-jadwal-draf.md
@@ -260,7 +260,7 @@
 - Daftar Task — Irisan Owner
 - Q: TASK 2026-12-07: TA-R1 revisi AD-01 Sekolah Mitra
 - AttendanceCorrectionTest.php
-- DeviceIssueReport
+- DeviceIssues
 - 2026-12-07-ta-r0-revisi-srs-prd-admin.md
 - Q: TASK 2026-12-01: Seeder data contoh Admin
 - T0.3-audit-trail.md
@@ -274,7 +274,7 @@
 - T2.4-halaman-komponen-honor.md
 - T2.5-halaman-alasan-penolakan.md
 - T2.6-riwayat-dan-e2e.md
-- TentorController.php
+- DocumentType
 - PRD TN-17 — Slip dan Status Pembayaran Honorarium
 - ApiException
 - komponen.blade.php
@@ -286,7 +286,7 @@
 - LAMPIRAN
 - EdukomNotification
 - SubstituteRequestTest.php
-- TutorController.php
+- Tutor
 - EnrollmentChangeType
 - 2026_12_18_000006_add_tentor_correction_columns.php
 - ProcurementStatus
@@ -305,28 +305,28 @@
 - Tutor.php
 - admin.partials.publish-preview
 - DistributionUnitStatus
-- StoreTransportTierSetRequest
+- GroupDivisions.php
 - .meetingChanged
 - AssessmentActivityController.php
 - UpdateHonorComponentRequest
 - ScheduleRow
 - Illuminate\Http\RedirectResponse
-- PayrollController.php
-- LeaveRecapController.php
-- MeetingResource.php
+- PayrollObjections
+- TASK 2026-12-13 — TA5.4 rekap izin dan penggantian (AD-19)
+- ReadinessStatus
 - Q: Apa yang dikerjakan TA3.5 (AD-33)?
 - TASK 2026-12-13 — TA4.1 Kewajiban dokumen dan kelengkapan administrasi (AD-11)
 - Q: Apa yang dikerjakan TA3.2 (AD-30)?
 - admin.partials.device-fields
-- PayrollActionRequest.php
+- PRD TN-08 — Rekap Administrasi Pribadi
 - Illuminate\Support\Facades\Schema
-- CalendarController.php
-- .conflict
-- OwnerOverviewTest.php
+- AccountManagementTest.php
+- ScheduleAgreement
+- GroupDivisionResource
 - Q: Apa yang dikerjakan TA5.2 penggantian karena tentor nonaktif (AD-17)?
 - Q: Apa yang dikerjakan TA5.3 izin tanpa pengganti (AD-18)?
 - Q: Apa yang dikerjakan TA3.3 (AD-29)?
-- AttendanceDailyTest.php
+- SaveGroupDraftRequest
 - Q: Apa yang dikerjakan TA2.5 (AD-10)?
 - Q: Apa yang dikerjakan TA3.1 (AD-34)?
 - pengaturan.blade.php
@@ -342,14 +342,14 @@
 - Q: Apa yang dikerjakan TA3.4 (AD-31, AD-32)?
 - distribusi-detail.blade.php
 - Q: Apa yang dikerjakan TA6.7 sanggahan honorarium (AD-26)?
-- PRD AD-15 — Daftar Tindak Lanjut
+- ListReplacementCasesRequest.php
 - PRD AD-24 — Perhitungan Honorarium
-- ListAttendancesRequest.php
+- PRD TN-01 — Pengisian Ketersediaan Waktu Mengajar
 - TentorSubstituteInboxTest.php
 - PRD TN-11 — Pemilihan Calon Tentor Pengganti
 - ReportExports.php
-- DeviceReferences.php
-- FollowUpCause
+- FinalizeGroupDivisionRequest
+- ObjectionStatus
 - SRS_Edukom_Lama.md
 - AdminHistoryProfileTest.php
 - CorrectionStatus
@@ -362,7 +362,7 @@
 - Q: Apa yang dikerjakan TA6.1 presensi harian (AD-20)?
 - Q: Apa yang dikerjakan TA5.4 rekap izin dan penggantian (AD-19)?
 - Q: Apa yang dikerjakan TA4.3 Verifikasi dokumen tentor (AD-12)?
-- MeetingReportReviews
+- PRD AD-21 — Peninjauan Koreksi Presensi
 - presensi-detail.blade.php
 - PRD AD-33 — Verifikasi Laporan Kendala Perangkat dan Tindak Lanjut
 - Q: Apa yang dikerjakan TA5.1 peninjauan izin dan pengesahan pengganti (AD-16)?
@@ -376,7 +376,7 @@
 - Q: Apa yang dikerjakan TA6.2 koreksi presensi (AD-21)?
 - TASK 2026-12-13 — TT0.2 Akun, profil, dan notifikasi Tentor
 - PRD TN-06 — Pencatatan Nilai dan Portofolio Siswa
-- AdminOverview
+- PRD AD-26 — Penanganan Sanggahan Honorarium
 - PRD AD-19 — Pemantauan Rekap Izin dan Penggantian
 - TASK 2026-12-13 — TA7.3 laporan dan ekspor (AD-35)
 - PRD AD-35 — Pencarian dan Ekspor Laporan Administrasi
@@ -385,16 +385,17 @@
 - PRD TN-15 — Pengajuan Koreksi Presensi dan Klarifikasi Sesi
 - PayrollCalculationTest.php
 - Q: Apa yang dikerjakan TA6.3 validasi presensi (AD-22)?
-- DistributionUnitStatus
+- StoreStudentRequest
 - 2026_11_28_000002_create_enrollment_tables.php
 - 2026_11_30_000001_create_schedule_calendar_tables.php
 - Q: Apa yang dikerjakan TA6.5 perhitungan honorarium (AD-24)?
 - Illuminate\Database\Eloquent\Relations\HasMany
-- .meeting
+- Task Tentor — Rencana dan Indeks PRD (SIM-Edukom)
 - Q: Apa yang dikerjakan TA6.4 rekap presensi periode (AD-23)?
 - honorarium-detail.blade.php
 - GroupMath
-- StoreDeviceReferenceRequest
+- ProgramTargets.php
+- PolicyParameter.php
 - WithdrawStudentRequest
 - DistributionAssignments
 - 2026_12_13_000001_create_readiness_tables.php
@@ -402,11 +403,11 @@
 - PayrollSubmissionTest.php
 - Q: Apa yang dikerjakan TA7.4 profil dan notifikasi Admin?
 - 2026_12_16_000003_add_validation_to_attendances.php
-- TentorLessonPlanTest.php
+- PRD TN-03 — Pengisian Materi Rencana
 - PRD TN-04 — Pengunggahan Lampiran Kurikulum Sekolah
 - 2026_11_26_000004_create_leave_rejection_reasons_table.php
-- TASK 2026-12-13 — TA5.1 peninjauan izin dan pengesahan pengganti (AD-16)
-- IzinController.php
+- User
+- PRD TN-10 — Pengajuan Izin Mendesak
 - 2026_11_28_000005_create_enrollment_change_tables.php
 - 2026_12_18_000003_create_meeting_lesson_plans_table.php
 - LAMPIRAN
@@ -416,14 +417,14 @@
 - TutorDistances
 - PRD TN-12 — Tanggapan atas Permintaan Menjadi Tentor Pengganti
 - Q: Apa yang dikerjakan TA7.4 berkas dan lampiran?
-- Tutor.php
+- PRD TN-14 — Presensi Masuk dan Pulang
 - Q: Apa yang dikerjakan TA6.8 pembayaran honorarium (AD-27)?
 - 2026_12_16_000006_create_payroll_submission_and_slips.php
 - FollowUpSyncTest.php
 - Q: Apa yang dikerjakan TA7.3 laporan dan ekspor (AD-35)?
 - PRD TN-16 — Pengajuan Sanggahan Honorarium
 - admin/README.md
-- FollowUpSync.php
+- TentorSubstituteRequestController
 - Q: Apa yang dikerjakan TT0.2 Akun, profil, dan notifikasi Tentor?
 - 2026_12_14_000002_create_assessment_tables.php
 - 2026_12_16_000002_create_attendance_corrections.php
@@ -431,11 +432,11 @@
 - TASK 2026-12-13 — TA7.4 akun pengguna
 - Q: Apa yang dikerjakan TT2.2 Materi rencana Tentor?
 - GroupDivision
-- FollowUpStatus
+- ReportExport
 - Q: Apa yang dikerjakan TA7.2 daftar tindak lanjut lengkap (AD-15)?
 - TASK 2026-12-13 — TA6.6 pengajuan honorarium dan slip (AD-25)
 - 2026_12_17_000002_add_account_columns_to_users.php
-- TASK 2026-12-13 — TA5.2 penggantian karena tentor nonaktif (AD-17)
+- .respond
 - Device
 - 2026_11_25_000001_add_auth_columns_to_users_table.php
 - 2026_11_26_000002_create_honor_components_tables.php
@@ -445,13 +446,18 @@
 - akun-pengguna.blade.php
 - admin/riwayat.blade.php
 - 2026_12_13_000006_create_device_issue_tables.php
+- ParameterGroup
 - 2026_12_18_000007_add_tentor_columns_to_leave_requests.php
 - 2026_12_15_000001_create_replacement_tables.php
 - CastsFormNumbers
 - 2026_12_15_000002_add_escalation_to_replacement_cases.php
 - 2026_12_18_000002_add_tentor_checkin_columns.php
-- ChangeGroupMembershipRequest
-- PeriodRecap
+- KelompokController
+- StoreSchoolClassRequest
+- StoreUserAccountRequest
+- Symfony\Component\HttpFoundation\StreamedResponse
+- RepairTicket
+- Devices
 - Q: Apa yang dikerjakan TT1.1 Jadwal mengajar Tentor?
 - 2026_12_14_000003_create_meeting_report_tables.php
 - SubstituteRequest.php
@@ -460,53 +466,68 @@
 - PayrollPeriodFactory
 - Q: Apa yang dikerjakan TT1.2 Ketersediaan Tentor?
 - Q: Apa yang dikerjakan TT0.1 Layout Tentor dan beranda?
+- EnsureUserHasRole.php
 - 2026_12_18_000008_add_withdrawn_at_to_substitute_request_items.php
 - TASK 2026-12-13 — TA4.2 Kegiatan penilaian (AD-13)
 - 2026_12_16_000008_create_payroll_payments.php
 - 2026_12_16_000004_add_closing_to_payroll_periods.php
 - 2026_12_18_000005_add_tutor_to_assessment_entries.php
 - TASK 2026-12-13 — TA3.3 Pengajuan pengadaan aset (AD-29)
+- DeviceCondition
 - TASK 2026-12-13 — TA6.4 rekap presensi periode (AD-23)
+- UpdateSchoolClassRequest
+- .run
 - 2026_11_26_000005_create_retention_runs_table.php
+- LeaveRequest
+- AssessmentKind
 - 2026_12_17_000001_create_report_exports.php
-- HonorComponentStatus
+- HonorComponent.php
 - Q: Apa yang dikerjakan TT2.1 Presensi Tentor (masuk, pulang, offline)?
-- AuthController.php
+- ReportStatus
+- LoginRequest
 - 2026_11_25_900000_create_test_versions_table.php
 - Meeting
 - Q: Apa yang dikerjakan TT2.3 Laporan Pertemuan Tentor?
 - 2026_11_24_185522_create_personal_access_tokens_table.php
+- PengadaanController.php
+- CorrectReadinessRequest
 - 2026_11_25_000002_create_access_denials_table.php
+- AgreementFormInput.php
+- AssignScheduleRowFormRequest
 - Q: Apa yang dikerjakan TT2.4 Nilai dan portofolio Tentor?
+- DecideAttendanceRequest
+- PayrollActionRequest
+- TASK 2026-12-13 — TT1.1 Jadwal mengajar Tentor
+- query_20261213_133855_f13c2da7_apa_yang_dikerjakan_tt3_3_tanggapan_permintaan_pen.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `actingAsRole()` - 440 edges
+1. `actingAsRole()` - 445 edges
 2. `Role` - 433 edges
 3. `School` - 241 edges
-4. `Log per task` - 88 edges
-5. `spaHeaders()` - 81 edges
+4. `Log per task` - 89 edges
+5. `spaHeaders()` - 82 edges
 6. `Controller` - 73 edges
-7. `scheduleUrl()` - 68 edges
-8. `Meeting` - 67 edges
+7. `scheduleUrl()` - 69 edges
+8. `PolicyParameterSeeder` - 68 edges
 9. `EdukomNotification` - 67 edges
-10. `PolicyParameterSeeder` - 67 edges
+10. `Meeting` - 67 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Perubahan` --references--> `Replacements`  [INFERRED]
-  docs/graphify/log/2026-12-13-ta5-1-peninjauan-izin.md → app/Domain/Replacement/Replacements.php
+- `TT4.1 — Dokumen administrasi Tentor (2026-12-13)` --references--> `TutorDocuments`  [INFERRED]
+  docs/PROGRESS.md → app/Domain/Administration/TutorDocuments.php
 - `TA2.3a — Jadwal: draf, Pertemuan, dan pemeriksaan publikasi (AD-07 / ADM-08) (2026-12-01)` --references--> `ScheduleChecks`  [INFERRED]
   docs/PROGRESS.md → app/Domain/Scheduling/ScheduleChecks.php
-- `TT2.1 — Presensi Tentor (masuk, pulang, offline) (2026-12-13)` --references--> `AttendanceCheckIns`  [INFERRED]
-  docs/PROGRESS.md → app/Domain/Attendance/AttendanceCheckIns.php
-- `5. Keputusan yang perlu disepakati sebelum TT0.1` --references--> `ReportExports`  [INFERRED]
-  docs/tasks/tentor/README.md → app/Domain/Reporting/ReportExports.php
-- `4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)` --references--> `LeaveRecap`  [INFERRED]
-  docs/tasks/tentor/TN-13-riwayat-izin.md → app/Domain/Replacement/LeaveRecap.php
+- `TT0.2 — Akun, profil, dan notifikasi Tentor (2026-12-13)` --references--> `TentorNotificationLinks`  [INFERRED]
+  docs/PROGRESS.md → app/Domain/Tutor/TentorNotificationLinks.php
+- `TT3.1 — Pengajuan izin Tentor (2026-12-13)` --references--> `LeaveRequests`  [INFERRED]
+  docs/PROGRESS.md → app/Domain/Replacement/LeaveRequests.php
+- `4. Fase dan task` --references--> `CurrentTutor`  [INFERRED]
+  docs/tasks/tentor/README.md → app/Domain/Tutor/CurrentTutor.php
 
 ## Import Cycles
 - None detected.
 
-## Communities (564 total, 226 thin omitted)
+## Communities (590 total, 259 thin omitted)
 
 ### Community 0 - "composer.json"
 Cohesion: 0.22
@@ -526,39 +547,39 @@ Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance crit
 
 ### Community 4 - "spaHeaders"
 Cohesion: 0.09
-Nodes (72): HonorComponentSeeder, PolicyParameterSeeder, {closure#3}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}() (+64 more)
+Nodes (71): HonorComponentSeeder, PolicyParameterSeeder, {closure#3}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}() (+63 more)
 
-### Community 5 - "ProcurementRequestTest.php"
-Cohesion: 0.07
-Nodes (11): ProcurementRequests, ProcurementRequestController, PengadaanController, CancelProcurementRequest, ListProcurementRequestsRequest, ProcurementRules, StoreProcurementRequest, UpdateProcurementRequest (+3 more)
+### Community 5 - "ProcurementRequest"
+Cohesion: 0.22
+Nodes (3): ProcurementRequests, ProcurementRequest, 4. Kondisi kode saat ini
 
 ### Community 6 - "Composer Scripts"
 Cohesion: 0.22
 Nodes (9): scripts, dev, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd, pre-package-uninstall, setup (+1 more)
 
-### Community 7 - "Schools"
-Cohesion: 0.07
-Nodes (12): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), Schools, SchoolController, DeactivateSchoolRequest, DeactivateSchoolFormRequest (+4 more)
+### Community 7 - "NonDeviceIssueStatus"
+Cohesion: 0.09
+Nodes (14): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), NonDeviceIssueCategory, Other (+6 more)
 
 ### Community 8 - "Composer Plugin Settings"
 Cohesion: 0.29
 Nodes (7): pestphp/pest-plugin, php-http/discovery, config, allow-plugins, optimize-autoloader, preferred-install, sort-packages
 
 ### Community 9 - "Semester"
-Cohesion: 0.11
-Nodes (8): AdminDemoSeeder, AdminPublishedScheduleSeeder, TASK 2026-12-01 — Seeder data contoh Admin, {closure#11}(), {closure#13}(), {closure#16}(), {closure#3}(), {closure#5}()
+Cohesion: 0.05
+Nodes (22): {closure#10}(), {closure#1}(), {closure#6}(), SessionPlans, Semester, Even, Odd, AdminDemoSeeder (+14 more)
 
 ### Community 10 - "LoginTest.php"
 Cohesion: 0.27
 Nodes (9): {closure#1}(), {closure#10}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+1 more)
 
-### Community 12 - "Tutor"
-Cohesion: 0.19
-Nodes (5): {closure#1}(), Tutor, {closure#9}(), {closure#6}(), {closure#7}()
+### Community 12 - "DocumentObligation.php"
+Cohesion: 0.15
+Nodes (11): TutorDocuments, TentorDocumentController, TT4.1 — Dokumen administrasi Tentor (2026-12-13), 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 3. Acceptance criteria dan status, Answer (+3 more)
 
 ### Community 15 - "ScheduleTest.php"
-Cohesion: 0.09
-Nodes (47): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#17}(), {closure#18}() (+39 more)
+Cohesion: 0.08
+Nodes (50): SchoolHours, TA2.1 — Kesepakatan & Kalender (AD-06 / ADM-07) (2026-11-30), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}() (+42 more)
 
 ### Community 16 - "3.4 Kebutuhan Fungsional Tentor (TN)"
 Cohesion: 0.10
@@ -569,8 +590,8 @@ Cohesion: 0.29
 Nodes (6): Design principles, Frontend Design, Ground your designs in the subject matter, More on writing in design, Process: plan, review against the brief, build, critique, Restraint and self-critique
 
 ### Community 24 - "CalculateSessionPlanRequest"
-Cohesion: 0.06
-Nodes (11): CalculateSessionPlanRequest, FinalizeGroupDivisionRequest, GroupRules, SaveGroupDraftRequest, StoreGroupDivisionRequest, UpdateGroupDivisionRequest, FinalizeDivisionFormRequest, {closure#1}() (+3 more)
+Cohesion: 0.07
+Nodes (7): CalculateSessionPlanRequest, ChangeGroupMembershipRequest, GroupRules, StoreGroupDivisionRequest, UpdateGroupDivisionRequest, SessionPlanFormRequest, StoreDivisionFormRequest
 
 ### Community 25 - "Q: TASK 2026-11-25: Pemetaan dokumen ke graph (/graphify .)"
 Cohesion: 0.40
@@ -597,32 +618,32 @@ Cohesion: 0.10
 Nodes (21): 3.2 Modul Administrasi Pembelajaran (ADM), ADM-01 \| Pengelolaan Data Sekolah Mitra dan Kerja Sama, ADM-02 \| Pengelolaan Peserta Berdasarkan Formulir Sekolah, ADM-03 \| Katalog Program dan Penetapan Program per Semester, ADM-04 \| Perhitungan Kapasitas, Pembagian Kelompok, dan Rencana Sesi, ADM-05 \| Pengelolaan Data dan Status Keaktifan Tentor, ADM-06 \| Pengisian dan Konfirmasi Ketersediaan Waktu Mengajar, ADM-07 \| Kesepakatan Jadwal, Jam Sekolah, dan Tanggal Tidak Efektif (+13 more)
 
 ### Community 31 - "ReplaceSchoolHoursRequest"
-Cohesion: 0.05
-Nodes (14): CalendarRules, ReplaceSchoolHoursRequest, ReviseScheduleAgreementRequest, StoreNonEffectiveDateRequest, StoreScheduleAgreementRequest, UpdateScheduleAgreementRequest, AgreementFormInput, {closure#2}() (+6 more)
+Cohesion: 0.06
+Nodes (12): CalendarRules, ReplaceSchoolHoursRequest, ReviseScheduleAgreementRequest, StoreNonEffectiveDateRequest, StoreScheduleAgreementRequest, UpdateScheduleAgreementRequest, AgreementFormInput, ReplaceHoursFormRequest (+4 more)
 
 ### Community 32 - "3.1 Ketentuan Umum dan Layanan Bersama"
 Cohesion: 0.14
 Nodes (14): 3.1 Ketentuan Umum dan Layanan Bersama, Istilah Baku, Kode Modul, KU-01 \| Perhitungan Jarak Domisili dan Sekolah, KU-02 \| Validasi Lokasi dan Geofence, KU-03 \| Notifikasi, KU-04 \| Penyimpanan dan Aturan Berkas, KU-05 \| Riwayat Perubahan (Audit Trail) (+6 more)
 
 ### Community 33 - "Replacements.php"
-Cohesion: 0.06
-Nodes (18): ParameterNotConfigured, CaseNotApprovable, PermanentGroupFailed, {closure#1}(), {closure#13}(), {closure#16}(), {closure#18}(), {closure#21}() (+10 more)
+Cohesion: 0.04
+Nodes (24): {closure#1}(), {closure#15}(), {closure#24}(), {closure#25}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+16 more)
 
 ### Community 34 - "HonorComponent"
-Cohesion: 0.05
-Nodes (20): {closure#1}(), HonorComponents, TransportTierSets, HonorBasis, FixedPerPeriod, PerSchoolPerPeriod, PerSchoolVisit, PerValidSession (+12 more)
+Cohesion: 0.04
+Nodes (18): TransportTierSets, HonorComponentController, KomponenHonorController, CancelVersionRequest, DeactivateHonorComponentRequest, HonorComponentIndexRequest, StoreTransportTierSetRequest, CancelVersionFormRequest (+10 more)
 
-### Community 35 - "LeaveRejectionReason"
-Cohesion: 0.06
-Nodes (15): {closure#1}(), {closure#10}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#8}(), LeaveRejectionReasons, LeaveRejectionReasonController (+7 more)
+### Community 35 - "Controller"
+Cohesion: 0.04
+Nodes (16): {closure#2}(), LeaveRejectionReasons, LeaveRejectionReasonController, NotificationController, PolicyParameterController, Controller, AlasanPenolakanController, {closure#2}() (+8 more)
 
 ### Community 36 - "Illuminate\Http\Response"
-Cohesion: 0.13
-Nodes (5): ReportExports, ReportController, LaporanEksporController, ReportFilterRequest, ReportExport
+Cohesion: 0.18
+Nodes (3): ReportExports, LaporanEksporController, ReportFilterRequest
 
 ### Community 37 - "Illuminate\Support\Facades\DB"
 Cohesion: 0.04
-Nodes (22): {closure#1}(), {closure#2}(), {closure#6}(), {closure#3}(), {closure#8}(), {closure#1}(), {closure#11}(), {closure#2}() (+14 more)
+Nodes (3): {closure#1}(), {closure#2}(), {closure#6}()
 
 ### Community 38 - "require-dev"
 Cohesion: 0.20
@@ -633,8 +654,8 @@ Cohesion: 0.20
 Nodes (10): 3.5 Modul Manajemen Aset dan Ekspedisi (AST), AST-01 \| Pengajuan Kebutuhan Pengadaan Aset, AST-02 \| Otorisasi dan Persetujuan Pengadaan Aset, AST-03 \| Manajemen Data Master Inventaris Aset dan QR Code, AST-04 \| Penugasan Distribusi Perangkat Terpusat, AST-05 \| Serah Terima Perangkat Berbasis Geofencing (Pengantaran dan Penjemputan), AST-06 \| Pelaporan Kendala Perangkat via QR Code, AST-07 \| Verifikasi Laporan Kendala Perangkat dan Tindak Lanjut (+2 more)
 
 ### Community 40 - "PayrollPeriod.php"
-Cohesion: 0.19
-Nodes (6): PayrollCalculation, {closure#1}(), PayrollSlips, PayrollSubmission, Perubahan, 4. Kondisi kode saat ini
+Cohesion: 0.20
+Nodes (6): PayrollCalculation, PayrollSlips, PayrollSubmission, Perubahan, 4. Kondisi kode saat ini, 4. Kondisi kode saat ini
 
 ### Community 41 - "3.3 Modul Izin dan Penggantian Tentor (IZN)"
 Cohesion: 0.22
@@ -657,8 +678,8 @@ Cohesion: 0.33
 Nodes (6): require, bacon/bacon-qr-code, laravel/framework, laravel/sanctum, laravel/tinker, php
 
 ### Community 48 - "DocumentReviews.php"
-Cohesion: 0.11
-Nodes (4): {closure#10}(), ObligationStatus, Active, Cancelled
+Cohesion: 0.12
+Nodes (3): ObligationStatus, Active, Cancelled
 
 ### Community 49 - "autoload-dev"
 Cohesion: 0.67
@@ -669,56 +690,56 @@ Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
 
 ### Community 51 - "PolicyParameterVersion"
-Cohesion: 0.06
-Nodes (13): {closure#2}(), VersionTimeline, PolicyParameterController, {closure#2}(), ParameterController, PolicyParameter, PolicyParameterVersion, {closure#2}() (+5 more)
+Cohesion: 0.14
+Nodes (4): {closure#1}(), PolicyParameterVersion, {closure#6}(), {closure#11}()
 
 ### Community 56 - "Program"
 Cohesion: 0.10
-Nodes (9): {closure#3}(), Programs, {closure#4}(), ProgramController, {closure#2}(), ProgramController, ProgramResource, Program (+1 more)
+Nodes (7): Programs, {closure#4}(), ProgramController, {closure#2}(), ProgramController, ProgramResource, Program
 
 ### Community 75 - "Controller"
-Cohesion: 0.08
-Nodes (15): OwnerOverview, RetentionCatalog, AdminOverviewController, HealthController, OwnerOverviewController, RetentionController, Controller, BerandaController (+7 more)
+Cohesion: 0.09
+Nodes (12): OwnerOverview, RetentionCatalog, AdminOverviewController, OwnerOverviewController, RetentionController, BerandaController, MasaSimpanController, RetentionRunResource (+4 more)
 
 ### Community 76 - "actingAsRole"
 Cohesion: 0.06
-Nodes (67): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}() (+59 more)
+Nodes (65): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+57 more)
 
 ### Community 77 - "SchoolClass"
-Cohesion: 0.16
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), SchoolClasses, SchoolClass
+Cohesion: 0.12
+Nodes (7): {closure#3}(), {closure#3}(), SchoolClasses, StudentEnrollments, PesertaKelasController, SchoolClass, {closure#3}()
 
-### Community 78 - "NationalHoliday"
+### Community 78 - "DocumentSubmission"
 Cohesion: 0.18
-Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), NationalHolidays, {closure#3}(), {closure#4}(), NationalHoliday
+Nodes (5): {closure#1}(), DocumentReviewController, VerifikasiDokumenController, ListDocumentReviewsRequest, DocumentSubmission
 
 ### Community 79 - "AuditTest.php"
 Cohesion: 0.15
 Nodes (8): auditSample(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#6}()
 
-### Community 80 - "DistributionAssignments.php"
-Cohesion: 0.08
-Nodes (21): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#19}() (+13 more)
+### Community 80 - ".record"
+Cohesion: 0.04
+Nodes (69): {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#6}(), {closure#3}(), {closure#2}() (+61 more)
 
 ### Community 81 - "3.2 Kebutuhan Fungsional Owner (OW)"
 Cohesion: 0.12
 Nodes (17): 3.2 Kebutuhan Fungsional Owner (OW), OW-01 \| Penetapan dan Pengelolaan Komponen Honorarium, OW-02 \| Penetapan Parameter Kebijakan Operasional, OW-03 \| Pengelolaan Daftar Alasan Penolakan Izin, OW-04 \| Pemrosesan Izin Mendesak di Luar Jam Layanan Admin, OW-05 \| Keputusan atas Pertemuan tanpa Tentor Pengganti, OW-06 \| Pembukaan Kembali Laporan Pertemuan Terverifikasi, OW-07 \| Persetujuan Honorarium Periode (+9 more)
 
 ### Community 82 - "TutorAssessments.php"
-Cohesion: 0.13
-Nodes (9): {closure#4}(), {closure#5}(), TutorAssessments, TentorAssessmentController, AssessmentEntry, File terkait, Perubahan, TASK 2026-12-13 — TT2.4 Nilai dan portofolio Tentor (+1 more)
+Cohesion: 0.16
+Nodes (8): {closure#4}(), {closure#5}(), TutorAssessments, AssessmentEntry, File terkait, Perubahan, TASK 2026-12-13 — TT2.4 Nilai dan portofolio Tentor, TT2.4 — Nilai dan portofolio Tentor (2026-12-13)
 
 ### Community 83 - "Illuminate\Database\Eloquent\Builder"
-Cohesion: 0.04
-Nodes (51): {closure#1}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#4}() (+43 more)
+Cohesion: 0.03
+Nodes (67): {closure#1}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#4}() (+59 more)
 
 ### Community 84 - "AdminPagesTest.php"
-Cohesion: 0.09
-Nodes (19): AdminMenu, PlaceholderController, TASK 2026-11-28 — Layout Admin, Beranda, dan kerangka seluruh menu (dicatat ulang 2026-11-29), Halaman Blade Admin — Tahap 2: kerangka seluruh menu (2026-11-28), Sidebar & shell Admin — aksi utama dan navigasi bawah (2026-11-28), {closure#8}(), {closure#10}(), {closure#11}() (+11 more)
+Cohesion: 0.10
+Nodes (18): AdminMenu, TASK 2026-11-28 — Layout Admin, Beranda, dan kerangka seluruh menu (dicatat ulang 2026-11-29), Halaman Blade Admin — Tahap 2: kerangka seluruh menu (2026-11-28), Sidebar & shell Admin — aksi utama dan navigasi bawah (2026-11-28), {closure#8}(), {closure#10}(), {closure#11}(), {closure#12}() (+10 more)
 
-### Community 85 - "FollowUp.php"
-Cohesion: 0.13
-Nodes (6): FollowUpLinks, FollowUpController, TindakLanjutController, ResolveFollowUpRequest, ResolveFollowUpFormRequest, FollowUpResource
+### Community 85 - "StoreHonorComponentRequest"
+Cohesion: 0.14
+Nodes (5): HonorRateRules, StoreHonorComponentRequest, StoreHonorRateRequest, StoreComponentRequest, StoreRateRequest
 
 ### Community 86 - "CalendarTest.php"
 Cohesion: 0.11
@@ -730,23 +751,23 @@ Nodes (14): {closure#1}(), StudentMatch, StudentHoldReason, ClassMismatch, NisnR
 
 ### Community 88 - "actingAsRole"
 Cohesion: 0.03
-Nodes (86): Role, Admin, Kurir, Owner, Teknisi, Tentor, AuditLog, {closure#1}() (+78 more)
+Nodes (93): Role, Admin, Kurir, Owner, Teknisi, Tentor, AuditLog, {closure#1}() (+85 more)
 
-### Community 89 - "SchoolTest.php"
-Cohesion: 0.10
-Nodes (29): SchoolDuplicates, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+21 more)
+### Community 89 - ".candidatesFor"
+Cohesion: 0.18
+Nodes (8): SchoolDuplicates, TASK 2026-11-29 — Audit Data Induk terhadap SRS dan perbaikan 4 celah, Data Induk — audit ulang terhadap SRS dan perbaikan 4 celah (2026-11-29), {closure#10}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}()
 
 ### Community 90 - "Illuminate\Database\Eloquent\Factories\HasFactory"
-Cohesion: 0.15
-Nodes (7): {closure#14}(), EnrollmentStatus, PendingValidation, Validated, Withdrawn, {closure#1}(), AD-02 — Formulir, Kelas, dan Peserta (2026-11-28)
+Cohesion: 0.25
+Nodes (5): EnrollmentStatus, PendingValidation, Validated, Withdrawn, AD-02 — Formulir, Kelas, dan Peserta (2026-11-28)
 
 ### Community 91 - "5.4 Mekanisme Inti"
 Cohesion: 0.13
 Nodes (15): 5.1 Keputusan Platform dan Gaya Arsitektur, 5.2 Tumpukan Teknologi, 5.3 Struktur Aplikasi dan Pemetaan ke Kebutuhan Fungsional, 5.4.1 Autentikasi dan Hak Akses, 5.4.2 Pemeriksaan Lokasi Presensi dan Serah Terima, 5.4.3 Kamera dan QR Code, 5.4.4 Proses Latar dan Tugas Terjadwal, 5.4.5 Konsistensi Data (+7 more)
 
 ### Community 92 - "DocumentReviewTest.php"
-Cohesion: 0.13
-Nodes (19): {closure#1}(), DocumentReviewController, DocumentSubmission, allMet(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+11 more)
+Cohesion: 0.22
+Nodes (16): allMet(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+8 more)
 
 ### Community 93 - "PRD TN-13 — Riwayat Izin dan Penggantian"
 Cohesion: 0.17
@@ -760,29 +781,29 @@ Nodes (5): StoreTutorRequest, TutorRules, UpdateTutorRequest, StoreTutorFormRequ
 Cohesion: 0.14
 Nodes (13): Alasan penolakan izin, API Owner — Fase 0–1, Aturan data berversi (parameter, tarif, tingkatan jarak, masa simpan), Autentikasi dan akun, Beranda dan riwayat perubahan, Daftar endpoint, Format respons dan galat, Kode audit dan notifikasi (+5 more)
 
-### Community 96 - "PayrollPeriod"
-Cohesion: 0.09
-Nodes (10): PayrollPayments, PembayaranController, PayrollPayment, PayrollPeriod, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.8 pembayaran honorarium (AD-27) (+2 more)
+### Community 96 - "TASK 2026-12-13 — TA6.8 pembayaran honorarium (AD-27)"
+Cohesion: 0.40
+Nodes (4): Catatan lanjutan, File terkait, TASK 2026-12-13 — TA6.8 pembayaran honorarium (AD-27), Tujuan
 
-### Community 97 - "SubstituteRequestItem.php"
-Cohesion: 0.11
-Nodes (18): {closure#24}(), SubstituteInbox, SubstituteRequests, TentorNotificationLinks, TentorSubstituteRequestController, PermintaanPenggantiController, Perubahan, TT3.3 — Tanggapan permintaan menjadi pengganti (2026-12-13) (+10 more)
+### Community 97 - "SubstituteRequests"
+Cohesion: 0.26
+Nodes (7): SubstituteInbox, SubstituteRequests, TentorNotificationLinks, TT3.3 — Tanggapan permintaan menjadi pengganti (2026-12-13), TT3.3 — Tanggapan permintaan menjadi pengganti (2026-12-13), 3. Acceptance criteria dan status, TT3.3 — Tanggapan permintaan menjadi pengganti (2026-12-13)
 
-### Community 98 - "Illuminate\Database\Eloquent\Model"
-Cohesion: 0.05
-Nodes (15): {closure#4}(), {closure#11}(), AccessDenial, AdministrationCorrection, AssessmentEntryChange, AttendanceAttempt, DeviceIssueReportEvent, DocumentReview (+7 more)
+### Community 98 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
+Cohesion: 0.03
+Nodes (27): {closure#4}(), {closure#14}(), {closure#11}(), {closure#4}(), AccessDenial, AdministrationCorrection, AssessmentEntryChange, AttendanceAttempt (+19 more)
 
 ### Community 99 - "owner/README.md"
 Cohesion: 0.15
 Nodes (6): T0.1 — Autentikasi (Laravel sudah terpasang), T0.2 — Hak akses berbasis peran, T0.5 — Periode penggajian (minimal) dan pola data berversi, T1.1 — Parameter kebijakan berversi (OW-02, AD-27), T1.2 — Komponen honorarium dan tarif berversi (OW-01, AD-27), T2.3 — Halaman Parameter Kebijakan
 
 ### Community 100 - "ReplacementReviewTest.php"
-Cohesion: 0.14
-Nodes (18): {closure#3}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+10 more)
+Cohesion: 0.16
+Nodes (17): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}() (+9 more)
 
 ### Community 101 - "User.php"
-Cohesion: 0.08
-Nodes (9): UserAccounts, {closure#1}(), {closure#1}(), {closure#5}(), UserAccountController, AkunPenggunaController, StoreUserAccountRequest, User (+1 more)
+Cohesion: 0.14
+Nodes (5): UserAccounts, {closure#1}(), {closure#5}(), UserAccountController, {closure#3}()
 
 ### Community 102 - "PaymentMethod"
 Cohesion: 0.29
@@ -790,111 +811,95 @@ Nodes (4): {closure#3}(), PaymentMethod, Cash, Transfer
 
 ### Community 103 - "DocumentObligationTest.php"
 Cohesion: 0.12
-Nodes (17): SubmissionStatus, Rejected, Submitted, Verified, {closure#10}(), {closure#11}(), {closure#12}(), {closure#15}() (+9 more)
+Nodes (18): SubmissionStatus, Rejected, Submitted, Superseded, Verified, {closure#10}(), {closure#11}(), {closure#12}() (+10 more)
 
 ### Community 104 - "ApiException.php"
-Cohesion: 0.08
-Nodes (13): EnsureTutorScope, {closure#1}(), EnsureUserHasRole, RequestId, {closure#1}(), {closure#10}(), {closure#2}(), {closure#5}() (+5 more)
+Cohesion: 0.11
+Nodes (9): {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+1 more)
 
 ### Community 105 - "Illuminate\Foundation\Http\FormRequest"
-Cohesion: 0.03
-Nodes (20): AddDistributionUnitRequest, AssignScheduleRowRequest, ChangeCourierRequest, EligibleDevicesRequest, HonorComponentIndexRequest, ListReadinessRequest, ListReplacementCasesRequest, NotificationIndexRequest (+12 more)
+Cohesion: 0.04
+Nodes (14): AssignScheduleRowRequest, ConfirmDeviceIssueRequest, DecideCorrectionRequest, ListFollowUpsRequest, ListReadinessRequest, NotificationIndexRequest, PolicyParameterIndexRequest, ProcurementWarningsRequest (+6 more)
 
 ### Community 106 - "DistributionAssignment"
-Cohesion: 0.14
-Nodes (4): DistributionAssignmentController, DistributionReasonRequest, DistributionAssignmentResource, DistributionAssignment
-
-### Community 107 - "TentorAssessmentTest.php"
-Cohesion: 0.10
-Nodes (6): {closure#11}(), TutorReports, File terkait, Perubahan, TASK 2026-12-13 — TT2.3 Laporan Pertemuan Tentor, TT2.3 — Laporan Pertemuan Tentor (2026-12-13)
-
-### Community 108 - "Illuminate\Http\Response"
 Cohesion: 0.08
-Nodes (3): EnrollmentController, NotificationController, EnrollmentFormResource
+Nodes (7): DistributionAssignmentController, AddDistributionUnitRequest, ChangeCourierRequest, DistributionReasonRequest, UpdateDistributionAssignmentRequest, DistributionAssignmentResource, DistributionAssignment
+
+### Community 108 - "TentorDocumentTest.php"
+Cohesion: 0.23
+Nodes (10): {closure#11}(), {closure#13}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#8}(), {closure#9}() (+2 more)
 
 ### Community 109 - "DeviceReferenceItem"
-Cohesion: 0.17
-Nodes (5): {closure#6}(), DeviceReferences, PengaturanController, DeviceReferenceItem, {closure#6}()
+Cohesion: 0.21
+Nodes (3): DeviceReferences, DeviceReferenceItem, 4. Kondisi kode saat ini
 
 ### Community 111 - "TentorLeaveHistoryTest.php"
-Cohesion: 0.15
-Nodes (9): ReferenceUsage, TracksUsage, {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#8}(), tt34Approve() (+1 more)
+Cohesion: 0.38
+Nodes (7): {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#8}(), tt34Approve(), tt34As()
 
-### Community 112 - "TutorClarifications"
-Cohesion: 0.11
-Nodes (13): TutorClarifications, {closure#2}(), {closure#2}(), {closure#3}(), File terkait, Perubahan, TASK 2026-12-13 — TT2.5 Koreksi presensi dan klarifikasi Tentor, TT2.5 — Koreksi presensi dan klarifikasi Tentor (2026-12-13) (+5 more)
+### Community 112 - "Perubahan"
+Cohesion: 0.33
+Nodes (5): Answer, File terkait, Perubahan, Q: Apa yang dikerjakan TT2.5 koreksi presensi tentor, TASK 2026-12-13 — TT2.5 Koreksi presensi dan klarifikasi Tentor
 
 ### Community 113 - "FollowUpTest.php"
-Cohesion: 0.18
-Nodes (17): {closure#11}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#18}(), {closure#19}(), {closure#20}() (+9 more)
+Cohesion: 0.05
+Nodes (43): {closure#1}(), {closure#2}(), {closure#3}(), NationalHolidays, FollowUps, FollowUpCause, Assessment, Calendar (+35 more)
 
 ### Community 114 - "ParameterType"
-Cohesion: 0.06
-Nodes (18): ParameterGroup, Attendance, Learning, Leave, Operational, Payroll, Retention, {closure#5}() (+10 more)
+Cohesion: 0.17
+Nodes (10): {closure#5}(), ParameterType, ByLeaveType, Escalation, FileRule, Integer, RelativeDeadline, ReuploadLimit (+2 more)
 
 ### Community 115 - "3.5 Kebutuhan Fungsional Kurir (KR)"
 Cohesion: 0.20
 Nodes (10): 3.1 Ketentuan Penulisan Kebutuhan Fungsional, 3.6 Kebutuhan Fungsional Teknisi (TK), BAB III KEBUTUHAN FUNGSIONAL (USER STORIES), Istilah Baku, Kode Peran, Susunan Penulisan Kebutuhan Fungsional, TK-01 \| Melihat Tiket Perbaikan dan Riwayat Perangkat, TK-02 \| Pencatatan Penanganan Perbaikan (+2 more)
 
-### Community 116 - "KelompokController.php"
-Cohesion: 0.04
-Nodes (23): {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), {closure#2}() (+15 more)
+### Community 116 - "GroupController.php"
+Cohesion: 0.12
+Nodes (13): {closure#8}(), {closure#2}(), {closure#3}(), {closure#4}(), GroupMemberships, {closure#2}(), {closure#2}(), {closure#3}() (+5 more)
 
 ### Community 117 - "Audit"
 Cohesion: 0.10
-Nodes (8): Audit, StudentEnrollments, {closure#1}(), StudentImport, NameNormalizer, StudentFactory, TASK 2026-11-29 — /simplify Data Induk Admin, 3. Acceptance criteria dan status
+Nodes (7): {closure#1}(), {closure#2}(), {closure#1}(), NameNormalizer, StudentFactory, TASK 2026-11-28 — Data Induk Admin: Sekolah Mitra, Peserta & Kelas, Program, Tentor (dicatat ulang 2026-11-29), TASK 2026-11-29 — /simplify Data Induk Admin
 
-### Community 118 - "ReplacementStatus.php"
-Cohesion: 0.07
+### Community 118 - "ReplacementStatus"
+Cohesion: 0.14
 Nodes (12): ReplacementStatus, Approved, Cancelled, Escalated, Expired, NeedsFollowUp, Rejected, Rescheduled (+4 more)
 
 ### Community 119 - "NoSubstituteTest.php"
-Cohesion: 0.09
-Nodes (25): NoSubstitute, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA5.3 izin tanpa pengganti (AD-18), Tujuan, 1. Tujuan dan kebutuhan fungsional, 2. User story (+17 more)
+Cohesion: 0.10
+Nodes (21): NoSubstitute, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA5.3 izin tanpa pengganti (AD-18), Tujuan, 1. Tujuan dan kebutuhan fungsional, 2. User story (+13 more)
 
-### Community 120 - "Illuminate\Http\Resources\Json\JsonResource"
-Cohesion: 0.05
-Nodes (10): AuditLogResource, DeviceReferenceResource, DeviceResource, HonorComponentRateResource, {closure#2}(), NotificationResource, SchoolClassResource, StudentEnrollmentResource (+2 more)
+### Community 120 - "Illuminate\Http\Request"
+Cohesion: 0.04
+Nodes (19): ParameterCatalog, TentorLeaveController, TanpaPenggantiController, TindakLanjutController, NotificationController, AuditLogResource, DeviceReferenceResource, EnrollmentFormResource (+11 more)
 
-### Community 121 - "PayrollCalculation.php"
-Cohesion: 0.07
-Nodes (11): {closure#1}(), {closure#1}(), {closure#1}(), {closure#10}(), {closure#11}(), RateType, DistanceTiers, Flat (+3 more)
+### Community 121 - ".validation"
+Cohesion: 0.04
+Nodes (26): RecordAccessDenial, {closure#1}(), Audit, {closure#1}(), LoginUser, {closure#4}(), {closure#1}(), {closure#2}() (+18 more)
 
 ### Community 122 - "DistributionAssignmentTest.php"
-Cohesion: 0.19
-Nodes (19): assignment(), assignPayload(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}() (+11 more)
+Cohesion: 0.21
+Nodes (18): assignment(), assignPayload(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#16}(), {closure#17}() (+10 more)
 
 ### Community 123 - "TutorAccountTest.php"
-Cohesion: 0.06
-Nodes (30): {closure#2}(), AccountInvitationMail, TutorInvitationMail, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+22 more)
-
-### Community 124 - ".decide"
-Cohesion: 0.15
-Nodes (3): AttendanceController, BulkDecideAttendanceRequest, DecideAttendanceRequest
+Cohesion: 0.17
+Nodes (15): TutorInvitationMail, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}() (+7 more)
 
 ### Community 125 - "RoleAccessTest.php"
 Cohesion: 0.12
 Nodes (12): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#3}(), {closure#4}(), {closure#5}() (+4 more)
 
-### Community 126 - "StoreProgramRequest"
-Cohesion: 0.12
-Nodes (5): ProgramRules, StoreProgramRequest, UpdateProgramRequest, StoreProgramFormRequest, UpdateProgramFormRequest
+### Community 126 - "LearningGroup"
+Cohesion: 0.17
+Nodes (7): {closure#9}(), GroupController, RenameLearningGroupRequest, RenameGroupFormRequest, LearningGroup, {closure#1}(), {closure#2}()
 
 ### Community 127 - "PRD AD-05 — Pengelolaan Data dan Status Keaktifan Tentor"
-Cohesion: 0.12
-Nodes (12): TASK 2026-11-29 — Test Admin pertama kali dijalankan, 11 kegagalan diperbaiki, 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman (+4 more)
-
-### Community 128 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
-Cohesion: 0.05
-Nodes (8): {closure#3}(), DistributionAssignmentUnit, FollowUp, MeetingLessonPlan, MeetingReadinessCorrection, MeetingReschedule, SubstituteRequestItem, {closure#3}()
-
-### Community 129 - "AttendanceCorrection"
-Cohesion: 0.09
-Nodes (12): AttendanceCorrections, AttendanceCorrectionController, DecideCorrectionRequest, AttendanceCorrection, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.2 koreksi presensi (AD-21) (+4 more)
+Cohesion: 0.17
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 130 - "Semester"
-Cohesion: 0.09
-Nodes (17): AdministrationCompleteness, Semester, CorrectCompletenessRequest, 3. Acceptance criteria dan status, 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status (+9 more)
+Cohesion: 0.19
+Nodes (6): AdministrationCompleteness, Semester, CorrectCompletenessRequest, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), {closure#13}()
 
 ### Community 131 - "SchoolCooperation"
 Cohesion: 0.04
@@ -905,100 +910,88 @@ Cohesion: 0.07
 Nodes (23): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}() (+15 more)
 
 ### Community 133 - "DistributionKind"
-Cohesion: 0.13
-Nodes (6): {closure#26}(), DistributionKind, Delivery, Pickup, SpareDelivery, StoreDistributionAssignmentRequest
+Cohesion: 0.10
+Nodes (9): {closure#26}(), DistributionKind, Delivery, Pickup, SpareDelivery, StoreDistributionAssignmentRequest, 6. Rancangan data, API, dan halaman, 3. Acceptance criteria dan status (+1 more)
 
 ### Community 134 - "Illuminate\Database\Eloquent\Factories\Factory"
 Cohesion: 0.06
-Nodes (12): GroupDivisionFactory, NationalHolidayFactory, ProgramFactory, ScheduleAgreementFactory, SchoolClassFactory, SchoolFactory, StudentEnrollmentFactory, TutorFactory (+4 more)
+Nodes (11): GroupDivisionFactory, NationalHolidayFactory, ProgramFactory, SchoolClassFactory, SchoolFactory, StudentEnrollmentFactory, TutorFactory, Catatan lanjutan (+3 more)
 
 ### Community 135 - "ReadinessTest.php"
-Cohesion: 0.21
-Nodes (22): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+14 more)
+Cohesion: 0.22
+Nodes (21): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+13 more)
 
 ### Community 136 - "DeviceInventoryTest.php"
-Cohesion: 0.10
-Nodes (18): DeviceCondition, Fair, Good, Poor, {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}() (+10 more)
+Cohesion: 0.23
+Nodes (13): {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}() (+5 more)
 
 ### Community 137 - "StudentEnrollment"
-Cohesion: 0.14
-Nodes (4): EnrollmentChanges, {closure#3}(), StudentEnrollment, StudentEnrollmentChange
-
-### Community 138 - "PRD AD-30 — Pengelolaan Inventaris Perangkat dan Label QR"
-Cohesion: 0.20
-Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-30 — Pengelolaan Inventaris Perangkat dan Label QR (+1 more)
+Cohesion: 0.11
+Nodes (5): EnrollmentChanges, {closure#3}(), EnrollmentController, StudentEnrollment, StudentEnrollmentChange
 
 ### Community 139 - "FileRules"
 Cohesion: 0.11
 Nodes (18): FileRules, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA7.4 berkas dan lampiran, Tujuan, TA7.4 — TA7.4 berkas dan lampiran (AD-38), 1. Tujuan dan kebutuhan fungsional (+10 more)
 
 ### Community 140 - "HonorRates"
-Cohesion: 0.13
-Nodes (4): {closure#1}(), TransportTier, {closure#1}(), TransportTierSet
+Cohesion: 0.14
+Nodes (4): {closure#1}(), {closure#1}(), TransportTier, TransportTierSet
 
 ### Community 141 - "PRD AD-12 — Verifikasi Dokumen Administrasi Tentor"
 Cohesion: 0.12
 Nodes (16): DocumentReviews, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA4.3 Verifikasi dokumen tentor (AD-12), Tujuan, 1. Tujuan dan kebutuhan fungsional, 2. User story (+8 more)
 
 ### Community 142 - "PRD AD-02 — Pengelolaan Formulir, Kelas, dan Peserta"
-Cohesion: 0.12
-Nodes (14): StudentMatcher, TASK 2026-11-28 — Data Induk Admin: Sekolah Mitra, Peserta & Kelas, Program, Tentor (dicatat ulang 2026-11-29), TASK 2026-12-07 — TA-R2 Revisi AD-02 Formulir, Kelas, dan Peserta (SRS 07-12), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/ui-admin`), 5. Pekerjaan (celah terhadap revisi) (+6 more)
-
-### Community 143 - "TutorSubstitutes.php"
 Cohesion: 0.09
-Nodes (9): LeaveKind, Planned, Urgent, LeaveStatus, Approved, Cancelled, Pending, Rejected (+1 more)
+Nodes (16): StudentImport, StudentMatcher, TASK 2026-11-29 — Test Admin pertama kali dijalankan, 11 kegagalan diperbaiki, TASK 2026-12-07 — TA-R2 Revisi AD-02 Formulir, Kelas, dan Peserta (SRS 07-12), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status (+8 more)
+
+### Community 143 - "LeaveStatus"
+Cohesion: 0.29
+Nodes (6): LeaveStatus, Approved, Cancelled, Pending, Rejected, Withdrawn
+
+### Community 144 - "DeviceSource"
+Cohesion: 0.09
+Nodes (11): {closure#17}(), CooperationStatus, Active, Ended, Planned, DeviceSource, EdukomLaptop, SchoolComputer (+3 more)
 
 ### Community 145 - "TentorAssessmentTest.php"
-Cohesion: 0.13
-Nodes (15): ReportStatus, NeedsRevision, Submitted, Verified, {closure#10}(), {closure#12}(), {closure#13}(), {closure#15}() (+7 more)
+Cohesion: 0.10
+Nodes (11): {closure#10}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+3 more)
 
 ### Community 146 - "School"
-Cohesion: 0.06
-Nodes (16): {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), ScheduleController, {closure#4}(), JadwalController (+8 more)
+Cohesion: 0.05
+Nodes (19): {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), Schools, ScheduleController, {closure#4}() (+11 more)
 
 ### Community 147 - "PayrollObjectionTest.php"
-Cohesion: 0.09
-Nodes (23): ObjectionStatus, InfoRequested, OwnerRejected, Pending, Proposed, Rejected, Settled, ObjectionSubject (+15 more)
+Cohesion: 0.13
+Nodes (17): {closure#5}(), ObjectionSubject, Adjustment, Bonus, Distance, Rate, Sessions, approvedSlip() (+9 more)
 
 ### Community 148 - "PRD TN-07 — Pengisian dan Pengiriman Laporan Pertemuan"
 Cohesion: 0.17
-Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TT2.3-laporan-pertemuan`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TT2.3-laporan-pertemuan`), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 149 - "KesepakatanKalenderController.php"
-Cohesion: 0.07
-Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), NonEffectiveDates, NonEffectiveScope, Classes, Grades, WholeSchool (+3 more)
-
-### Community 150 - "ProgramTargetController.php"
-Cohesion: 0.15
-Nodes (3): ProgramTargetController, ProgramTargetRequest, TentorScheduleExportRequest
+Cohesion: 0.06
+Nodes (10): {closure#2}(), {closure#3}(), NonEffectiveDates, NonEffectiveScope, Classes, Grades, WholeSchool, NonEffectiveDateResource (+2 more)
 
 ### Community 151 - "PRD AD-16 — Peninjauan Izin dan Pengesahan Tentor Pengganti"
-Cohesion: 0.20
-Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-16 — Peninjauan Izin dan Pengesahan Tentor Pengganti (+1 more)
-
-### Community 152 - "PeriodRecapTest.php"
-Cohesion: 0.17
-Nodes (3): {closure#2}(), {closure#9}(), otherMonthsMeetingsDecided()
+Cohesion: 0.18
+Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
 
 ### Community 153 - "graphify (CLAUDE.md section)"
 Cohesion: 0.20
 Nodes (7): graphify (CLAUDE.md section), python -m graphify invocation, Agentic Development, Laracasts, Laravel framework, Laravel Boost, MIT license
 
-### Community 154 - "PesertaKelasController.php"
-Cohesion: 0.13
-Nodes (3): PesertaKelasController, ImportStudentsRequest, ImportStudentsFormRequest
-
 ### Community 155 - "MeetingChangesTest.php"
 Cohesion: 0.28
 Nodes (25): cancelPayload(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+17 more)
 
-### Community 156 - "Illuminate\Http\Request"
-Cohesion: 0.05
-Nodes (10): {closure#1}(), PayrollPaymentController, TentorCorrectionController, TentorJadwalController, TentorKetersediaanController, {closure#1}(), TentorLeaveController, TentorProfileController (+2 more)
+### Community 156 - "Illuminate\Http\JsonResponse"
+Cohesion: 0.03
+Nodes (33): CurrentTutor, TutorHome, TutorSchedule, FollowUpController, HealthController, ProgramTargetController, TentorAssessmentController, TentorBerandaController (+25 more)
 
 ### Community 157 - "Log per task"
-Cohesion: 0.04
-Nodes (47): SessionPlans, CooperationStatus, Active, Ended, Planned, DeviceSource, EdukomLaptop, SchoolComputer (+39 more)
+Cohesion: 0.05
+Nodes (38): Admin dialihkan ke /admin setelah masuk (2026-11-29), Halaman Blade Admin — Tahap 1: layout dan Beranda (2026-11-27), Halaman Blade Owner — Tahap 4: Alasan Penolakan, Masa Simpan Data (2026-11-26), Log per task, Progress — Irisan Owner, Ringkasan, Sidebar Admin — dropdown per grup sesuai Stitch (2026-11-28), TA2.3a — Jadwal: draf, Pertemuan, dan pemeriksaan publikasi (AD-07 / ADM-08) (2026-12-01) (+30 more)
 
 ### Community 158 - "PRD AD-17 — Penanganan Penggantian karena Tentor Nonaktif"
 Cohesion: 0.20
@@ -1009,80 +1002,88 @@ Cohesion: 0.26
 Nodes (15): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+7 more)
 
 ### Community 160 - "TentorScheduleTest.php"
-Cohesion: 0.11
-Nodes (16): TutorSchedule, JadwalController, File terkait, Perubahan, TASK 2026-12-13 — TT1.1 Jadwal mengajar Tentor, TT1.1 — Jadwal mengajar Tentor (2026-12-13), 4. Kondisi kode saat ini (branch `feat/TT1.1-jadwal-tentor`), {closure#10}() (+8 more)
+Cohesion: 0.26
+Nodes (9): {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#9}() (+1 more)
 
 ### Community 161 - "Q: TASK 2026-11-29: Audit Data Induk terhadap SRS dan perbaikan 4 celah"
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: TASK 2026-11-29: Audit Data Induk terhadap SRS dan perbaikan 4 celah, Source Nodes
 
 ### Community 162 - "ScheduleChecks.php"
-Cohesion: 0.10
-Nodes (9): {closure#10}(), {closure#11}(), {closure#9}(), {closure#11}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#8}() (+1 more)
+Cohesion: 0.08
+Nodes (12): {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#9}(), {closure#11}(), {closure#13}() (+4 more)
 
 ### Community 163 - "StoreSchoolRequest"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (5): SchoolRules, StoreSchoolRequest, UpdateSchoolRequest, StoreSchoolFormRequest, UpdateSchoolFormRequest
 
 ### Community 165 - "AuditLog"
-Cohesion: 0.16
-Nodes (8): RetentionRun, {closure#3}(), {closure#6}(), {closure#9}(), evidence(), registerEvidenceTarget(), summaryOf(), TestEvidenceFile
+Cohesion: 0.20
+Nodes (10): {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#9}(), evidence(), registerEvidenceTarget() (+2 more)
+
+### Community 166 - "ScheduleChecks"
+Cohesion: 0.10
+Nodes (12): ClockTime, {closure#20}(), {closure#18}(), ScheduleChecks, {closure#6}(), {closure#3}(), ScheduleCheckResult, Failed (+4 more)
 
 ### Community 167 - "TentorReportTest.php"
 Cohesion: 0.16
 Nodes (14): {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}() (+6 more)
 
 ### Community 168 - "ProcurementRequestTest.php"
-Cohesion: 0.27
-Nodes (12): {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}() (+4 more)
+Cohesion: 0.24
+Nodes (13): {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}() (+5 more)
 
 ### Community 169 - "GroupTest.php"
 Cohesion: 0.16
 Nodes (19): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#17}(), {closure#18}(), {closure#19}() (+11 more)
 
 ### Community 170 - "MeetingReport"
-Cohesion: 0.18
-Nodes (5): {closure#1}(), MeetingReportReviewController, {closure#1}(), DecideDocumentRequest, MeetingReport
+Cohesion: 0.14
+Nodes (6): MeetingReportReviews, {closure#1}(), MeetingReportReviewController, {closure#1}(), DecideDocumentRequest, MeetingReport
 
 ### Community 171 - "TentorLeaveTest.php"
-Cohesion: 0.23
-Nodes (14): {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+6 more)
+Cohesion: 0.05
+Nodes (40): {closure#1}(), LeaveRequests, TutorSubstitutes, LeaveKind, Planned, Urgent, {closure#1}(), {closure#2}() (+32 more)
 
-### Community 172 - "PolicyParameterController.php"
+### Community 172 - "rolesExcept"
 Cohesion: 0.16
-Nodes (3): ParameterCatalog, PolicyParameterResource, PolicyParameterVersionResource
+Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#2}(), {closure#10}(), rolesExcept() (+3 more)
 
 ### Community 173 - "Meeting.php"
-Cohesion: 0.06
-Nodes (25): {closure#11}(), {closure#13}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#2}(), {closure#20}(), {closure#21}() (+17 more)
+Cohesion: 0.04
+Nodes (50): AttendanceCheckIns, {closure#2}(), {closure#5}(), {closure#8}(), {closure#11}(), {closure#13}(), {closure#15}(), {closure#17}() (+42 more)
 
 ### Community 174 - "VerifikasiLaporanController.php"
-Cohesion: 0.13
-Nodes (8): NotHeldCategory, DeviceIssue, Other, SchoolIssue, TutorAbsent, VerifikasiLaporanController, RecordNotHeldRequest, MeetingNotHeld
+Cohesion: 0.14
+Nodes (7): NotHeldCategory, DeviceIssue, Other, SchoolIssue, TutorAbsent, RecordNotHeldRequest, MeetingNotHeld
 
-### Community 175 - "Attendance"
-Cohesion: 0.11
-Nodes (21): AttendanceValidation, {closure#17}(), Attendance, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.3 validasi presensi (AD-22), Tujuan (+13 more)
+### Community 175 - "TentorCheckInTest.php"
+Cohesion: 0.03
+Nodes (72): Attendances, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), AttendanceValidation, {closure#4}() (+64 more)
 
-### Community 176 - "LeaveRequest.php"
-Cohesion: 0.23
-Nodes (7): TutorSubstitutes, TT3.2 — Pemilihan calon pengganti (2026-12-13), TT3.2 — Pemilihan calon pengganti (2026-12-13), 3. Acceptance criteria dan status, Answer, Q: Apa yang dikerjakan TT3.2 pilih calon pengganti Tentor, TT3.2 — Pemilihan calon pengganti (2026-12-13)
+### Community 176 - "NotificationTest.php"
+Cohesion: 0.17
+Nodes (11): {closure#1}(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}() (+3 more)
 
 ### Community 177 - "AssessmentActivityTest.php"
-Cohesion: 0.35
-Nodes (15): activityBody(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}() (+7 more)
+Cohesion: 0.29
+Nodes (16): activityBody(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}() (+8 more)
+
+### Community 178 - ".filled"
+Cohesion: 0.26
+Nodes (3): ReportCatalog, {closure#1}(), {closure#1}()
 
 ### Community 179 - "2. Fondasi yang sudah tersedia (dibangun irisan Owner/Admin)"
-Cohesion: 0.08
-Nodes (19): ChangePassword, ActivationController, PasswordController, ChangePasswordRequest, Tambahan (di luar daftar task) — UI autentikasi sementara, Blade (2026-11-25), 2. Fondasi yang sudah tersedia (dibangun irisan Owner/Admin), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional (+11 more)
+Cohesion: 0.06
+Nodes (11): Profiles, ChangePassword, AuthController, ActivationController, AkunSayaController, PasswordController, ChangePasswordRequest, UpdateProfileRequest (+3 more)
 
 ### Community 180 - "MeetingReportReviewTest.php"
-Cohesion: 0.25
-Nodes (12): {closure#10}(), {closure#12}(), {closure#13}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+4 more)
+Cohesion: 0.21
+Nodes (13): TASK 2026-12-13 — Rencana dan PRD irisan Tentor (TN-01–TN-19), {closure#10}(), {closure#12}(), {closure#13}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+5 more)
 
-### Community 181 - "ProgramTargets"
-Cohesion: 0.26
-Nodes (8): ProgramTargets, Catatan lanjutan, File terkait, Perubahan, TA-R8 — AD-03 Pemantauan target per kelompok × program × semester (2026-12-08), Tujuan, TA-R8 — Pemantauan target per kelompok × program × semester (AD-03) (2026-12-08), 4. Kondisi kode saat ini (branch `feat/ui-admin`)
+### Community 181 - "TA-R8 — AD-03 Pemantauan target per kelompok × program × semester (2026-12-08)"
+Cohesion: 0.33
+Nodes (5): Catatan lanjutan, File terkait, Perubahan, TA-R8 — AD-03 Pemantauan target per kelompok × program × semester (2026-12-08), Tujuan
 
 ### Community 182 - "BAB IV KEBUTUHAN NON-FUNGSIONAL (REKAYASA ARSITEKTURAL)"
 Cohesion: 0.22
@@ -1090,11 +1091,11 @@ Nodes (9): 4.1 Performa (PRF), 4.2 Keamanan (SEC), 4.3 Keandalan dan Ketersediaa
 
 ### Community 183 - "Schedule.php"
 Cohesion: 0.04
-Nodes (35): {closure#1}(), ScheduleBoard, {closure#12}(), {closure#13}(), {closure#6}(), {closure#9}(), Schedules, {closure#1}() (+27 more)
+Nodes (30): {closure#1}(), ScheduleBoard, {closure#12}(), {closure#13}(), {closure#9}(), Schedules, MeetingStatus, Cancelled (+22 more)
 
-### Community 185 - "HonorComponentTest.php"
-Cohesion: 0.26
-Nodes (14): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#4}() (+6 more)
+### Community 185 - "ProgramTargetsTest.php"
+Cohesion: 0.25
+Nodes (15): {closure#10}(), {closure#11}(), {closure#12}(), {closure#14}(), {closure#15}(), {closure#2}(), {closure#3}(), {closure#4}() (+7 more)
 
 ### Community 186 - "1.3 Ruang Lingkup Sistem"
 Cohesion: 0.17
@@ -1108,97 +1109,93 @@ Nodes (13): {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {clos
 Cohesion: 0.20
 Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-11 — Pengaturan Kewajiban Dokumen dan Status Kelengkapan Administrasi (+1 more)
 
-### Community 189 - "TentorAccountTest.php"
+### Community 189 - "DocumentObligationController.php"
 Cohesion: 0.18
-Nodes (10): {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+2 more)
+Nodes (5): DocumentTypes, {closure#1}(), {closure#2}(), DocumentObligationController, UpdateDocumentTypeRequest
 
 ### Community 190 - "PRD AD-14 — Verifikasi Laporan Pertemuan"
-Cohesion: 0.20
-Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-14 — Verifikasi Laporan Pertemuan (+1 more)
+Cohesion: 0.18
+Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
 
 ### Community 191 - "Carbon\CarbonInterface"
-Cohesion: 0.04
-Nodes (15): PurgeAudit, AuditPurger, PolicyParameters, {closure#2}(), RetentionPurger, {closure#1}(), {closure#2}(), {closure#3}() (+7 more)
+Cohesion: 0.07
+Nodes (10): AdminOverview, AuditPurger, {closure#5}(), PolicyParameters, {closure#2}(), RetentionPurger, StudentEnrollmentPeriod, {closure#2}() (+2 more)
 
 ### Community 192 - "2.3 Karakteristik dan Pemetaan Pengguna"
 Cohesion: 0.18
 Nodes (11): 1. Admin, 2.1 Analisis Sistem Berjalan, 2.2 Analisis Masalah Pokok, 2.3 Karakteristik dan Pemetaan Pengguna, 2.4 Usulan Solusi Arsitektur Sistem Baru (ERP), 2. Tentor, 3. Kurir atau Tim Ekspedisi, 4. Teknisi (+3 more)
 
 ### Community 193 - "PayrollObjection"
-Cohesion: 0.08
-Nodes (18): PayrollObjections, PayrollObjectionController, PayrollObjection, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.7 sanggahan honorarium (AD-26), Tujuan (+10 more)
+Cohesion: 0.21
+Nodes (3): {closure#4}(), PayrollObjectionController, PayrollObjection
 
 ### Community 195 - "ReplacementCase"
 Cohesion: 0.07
-Nodes (17): {closure#1}(), ReplacementCaseController, {closure#1}(), ReplacementActionRequest, ReplacementCase, 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story (+9 more)
+Nodes (17): Replacements, {closure#1}(), ReplacementCaseController, {closure#1}(), {closure#2}(), PengesahanPenggantiController, ReplacementActionRequest, ReplacementCase (+9 more)
 
 ### Community 196 - "Meeting"
-Cohesion: 0.04
-Nodes (30): {closure#1}(), {closure#2}(), NonDeviceIssues, Readiness, {closure#1}(), ReadinessCorrections, ReadinessMonitor, ReadinessPresenter (+22 more)
+Cohesion: 0.08
+Nodes (13): NonDeviceIssues, Readiness, ReadinessCorrections, ReadinessMonitor, ReadinessPresenter, ReadinessController, KesiapanController, StoreNonDeviceIssueRequest (+5 more)
 
 ### Community 197 - "DeviceReferenceKind"
-Cohesion: 0.25
+Cohesion: 0.29
 Nodes (4): DeviceReferenceKind, DeviceType, IssueCategory, {closure#1}()
 
 ### Community 198 - "PRD AD-34 — Pengelolaan Daftar Rujukan Perangkat"
-Cohesion: 0.15
-Nodes (11): TA3.1 — Daftar rujukan perangkat (AD-34) (2026-12-13), 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib (+3 more)
+Cohesion: 0.20
+Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-34 — Pengelolaan Daftar Rujukan Perangkat (+1 more)
 
 ### Community 199 - ".submit"
-Cohesion: 0.13
-Nodes (14): TA4.3 — Verifikasi dokumen (AD-12) (2026-12-13), TT-DOCS — Rencana dan PRD irisan Tentor (2026-12-13), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data (+6 more)
+Cohesion: 0.20
+Nodes (9): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib, PRD TN-05 — Pengunggahan dan Perbaikan Dokumen Administrasi (+1 more)
 
 ### Community 200 - "TentorAvailabilityTest.php"
-Cohesion: 0.14
-Nodes (12): ScheduleCheckResult, Failed, Passed, Unchecked, {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}() (+4 more)
+Cohesion: 0.20
+Nodes (10): {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#8}() (+2 more)
 
 ### Community 201 - "BAB IV KEBUTUHAN NON-FUNGSIONAL (REKAYASA ARSITEKTURAL)"
 Cohesion: 0.22
 Nodes (9): 4.1 Performa (PRF), 4.2 Keamanan (SEC), 4.3 Keandalan dan Ketersediaan (REL), 4.4 Kapasitas dan Skalabilitas (CAP), 4.5 Integritas dan Audit Data (INT), 4.6 Backup dan Pemulihan (BCK), 4.7 Kompatibilitas dan Usability (USA), 4.8 Pemeliharaan dan Monitoring (MNT) (+1 more)
 
-### Community 202 - "DistanceSource"
-Cohesion: 0.13
-Nodes (9): {closure#1}(), {closure#2}(), TutorDistances, DistanceSource, Manual, StraightLine, 4. Kondisi kode saat ini (branch `feat/ui-admin`), 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`) (+1 more)
+### Community 202 - ".report"
+Cohesion: 0.15
+Nodes (13): TT-DOCS — Rencana dan PRD irisan Tentor (2026-12-13), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data (+5 more)
 
 ### Community 203 - "Role.php"
-Cohesion: 0.06
-Nodes (33): {closure#4}(), {closure#6}(), resolveMatrixUri(), {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}() (+25 more)
+Cohesion: 0.04
+Nodes (45): DatabaseSeeder, DemoSeeder, Seeder data contoh Admin (2026-12-01), {closure#4}(), {closure#6}(), resolveMatrixUri(), {closure#11}(), {closure#2}() (+37 more)
 
 ### Community 204 - "TutorAccounts.php"
-Cohesion: 0.05
-Nodes (15): RecordAccessDenial, {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), AuditLabels, {closure#1}() (+7 more)
+Cohesion: 0.04
+Nodes (23): AuditLabels, {closure#1}(), {closure#3}(), {closure#4}(), TutorAccounts, {closure#1}(), {closure#2}(), {closure#5}() (+15 more)
 
 ### Community 205 - "PRD AD-23 — Rekap Presensi dan Penutupan Periode"
-Cohesion: 0.20
-Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-23 — Rekap Presensi dan Penutupan Periode (+1 more)
+Cohesion: 0.22
+Nodes (8): 1. Tujuan dan kebutuhan fungsional, 2. User story, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-23 — Rekap Presensi dan Penutupan Periode, Riwayat dokumen
 
 ### Community 206 - "parameter/show.blade.php"
 Cohesion: 0.50
 Nodes (3): owner.parameter._value-input, owner._scheduled-change, owner._version-history
 
-### Community 207 - "AkunController.php"
-Cohesion: 0.15
-Nodes (3): TutorProfiles, AkunController, UpdateTutorContactRequest
-
 ### Community 208 - "AssessmentActivities"
-Cohesion: 0.31
-Nodes (4): AssessmentActivities, {closure#1}(), {closure#3}(), {closure#11}()
+Cohesion: 0.24
+Nodes (4): AssessmentActivities, {closure#1}(), {closure#3}(), 4. Kondisi kode saat ini
 
-### Community 210 - "Semester"
-Cohesion: 0.03
-Nodes (36): ClockTime, {closure#1}(), {closure#2}(), {closure#4}(), SchoolCalendar, {closure#1}(), SchoolHours, {closure#3}() (+28 more)
+### Community 210 - "KesepakatanKalenderController.php"
+Cohesion: 0.07
+Nodes (20): {closure#1}(), {closure#2}(), {closure#4}(), SchoolCalendar, {closure#3}(), {closure#5}(), GroupDivisionStatus, Draft (+12 more)
 
 ### Community 211 - "PRD AD-32 — Pemantauan Serah Terima dan Konfirmasi Unit Hilang"
 Cohesion: 0.18
 Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
 
 ### Community 212 - ".paginate"
-Cohesion: 0.23
+Cohesion: 0.24
 Nodes (4): AuditLogQuery, AuditLogController, RiwayatController, AuditLogIndexRequest
 
-### Community 214 - "TutorAccounts"
-Cohesion: 0.16
-Nodes (8): TutorAccounts, {closure#1}(), {closure#2}(), {closure#5}(), {closure#5}(), TA-R3 — Revisi AD-05 Tentor (2026-12-07), 3. Acceptance criteria dan status, 3. Acceptance criteria dan status
+### Community 214 - "LeaveRejectionReasonTest.php"
+Cohesion: 0.22
+Nodes (12): auditActions(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+4 more)
 
 ### Community 215 - "PRD AD-36 — Pengelolaan Akun Pengguna dan Hak Akses"
 Cohesion: 0.18
@@ -1216,33 +1213,29 @@ Nodes (16): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA7.4
 Cohesion: 0.18
 Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
 
-### Community 219 - "DocumentObligation"
-Cohesion: 0.08
-Nodes (11): DocumentObligations, {closure#1}(), DocumentTypes, {closure#14}(), {closure#1}(), {closure#2}(), DocumentObligationController, ReasonRequest (+3 more)
-
 ### Community 226 - "sekolah-mitra/show.blade.php"
 Cohesion: 0.50
 Nodes (3): admin.sekolah-mitra._cooperation-fields, admin.partials.history, admin.sekolah-mitra._location
 
-### Community 241 - "TentorCheckInTest.php"
-Cohesion: 0.23
-Nodes (16): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+8 more)
+### Community 241 - "ProcurementStatus"
+Cohesion: 0.14
+Nodes (6): ProcurementStatus, Approved, Cancelled, Rejected, Submitted, ListProcurementRequestsRequest
 
 ### Community 242 - "PRD AD-04 — Pembagian Kelompok dan Perencanaan Sesi"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/ui-admin`), 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 244 - "Illuminate\Console\Command"
-Cohesion: 0.14
-Nodes (5): CreateUser, PurgeRetention, SyncDocumentObligations, SyncFollowUps, SyncReadiness
+Cohesion: 0.09
+Nodes (7): CreateUser, PurgeAudit, PurgeRetention, SyncDocumentObligations, SyncFollowUps, SyncReadiness, RetentionRun
 
 ### Community 245 - "PRD TN-19 — Akun, Profil, dan Notifikasi Tentor"
-Cohesion: 0.18
-Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib (+2 more)
+Cohesion: 0.14
+Nodes (12): 3. Acceptance criteria dan status, 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
 
-### Community 246 - "ScheduleAgreementRow"
-Cohesion: 0.18
-Nodes (5): {closure#4}(), {closure#8}(), {closure#10}(), {closure#3}(), ScheduleAgreementRow
+### Community 246 - "RepairTicketStatus"
+Cohesion: 0.14
+Nodes (11): RepairTicketStatus, InProgress, Open, Repaired, Unrepairable, UnrepairableProposed, Catatan lanjutan, File terkait (+3 more)
 
 ### Community 247 - "PRD AD-01 — Pengelolaan Data Sekolah Mitra dan Kerja Sama"
 Cohesion: 0.18
@@ -1252,25 +1245,25 @@ Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User 
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: TASK 2026-12-01: Perbaikan ikon desktop_windows, Source Nodes
 
-### Community 249 - "ReplacementCase.php"
-Cohesion: 0.07
-Nodes (20): {closure#14}(), {closure#15}(), {closure#20}(), {closure#23}(), Replacements, ReplacementKind, Permanent, Temporary (+12 more)
+### Community 249 - "SubstituteItemStatus"
+Cohesion: 0.08
+Nodes (18): ParameterNotConfigured, CaseNotApprovable, PermanentGroupFailed, {closure#14}(), {closure#16}(), {closure#18}(), {closure#20}(), {closure#23}() (+10 more)
 
 ### Community 250 - "KesepakatanKalenderController.php"
-Cohesion: 0.11
-Nodes (15): AgreementStatus, Complete, Incomplete, TA-R4 — Kesepakatan per kelompok Final + program dari katalog (2026-12-07), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status (+7 more)
+Cohesion: 0.18
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/ui-admin`), 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 251 - "admin/README.md"
-Cohesion: 0.15
-Nodes (9): Keputusan baru, Keputusan Proyek, Keputusan teknis yang sudah ditetapkan, Keputusan yang menunggu konfirmasi Owner, graphify, Log task (WAJIB), Progress — Irisan Owner, Ringkasan (+1 more)
+Cohesion: 0.20
+Nodes (7): Keputusan baru, Keputusan Proyek, Keputusan teknis yang sudah ditetapkan, Keputusan yang menunggu konfirmasi Owner, graphify, Log task (WAJIB), Dokumentasi SIM-Edukom
 
 ### Community 252 - "TutorAvailability"
 Cohesion: 0.15
 Nodes (7): {closure#1}(), {closure#2}(), TutorAvailability, File terkait, Perubahan, TASK 2026-12-13 — TT1.2 Ketersediaan Tentor, TT1.2 — Ketersediaan Tentor (2026-12-13)
 
 ### Community 254 - "AppServiceProvider.php"
-Cohesion: 0.08
-Nodes (9): RepairTicketStatus, InProgress, Open, Repaired, Unrepairable, UnrepairableProposed, AppServiceProvider, {closure#1}() (+1 more)
+Cohesion: 0.18
+Nodes (3): AppServiceProvider, {closure#1}(), File bersama — hanya menambah, tidak mengubah isi lama (2026-11-29)
 
 ### Community 255 - "Q: TASK 2026-11-28: Layout Admin, Beranda, dan kerangka seluruh menu"
 Cohesion: 0.40
@@ -1329,32 +1322,32 @@ Cohesion: 0.20
 Nodes (5): DocumentPeriod, Yearly, DocumentScope, Program, School
 
 ### Community 269 - "DeviceCounts"
-Cohesion: 0.11
-Nodes (17): DeviceCounts, NullDeviceCounts, Catatan lanjutan, File terkait, TASK 2026-12-13 — TA2.5 Kesiapan operasional + kendala nonperangkat (AD-10), Tujuan, TA2.5 — Kesiapan operasional + kendala nonperangkat (AD-10) (2026-12-13), TA3.2 — Inventaris perangkat + label QR (AD-30) (2026-12-13) (+9 more)
+Cohesion: 0.06
+Nodes (29): DeviceCounts, NullDeviceCounts, Catatan lanjutan, File terkait, TASK 2026-12-13 — TA2.5 Kesiapan operasional + kendala nonperangkat (AD-10), Tujuan, Catatan lanjutan, File terkait (+21 more)
 
-### Community 277 - "Tutors.php"
-Cohesion: 0.18
-Nodes (4): {closure#3}(), TutorStatus, Active, Inactive
+### Community 277 - "TentorCorrectionController"
+Cohesion: 0.23
+Nodes (5): TentorCorrectionController, {closure#2}(), File terkait, Perubahan, TASK 2026-12-13 — TT2.5 Koreksi presensi dan klarifikasi Tentor
 
-### Community 278 - "Tutors"
-Cohesion: 0.18
-Nodes (3): {closure#6}(), Tutors, TentorController
+### Community 278 - "ProcurementRequestController.php"
+Cohesion: 0.24
+Nodes (4): ProcurementRequestController, StoreProcurementRequest, ProcurementRequestResource, {closure#5}()
 
 ### Community 279 - "Q: TASK 2026-12-01: TA2.3a Jadwal draf dan pemeriksaan (AD-07)"
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: TASK 2026-12-01: TA2.3a Jadwal draf dan pemeriksaan (AD-07), Source Nodes
 
-### Community 280 - ".flags"
-Cohesion: 0.10
-Nodes (18): {closure#3}(), {closure#4}(), Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.1 presensi harian (AD-20), Tujuan, 1. Tujuan dan kebutuhan fungsional (+10 more)
+### Community 280 - "DeviceIssueReportController"
+Cohesion: 0.23
+Nodes (3): DeviceIssueReportController, DeviceIssueNoteRequest, DeviceIssueReportResource
 
 ### Community 285 - "1.3 Ruang Lingkup Sistem"
 Cohesion: 0.29
 Nodes (7): 1.3.1 Modul Administrasi Pembelajaran, 1.3.2 Modul Izin dan Penggantian Tentor, 1.3.3 Modul Presensi dan Penggajian Tentor IT, 1.3.4 Modul Manajemen Aset dan Ekspedisi, 1.3.5 Modul Pelaporan dan Dashboard serta Pengaturan Sistem, 1.3.6 Integrasi Antarmodul, 1.3 Ruang Lingkup Sistem
 
 ### Community 286 - "HonorComponentTest.php"
-Cohesion: 0.14
-Nodes (23): HonorRates, {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+15 more)
+Cohesion: 0.08
+Nodes (38): HonorRates, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}() (+30 more)
 
 ### Community 287 - "Daftar Task — Irisan Owner"
 Cohesion: 0.40
@@ -1365,80 +1358,76 @@ Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: TASK 2026-12-07: TA-R1 revisi AD-01 Sekolah Mitra, Source Nodes
 
 ### Community 289 - "AttendanceCorrectionTest.php"
-Cohesion: 0.09
-Nodes (14): TASK 2026-12-13 — Rencana dan PRD irisan Tentor (TN-01–TN-19), 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+6 more)
+Cohesion: 0.12
+Nodes (13): AttendanceCorrections, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.2 koreksi presensi (AD-21), Tujuan, 3. Acceptance criteria dan status, {closure#10}() (+5 more)
 
-### Community 290 - "DeviceIssueReport"
-Cohesion: 0.04
-Nodes (24): {closure#5}(), {closure#7}(), {closure#8}(), DeviceIssues, IssueReportStatus, Closed, Confirmed, Rejected (+16 more)
+### Community 290 - "DeviceIssues"
+Cohesion: 0.12
+Nodes (9): {closure#5}(), DeviceIssues, IssueReportStatus, Closed, Confirmed, Rejected, Submitted, 3. Acceptance criteria dan status (+1 more)
 
 ### Community 292 - "Q: TASK 2026-12-01: Seeder data contoh Admin"
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: TASK 2026-12-01: Seeder data contoh Admin, Source Nodes
 
-### Community 307 - "TentorController.php"
-Cohesion: 0.15
-Nodes (8): TutorStatus, TutorInactiveReason, Leave, Other, Resign, {closure#1}(), ChangeTutorStatusRequest, ChangeTutorStatusFormRequest
+### Community 307 - "DocumentType"
+Cohesion: 0.21
+Nodes (4): DocumentObligations, {closure#1}(), {closure#14}(), DocumentType
 
 ### Community 308 - "PRD TN-17 — Slip dan Status Pembayaran Honorarium"
 Cohesion: 0.17
 Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 309 - "ApiException"
-Cohesion: 0.06
-Nodes (42): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), PeriodGuard, {closure#1}(), {closure#2}(), PayrollPeriodStatus (+34 more)
+Cohesion: 0.08
+Nodes (35): HonorComponents, Notifier, VersionTimeline, PayrollPeriodStatus, Approved, AwaitingApproval, Closed, Open (+27 more)
 
 ### Community 311 - "Q: TASK 2026-12-07: TA-R2 revisi AD-02 Peserta & Kelas"
 Cohesion: 0.40
 Nodes (4): Answer, Outcome, Q: TASK 2026-12-07: TA-R2 revisi AD-02 Peserta & Kelas, Source Nodes
 
-### Community 312 - "KewajibanDokumenController"
-Cohesion: 0.22
-Nodes (3): KewajibanDokumenController, ListDocumentObligationsRequest, 3. Acceptance criteria dan status
-
 ### Community 313 - "PeriodRecap.php"
-Cohesion: 0.07
-Nodes (13): {closure#5}(), {closure#14}(), {closure#19}(), {closure#20}(), {closure#21}(), {closure#5}(), {closure#6}(), AttendanceStatus (+5 more)
+Cohesion: 0.05
+Nodes (12): {closure#11}(), {closure#5}(), {closure#14}(), {closure#19}(), {closure#20}(), {closure#6}(), AttendanceStatus, Absent (+4 more)
 
 ### Community 316 - "UpdateDeviceReferenceRequest"
-Cohesion: 0.20
-Nodes (3): DeviceReferenceNameRules, UpdateDeviceReferenceRequest, UpdateDeviceReferenceFormRequest
+Cohesion: 0.15
+Nodes (5): DeviceReferenceNameRules, StoreDeviceReferenceRequest, UpdateDeviceReferenceRequest, StoreDeviceReferenceFormRequest, UpdateDeviceReferenceFormRequest
 
 ### Community 317 - "LAMPIRAN"
 Cohesion: 0.25
 Nodes (8): LAMPIRAN, Lampiran A \| Matriks Peran, Lampiran B \| Master Status dan Transisi, Lampiran C \| Tabel Keputusan Honorarium, Lampiran D \| Daftar Parameter, Lampiran E \| Daftar Keputusan dan Hal yang Perlu Diisi, Lampiran F \| Pemetaan Kode Lama ke Kode Baru, Lampiran G \| Pemetaan Kode Lama ke Kebutuhan Fungsional per Peran
 
 ### Community 318 - "EdukomNotification"
-Cohesion: 0.08
-Nodes (43): {closure#7}(), {closure#1}(), {closure#10}(), {closure#7}(), {closure#2}(), {closure#11}(), {closure#9}(), Notifier (+35 more)
+Cohesion: 0.09
+Nodes (30): {closure#7}(), {closure#1}(), {closure#10}(), {closure#3}(), {closure#7}(), {closure#11}(), {closure#9}(), {closure#7}() (+22 more)
 
 ### Community 319 - "SubstituteRequestTest.php"
-Cohesion: 0.17
-Nodes (14): ReplacementCause, Leave, TutorInactive, {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#4}() (+6 more)
+Cohesion: 0.30
+Nodes (10): {closure#11}(), {closure#12}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+2 more)
 
-### Community 320 - "TutorController.php"
-Cohesion: 0.15
-Nodes (3): TutorController, TutorResource, TutorStatusChangeResource
+### Community 320 - "Tutor"
+Cohesion: 0.07
+Nodes (12): TutorDistances, Tutors, {closure#1}(), TutorController, {closure#1}(), TentorController, ChangeTutorStatusRequest, ChangeTutorStatusFormRequest (+4 more)
 
 ### Community 321 - "EnrollmentChangeType"
-Cohesion: 0.11
-Nodes (10): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), EnrollmentChangeType, ClassTransfer, Reactivation, Withdrawal (+2 more)
+Cohesion: 0.17
+Nodes (6): {closure#2}(), EnrollmentChangeType, ClassTransfer, Reactivation, Withdrawal, Data Induk — menutup AC yang belum terpenuhi dan backend separuh jalan (2026-11-28)
 
 ### Community 322 - "2026_12_18_000006_add_tentor_correction_columns.php"
 Cohesion: 0.29
 Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
 ### Community 323 - "ProcurementStatus"
-Cohesion: 0.18
-Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
+Cohesion: 0.20
+Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-29 — Pengajuan Pengadaan Aset (+1 more)
 
 ### Community 324 - "TentorSubstituteChoiceTest.php"
-Cohesion: 0.15
-Nodes (5): {closure#12}(), {closure#14}(), {closure#5}(), {closure#8}(), tt32As()
+Cohesion: 0.18
+Nodes (3): {closure#12}(), {closure#14}(), tt32As()
 
 ### Community 325 - "PRD AD-03 — Pengelolaan Katalog Program dan Pemantauan Target"
-Cohesion: 0.17
-Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
+Cohesion: 0.18
+Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib (+2 more)
 
 ### Community 329 - "Q: UJI 2026-12-07: test otomatis TA-R1 + TA-R2"
 Cohesion: 0.40
@@ -1465,64 +1454,64 @@ Cohesion: 0.33
 Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA7.1 peninjauan komponen honor dan parameter (AD-28), Tujuan
 
 ### Community 340 - "PRD TN-09 — Pengajuan Izin Terencana"
-Cohesion: 0.15
-Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
+Cohesion: 0.18
+Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib (+2 more)
 
 ### Community 341 - "Tutor.php"
-Cohesion: 0.07
-Nodes (14): {closure#1}(), LeaveHistory, {closure#5}(), {closure#8}(), {closure#3}(), {closure#8}(), {closure#5}(), {closure#7}() (+6 more)
+Cohesion: 0.04
+Nodes (26): {closure#5}(), LeaveHistory, {closure#5}(), {closure#7}(), {closure#8}(), {closure#3}(), {closure#8}(), TutorReports (+18 more)
 
 ### Community 343 - "DistributionUnitStatus"
-Cohesion: 0.13
-Nodes (11): InventoryDeviceCounts, TA3.4 — Distribusi dan serah terima (AD-31, AD-32) (2026-12-13), 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib (+3 more)
+Cohesion: 0.09
+Nodes (17): InventoryDeviceCounts, DistributionUnitStatus, NotFound, Pending, Rejected, Removed, Scanned, TA3.4 — Distribusi dan serah terima (AD-31, AD-32) (2026-12-13) (+9 more)
 
 ### Community 345 - ".meetingChanged"
-Cohesion: 0.18
-Nodes (7): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA3.4 Distribusi dan serah terima (AD-31, AD-32), Tujuan, 6. Rancangan data, API, dan halaman, 3. Acceptance criteria dan status
+Cohesion: 0.33
+Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA3.4 Distribusi dan serah terima (AD-31, AD-32), Tujuan
 
 ### Community 346 - "AssessmentActivityController.php"
 Cohesion: 0.22
 Nodes (3): {closure#1}(), {closure#2}(), ListAssessmentActivitiesRequest
 
 ### Community 349 - "Illuminate\Http\RedirectResponse"
-Cohesion: 0.04
-Nodes (17): Profiles, AkunSayaController, KoreksiPresensiController, LaporanKendalaController, PengaturanKebijakanController, PengesahanPenggantiController, PresensiController, SanggahanController (+9 more)
+Cohesion: 0.03
+Nodes (23): DeviceLabels, ReferenceUsage, TracksUsage, DeviceController, AkunPenggunaController, BerandaController, InventarisController, KoreksiPresensiController (+15 more)
 
-### Community 351 - "PayrollController.php"
-Cohesion: 0.19
-Nodes (4): {closure#1}(), {closure#2}(), {closure#1}(), PayrollSlip
+### Community 351 - "PayrollObjections"
+Cohesion: 0.23
+Nodes (7): PayrollObjections, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA6.7 sanggahan honorarium (AD-26), Tujuan, 4. Kondisi kode saat ini
 
-### Community 352 - "LeaveRecapController.php"
-Cohesion: 0.16
-Nodes (10): LeaveRecap, LeaveRecapController, RekapIzinController, LeaveRecapRequest, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA5.4 rekap izin dan penggantian (AD-19) (+2 more)
+### Community 352 - "TASK 2026-12-13 — TA5.4 rekap izin dan penggantian (AD-19)"
+Cohesion: 0.40
+Nodes (4): Catatan lanjutan, File terkait, TASK 2026-12-13 — TA5.4 rekap izin dan penggantian (AD-19), Tujuan
 
-### Community 353 - "MeetingResource.php"
-Cohesion: 0.20
-Nodes (3): {closure#2}(), {closure#4}(), MeetingTutor
+### Community 353 - "ReadinessStatus"
+Cohesion: 0.18
+Nodes (7): ReadinessStatus, NotReady, Partial, Ready, SchoolDevice, Unknown, {closure#3}()
 
 ### Community 357 - "TASK 2026-12-13 — TA4.1 Kewajiban dokumen dan kelengkapan administrasi (AD-11)"
 Cohesion: 0.33
 Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA4.1 Kewajiban dokumen dan kelengkapan administrasi (AD-11), Tujuan
 
+### Community 362 - "PRD TN-08 — Rekap Administrasi Pribadi"
+Cohesion: 0.17
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
+
 ### Community 363 - "Illuminate\Support\Facades\Schema"
 Cohesion: 0.08
 Nodes (6): {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#1}()
 
-### Community 364 - "CalendarController.php"
-Cohesion: 0.08
-Nodes (5): CalendarController, StoreNationalHolidayRequest, UpdateNationalHolidayRequest, NonEffectiveDateResource, ScheduleAgreementResource
+### Community 364 - "AccountManagementTest.php"
+Cohesion: 0.20
+Nodes (4): {closure#2}(), AccountInvitationMail, {closure#5}(), {closure#6}()
 
-### Community 365 - ".conflict"
-Cohesion: 0.06
-Nodes (12): {closure#1}(), {closure#2}(), {closure#3}(), ScheduleAgreements, {closure#1}(), {closure#3}(), EnrollmentForms, {closure#1}() (+4 more)
+### Community 365 - "ScheduleAgreement"
+Cohesion: 0.04
+Nodes (26): {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#8}(), ScheduleAgreements, {closure#19}() (+18 more)
 
-### Community 366 - "OwnerOverviewTest.php"
-Cohesion: 0.23
-Nodes (6): DatabaseSeeder, DemoSeeder, LeaveRejectionReasonSeeder, Seeder data contoh Admin (2026-12-01), {closure#4}(), {closure#5}()
-
-### Community 371 - "AttendanceDailyTest.php"
-Cohesion: 0.42
-Nodes (8): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), makeAttendance()
+### Community 371 - "SaveGroupDraftRequest"
+Cohesion: 0.22
+Nodes (3): SaveGroupDraftRequest, {closure#1}(), SaveDraftFormRequest
 
 ### Community 379 - "2026_12_13_000005_create_distribution_tables.php"
 Cohesion: 0.33
@@ -1533,28 +1522,28 @@ Cohesion: 0.29
 Nodes (7): 3.5 Kebutuhan Fungsional Kurir (KR), KR-01 \| Melihat Tugas Distribusi, KR-02 \| Serah Terima Pengantaran Perangkat, KR-03 \| Serah Terima Penjemputan Perangkat, KR-04 \| Pelaporan Kendala Perangkat, KR-05 \| Melihat Profil Perangkat melalui Label QR, KR-06 \| Akun, Profil, dan Notifikasi Kurir
 
 ### Community 383 - "PRD AD-08 — Penerbitan Jadwal"
-Cohesion: 0.18
-Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib (+2 more)
+Cohesion: 0.17
+Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/ui-admin`), 5. Pekerjaan (celah terhadap revisi), 6. Rancangan data, 7. API dan halaman (+4 more)
 
 ### Community 384 - "Illuminate\Validation\Rule"
 Cohesion: 0.05
-Nodes (10): NonDeviceIssueCategory, Other, PowerNetwork, SchoolClosed, ListCompletenessRequest, ListFollowUpsRequest, PayrollPaymentRequest, PolicyParameterIndexRequest (+2 more)
+Nodes (14): DeviceStatus, Available, Damaged, Distributed, Inactive, Lost, Repair, EligibleDevicesRequest (+6 more)
 
 ### Community 385 - "PRD AD-27 — Pencatatan Pembayaran Honorarium"
 Cohesion: 0.20
 Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-27 — Pencatatan Pembayaran Honorarium (+1 more)
 
-### Community 392 - "PRD AD-15 — Daftar Tindak Lanjut"
-Cohesion: 0.18
-Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
+### Community 392 - "ListReplacementCasesRequest.php"
+Cohesion: 0.20
+Nodes (4): ReplacementCause, Leave, TutorInactive, ListReplacementCasesRequest
 
 ### Community 393 - "PRD AD-24 — Perhitungan Honorarium"
-Cohesion: 0.18
-Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
+Cohesion: 0.20
+Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-24 — Perhitungan Honorarium (+1 more)
 
-### Community 394 - "ListAttendancesRequest.php"
-Cohesion: 0.11
-Nodes (12): Attendances, ListAttendancesRequest, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib (+4 more)
+### Community 394 - "PRD TN-01 — Pengisian Ketersediaan Waktu Mengajar"
+Cohesion: 0.18
+Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib (+2 more)
 
 ### Community 395 - "TentorSubstituteInboxTest.php"
 Cohesion: 0.25
@@ -1562,35 +1551,27 @@ Nodes (5): {closure#10}(), {closure#12}(), {closure#6}(), {closure#8}(), tt33As(
 
 ### Community 396 - "PRD TN-11 — Pemilihan Calon Tentor Pengganti"
 Cohesion: 0.18
-Nodes (10): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib (+2 more)
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
-### Community 398 - "DeviceReferences.php"
-Cohesion: 0.25
-Nodes (5): {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#8}()
-
-### Community 399 - "FollowUpCause"
-Cohesion: 0.11
-Nodes (15): FollowUps, FollowUpCause, Assessment, Calendar, Cooperation, Enrollment, GroupMembership, Laptop (+7 more)
+### Community 399 - "ObjectionStatus"
+Cohesion: 0.20
+Nodes (7): ObjectionStatus, InfoRequested, OwnerRejected, Pending, Proposed, Rejected, Settled
 
 ### Community 400 - "SRS_Edukom_Lama.md"
 Cohesion: 0.22
 Nodes (8): 1.1 Latar Belakang, 1.2 Tujuan Penyusunan Dokumen, 1.4 Definisi, Akronim, dan Istilah, 5.1 Infrastruktur Komponen dan Perangkat Keras, 5.2 Fondasi Arsitektur Perangkat Lunak dan Bahasa Pemrograman, 5.3 Modul Integrasi Pihak Ketiga (Oracles), BAB I PENDAHULUAN, BAB V ARSITEKTUR DAN LINGKUNGAN TEKNOLOGI
 
 ### Community 401 - "AdminHistoryProfileTest.php"
-Cohesion: 0.17
-Nodes (7): {closure#1}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#8}()
+Cohesion: 0.18
+Nodes (6): {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#8}()
 
 ### Community 402 - "CorrectionStatus"
-Cohesion: 0.11
-Nodes (13): CorrectionKind, DeviceIssue, ForgotCheckIn, ForgotCheckOut, LocationFailed, Other, RejectedBySystem, CorrectionStatus (+5 more)
+Cohesion: 0.09
+Nodes (14): CorrectionKind, DeviceIssue, ForgotCheckIn, ForgotCheckOut, LocationFailed, Other, RejectedBySystem, CorrectionStatus (+6 more)
 
 ### Community 403 - "PRD TN-02 — Melihat Jadwal Mengajar dan Penugasan"
-Cohesion: 0.20
-Nodes (9): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan, 9. Test wajib, PRD TN-02 — Melihat Jadwal Mengajar dan Penugasan (+1 more)
-
-### Community 404 - "StoreAssessmentActivityRequest"
-Cohesion: 0.15
-Nodes (6): AssessmentKind, Both, Portfolio, Score, KegiatanPenilaianController, StoreAssessmentActivityRequest
+Cohesion: 0.17
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 408 - "0001_01_01_000002_create_jobs_table.php"
 Cohesion: 0.33
@@ -1599,6 +1580,10 @@ Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 ### Community 409 - "2026_12_13_000004_create_procurement_tables.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+
+### Community 416 - "PRD AD-21 — Peninjauan Koreksi Presensi"
+Cohesion: 0.20
+Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-21 — Peninjauan Koreksi Presensi (+1 more)
 
 ### Community 419 - "PRD AD-33 — Verifikasi Laporan Kendala Perangkat dan Tindak Lanjut"
 Cohesion: 0.22
@@ -1613,8 +1598,8 @@ Cohesion: 0.14
 Nodes (3): {closure#1}(), {closure#6}(), fakeSession()
 
 ### Community 427 - "PRD AD-13 — Pengelolaan Kegiatan Penilaian"
-Cohesion: 0.18
-Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
+Cohesion: 0.20
+Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-13 — Pengelolaan Kegiatan Penilaian (+1 more)
 
 ### Community 428 - "PRD AD-25 — Pengajuan Honorarium dan Pemantauan Slip"
 Cohesion: 0.22
@@ -1629,8 +1614,12 @@ Cohesion: 0.50
 Nodes (3): File terkait, Perubahan, TASK 2026-12-13 — TT0.2 Akun, profil, dan notifikasi Tentor
 
 ### Community 435 - "PRD TN-06 — Pencatatan Nilai dan Portofolio Siswa"
-Cohesion: 0.17
-Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TT2.4-penilaian`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
+Cohesion: 0.15
+Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TT2.4-penilaian`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
+
+### Community 436 - "PRD AD-26 — Penanganan Sanggahan Honorarium"
+Cohesion: 0.20
+Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-26 — Penanganan Sanggahan Honorarium (+1 more)
 
 ### Community 437 - "PRD AD-19 — Pemantauan Rekap Izin dan Penggantian"
 Cohesion: 0.20
@@ -1645,7 +1634,7 @@ Cohesion: 0.20
 Nodes (9): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 7. Test wajib, 8. Pertanyaan terbuka, PRD AD-35 — Pencarian dan Ekspor Laporan Administrasi (+1 more)
 
 ### Community 440 - "DistributionStatus"
-Cohesion: 0.15
+Cohesion: 0.14
 Nodes (6): DistributionStatus, Assigned, Cancelled, Completed, InProgress, ListDistributionAssignmentsRequest
 
 ### Community 441 - "StoreLeaveRejectionReasonRequest"
@@ -1653,16 +1642,12 @@ Cohesion: 0.14
 Nodes (5): LeaveRejectionReasonRules, StoreLeaveRejectionReasonRequest, UpdateLeaveRejectionReasonRequest, StoreReasonRequest, UpdateReasonRequest
 
 ### Community 442 - "PRD TN-15 — Pengajuan Koreksi Presensi dan Klarifikasi Sesi"
-Cohesion: 0.17
-Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
+Cohesion: 0.11
+Nodes (16): TutorClarifications, {closure#2}(), {closure#3}(), TT2.5 — Koreksi presensi dan klarifikasi Tentor (2026-12-13), 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status (+8 more)
 
 ### Community 443 - "PayrollCalculationTest.php"
-Cohesion: 0.07
-Nodes (5): {closure#14}(), PayrollLine, PayrollRun, TutorSchoolDistance, {closure#4}()
-
-### Community 445 - "DistributionUnitStatus"
-Cohesion: 0.25
-Nodes (6): DistributionUnitStatus, NotFound, Pending, Rejected, Removed, Scanned
+Cohesion: 0.09
+Nodes (5): DistanceSource, Manual, StraightLine, PayrollRun, {closure#4}()
 
 ### Community 446 - "2026_11_28_000002_create_enrollment_tables.php"
 Cohesion: 0.25
@@ -1673,16 +1658,24 @@ Cohesion: 0.25
 Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
 
 ### Community 450 - "Illuminate\Database\Eloquent\Relations\HasMany"
-Cohesion: 0.05
-Nodes (11): {closure#13}(), {closure#17}(), ProcurementStatus, Approved, Cancelled, Rejected, Submitted, EnrollmentForm (+3 more)
+Cohesion: 0.06
+Nodes (11): EnrollmentForms, {closure#1}(), {closure#2}(), {closure#3}(), {closure#22}(), {closure#5}(), {closure#2}(), EnrollmentForm (+3 more)
 
-### Community 451 - ".meeting"
-Cohesion: 0.07
-Nodes (25): CurrentTutor, TutorHome, TentorBerandaController, {closure#3}(), {closure#2}(), KoreksiController, File terkait, Perubahan (+17 more)
+### Community 451 - "Task Tentor — Rencana dan Indeks PRD (SIM-Edukom)"
+Cohesion: 0.25
+Nodes (8): 1. Prinsip irisan Tentor (berlaku untuk semua PRD), 3. Pasangan TN ↔ sisi Admin/Owner, 4. Fase dan task, 5. Keputusan yang perlu disepakati sebelum TT0.1, 6. Status per kebutuhan (2026-12-13), 7. Cara kerja, 8. Indeks PRD (TN-01–TN-19), Task Tentor — Rencana dan Indeks PRD (SIM-Edukom)
 
 ### Community 456 - "GroupMath"
-Cohesion: 0.14
+Cohesion: 0.18
 Nodes (6): GroupMath, 3. Acceptance criteria dan status, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
+
+### Community 457 - "ProgramTargets.php"
+Cohesion: 0.17
+Nodes (6): ProgramTargets, TA-R8 — Pemantauan target per kelompok × program × semester (AD-03) (2026-12-08), 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/ui-admin`), 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan
+
+### Community 460 - "DistributionAssignments"
+Cohesion: 0.13
+Nodes (3): DistributionAssignments, DistribusiController, {closure#18}()
 
 ### Community 461 - "2026_12_13_000001_create_readiness_tables.php"
 Cohesion: 0.29
@@ -1696,21 +1689,17 @@ Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA4.4 
 Cohesion: 0.22
 Nodes (11): 3. Acceptance criteria dan status, {closure#10}(), {closure#11}(), {closure#12}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+3 more)
 
-### Community 466 - "TentorLessonPlanTest.php"
-Cohesion: 0.07
-Nodes (30): LessonPlans, {closure#3}(), TentorLessonPlanController, File terkait, Perubahan, TASK 2026-12-13 — TT2.2 Materi rencana Tentor, TT2.2 — Materi rencana Tentor (2026-12-13), 10. Pertanyaan terbuka (+22 more)
+### Community 466 - "PRD TN-03 — Pengisian Materi Rencana"
+Cohesion: 0.17
+Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TT2.2-materi-rencana`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
 
 ### Community 467 - "PRD TN-04 — Pengunggahan Lampiran Kurikulum Sekolah"
 Cohesion: 0.17
-Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
-### Community 469 - "TASK 2026-12-13 — TA5.1 peninjauan izin dan pengesahan pengganti (AD-16)"
-Cohesion: 0.33
-Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA5.1 peninjauan izin dan pengesahan pengganti (AD-16), Tujuan
-
-### Community 470 - "IzinController.php"
-Cohesion: 0.08
-Nodes (23): LeaveRequests, {closure#2}(), {closure#3}(), {closure#4}(), IzinController, TT3.1 — Pengajuan izin Tentor (2026-12-13), TT3.1 — Pengajuan izin Tentor (2026-12-13), 4. Kondisi kode saat ini (+15 more)
+### Community 470 - "PRD TN-10 — Pengajuan Izin Mendesak"
+Cohesion: 0.17
+Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
 ### Community 473 - "LAMPIRAN"
 Cohesion: 0.29
@@ -1725,7 +1714,7 @@ Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 476 - "DeviceReferenceController"
-Cohesion: 0.20
+Cohesion: 0.25
 Nodes (6): DeviceReferenceController, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA3.1 Daftar rujukan perangkat (AD-34), Tujuan
 
 ### Community 477 - "TutorDistances"
@@ -1733,32 +1722,28 @@ Cohesion: 0.18
 Nodes (10): 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini, 5. Ketergantungan, 6. Rancangan data, API, dan halaman, 7. Test wajib, 8. Pertanyaan terbuka (+2 more)
 
 ### Community 478 - "PRD TN-12 — Tanggapan atas Permintaan Menjadi Tentor Pengganti"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (11): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman, 8. Ditunda / ketergantungan (+3 more)
 
-### Community 480 - "Tutor.php"
-Cohesion: 0.06
-Nodes (21): AttendanceCheckIns, {closure#2}(), {closure#5}(), TentorPresensiController, PresensiController, TentorCheckInRequest, File terkait, Perubahan (+13 more)
+### Community 480 - "PRD TN-14 — Presensi Masuk dan Pulang"
+Cohesion: 0.17
+Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TT2.1-presensi`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
 
 ### Community 482 - "2026_12_16_000006_create_payroll_submission_and_slips.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 484 - "FollowUpSyncTest.php"
-Cohesion: 0.21
-Nodes (14): FollowUpType, DateReminder, LaptopUnchecked, MeetingReview, ReplacementCase, TargetUnmet, UnplacedStudents, {closure#2}() (+6 more)
+Cohesion: 0.05
+Nodes (36): FollowUpLinks, FollowUpSync, FollowUpStatus, Open, Resolved, FollowUpType, DateReminder, LaptopUnchecked (+28 more)
 
 ### Community 486 - "PRD TN-16 — Pengajuan Sanggahan Honorarium"
 Cohesion: 0.17
 Nodes (12): 10. Pertanyaan terbuka, 1. Tujuan dan kebutuhan fungsional, 2. User story, 3. Acceptance criteria dan status, 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`), 5. Pekerjaan, 6. Rancangan data, 7. API dan halaman (+4 more)
 
 ### Community 487 - "admin/README.md"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (7): 1. Peta penomoran (arsip 2026-11 → revisi 2026-12-07), 3. Fase R — Revisi SRS 2026-12-07 (dikerjakan lebih dulu), 4. Fase lanjutan (setelah Fase R) — kode baru, 5. Status per kebutuhan (ringkas, 2026-12-07), 6. Cara kerja, 7. Indeks PRD (AD-01–AD-40), Task Admin — Rencana dan Indeks PRD (SIM-Edukom)
-
-### Community 490 - "FollowUpSync.php"
-Cohesion: 0.16
-Nodes (6): FollowUpSync, Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA7.2 daftar tindak lanjut lengkap (AD-15), Tujuan
 
 ### Community 492 - "2026_12_14_000002_create_assessment_tables.php"
 Cohesion: 0.33
@@ -1773,52 +1758,48 @@ Cohesion: 0.33
 Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA7.4 akun pengguna, Tujuan
 
 ### Community 499 - "GroupDivision"
-Cohesion: 0.09
-Nodes (7): {closure#1}(), GroupDivisions, {closure#1}(), GroupController, KelompokController, GroupDivisionResource, GroupDivision
-
-### Community 500 - "FollowUpStatus"
-Cohesion: 0.40
-Nodes (3): FollowUpStatus, Open, Resolved
+Cohesion: 0.20
+Nodes (3): GroupDivisions, {closure#1}(), GroupDivision
 
 ### Community 503 - "TASK 2026-12-13 — TA6.6 pengajuan honorarium dan slip (AD-25)"
 Cohesion: 0.40
 Nodes (4): Catatan lanjutan, File terkait, TASK 2026-12-13 — TA6.6 pengajuan honorarium dan slip (AD-25), Tujuan
 
-### Community 505 - "TASK 2026-12-13 — TA5.2 penggantian karena tentor nonaktif (AD-17)"
-Cohesion: 0.40
-Nodes (4): Catatan lanjutan, File terkait, TASK 2026-12-13 — TA5.2 penggantian karena tentor nonaktif (AD-17), Tujuan
+### Community 505 - ".respond"
+Cohesion: 0.15
+Nodes (12): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA5.2 penggantian karena tentor nonaktif (AD-17), Tujuan, 4. Kondisi kode saat ini, 3. Acceptance criteria dan status, {closure#4}() (+4 more)
 
 ### Community 507 - "Device"
-Cohesion: 0.03
-Nodes (41): DeviceImport, {closure#10}(), {closure#1}(), DeviceLabels, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}() (+33 more)
+Cohesion: 0.11
+Nodes (6): {closure#1}(), {closure#7}(), DeviceResource, Device, {closure#10}(), {closure#4}()
 
 ### Community 520 - "2026_12_13_000006_create_device_issue_tables.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+
+### Community 521 - "ParameterGroup"
+Cohesion: 0.25
+Nodes (7): ParameterGroup, Attendance, Learning, Leave, Operational, Payroll, Retention
 
 ### Community 523 - "2026_12_15_000001_create_replacement_tables.php"
 Cohesion: 0.29
 Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
 ### Community 524 - "CastsFormNumbers"
-Cohesion: 0.04
-Nodes (18): HonorRateRules, ReactivateStudentRequest, SetTutorDistanceRequest, StoreHonorComponentRequest, StoreHonorRateRequest, StoreSchoolClassRequest, TransferStudentClassRequest, UpdateSchoolClassRequest (+10 more)
+Cohesion: 0.05
+Nodes (14): ProgramRules, ReactivateStudentRequest, SetTutorDistanceRequest, StoreProgramRequest, TransferStudentClassRequest, UpdateProgramRequest, ChangeMembershipFormRequest, ReactivateStudentFormRequest (+6 more)
 
 ### Community 527 - "2026_12_18_000002_add_tentor_checkin_columns.php"
 Cohesion: 0.29
 Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
-### Community 531 - "PeriodRecap"
-Cohesion: 0.13
-Nodes (7): PeriodRecap, PayrollPeriodController, PeriodeRekapController, PeriodActionRequest, PeriodRecapRequest, Perubahan, 4. Kondisi kode saat ini
+### Community 531 - "Symfony\Component\HttpFoundation\StreamedResponse"
+Cohesion: 0.04
+Nodes (29): PayrollPayments, PeriodRecap, LeaveRecap, LeaveRecapController, {closure#1}(), {closure#2}(), PayrollController, {closure#1}() (+21 more)
 
 ### Community 537 - "2026_12_14_000003_create_meeting_report_tables.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
-
-### Community 538 - "SubstituteRequest.php"
-Cohesion: 0.22
-Nodes (3): {closure#10}(), {closure#11}(), SubstituteRequest
 
 ### Community 540 - "2026_12_18_000004_create_meeting_report_drafts_table.php"
 Cohesion: 0.33
@@ -1841,44 +1822,56 @@ Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 554 - "TASK 2026-12-13 — TA3.3 Pengajuan pengadaan aset (AD-29)"
-Cohesion: 0.40
-Nodes (4): Catatan lanjutan, File terkait, TASK 2026-12-13 — TA3.3 Pengajuan pengadaan aset (AD-29), Tujuan
+Cohesion: 0.33
+Nodes (5): Catatan lanjutan, File terkait, Perubahan, TASK 2026-12-13 — TA3.3 Pengajuan pengadaan aset (AD-29), Tujuan
+
+### Community 555 - "DeviceCondition"
+Cohesion: 0.29
+Nodes (5): DeviceCondition, Fair, Good, Poor, 4. Kondisi kode saat ini
 
 ### Community 556 - "TASK 2026-12-13 — TA6.4 rekap presensi periode (AD-23)"
 Cohesion: 0.40
 Nodes (4): Catatan lanjutan, File terkait, TASK 2026-12-13 — TA6.4 rekap presensi periode (AD-23), Tujuan
 
-### Community 564 - "HonorComponentStatus"
+### Community 562 - "AssessmentKind"
 Cohesion: 0.33
-Nodes (4): HonorComponentStatus, Active, Inactive, ScheduledInactive
+Nodes (4): AssessmentKind, Both, Portfolio, Score
 
-### Community 568 - "AuthController.php"
-Cohesion: 0.13
-Nodes (4): LoginUser, AuthController, LoginController, LoginRequest
+### Community 564 - "HonorComponent.php"
+Cohesion: 0.09
+Nodes (13): HonorBasis, FixedPerPeriod, PerSchoolPerPeriod, PerSchoolVisit, PerValidSession, HonorComponentStatus, Active, Inactive (+5 more)
+
+### Community 566 - "ReportStatus"
+Cohesion: 0.33
+Nodes (4): ReportStatus, NeedsRevision, Submitted, Verified
 
 ### Community 570 - "Meeting"
-Cohesion: 0.05
-Nodes (23): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#4}(), MeetingChanges, MeetingCancelCategory, Edukom (+15 more)
+Cohesion: 0.06
+Nodes (18): {closure#4}(), MeetingChanges, MeetingCancelCategory, Edukom, Holiday, School, CancelMeetingRequest, RescheduleMeetingRequest (+10 more)
+
+### Community 587 - "TASK 2026-12-13 — TT1.1 Jadwal mengajar Tentor"
+Cohesion: 0.50
+Nodes (3): File terkait, Perubahan, TASK 2026-12-13 — TT1.1 Jadwal mengajar Tentor
 
 ## Knowledge Gaps
-- **278 isolated node(s):** `Approved`, `Cancelled`, `Pending`, `Rejected`, `Withdrawn` (+273 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2963 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **226 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **279 isolated node(s):** `Submitted`, `Verified`, `Rejected`, `Superseded`, `Cash` (+274 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2976 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **259 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `School` connect `School` to `SchoolCooperation`, `spaHeaders`, `Illuminate\Database\Eloquent\Factories\Factory`, `Schools`, `ReadinessTest.php`, `StudentEnrollment`, `Semester`, `ScheduleTest.php`, `SchoolCooperationFactory`, `KesepakatanKalenderController.php`, `CalculateSessionPlanRequest`, `PesertaKelasController.php`, `MeetingChangesTest.php`, `Log per task`, `ReplaceSchoolHoursRequest`, `Illuminate\Support\Facades\DB`, `GroupTest.php`, `TentorController.php`, `Program`, `Meeting`, `StudentMatcherTest.php`, `TutorController.php`, `EnrollmentChangeType`, `Illuminate\Database\Eloquent\Relations\HasMany`, `Meeting`, `DistanceSource`, `actingAsRole`, `SchoolClass`, `Semester`, `Illuminate\Database\Eloquent\Builder`, `AdminPagesTest.php`, `CalendarTest.php`, `Student`, `actingAsRole`, `SchoolTest.php`, `Illuminate\Database\Eloquent\Factories\HasFactory`, `Illuminate\Http\RedirectResponse`, `Illuminate\Database\Eloquent\Model`, `CalendarController.php`, `.conflict`, `Illuminate\Http\Response`, `TentorLeaveHistoryTest.php`, `FollowUpTest.php`, `GroupDivision`, `KelompokController.php`, `Audit`, `Illuminate\Http\Resources\Json\JsonResource`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
-- **Are the 437 inferred relationships involving `actingAsRole()` (e.g. with `T0.2 — Hak akses berbasis peran (2026-11-25)` and `TA-R4 — Kesepakatan per kelompok Final + program dari katalog (2026-12-07)`) actually correct?**
-  _`actingAsRole()` has 437 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Approved`, `Cancelled`, `Pending` to the rest of the system?**
-  _278 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `School` connect `School` to `SchoolCooperation`, `spaHeaders`, `Illuminate\Database\Eloquent\Factories\Factory`, `ReadinessTest.php`, `Semester`, `StudentEnrollment`, `PRD AD-02 — Pengelolaan Formulir, Kelas, dan Peserta`, `FinalizeGroupDivisionRequest`, `KelompokController.php`, `KelompokController`, `DeviceSource`, `ScheduleTest.php`, `KesepakatanKalenderController.php`, `ImportStudentsRequest`, `MeetingChangesTest.php`, `Controller`, `GroupTest.php`, `Program`, `Meeting`, `StudentMatcherTest.php`, `StoreStudentRequest`, `Tutor`, `EnrollmentChangeType`, `Illuminate\Database\Eloquent\Relations\HasMany`, `Meeting`, `actingAsRole`, `SchoolClass`, `KesepakatanKalenderController.php`, `Illuminate\Database\Eloquent\Builder`, `AdminPagesTest.php`, `Tutor.php`, `User`, `Student`, `GroupDivisions.php`, `.candidatesFor`, `Illuminate\Database\Eloquent\Factories\HasFactory`, `actingAsRole`, `CalendarTest.php`, `Illuminate\Http\RedirectResponse`, `Illuminate\Database\Eloquent\Relations\BelongsTo`, `ScheduleAgreement`, `GroupDivisionResource`, `FollowUpTest.php`, `GroupDivision`, `GroupController.php`, `Audit`, `SaveGroupDraftRequest`, `Illuminate\Http\Request`, `.validation`, `LearningGroup`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **Are the 442 inferred relationships involving `actingAsRole()` (e.g. with `T0.2 — Hak akses berbasis peran (2026-11-25)` and `TA-R4 — Kesepakatan per kelompok Final + program dari katalog (2026-12-07)`) actually correct?**
+  _`actingAsRole()` has 442 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `Submitted`, `Verified`, `Rejected` to the rest of the system?**
+  _279 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Frontend Build Dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.07507507507507508 - nodes in this community are weakly interconnected._
-- **Why does `Role` connect `actingAsRole` to `spaHeaders`, `ReadinessTest.php`, `Semester`, `LoginTest.php`, `ScheduleTest.php`, `School`, `PayrollObjectionTest.php`, `MeetingChangesTest.php`, `HonorComponentTest.php`, `DeviceIssueTest.php`, `HonorComponent`, `LeaveRejectionReason`, `Illuminate\Support\Facades\DB`, `AuditLog`, `ProcurementRequestTest.php`, `GroupTest.php`, `SessionTest.php`, `ApiException`, `HonorComponentTest.php`, `TentorAccountTest.php`, `EdukomNotification`, `Role.php`, `actingAsRole`, `PayrollSubmissionTest.php`, `AuditTest.php`, `AdminPagesTest.php`, `AuthPagesTest.php`, `TutorAccounts`, `CalendarTest.php`, `SchoolTest.php`, `DocumentReviewTest.php`, `ReplacementReviewTest.php`, `User.php`, `ApiException.php`, `.conflict`, `OwnerOverviewTest.php`, `FollowUpTest.php`, `UserFactory.php`, `Illuminate\Console\Command`, `DistributionAssignmentTest.php`, `TutorAccountTest.php`, `RoleAccessTest.php`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **Why does `Role` connect `actingAsRole` to `spaHeaders`, `ReadinessTest.php`, `Semester`, `LoginTest.php`, `ScheduleTest.php`, `PayrollObjectionTest.php`, `MeetingChangesTest.php`, `HonorComponentTest.php`, `DeviceIssueTest.php`, `Controller`, `EnsureUserHasRole.php`, `Illuminate\Support\Facades\DB`, `AuditLog`, `ProcurementRequestTest.php`, `GroupTest.php`, `SessionTest.php`, `rolesExcept`, `NotificationTest.php`, `ApiException`, `ProgramTargetsTest.php`, `EdukomNotification`, `Tutor`, `TentorAvailabilityTest.php`, `Role.php`, `actingAsRole`, `PayrollSubmissionTest.php`, `AuditTest.php`, `AdminPagesTest.php`, `AuthPagesTest.php`, `CalendarTest.php`, `LeaveRejectionReasonTest.php`, `DocumentReviewTest.php`, `ReplacementReviewTest.php`, `User.php`, `FollowUpTest.php`, `UserFactory.php`, `Illuminate\Console\Command`, `DistributionAssignmentTest.php`, `TutorAccountTest.php`, `RoleAccessTest.php`?**
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `School` (e.g. with `AD-01 — Sekolah Mitra dan Kerja Sama (2026-11-28)` and `AD-02 — Formulir, Kelas, dan Peserta (2026-11-28)`) actually correct?**
   _`School` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `spaHeaders` be split into smaller, more focused modules?**
-  _Cohesion score 0.09153153153153153 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09477971121806739 - nodes in this community are weakly interconnected._

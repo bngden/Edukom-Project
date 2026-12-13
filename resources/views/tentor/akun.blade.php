@@ -24,6 +24,7 @@
     </section>
 
     <a href="{{ route('tentor.dokumen') }}" class="btn btn-secondary mt-8 min-h-12 w-full justify-center">Dokumen administrasi</a>
+    <a href="{{ route('tentor.kurikulum') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Kurikulum sekolah</a>
     <a href="{{ route('tentor.ketersediaan') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Ketersediaan mengajar</a>
     <a href="{{ route('akun.kata-sandi') }}" class="btn btn-secondary mt-3 min-h-12 w-full justify-center">Ganti kata sandi</a>
 </x-layouts.tentor>

@@ -37,7 +37,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | AC-AD-03.3 | Katalog memuat seluruh pilihan program yang tercantum pada blangko. Program dipilih dari katalog dan tidak diketik ulang. | 🟡 | Program dipilih dari katalog (dropdown program aktif) pada baris kesepakatan ✅. Isi katalog resmi sesuai blangko menunggu daftar dari user (sementara 3 program contoh). |
 | AC-AD-03.4 | Untuk setiap kelompok pada setiap program yang disepakati per semester, Admin melihat target Pertemuan, jumlah Pertemuan berstatus Terbit, dan jumlah Pertemuan dengan laporan Terlaksana. | 🟡 | TA-R8: target dan Terbit ✅ (`ProgramTargets`, panel Pemantauan Target di `/admin/program`, `GET /schools/{s}/program-targets`). Terlaksana ditampilkan "Belum tersedia" (`completed` = null) sampai laporan Pertemuan ada (TN-07). |
 | AC-AD-03.5 | Sistem menampilkan peringatan Target Belum Terpenuhi apabila jumlah Pertemuan berstatus Terbit kurang dari target. | ✅ | TA-R8: lencana merah "Target Belum Terpenuhi · kurang N" per baris dan hitungan di panel bila jadwal sudah Terbit; sebelum terbit lencana kuning "Belum terbit · kurang N"; hanya tampil di panel, belum menjadi butir Daftar Tindak Lanjut (keputusan user 2026-12-08). |
-| AC-AD-03.6 | Admin membuka berkas kurikulum sekolah yang diunggah tentor melalui tautan yang tersedia. | ⏸ | Lampiran kurikulum diunggah tentor (TN-04). |
+| AC-AD-03.6 | Admin membuka berkas kurikulum sekolah yang diunggah tentor melalui tautan yang tersedia. | ✅ | Tautan "Kurikulum vN" pada pemantauan target `/admin/program` (TT4.2). |
 
 ## 4. Kondisi kode saat ini (branch `feat/ui-admin`)
 
@@ -68,7 +68,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 ## 8. Ditunda / ketergantungan
 
 - ⏸ Jumlah Terlaksana menunggu laporan Pertemuan (TN-07).
-- ⏸ Tautan kurikulum menunggu TN-04.
+- ✅ Tautan kurikulum tersedia sejak TT4.2.
 
 ## 9. Test wajib
 

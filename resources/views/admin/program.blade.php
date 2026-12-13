@@ -167,7 +167,8 @@
                                     <div class="mt-0.5 text-caption font-normal text-muted sm:hidden">{{ $row['program'] }}</div>
                                     <div class="mt-1.5 sm:hidden">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live, 'short' => true])</div>
                                 </td>
-                                <td class="px-3 py-3 sm:px-5 max-sm:hidden">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span></td>
+                                <td class="px-3 py-3 sm:px-5 max-sm:hidden">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span>
+                                    @if ($c = $curricula->get($row['program_id']))<div><a class="underline" href="{{ route('admin.program.kurikulum', $c->id) }}">Kurikulum v{{ $c->version }}</a></div>@endif</td>
                                 <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['target'] }}</td>
                                 <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['published'] }}</td>
                                 <td class="px-3 py-3 sm:px-5 tabular-nums text-right max-sm:hidden" title="Pertemuan dengan laporan Terlaksana dari tentor">{{ $row['completed'] }}</td>
@@ -179,7 +180,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="mt-3 text-caption text-muted">Terlaksana menunggu laporan Pertemuan dari tentor; tautan berkas kurikulum sekolah menunggu fitur unggah tentor.</p>
+            <p class="mt-3 text-caption text-muted">Terlaksana menunggu laporan Pertemuan dari tentor; tautan kurikulum menuju versi terbaru yang diunggah tentor.</p>
         @endif
     </section>
 

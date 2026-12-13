@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797169729.9626098,
-    "seen": 1797169973.2743108,
-    "ast_hash": "53aa376125cbf6a6ae8ba83e3e5ede97",
+    "mtime": 1797170078.595078,
+    "seen": 1797170328.6875799,
+    "ast_hash": "71680284fa0927114dea03b4bc7cad89",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797169749.9135215,
-    "seen": 1797169973.2743077,
-    "ast_hash": "d128a2630bd0b902d912249418543180",
+    "mtime": 1797170078.595078,
+    "seen": 1797170328.6875772,
+    "ast_hash": "8ddc2a1234e8bda9d47c507d0aff6f58",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797169967.5335643,
-    "seen": 1797169973.274477,
-    "ast_hash": "50fc48141921e329e86ca3883b477afd",
+    "mtime": 1797170323.003006,
+    "seen": 1797170328.68771,
+    "ast_hash": "6a25fd38cd7205745f792d83bae1da7e",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797168524.7078433,
-    "seen": 1797169140.7396944,
-    "ast_hash": "b2483796069e42d76abb3c60f9bc2509",
+    "mtime": 1797170078.5960782,
+    "seen": 1797170328.686415,
+    "ast_hash": "9c7a25167c84ca7f4ee3eba255b0884f",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/ProgramController.php": {
-    "mtime": 1797094102.973851,
-    "seen": 1797095312.7774816,
-    "ast_hash": "8df6b1618049de0b54bdbd66e4ef3683",
+    "mtime": 1797170093.719011,
+    "seen": 1797170328.6867855,
+    "ast_hash": "e274df20380ea612e6b57e118f8f550c",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/SekolahMitraController.php": {
@@ -2034,9 +2034,9 @@
     "semantic_hash": ""
   },
   "resources/views/admin/program.blade.php": {
-    "mtime": 1797157435.077445,
-    "seen": 1797157757.3357215,
-    "ast_hash": "20536ff5b66848dbe92139a956cc0614",
+    "mtime": 1797170078.595078,
+    "seen": 1797170328.6874552,
+    "ast_hash": "5bd48a4f5ea6c4493242736b1a9910b7",
     "semantic_hash": ""
   },
   "resources/views/admin/sekolah-mitra/index.blade.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797169729.96361,
-    "seen": 1797169973.274314,
-    "ast_hash": "de8912d370e549bca09ab01e3404fa62",
+    "mtime": 1797170078.5960782,
+    "seen": 1797170328.6875825,
+    "ast_hash": "1e6198d1c5e01d23d5ad9ab9f90ad8d1",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -3204,9 +3204,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-03-program.md": {
-    "mtime": 1797094102.9948509,
-    "seen": 1797095312.7780101,
-    "ast_hash": "9a3d01fe1718be17f11f90ebb7a2c484",
+    "mtime": 1797170323.002006,
+    "seen": 1797170328.687803,
+    "ast_hash": "646bf9d1f235aa15d4855d20544f9190",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-04-kelompok-sesi.md": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797169967.5325644,
-    "seen": 1797169973.2746658,
-    "ast_hash": "f3041933f071b761f664fa864604bebc",
+    "mtime": 1797170323.002006,
+    "seen": 1797170328.6878746,
+    "ast_hash": "7c925ee047375745ed302c58b5380ee4",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6372,9 +6372,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-04-lampiran-kurikulum.md": {
-    "mtime": 1797151994.3425164,
-    "seen": 1797152459.925747,
-    "ast_hash": "e0c94a4433676459465824bdeff377ec",
+    "mtime": 1797170323.002006,
+    "seen": 1797170328.6878793,
+    "ast_hash": "cacbc58f7f28a8ba5ae0784444a5e6ed",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-05-dokumen-administrasi.md": {
@@ -6510,9 +6510,9 @@
     "semantic_hash": ""
   },
   "resources/views/tentor/akun.blade.php": {
-    "mtime": 1797169729.96361,
-    "seen": 1797169973.2742867,
-    "ast_hash": "b34341b26f4f316974df95af5eb8de12",
+    "mtime": 1797170078.595078,
+    "seen": 1797170328.6875556,
+    "ast_hash": "49f1ed561c8258283f8698d2f4482ef6",
     "semantic_hash": ""
   },
   "resources/views/tentor/notifikasi.blade.php": {
@@ -7119,6 +7119,60 @@
     "mtime": 1797169967.618564,
     "seen": 1797169973.274784,
     "ast_hash": "da15045b1c1bfcd52fa87b46a692e01b",
+    "semantic_hash": ""
+  },
+  "app/Domain/Administration/CurriculumAttachments.php": {
+    "mtime": 1797170106.4139547,
+    "seen": 1797170328.686396,
+    "ast_hash": "314cea39935271efc5ea54b7540f8828",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/TentorCurriculumController.php": {
+    "mtime": 1797170078.594078,
+    "seen": 1797170328.6867304,
+    "ast_hash": "fc5809672c3314016e10ed3c7f5051c1",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Tentor/KurikulumController.php": {
+    "mtime": 1797170078.595078,
+    "seen": 1797170328.68682,
+    "ast_hash": "2424b144ce9dcd7e387d6b255d564ef4",
+    "semantic_hash": ""
+  },
+  "app/Models/CurriculumAttachment.php": {
+    "mtime": 1797170041.6232402,
+    "seen": 1797170328.6871326,
+    "ast_hash": "6a12a6d8711a0b8330b2b88be7d8020d",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000009_create_curriculum_attachments_table.php": {
+    "mtime": 1797170041.6232402,
+    "seen": 1797170328.6873434,
+    "ast_hash": "dd9497692b1ba8c83904a10de4e68164",
+    "semantic_hash": ""
+  },
+  "resources/views/tentor/kurikulum.blade.php": {
+    "mtime": 1797170078.595078,
+    "seen": 1797170328.6875703,
+    "ast_hash": "6ebed69faf3f84ad212e530e9d6b65de",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorCurriculumTest.php": {
+    "mtime": 1797170120.2288933,
+    "seen": 1797170328.687666,
+    "ast_hash": "56596cfa5a452b6ff257b704f1d88091",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt4-2-lampiran-kurikulum.md": {
+    "mtime": 1797170323.0040061,
+    "seen": 1797170328.6877956,
+    "ast_hash": "0351948382dd48621b45e786b57b69f2",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_135843_4e54f605_apa_yang_dikerjakan_tt4_2_lampiran_kurikulum_tento.md": {
+    "mtime": 1797170323.0940056,
+    "seen": 1797170328.6879787,
+    "ast_hash": "5fc6ecb1f86501919d3a11c5caff893b",
     "semantic_hash": ""
   }
 }
