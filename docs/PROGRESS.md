@@ -47,6 +47,9 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA7.4 — TA7.4 profil dan notifikasi Admin (AD-40)
+- Tanggal: 2026-12-13. Profil (`/admin/akun/profil`, `PUT /api/v1/auth/profile`), halaman Notifikasi dengan status baca dan tandai semua. Suite 1058 lulus.
+
 ### TA7.4 — TA7.4 riwayat perubahan (AD-39)
 - Tanggal: 2026-12-13. Partial riwayat di detail; halaman `/admin/pengaturan/riwayat`; `AuditLogQuery::operationalOnly` untuk Admin. Suite 1058 lulus.
 

@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | lintas halaman |
 | Task | TA7.4 |
-| Status | 🟡 |
+| Status | ✅ Selesai |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-40 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,14 +28,14 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-40.1 | Admin masuk ke sistem dengan akun pribadinya dan dapat mengubah profil serta kata sandi. Saat ini terdapat satu akun Admin. | ⬜ |  |
-| AC-AD-40.2 | Notifikasi disampaikan di dalam sistem dan memuat jenis kejadian, data terkait, waktu, serta tautan ke halaman tindakan. | ⬜ |  |
-| AC-AD-40.3 | Setiap notifikasi memiliki keterangan Belum Dibaca atau Sudah Dibaca, dan Admin dapat menandai seluruhnya sudah dibaca. | ⬜ |  |
-| AC-AD-40.4 | Notifikasi tidak memuat data kesehatan atau data pribadi yang tidak diperlukan, dan kegagalan penyampaiannya tidak membatalkan proses yang memicunya. | ⬜ |  |
+| AC-AD-40.1 | Admin masuk ke sistem dengan akun pribadinya dan dapat mengubah profil serta kata sandi. Saat ini terdapat satu akun Admin. | ✅ | Dites `AdminHistoryProfileTest`. |
+| AC-AD-40.2 | Notifikasi disampaikan di dalam sistem dan memuat jenis kejadian, data terkait, waktu, serta tautan ke halaman tindakan. | ✅ | Dites `AdminHistoryProfileTest`. |
+| AC-AD-40.3 | Setiap notifikasi memiliki keterangan Belum Dibaca atau Sudah Dibaca, dan Admin dapat menandai seluruhnya sudah dibaca. | ✅ | Dites `AdminHistoryProfileTest`. |
+| AC-AD-40.4 | Notifikasi tidak memuat data kesehatan atau data pribadi yang tidak diperlukan, dan kegagalan penyampaiannya tidak membatalkan proses yang memicunya. | ✅ | Dites `AdminHistoryProfileTest`. |
 
 ## 4. Kondisi kode saat ini
 
-Ganti kata sandi + panel notifikasi di layout Admin sudah ada; profil belum.
+Profil (`/admin/akun/profil`, `PUT /api/v1/auth/profile`), halaman Notifikasi dengan status baca dan tandai semua.
 
 ## 5. Ketergantungan
 
@@ -58,3 +58,4 @@ Ganti kata sandi + panel notifikasi di layout Admin sudah ada; profil belum.
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | Sisi Admin diimplementasikan pada TA7.4. |

@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797151170.6412542,
-    "seen": 1797151175.326662,
-    "ast_hash": "972e0d69037f3f2c0cfd916961c853d6",
+    "mtime": 1797151178.3572202,
+    "seen": 1797151183.0221555,
+    "ast_hash": "f016de4bfc78c31f9e71cedbd6a742f3",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -3420,9 +3420,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-39-riwayat-perubahan.md": {
-    "mtime": 1797151161.6052938,
-    "seen": 1797151166.644641,
-    "ast_hash": "559b3962173486594afd42f1fe5f2b81",
+    "mtime": 1797151178.3562202,
+    "seen": 1797151183.0222747,
+    "ast_hash": "c9dd0f3d150fdc398b699900ba66eab7",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-40-akun-profil-notifikasi.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797151170.640254,
-    "seen": 1797151175.3267848,
-    "ast_hash": "d1a0d8dce857fad3d2ee758d4aa92cab",
+    "mtime": 1797151178.3562202,
+    "seen": 1797151183.0222774,
+    "ast_hash": "5481663d1546bf0f4ee0aea3965ed784",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -6267,6 +6267,18 @@
     "mtime": 1797151170.7252538,
     "seen": 1797151175.326872,
     "ast_hash": "4f82c0a9eda810b89864cd3a3cfd96c7",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta7-4-riwayat.md": {
+    "mtime": 1797151178.3572202,
+    "seen": 1797151183.0222225,
+    "ast_hash": "56c24951965875281bbf6f16c1be3943",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_083938_0c6b6ecb_apa_yang_dikerjakan_ta7_4_riwayat_perubahan.md": {
+    "mtime": 1797151178.43922,
+    "seen": 1797151183.0223634,
+    "ast_hash": "d4217d116190989193418d9d152f79b3",
     "semantic_hash": ""
   }
 }
