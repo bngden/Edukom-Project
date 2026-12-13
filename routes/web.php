@@ -182,6 +182,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{replacementCase}/catat', 'applyDecision')->name('.apply');
     });
 
+    // Rekap izin dan penggantian (AD-19).
+    Route::prefix('rekap-izin')->name('rekap-izin')->controller(Admin\RekapIzinController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/ekspor', 'export')->name('.export');
+    });
+
     // Verifikasi dokumen (AD-12).
     Route::prefix('verifikasi-dokumen')->name('verifikasi-dokumen')->controller(Admin\VerifikasiDokumenController::class)->group(function () {
         Route::get('/', 'index')->name('');

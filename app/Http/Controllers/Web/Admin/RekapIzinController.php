@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Controllers\Web\Admin;
+
+use App\Domain\Replacement\LeaveRecap;
+use App\Enums\ReplacementStatus;
+use App\Http\Controllers\Api\V1\LeaveRecapController;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\LeaveRecapRequest;
+use App\Models\Tutor;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Rekap izin dan penggantian (AD-19).
+ */
+class RekapIzinController extends Controller
+{
+    public function index(LeaveRecapRequest $request): View
+    {
+        $filters = $request->validated();
+
+        return view('admin.rekap-izin', [
+            'rows' => LeaveRecap::rows($filters),
+            'filters' => $filters + ['from' => null, 'to' => null, 'tutor_id' => null, 'status' => null],
+            'tutors' => Tutor::query()->orderBy('name')->get(['id', 'name']),
+            'statuses' => ReplacementStatus::cases(),
+            'threshold' => LeaveRecap::threshold(),
+        ]);
+    }
+
+    public function export(LeaveRecapRequest $request): StreamedResponse
+    {
+        return LeaveRecapController::csv(LeaveRecap::export($request->validated(), (string) $request->user()->name));
+    }
+}

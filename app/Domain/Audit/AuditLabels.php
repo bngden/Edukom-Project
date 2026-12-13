@@ -66,6 +66,7 @@ class AuditLabels
         'replacement.escalated_auto' => 'Eskalasi otomatis izin tanpa pengganti',
         'replacement.owner_decided' => 'Owner memutuskan izin tanpa pengganti',
         'replacement.decision_applied' => 'Mencatat keputusan Owner pada jadwal',
+        'leave_recap.exported' => 'Mengekspor rekap izin dan penggantian',
         'replacement.approved' => 'Mengesahkan tentor pengganti',
         'replacement.corrected' => 'Mengoreksi pengesahan tentor pengganti',
         'replacement.leave_rejected' => 'Menolak izin tentor',

@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA5.4 — Rekap izin dan penggantian (AD-19) (2026-12-13)
+
+- **Selesai:** rekap per tentor, penanda ambang, ekspor CSV beraudit dan berbatas. 11 test baru; suite 946 lulus.
+- **Ditunda:** dokumen siap cetak dan ekspor asinkron (AD-35, TA7.3).
+
 ### TA5.3 — Izin tanpa pengganti (AD-18) (2026-12-13)
 
 - **Selesai:** penanda Perlu Tindak Lanjut, eskalasi otomatis/dini, pencatatan keputusan pada jadwal. 17 test baru; suite 941 lulus.

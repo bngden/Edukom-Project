@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\FollowUpController;
 use App\Http\Controllers\Api\V1\GroupController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\HonorComponentController;
+use App\Http\Controllers\Api\V1\LeaveRecapController;
 use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -109,6 +110,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Pengesahan pengganti (AD-16).
     Route::get('/replacement-cases', [ReplacementCaseController::class, 'index'])->name('replacement-cases.index');
     Route::post('/replacement-cases/approve', [ReplacementCaseController::class, 'approve'])->name('replacement-cases.approve');
+    Route::get('/leave-recap', [LeaveRecapController::class, 'index'])->name('leave-recap.index');
+    Route::get('/leave-recap/export', [LeaveRecapController::class, 'export'])->name('leave-recap.export');
     Route::post('/replacement-cases/candidates', [ReplacementCaseController::class, 'candidatesFor'])->name('replacement-cases.candidates-for');
     Route::post('/replacement-cases/request', [ReplacementCaseController::class, 'sendRequest'])->name('replacement-cases.request');
     Route::post('/substitute-requests/{substituteRequest}/cancel', [ReplacementCaseController::class, 'cancelRequest'])->name('substitute-requests.cancel');

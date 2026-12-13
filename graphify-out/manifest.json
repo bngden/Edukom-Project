@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797143630.517786,
-    "seen": 1797143870.679212,
-    "ast_hash": "28c1900d4b178619db9f84ee198e4783",
+    "mtime": 1797143918.7804484,
+    "seen": 1797144071.9207342,
+    "ast_hash": "2d87629d67c57a79324911d64b2c4784",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797143630.5167859,
-    "seen": 1797143870.6792095,
-    "ast_hash": "66cb14049fd59120ea44665dcd5c2684",
+    "mtime": 1797143938.7333558,
+    "seen": 1797144071.9207315,
+    "ast_hash": "aa8efa046c297ce35e12cca209e94e14",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797143866.365692,
-    "seen": 1797143870.679299,
-    "ast_hash": "1f5a238d92f6f7f336ea3a7a4aa8cc72",
+    "mtime": 1797144067.6767569,
+    "seen": 1797144071.9208248,
+    "ast_hash": "467209b2783c44bbddb7afce46e0d00f",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797143630.517786,
-    "seen": 1797143870.6784034,
-    "ast_hash": "e269c02b4395d02d4f40a1655618221d",
+    "mtime": 1797143918.7814484,
+    "seen": 1797144071.9199152,
+    "ast_hash": "07f6c22ff8fba5665e08710510bc6613",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797143630.5167859,
-    "seen": 1797143870.6784153,
-    "ast_hash": "3d0a3acccda3118cf7183a91f8fa4560",
+    "mtime": 1797143918.7814484,
+    "seen": 1797144071.9199276,
+    "ast_hash": "d372262125ccb3fed1fcbeaf491984fd",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3300,9 +3300,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-19-rekap-izin.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780282,
-    "ast_hash": "eb865b2d148396b5dd519cb273c50446",
+    "mtime": 1797144067.675757,
+    "seen": 1797144071.9208994,
+    "ast_hash": "50bff4a4c56f714aaceb8c245b923031",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-20-presensi-harian.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797143866.365692,
-    "seen": 1797143870.67945,
-    "ast_hash": "1f35e8518aa3954483f1d421b4d73d95",
+    "mtime": 1797144067.675757,
+    "seen": 1797144071.920959,
+    "ast_hash": "f909235a367e604c01e48c058804fa72",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -5385,6 +5385,54 @@
     "mtime": 1797143866.4516916,
     "seen": 1797143870.6795177,
     "ast_hash": "292b01739a09dce83bbdcec96a3468a2",
+    "semantic_hash": ""
+  },
+  "app/Domain/Replacement/LeaveRecap.php": {
+    "mtime": 1797143937.6413608,
+    "seen": 1797144071.920002,
+    "ast_hash": "79577d34a0be398acae090e7911f6603",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/LeaveRecapController.php": {
+    "mtime": 1797143918.7804484,
+    "seen": 1797144071.9201171,
+    "ast_hash": "435772d41ca890bd7d3a4219d8ca717a",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/RekapIzinController.php": {
+    "mtime": 1797143918.7804484,
+    "seen": 1797144071.9201603,
+    "ast_hash": "b8bdd67b891ef94e8f8d0866b662ab55",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/LeaveRecapRequest.php": {
+    "mtime": 1797143918.7804484,
+    "seen": 1797144071.9202225,
+    "ast_hash": "7adcfc0106e1ca6790a7ed7783db2c3d",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/rekap-izin.blade.php": {
+    "mtime": 1797143918.7804484,
+    "seen": 1797144071.920685,
+    "ast_hash": "eef8793d883cd9efa758ed809d520beb",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/LeaveRecapTest.php": {
+    "mtime": 1797143965.6632307,
+    "seen": 1797144071.9207547,
+    "ast_hash": "6a6abfb42e7e4b5a003abd0746b5814f",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta5-4-rekap-izin.md": {
+    "mtime": 1797144067.6767569,
+    "seen": 1797144071.920872,
+    "ast_hash": "55518cfe292e04d175b4f9a7d7cbc2c8",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_064107_daaa4f56_apa_yang_dikerjakan_ta5_4_rekap_izin_dan_pengganti.md": {
+    "mtime": 1797144067.7627563,
+    "seen": 1797144071.9210274,
+    "ast_hash": "3ab5df85051508d71cdc33245a9b3452",
     "semantic_hash": ""
   }
 }

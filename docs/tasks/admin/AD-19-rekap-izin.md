@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/rekap-izin` |
 | Task | TA5.4 |
-| Status | ⬜ |
+| Status | 🟡 selesai 2026-12-13; cetak/ekspor asinkron ⏸ AD-35 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-19 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,13 +28,13 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-19.1 | Admin melihat rekap per tentor dengan penyaring periode, tentor, dan status. | ⬜ |  |
-| AC-AD-19.2 | Tentor yang melampaui ambang frekuensi izin diberi penanda tanpa sanksi. | ⬜ |  |
-| AC-AD-19.3 | Rekap dapat diekspor dengan ketentuan ekspor yang sama seperti AD-35. | ⬜ |  |
+| AC-AD-19.1 | Admin melihat rekap per tentor dengan penyaring periode, tentor, dan status. | ✅ | Rekap per tentor (izin dihitung sekali, sesi digantikan, sesi menggantikan) dengan penyaring periode, tentor, status; API /api/v1/leave-recap dan halaman /admin/rekap-izin. |
+| AC-AD-19.2 | Tentor yang melampaui ambang frekuensi izin diberi penanda tanpa sanksi. | ✅ | Penanda "Melampaui ambang" bila izin > leave_frequency_threshold; tanpa sanksi; ambang kosong = tanpa penanda. |
+| AC-AD-19.3 | Rekap dapat diekspor dengan ketentuan ekspor yang sama seperti AD-35. | ✅ | Ekspor CSV memuat judul, penyaring, pengekspor, waktu; dibatasi export_row_limit (409 EXPORT_TOO_LARGE); tercatat audit. Dokumen siap cetak dan ekspor asinkron menunggu AD-35 (TA7.3). `LeaveRecap::rows` jadi sumber tunggal angka untuk rekap presensi. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+`App\Domain\Replacement\LeaveRecap` (`rows`, `threshold`, `export`), `LeaveRecapController` (API), `RekapIzinController` + `admin/rekap-izin.blade.php`. 11 test baru; suite 946 lulus. Ditunda: bentuk cetak/ekspor asinkron (AD-35).
 
 ## 5. Ketergantungan
 
@@ -60,3 +60,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA5.4 selesai |
