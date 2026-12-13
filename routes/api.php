@@ -104,6 +104,7 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
 
     // Daftar Tindak Lanjut (AD-15).
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
+    Route::post('/follow-ups/sync', [FollowUpController::class, 'sync'])->name('follow-ups.sync');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
 
     // Verifikasi laporan Pertemuan (AD-14).

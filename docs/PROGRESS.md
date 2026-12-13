@@ -47,6 +47,10 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA7.2 — Daftar Tindak Lanjut lengkap (AD-15) (2026-12-13)
+
+- **Selesai:** jenis butir siswa belum ditempatkan, target, pengingat tanggal, Kasus Penggantian; sinkronisasi terjadwal. 10 test baru; suite 1039 lulus. Materi rencana ⏸.
+
 ### TA7.1 — Peninjauan komponen honor dan parameter (AD-28) (2026-12-13)
 
 - **Selesai:** halaman baca-saja daftar dan riwayat; Admin tidak dapat mengubah. 8 test baru; suite 1029 lulus.

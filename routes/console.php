@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Attendance\AttendanceValidation;
+use App\Domain\FollowUp\FollowUpSync;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\SubstituteRequests;
 use Illuminate\Foundation\Inspiring;
@@ -20,6 +21,13 @@ Schedule::command('edukom:purge-retention')
 // Kesiapan perangkat Pertemuan dalam jendela peringatan masuk Daftar Tindak Lanjut (AD-10).
 Schedule::command('edukom:sync-readiness')
     ->hourly()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+// Butir Daftar Tindak Lanjut bersumber data: siswa belum ditempatkan, target, pengingat tanggal, Kasus Penggantian (AD-15).
+Schedule::call(fn () => FollowUpSync::run())
+    ->name('edukom:sync-follow-ups')
+    ->everyFifteenMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
 

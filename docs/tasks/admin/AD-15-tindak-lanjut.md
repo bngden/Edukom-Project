@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/tindak-lanjut` |
 | Task | TA-R7 (dasar), TA7.2 |
-| Status | ⬜ |
+| Status | 🟡 sebagian (materi rencana ⏸; ketersediaan tentor TN-01 ⏸) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-15 |
 | Diperbarui | 2026-12-07 |
 
@@ -30,7 +30,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-15.1 | Setiap butir memuat jenis butir, data terkait, alasan, waktu timbul, dan tautan ke data asal. | ✅ | Tabel `follow_ups`: jenis, data terkait (sekolah, kelompok, Pertemuan), alasan, `raised_at`, tautan jadwal dan data yang berubah (`FollowUpLinks`). |
+| AC-AD-15.1 | Setiap butir memuat jenis butir, data terkait, alasan, waktu timbul, dan tautan ke data asal. | ✅ | Tabel `follow_ups`: jenis, data terkait, alasan, `raised_at`, tautan. Jenis baru TA7.2: Siswa Belum Ditempatkan, Target Pertemuan Belum Terpenuhi, Pengingat Tanggal Tidak Efektif, Kasus Penggantian (`FollowUpSync`, jadwal tiap 15 menit, `POST /follow-ups/sync`); Perangkat Belum Siap sudah ada (AD-10). Materi rencana belum terisi ⏸ TN (belum ada data materi). |
 | AC-AD-15.2 | Butir yang mendesak tampil paling atas, kemudian diurutkan menurut tanggal Pertemuan terdekat. | ✅ | Mendesak = Perlu Ditinjau Terbuka dengan Pertemuan ≤ `follow_up_urgent_days` hari (parameter baru, bawaan 7); lalu tanggal Pertemuan terdekat. |
 | AC-AD-15.3 | Admin dapat menyaring butir menurut jenis, sekolah, tanggal, dan status Terbuka atau Selesai. | ✅ | API `type`, `school_id`, `date_from`/`date_to` (tanggal Pertemuan), `status=open|resolved|all`; halaman: tab status + saringan. |
 | AC-AD-15.4 | Admin dapat menandai butir selesai dengan catatan. Butir juga selesai otomatis ketika penyebabnya diperbaiki, dan butir yang selesai tetap tersimpan sebagai riwayat. | ✅ | `POST /follow-ups/{id}/resolve` catatan wajib (422), sudah Selesai 409 `FOLLOW_UP_RESOLVED`, audit `follow_up.resolved`; selesai otomatis bila pemeriksaan lolos lagi; butir Selesai tetap tersimpan. |
@@ -40,7 +40,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 4. Kondisi kode saat ini
 
-TA-R7 (2026-12-08): `App\Domain\FollowUp\FollowUps` (`reviewMeetings`, `openLaptopCheck`/`resolveLaptopCheck`, `resolve`, `query`), `FollowUpLinks`, model `FollowUp` + enum `FollowUpType`/`FollowUpCause`/`FollowUpStatus`, tabel `follow_ups` (`open_key` unik selama Terbuka). API `GET /api/v1/follow-ups`, `POST /follow-ups/{id}/resolve` (admin). Halaman `/admin/tindak-lanjut`. Jenis butir lain AD-15 (materi rencana, target, siswa belum ditempatkan, pengingat tanggal tidak efektif, perangkat belum siap, Kasus Penggantian) didaftarkan oleh modulnya masing-masing; siswa Belum Ditempatkan masih tampil di halaman Kelompok.
+TA7.2: `FollowUpSync` (siswa belum ditempatkan, target, pengingat tanggal, Kasus Penggantian; buka bila kondisi ada, selesai otomatis bila hilang), `FollowUps::raise/settle`, perintah `edukom:sync-follow-ups`, `POST /api/v1/follow-ups/sync`. Materi rencana ⏸ modul Tentor. Suite 1039 lulus.
 
 ## 5. Ketergantungan
 
@@ -67,3 +67,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
 | 2026-12-08 | TA-R7: status AC dan kondisi kode |
+| 2026-12-13 | TA7.2 selesai |

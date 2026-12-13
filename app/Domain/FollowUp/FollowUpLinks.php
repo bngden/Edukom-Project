@@ -31,6 +31,7 @@ class FollowUpLinks
             'national_holiday' => route('admin.kesepakatan-kalender', ['tab' => 'libur', 'tahun_libur' => $item->meeting_date?->year]),
             'non_effective_date' => route('admin.kesepakatan-kalender', [...$term, 'tab' => 'tidak-efektif', 'bulan' => $item->meeting_date?->format('Y-m')]),
             'assessment_activity' => route('admin.kegiatan-penilaian', array_filter(['sekolah' => $item->school_id])),
+            'replacement_case' => route('admin.pengesahan-pengganti'),
             'readiness' => route('admin.kesiapan-operasional', array_filter(['sekolah' => $item->school_id])),
             default => null,
         };

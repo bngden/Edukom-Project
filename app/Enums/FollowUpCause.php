@@ -17,6 +17,10 @@ enum FollowUpCause: string
     case Laptop = 'laptop';
     case Readiness = 'readiness';
     case Assessment = 'assessment';
+    case Placement = 'placement';
+    case Target = 'target';
+    case Reminder = 'reminder';
+    case Replacement = 'replacement';
 
     public function label(): string
     {
@@ -30,6 +34,10 @@ enum FollowUpCause: string
             self::Laptop => 'Data laptop belum dicatat',
             self::Readiness => 'Perangkat belum siap',
             self::Assessment => 'Kegiatan penilaian berubah',
+            self::Placement => 'Siswa belum masuk kelompok',
+            self::Target => 'Jumlah Pertemuan terbit kurang dari target',
+            self::Reminder => 'Tanggal tidak efektif mendekat',
+            self::Replacement => 'Kasus Penggantian menunggu penanganan',
         };
     }
 

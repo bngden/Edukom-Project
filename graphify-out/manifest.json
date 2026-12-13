@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "routes/console.php": {
-    "mtime": 1797145566.089518,
-    "seen": 1797145806.6106956,
-    "ast_hash": "618acd2b9c3457b12f28c7bcc44f1972",
+    "mtime": 1797149469.3749156,
+    "seen": 1797149668.7231605,
+    "ast_hash": "53dd4888e157a1482a89ade582d0674d",
     "semantic_hash": ""
   },
   "routes/web.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797148415.257542,
-    "seen": 1797148618.0552444,
-    "ast_hash": "c0e8e4b9f210d78f70bdc1e5c5b9e79e",
+    "mtime": 1797149500.9307792,
+    "seen": 1797149668.7231593,
+    "ast_hash": "d9e2ee2551d6b49526e7700b274c6cf4",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797149313.8545702,
-    "seen": 1797149318.4765167,
-    "ast_hash": "5459a6f1cfbab75673e80f8ed3154a9f",
+    "mtime": 1797149664.0780306,
+    "seen": 1797149668.7232997,
+    "ast_hash": "b230bae67cf9b430247fa03d0ee63b6e",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -3276,9 +3276,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-15-tindak-lanjut.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780237,
-    "ast_hash": "e158cee285972d4131834d86e030a60a",
+    "mtime": 1797149664.0770304,
+    "seen": 1797149668.723382,
+    "ast_hash": "122356625949122a97acc1e19f20b46c",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-16-izin-pengganti.md": {
@@ -3432,8 +3432,8 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797149313.8535702,
-    "seen": 1797149318.4766285,
+    "mtime": 1797149664.0770304,
+    "seen": 1797149668.7234128,
     "ast_hash": "e3c78482f8f970654dd7d779824820e8",
     "semantic_hash": ""
   },
@@ -3834,21 +3834,21 @@
     "semantic_hash": ""
   },
   "app/Domain/FollowUp/FollowUpLinks.php": {
-    "mtime": 1797098928.0559046,
-    "seen": 1797099054.4117806,
-    "ast_hash": "27442787c7e5e6e86b46f399b7e33790",
+    "mtime": 1797149469.3749156,
+    "seen": 1797149668.722298,
+    "ast_hash": "0318cbced7a2cd6ba46a6f2531b3b46b",
     "semantic_hash": ""
   },
   "app/Domain/FollowUp/FollowUps.php": {
-    "mtime": 1797094705.628232,
-    "seen": 1797095312.7773278,
-    "ast_hash": "18fce9aad5f31a957c691aad282865a1",
+    "mtime": 1797149469.3739157,
+    "seen": 1797149668.7223012,
+    "ast_hash": "d61216c96822d30dcb9d7f3a7ba52bf9",
     "semantic_hash": ""
   },
   "app/Enums/FollowUpCause.php": {
-    "mtime": 1797098867.2321467,
-    "seen": 1797099054.411878,
-    "ast_hash": "56e415eb39f3570c1e826e9b0c1ff1a3",
+    "mtime": 1797149469.3739157,
+    "seen": 1797149668.722406,
+    "ast_hash": "3aeafc578fe8457ea3ae19795a0447b8",
     "semantic_hash": ""
   },
   "app/Enums/FollowUpStatus.php": {
@@ -3858,15 +3858,15 @@
     "semantic_hash": ""
   },
   "app/Enums/FollowUpType.php": {
-    "mtime": 1797094102.9718509,
-    "seen": 1797095312.7773914,
-    "ast_hash": "0896b5983fdf61586fca1b8c8ddc977b",
+    "mtime": 1797149469.3739157,
+    "seen": 1797149668.7224083,
+    "ast_hash": "1a55da941863490fd1950f45371cd5df",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/FollowUpController.php": {
-    "mtime": 1797094102.972851,
-    "seen": 1797095312.7774494,
-    "ast_hash": "67e6ce00302d73dea9c9a0a34757e235",
+    "mtime": 1797149500.9307792,
+    "seen": 1797149668.722493,
+    "ast_hash": "0991b42ad878bedd10e4c7bc92a49090",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/TindakLanjutController.php": {
@@ -6021,6 +6021,36 @@
     "mtime": 1797149313.9385698,
     "seen": 1797149318.4767082,
     "ast_hash": "b4764f83ce5531d332896ffcedef5ad0",
+    "semantic_hash": ""
+  },
+  "app/Console/Commands/SyncFollowUps.php": {
+    "mtime": 1797149500.9307792,
+    "seen": 1797149668.7222488,
+    "ast_hash": "1c24d97a02ff57ddb05a64efca0cd824",
+    "semantic_hash": ""
+  },
+  "app/Domain/FollowUp/FollowUpSync.php": {
+    "mtime": 1797149469.3739157,
+    "seen": 1797149668.7222993,
+    "ast_hash": "ead11f1d19f1b383b0c84e575f0934e1",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/FollowUpSyncTest.php": {
+    "mtime": 1797149515.8587117,
+    "seen": 1797149668.7231832,
+    "ast_hash": "cb65ab9ca84b8d304fb8da1f8fa45e99",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta7-2-tindak-lanjut-lengkap.md": {
+    "mtime": 1797149664.0780306,
+    "seen": 1797149668.7233598,
+    "ast_hash": "ed598e173849a89442c16d989e1eeef0",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_081424_ad05f8b5_apa_yang_dikerjakan_ta7_2_daftar_tindak_lanjut_len.md": {
+    "mtime": 1797149664.16703,
+    "seen": 1797149668.723506,
+    "ast_hash": "e7ce933c26a8c3b24cf7b911c7d53ce8",
     "semantic_hash": ""
   }
 }

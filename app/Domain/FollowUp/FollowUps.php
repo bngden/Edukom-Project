@@ -268,6 +268,39 @@ class FollowUps
         ]);
     }
 
+    /**
+     * Buka atau perbarui butir bersumber data (bukan Pertemuan tunggal): satu butir Terbuka per $key.
+     *
+     * @param  array<string, mixed>  $attributes  type, cause, reason, school_id, schedule_id, meeting_id, learning_group_id, meeting_date, source_type, source_id, source_label
+     */
+    public static function raise(string $key, array $attributes): void
+    {
+        $item = FollowUp::query()->firstOrNew(['open_key' => $key]);
+
+        if (! $item->exists) {
+            $item->fill(['status' => FollowUpStatus::Open, 'raised_at' => now()]);
+        }
+
+        $item->fill($attributes)->save();
+    }
+
+    /**
+     * Selesaikan otomatis butir Terbuka berawalan $prefix yang kuncinya tidak lagi dibutuhkan.
+     *
+     * @param  list<string>  $keep
+     */
+    public static function settle(string $prefix, array $keep, string $note): int
+    {
+        $count = 0;
+
+        foreach (FollowUp::query()->where('open_key', 'like', $prefix.'%')->whereNotIn('open_key', $keep)->pluck('open_key') as $key) {
+            self::resolveAutomatically($key, $note);
+            $count++;
+        }
+
+        return $count;
+    }
+
     private static function meetingKey(int $meetingId, FollowUpCause $cause): string
     {
         return "meeting_review:{$meetingId}:{$cause->value}";
