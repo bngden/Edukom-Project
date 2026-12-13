@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA5.1 — Peninjauan izin dan pengesahan pengganti (AD-16) (2026-12-13)
+
+- **Selesai:** antrean, peringkat calon, pemeriksaan kelayakan, pengesahan massal Sementara/Tetap, tolak izin/calon, penetapan langsung, pembatalan, koreksi, pengingat. 14 test baru; suite 917 lulus.
+- **Ditunda:** pengajuan izin dan respons kesediaan oleh Tentor (TN-09–TN-12); pengaturan parameter oleh Owner (OW-05).
+
 ### TA4.4 — Verifikasi laporan Pertemuan (AD-14) (2026-12-13)
 
 - **Selesai:** antrean, detail beku + perbedaan, keputusan per kriteria, kunci laporan terverifikasi, Tidak Terlaksana, jejak keputusan. 15 test baru; suite 903 lulus.

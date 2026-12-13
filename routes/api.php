@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\ProcurementRequestController;
 use App\Http\Controllers\Api\V1\ProgramController;
 use App\Http\Controllers\Api\V1\ProgramTargetController;
 use App\Http\Controllers\Api\V1\ReadinessController;
+use App\Http\Controllers\Api\V1\ReplacementCaseController;
 use App\Http\Controllers\Api\V1\RetentionController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
@@ -104,6 +105,15 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::post('/meeting-reports/not-held', [MeetingReportReviewController::class, 'notHeld'])->name('meeting-reports.not-held');
     Route::get('/meeting-reports/{meetingReport}', [MeetingReportReviewController::class, 'show'])->name('meeting-reports.show');
     Route::post('/meeting-reports/{meetingReport}/decision', [MeetingReportReviewController::class, 'decide'])->name('meeting-reports.decide');
+
+    // Pengesahan pengganti (AD-16).
+    Route::get('/replacement-cases', [ReplacementCaseController::class, 'index'])->name('replacement-cases.index');
+    Route::post('/replacement-cases/approve', [ReplacementCaseController::class, 'approve'])->name('replacement-cases.approve');
+    Route::get('/replacement-cases/{replacementCase}/candidates', [ReplacementCaseController::class, 'candidates'])->name('replacement-cases.candidates');
+    Route::post('/replacement-cases/{replacementCase}/reject-leave', [ReplacementCaseController::class, 'rejectLeave'])->name('replacement-cases.reject-leave');
+    Route::post('/replacement-cases/{replacementCase}/reject-candidate', [ReplacementCaseController::class, 'rejectCandidate'])->name('replacement-cases.reject-candidate');
+    Route::post('/replacement-cases/{replacementCase}/assign-direct', [ReplacementCaseController::class, 'assignDirect'])->name('replacement-cases.assign-direct');
+    Route::post('/replacement-cases/{replacementCase}/cancel', [ReplacementCaseController::class, 'cancel'])->name('replacement-cases.cancel');
 
     // Verifikasi dokumen (AD-12).
     Route::get('/document-reviews', [DocumentReviewController::class, 'index'])->name('document-reviews.index');

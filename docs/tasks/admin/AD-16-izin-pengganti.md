@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/pengesahan-pengganti` |
 | Task | TA5.1 |
-| Status | ⬜ |
+| Status | 🟡 selesai sisi Admin 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-16 |
 | Diperbarui | 2026-12-07 |
 
@@ -32,20 +32,20 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-16.1 | Admin melihat antrean kasus dengan izin mendesak dan Pertemuan yang paling dekat waktunya di urutan teratas. | ⬜ |  |
-| AC-AD-16.2 | Admin dapat menolak izin atau menolak calon pengganti dengan alasan dari daftar baku (OW-03). Penolakan izin mengembalikan Pertemuan kepada tentor asal, sedangkan penolakan calon mengembalikan kasus untuk dicarikan pengganti lain. | ⬜ |  |
-| AC-AD-16.3 | Sebelum mengesahkan, sistem memeriksa bahwa calon aktif, sudah menyatakan bersedia, tidak bentrok jadwal, memenuhi jeda antarsekolah, dan belum ditugaskan pada Pertemuan yang sama. Kasus yang gagal pemeriksaan tidak dapat disahkan. | ⬜ |  |
-| AC-AD-16.4 | Admin dapat mengesahkan banyak kasus sekaligus, dan kasus yang gagal pemeriksaan tetap menunggu beserta alasannya. | ⬜ |  |
-| AC-AD-16.5 | Admin memilih jenis penggantian Sementara atau Tetap. Penggantian Tetap hanya dapat dipilih bila mencakup seluruh Pertemuan tentor asal yang tersisa pada program dan kelompok yang sama. | ⬜ |  |
-| AC-AD-16.6 | Pengesahan memindahkan Penugasan Sah dan laporan Pertemuan kepada pengganti, serta memberi tahu tentor asal, tentor pengganti, dan pengolahan presensi. | ⬜ |  |
-| AC-AD-16.7 | Admin dapat menetapkan pengganti secara langsung dengan mencatat kesediaan pengganti beserta catatannya. | ⬜ |  |
-| AC-AD-16.8 | Admin wajib memutuskan sebelum batas waktu keputusan yang ditetapkan Owner dan menerima pengingat bila batas tersebut mendekat. | ⬜ |  |
-| AC-AD-16.9 | Admin dapat membatalkan izin yang sudah disetujui sebelum Pertemuan dimulai, dan penugasan dikembalikan kepada tentor asal bila tentor tersebut masih aktif. | ⬜ |  |
-| AC-AD-16.10 | Pemrosesan setelah Pertemuan dimulai hanya dapat dilakukan sebagai koreksi Admin dengan alasan dalam batas waktu yang ditetapkan. | ⬜ |  |
+| AC-AD-16.1 | Admin melihat antrean kasus dengan izin mendesak dan Pertemuan yang paling dekat waktunya di urutan teratas. | ✅ | Antrean mengurutkan mendesak lalu Pertemuan terdekat; filter status/penyebab/sekolah. |
+| AC-AD-16.2 | Admin dapat menolak izin atau menolak calon pengganti dengan alasan dari daftar baku (OW-03). Penolakan izin mengembalikan Pertemuan kepada tentor asal, sedangkan penolakan calon mengembalikan kasus untuk dicarikan pengganti lain. | ✅ | Tolak izin (kembali ke tentor asal) dan tolak calon (kembali dicarikan) dengan alasan baku aktif. |
+| AC-AD-16.3 | Sebelum mengesahkan, sistem memeriksa bahwa calon aktif, sudah menyatakan bersedia, tidak bentrok jadwal, memenuhi jeda antarsekolah, dan belum ditugaskan pada Pertemuan yang sama. Kasus yang gagal pemeriksaan tidak dapat disahkan. | ✅ | Pemeriksaan aktif, bersedia, bentrok, jeda antarsekolah, penugasan ganda; gagal = tidak bisa disahkan. |
+| AC-AD-16.4 | Admin dapat mengesahkan banyak kasus sekaligus, dan kasus yang gagal pemeriksaan tetap menunggu beserta alasannya. | ✅ | Pengesahan massal; kasus gagal tetap menunggu dengan alasannya. |
+| AC-AD-16.5 | Admin memilih jenis penggantian Sementara atau Tetap. Penggantian Tetap hanya dapat dipilih bila mencakup seluruh Pertemuan tentor asal yang tersisa pada program dan kelompok yang sama. | ✅ | Sementara/Tetap; Tetap wajib mencakup seluruh Pertemuan tersisa pada program dan kelompok yang sama, gagal bersama. |
+| AC-AD-16.6 | Pengesahan memindahkan Penugasan Sah dan laporan Pertemuan kepada pengganti, serta memberi tahu tentor asal, tentor pengganti, dan pengolahan presensi. | ✅ | Penugasan Sah dipindah, tentor asal/pengganti/Admin (presensi) diberi notifikasi; laporan mengikuti pelaksana. Penerimaan di sisi Tentor menunggu TN. |
+| AC-AD-16.7 | Admin dapat menetapkan pengganti secara langsung dengan mencatat kesediaan pengganti beserta catatannya. | ✅ | Penetapan langsung dengan catatan kesediaan wajib (Sementara saja). |
+| AC-AD-16.8 | Admin wajib memutuskan sebelum batas waktu keputusan yang ditetapkan Owner dan menerima pengingat bila batas tersebut mendekat. | ✅ | Batas keputusan dari parameter admin_leave_decision_minutes; pengingat tunggal per kasus via scheduler tiap 5 menit. |
+| AC-AD-16.9 | Admin dapat membatalkan izin yang sudah disetujui sebelum Pertemuan dimulai, dan penugasan dikembalikan kepada tentor asal bila tentor tersebut masih aktif. | ✅ | Pembatalan izin disetujui; penugasan kembali ke tentor asal, kasus baru bila nonaktif. |
+| AC-AD-16.10 | Pemrosesan setelah Pertemuan dimulai hanya dapat dilakukan sebagai koreksi Admin dengan alasan dalam batas waktu yang ditetapkan. | ✅ | Setelah dimulai wajib alasan koreksi dalam batas retroactive_leave_correction_days; ditandai Koreksi. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Tabel `leave_requests`, `replacement_cases`, `substitute_requests`, `substitute_request_items` (migration `2026_12_15_000001`). `App\Domain\Replacement\Replacements` (antrean, peringkat calon, pemeriksaan kelayakan, pengesahan massal Sementara/Tetap, tolak izin/calon, penetapan langsung, pembatalan, koreksi, pengingat). API `/api/v1/replacement-cases`, halaman `/admin/pengesahan-pengganti`. Ditunda (D8): pengajuan izin dan respons kesediaan oleh Tentor (TN-09–TN-12), pembentukan kasus dari pengajuan; parameter diatur Owner (OW-05). 14 test baru; suite 917 lulus.
 
 ## 5. Ketergantungan
 
@@ -71,3 +71,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA5.1 selesai sisi Admin; status AC, kondisi kode diperbarui |

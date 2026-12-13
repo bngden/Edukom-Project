@@ -164,6 +164,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{meetingReport}/keputusan', 'decide')->name('.decide');
     });
 
+    // Pengesahan pengganti (AD-16).
+    Route::prefix('pengesahan-pengganti')->name('pengesahan-pengganti')->controller(Admin\PengesahanPenggantiController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/sahkan', 'approve')->name('.approve');
+        Route::post('/{replacementCase}/tolak-izin', 'rejectLeave')->name('.reject-leave');
+        Route::post('/{replacementCase}/tolak-calon', 'rejectCandidate')->name('.reject-candidate');
+        Route::post('/{replacementCase}/langsung', 'assignDirect')->name('.assign-direct');
+        Route::post('/{replacementCase}/batalkan', 'cancel')->name('.cancel');
+    });
+
     // Verifikasi dokumen (AD-12).
     Route::prefix('verifikasi-dokumen')->name('verifikasi-dokumen')->controller(Admin\VerifikasiDokumenController::class)->group(function () {
         Route::get('/', 'index')->name('');

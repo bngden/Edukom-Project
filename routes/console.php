@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Replacement\Replacements;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -22,5 +23,11 @@ Schedule::command('edukom:sync-readiness')
 
 Schedule::command('edukom:sync-obligations')
     ->dailyAt('01:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+Schedule::call(fn () => Replacements::sendDecisionReminders())
+    ->name('edukom:replacement-reminders')
+    ->everyFiveMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

@@ -16,6 +16,7 @@ use App\Models\FollowUp;
 use App\Models\HonorComponent;
 use App\Models\HonorComponentRate;
 use App\Models\LeaveRejectionReason;
+use App\Models\LeaveRequest;
 use App\Models\Meeting;
 use App\Models\MeetingReport;
 use App\Models\PayrollPeriod;
@@ -24,6 +25,7 @@ use App\Models\PolicyParameterVersion;
 use App\Models\ProcurementRequest;
 use App\Models\Program;
 use App\Models\RepairTicket;
+use App\Models\ReplacementCase;
 use App\Models\RetentionRun;
 use App\Models\School;
 use App\Models\TransportTierSet;
@@ -84,6 +86,8 @@ class AppServiceProvider extends ServiceProvider
             'procurement_request' => ProcurementRequest::class,
             'meeting' => Meeting::class,
             'meeting_report' => MeetingReport::class,
+            'replacement_case' => ReplacementCase::class,
+            'leave_request' => LeaveRequest::class,
         ]);
 
         // Kolom standar tabel versi (lihat App\Domain\Versioning\HasEffectiveDating).
