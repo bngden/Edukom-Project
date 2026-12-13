@@ -182,6 +182,12 @@
                         </button>
                         <div id="account-menu" data-popover-panel hidden
                              class="absolute right-0 top-12 z-40 w-56 rounded-card border border-line bg-white p-1.5 shadow-float">
+                            <a href="{{ route('admin.profil') }}" class="flex items-center gap-3 rounded-control px-3 py-2.5 font-medium hover:bg-quiet">
+                                <x-icon name="person" class="size-[18px] text-muted" />Profil
+                            </a>
+                            <a href="{{ route('admin.notifikasi') }}" class="flex items-center gap-3 rounded-control px-3 py-2.5 font-medium hover:bg-quiet">
+                                <x-icon name="notifications" class="size-[18px] text-muted" />Semua notifikasi
+                            </a>
                             <a href="{{ route('akun.kata-sandi') }}" class="flex items-center gap-3 rounded-control px-3 py-2.5 font-medium hover:bg-quiet">
                                 <x-icon name="key" class="size-[18px] text-muted" />Ganti kata sandi
                             </a>

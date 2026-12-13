@@ -21,6 +21,7 @@ const OWNER_PHASE1_MATRIX = [
     ['POST', 'auth/login', 'public'],
     ['GET', 'auth/me', 'all'],
     ['PUT', 'auth/password', 'all'],
+    ['PUT', 'auth/profile', 'all'],
     ['POST', 'auth/logout', 'all'],
     ['GET', 'notifications', 'all'],
     ['GET', 'notifications/unread-count', 'all'],

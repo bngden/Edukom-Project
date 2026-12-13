@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\Profiles;
 use App\Domain\Auth\Actions\ChangePassword;
 use App\Domain\Auth\Actions\LoginUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ChangePasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
+use App\Http\Requests\Api\V1\UpdateProfileRequest;
 use App\Http\Resources\V1\UserResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -61,6 +63,16 @@ class AuthController extends Controller
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());
+    }
+
+    /**
+     * Ubah profil sendiri
+     *
+     * Nama dan kontak. Surel dan peran tidak dapat diubah dari sini.
+     */
+    public function updateProfile(UpdateProfileRequest $request): UserResource
+    {
+        return new UserResource(Profiles::update($request->user(), $request->validated()));
     }
 
     /**

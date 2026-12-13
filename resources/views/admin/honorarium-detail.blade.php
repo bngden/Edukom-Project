@@ -50,4 +50,5 @@
         <h3 class="mt-6 font-semibold">Riwayat penyesuaian</h3>
         <ul class="mt-2 list-disc pl-6">@foreach ($detail['adjustments'] as $a)<li>Rp{{ number_format($a['amount'], 0, ',', '.') }} — {{ $a['reason'] }}</li>@endforeach</ul>
     @endif
+    @include('admin.partials.history', ['type' => 'payroll_period', 'id' => $period->id])
 </x-layouts.admin>

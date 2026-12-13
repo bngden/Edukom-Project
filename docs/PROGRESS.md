@@ -47,6 +47,9 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA7.4 — TA7.4 akun pengguna (AD-36)
+- Tanggal: 2026-12-13. Halaman `/admin/pengaturan/akun` + API `/api/v1/users`: buat Kurir/Teknisi + undangan, nonaktifkan, aktifkan, atur ulang kata sandi. Pembatasan data per peran menunggu modul Tentor/Kurir/Teknisi. Suite 1058 lulus.
+
 ### TA7.3 — Pencarian dan ekspor laporan rinci (AD-35)
 - Tanggal: 2026-12-13. Empat laporan, ekspor CSV/cetak, batas K6, berkas asinkron + notifikasi, audit. Suite 1044 lulus.
 

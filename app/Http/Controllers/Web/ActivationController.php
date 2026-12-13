@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Access\UserAccounts;
 use App\Domain\Tutor\TutorAccounts;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
@@ -23,7 +24,9 @@ class ActivationController extends Controller
     public function store(ActivateAccountRequest $request): RedirectResponse
     {
         try {
-            TutorAccounts::activate($request->validated('email'), $request->validated('token'), $request->validated('password'));
+            if (UserAccounts::activate($request->validated('email'), $request->validated('token'), $request->validated('password')) === null) {
+                TutorAccounts::activate($request->validated('email'), $request->validated('token'), $request->validated('password'));
+            }
         } catch (ApiException $e) {
             return back()->withErrors(['token' => $e->getMessage()]);
         }

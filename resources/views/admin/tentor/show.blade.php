@@ -306,4 +306,5 @@
             </div>
         </form>
     </dialog>
+    @include('admin.partials.history', ['type' => 'tutor', 'id' => $tutor->id])
 </x-layouts.admin>

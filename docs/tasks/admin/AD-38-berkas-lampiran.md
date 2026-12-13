@@ -43,10 +43,7 @@ Penyimpanan MoU/formulir + `retention_targets` sudah ada; aturan umum (jenis, uk
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- Domain `App\Domain\Files\FileRules`: aturan jenis dan ukuran dari parameter `evidence_file_rule` atau pengaturan jenis dokumen, alasan penolakan, dan `canOpenHealthFile` (Admin dan Owner). Berkas tersimpan di disk privat dan hanya diunduh lewat rute berotentikasi.
 
 ## 7. Test wajib
 

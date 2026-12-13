@@ -87,4 +87,5 @@
         </div>
     @endif
     <p class="mt-6"><a class="underline" href="{{ route('admin.distribusi') }}">Kembali ke daftar</a></p>
+    @include('admin.partials.history', ['type' => 'distribution_assignment', 'id' => $a->id])
 </x-layouts.admin>

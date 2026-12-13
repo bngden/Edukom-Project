@@ -40,10 +40,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- Partial `admin/partials/history` dipasang pada detail sekolah, tentor, presensi, honorarium, dan distribusi. Halaman `/admin/pengaturan/riwayat`; `AuditLogQuery::operationalOnly` menyembunyikan kebijakan, akun, keamanan, dan pembersihan data dari Admin (hanya Owner). Tidak ada rute ubah atau hapus riwayat.
 
 ## 7. Test wajib
 

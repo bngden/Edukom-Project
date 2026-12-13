@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797149138.4683015,
-    "seen": 1797149318.4763653,
-    "ast_hash": "9918c23843bb325195caec4d98fec61a",
+    "mtime": 1797149849.7321742,
+    "seen": 1797150137.2404742,
+    "ast_hash": "e11dd1da2fda5d0fcaa5eefe5ce44df9",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797149500.9307792,
-    "seen": 1797149668.7231593,
-    "ast_hash": "d9e2ee2551d6b49526e7700b274c6cf4",
+    "mtime": 1797149882.284024,
+    "seen": 1797150137.2404714,
+    "ast_hash": "41dda5def5159008409a41f50fce8d01",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797149664.0780306,
-    "seen": 1797149668.7232997,
-    "ast_hash": "b230bae67cf9b430247fa03d0ee63b6e",
+    "mtime": 1797150132.2358687,
+    "seen": 1797150137.2406204,
+    "ast_hash": "01e8d608feaebd68cf6753d39e1c46d7",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797148415.257542,
-    "seen": 1797148618.0543287,
-    "ast_hash": "14c078e6c46f25cd0dfa6cfbf9827953",
+    "mtime": 1797149849.7321742,
+    "seen": 1797150137.2394843,
+    "ast_hash": "1c69610a048d26d25cf5bc918010dcf5",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797148415.257542,
-    "seen": 1797148618.054346,
-    "ast_hash": "8db084b83638eb3f0a2376d07262b1d8",
+    "mtime": 1797149849.7321742,
+    "seen": 1797150137.2395036,
+    "ast_hash": "cc12cf7adb438740c663e6ac1c9dd4a5",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3396,9 +3396,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-35-laporan-ekspor.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780473,
-    "ast_hash": "ebe23397e9c85329cb1e890f927622f4",
+    "mtime": 1797150132.2348688,
+    "seen": 1797150137.2407289,
+    "ast_hash": "680ea0dcaa39c2e1c0938ced60b4d435",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-36-akun-hak-akses.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797149664.0770304,
-    "seen": 1797149668.7234128,
-    "ast_hash": "e3c78482f8f970654dd7d779824820e8",
+    "mtime": 1797150132.2348688,
+    "seen": 1797150137.240736,
+    "ast_hash": "0bbc432184f574e4808f55335ef62407",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -6051,6 +6051,84 @@
     "mtime": 1797149664.16703,
     "seen": 1797149668.723506,
     "ast_hash": "e7ce933c26a8c3b24cf7b911c7d53ce8",
+    "semantic_hash": ""
+  },
+  "app/Domain/Reporting/ReportCatalog.php": {
+    "mtime": 1797149880.559032,
+    "seen": 1797150137.2396083,
+    "ast_hash": "c244631d342e55720509dcd8ae4fa556",
+    "semantic_hash": ""
+  },
+  "app/Domain/Reporting/ReportExports.php": {
+    "mtime": 1797149808.4473646,
+    "seen": 1797150137.2396102,
+    "ast_hash": "6d715d8ffb2cdbc14beb4913277e47ea",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/ReportController.php": {
+    "mtime": 1797149823.328296,
+    "seen": 1797150137.2397614,
+    "ast_hash": "e5c5020df747f43cd933713757860e49",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/LaporanEksporController.php": {
+    "mtime": 1797149849.7321742,
+    "seen": 1797150137.2397888,
+    "ast_hash": "3ec2101a0947974f39c95d1b88299435",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ReportFilterRequest.php": {
+    "mtime": 1797149880.0610344,
+    "seen": 1797150137.2399259,
+    "ast_hash": "057b8b8879afc08d71dd14cc744b4261",
+    "semantic_hash": ""
+  },
+  "app/Jobs/PrepareReportExport.php": {
+    "mtime": 1797149808.4473646,
+    "seen": 1797150137.2401118,
+    "ast_hash": "ebe7a68194b23d1bd0b9fb1fca68fe2e",
+    "semantic_hash": ""
+  },
+  "app/Models/ReportExport.php": {
+    "mtime": 1797149779.0495002,
+    "seen": 1797150137.2401865,
+    "ast_hash": "4a42978cbf61c01f1cfffd0916c3db71",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_17_000001_create_report_exports.php": {
+    "mtime": 1797149779.0495002,
+    "seen": 1797150137.2403224,
+    "ast_hash": "0f38a3aafde2f4c12c434e1ffb916f85",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/laporan-cetak.blade.php": {
+    "mtime": 1797149849.7321742,
+    "seen": 1797150137.2403781,
+    "ast_hash": "85dce5b342597ffefd716e8ae7be9c9e",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/laporan-ekspor.blade.php": {
+    "mtime": 1797149849.7321742,
+    "seen": 1797150137.240379,
+    "ast_hash": "6bdae7f6a1fa96036b32c7f32a8da41d",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/ReportExportTest.php": {
+    "mtime": 1797150054.4022286,
+    "seen": 1797150137.2405171,
+    "ast_hash": "0c71e9fbe8c45ecdbaac533353800bfd",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta7-3-laporan-ekspor.md": {
+    "mtime": 1797150132.2358687,
+    "seen": 1797150137.240682,
+    "ast_hash": "339382ea0aebadde317c48d1198f1228",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_082212_a050c4f7_apa_yang_dikerjakan_ta7_3_laporan_dan_ekspor__ad_3.md": {
+    "mtime": 1797150132.3188684,
+    "seen": 1797150137.240817,
+    "ast_hash": "db17e83643f12b3b12d1fd34cd78f023",
     "semantic_hash": ""
   }
 }

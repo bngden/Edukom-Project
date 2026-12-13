@@ -324,6 +324,21 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{device}/aktifkan', 'activate')->name('.activate');
     });
 
+    // Profil dan notifikasi Admin (AD-40).
+    Route::get('/akun/profil', [Admin\AkunSayaController::class, 'profile'])->name('profil');
+    Route::put('/akun/profil', [Admin\AkunSayaController::class, 'updateProfile'])->name('profil.update');
+    Route::get('/notifikasi', [Admin\AkunSayaController::class, 'notifications'])->name('notifikasi');
+
+    // Akun pengguna (AD-36) dan riwayat perubahan operasional (AD-39).
+    Route::prefix('pengaturan')->name('pengaturan.')->controller(Admin\AkunPenggunaController::class)->group(function () {
+        Route::get('/akun', 'index')->name('akun');
+        Route::post('/akun', 'store')->name('akun.store');
+        Route::post('/akun/{user}/nonaktifkan', 'deactivate')->name('akun.deactivate');
+        Route::post('/akun/{user}/aktifkan', 'reactivate')->name('akun.reactivate');
+        Route::post('/akun/{user}/atur-ulang', 'resetPassword')->name('akun.reset');
+        Route::get('/riwayat', 'history')->name('riwayat');
+    });
+
     // Peninjauan komponen honorarium dan parameter kebijakan, hanya baca (AD-28).
     Route::prefix('pengaturan')->name('pengaturan.')->controller(Admin\PengaturanKebijakanController::class)->group(function () {
         Route::get('/parameter', 'parameters')->name('parameter');

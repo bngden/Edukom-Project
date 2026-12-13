@@ -7,11 +7,7 @@
     use App\Support\Format;
 @endphp
 <x-layouts.admin title="Komponen Honorarium">
-    <nav aria-label="Bagian pengaturan" class="mb-5 flex flex-wrap gap-2">
-        <a class="btn btn-secondary" href="{{ route('admin.pengaturan') }}">Daftar rujukan perangkat</a>
-        <a class="btn btn-secondary" href="{{ route('admin.pengaturan.komponen') }}">Komponen honorarium</a>
-        <a class="btn btn-secondary" href="{{ route('admin.pengaturan.parameter') }}">Parameter kebijakan</a>
-    </nav>
+    @include('admin.partials.settings-nav')
     <x-alert tone="info" class="mb-5">Halaman ini hanya untuk dilihat. Komponen honorarium dan parameter kebijakan hanya dapat diubah oleh Owner.</x-alert>
     <ul class="divide-y divide-line rounded-card border border-line">
         @foreach ($components as $honor)

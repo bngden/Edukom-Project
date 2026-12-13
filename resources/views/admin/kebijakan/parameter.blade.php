@@ -4,11 +4,7 @@
     use App\Support\Format;
 @endphp
 <x-layouts.admin title="Parameter Kebijakan">
-    <nav aria-label="Bagian pengaturan" class="mb-5 flex flex-wrap gap-2">
-        <a class="btn btn-secondary" href="{{ route('admin.pengaturan') }}">Daftar rujukan perangkat</a>
-        <a class="btn btn-secondary" href="{{ route('admin.pengaturan.komponen') }}">Komponen honorarium</a>
-        <a class="btn btn-secondary" href="{{ route('admin.pengaturan.parameter') }}">Parameter kebijakan</a>
-    </nav>
+    @include('admin.partials.settings-nav')
     <x-alert tone="info" class="mb-5">Halaman ini hanya untuk dilihat. Komponen honorarium dan parameter kebijakan hanya dapat diubah oleh Owner.</x-alert>
     <div class="flex flex-col gap-8">
         @foreach ($groups as $group => $parameters)

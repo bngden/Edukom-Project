@@ -43,10 +43,7 @@ Ganti kata sandi + panel notifikasi di layout Admin sudah ada; profil belum.
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- Profil: `PUT /api/v1/auth/profile`, halaman `/admin/akun/profil`. Notifikasi: halaman `/admin/notifikasi` (penyaring Belum/Sudah Dibaca, tandai semua) di atas API `/notifications`. Audit `user.profile_updated`.
 
 ## 7. Test wajib
 

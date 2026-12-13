@@ -319,4 +319,5 @@
             </div>
         </form>
     </dialog>
+    @include('admin.partials.history', ['type' => 'school', 'id' => $school->id])
 </x-layouts.admin>

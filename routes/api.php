@@ -39,6 +39,7 @@ use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
 use App\Http\Controllers\Api\V1\SchoolCooperationController;
 use App\Http\Controllers\Api\V1\TutorController;
+use App\Http\Controllers\Api\V1\UserAccountController;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /api/v1 diatur di bootstrap/app.php (apiPrefix).
@@ -53,6 +54,7 @@ Route::prefix('auth')->name('api.v1.auth.')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
+        Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile');
         Route::put('/password', [AuthController::class, 'changePassword'])->name('password');
     });
 });
@@ -107,6 +109,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/sync', [FollowUpController::class, 'sync'])->name('follow-ups.sync');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Akun pengguna (AD-36).
+    Route::get('/users', [UserAccountController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserAccountController::class, 'store'])->name('users.store');
+    Route::post('/users/{user}/deactivate', [UserAccountController::class, 'deactivate'])->name('users.deactivate');
+    Route::post('/users/{user}/reactivate', [UserAccountController::class, 'reactivate'])->name('users.reactivate');
+    Route::post('/users/{user}/reset-password', [UserAccountController::class, 'resetPassword'])->name('users.reset-password');
 
     // Pencarian dan ekspor laporan rinci (AD-35).
     Route::get('/reports/{type}', [ReportController::class, 'show'])->name('reports.show');

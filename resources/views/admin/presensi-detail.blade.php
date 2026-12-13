@@ -38,4 +38,5 @@
             @endforeach
         </ul>
     @endif
+    @include('admin.partials.history', ['type' => (new \App\Models\Attendance)->getMorphClass(), 'id' => $a->id])
 </x-layouts.admin>
