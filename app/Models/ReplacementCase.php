@@ -15,7 +15,7 @@ class ReplacementCase extends Model
 
     protected function casts(): array
     {
-        return ['cause' => ReplacementCause::class, 'status' => ReplacementStatus::class, 'replacement_kind' => ReplacementKind::class, 'is_urgent' => 'boolean', 'is_direct' => 'boolean', 'is_correction' => 'boolean', 'decided_at' => 'immutable_datetime', 'reminded_at' => 'immutable_datetime'];
+        return ['cause' => ReplacementCause::class, 'status' => ReplacementStatus::class, 'replacement_kind' => ReplacementKind::class, 'is_urgent' => 'boolean', 'is_direct' => 'boolean', 'is_correction' => 'boolean', 'decided_at' => 'immutable_datetime', 'reminded_at' => 'immutable_datetime', 'escalated_at' => 'immutable_datetime', 'escalated_auto' => 'boolean', 'owner_decided_at' => 'immutable_datetime', 'outcome_at' => 'immutable_datetime'];
     }
 
     /**

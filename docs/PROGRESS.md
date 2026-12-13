@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA5.3 — Izin tanpa pengganti (AD-18) (2026-12-13)
+
+- **Selesai:** penanda Perlu Tindak Lanjut, eskalasi otomatis/dini, pencatatan keputusan pada jadwal. 17 test baru; suite 941 lulus.
+- **Ditunda:** antarmuka keputusan Owner (OW-05).
+
 ### TA5.2 — Penggantian karena tentor nonaktif (AD-17) (2026-12-13)
 
 - **Selesai:** pembentukan kasus otomatis, calon bebas bentrok, permintaan kesediaan massal, kedaluwarsa, pembatalan; AC-05.7 ✅. 13 test baru; suite 930 lulus.

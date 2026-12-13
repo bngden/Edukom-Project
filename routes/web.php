@@ -175,6 +175,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{replacementCase}/batalkan', 'cancel')->name('.cancel');
     });
 
+    // Izin tanpa pengganti (AD-18).
+    Route::prefix('tanpa-pengganti')->name('tanpa-pengganti')->controller(Admin\TanpaPenggantiController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{replacementCase}/teruskan', 'escalate')->name('.escalate');
+        Route::post('/{replacementCase}/catat', 'applyDecision')->name('.apply');
+    });
+
     // Verifikasi dokumen (AD-12).
     Route::prefix('verifikasi-dokumen')->name('verifikasi-dokumen')->controller(Admin\VerifikasiDokumenController::class)->group(function () {
         Route::get('/', 'index')->name('');

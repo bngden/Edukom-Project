@@ -116,6 +116,8 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::post('/replacement-cases/{replacementCase}/reject-leave', [ReplacementCaseController::class, 'rejectLeave'])->name('replacement-cases.reject-leave');
     Route::post('/replacement-cases/{replacementCase}/reject-candidate', [ReplacementCaseController::class, 'rejectCandidate'])->name('replacement-cases.reject-candidate');
     Route::post('/replacement-cases/{replacementCase}/assign-direct', [ReplacementCaseController::class, 'assignDirect'])->name('replacement-cases.assign-direct');
+    Route::post('/replacement-cases/{replacementCase}/escalate', [ReplacementCaseController::class, 'escalate'])->name('replacement-cases.escalate');
+    Route::post('/replacement-cases/{replacementCase}/apply-decision', [ReplacementCaseController::class, 'applyDecision'])->name('replacement-cases.apply-decision');
     Route::post('/replacement-cases/{replacementCase}/cancel', [ReplacementCaseController::class, 'cancel'])->name('replacement-cases.cancel');
 
     // Verifikasi dokumen (AD-12).

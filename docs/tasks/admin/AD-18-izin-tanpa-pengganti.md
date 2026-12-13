@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/tanpa-pengganti` |
 | Task | TA5.3 |
-| Status | ⬜ |
+| Status | 🟡 selesai sisi Admin 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-18 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,13 +28,13 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-18.1 | Kasus berstatus Perlu Tindak Lanjut bila tidak ada calon, seluruh calon menolak, atau permintaan kedaluwarsa. | ⬜ |  |
-| AC-AD-18.2 | Kasus yang melewati batas eskalasi otomatis diteruskan kepada Owner. Admin dapat meneruskannya lebih awal dengan mencatat hasil koordinasi. | ⬜ |  |
-| AC-AD-18.3 | Setelah Owner memutuskan, Admin mencatat penjadwalan ulang atau pembatalan pada jadwal dan menyampaikannya kepada sekolah mitra di luar sistem. | ⬜ |  |
+| AC-AD-18.1 | Kasus berstatus Perlu Tindak Lanjut bila tidak ada calon, seluruh calon menolak, atau permintaan kedaluwarsa. | ✅ | Kasus tanpa calon layak (scheduler) atau yang semua calonnya menolak/kedaluwarsa berstatus Perlu Tindak Lanjut; ditampilkan di /admin/tanpa-pengganti beserta batas eskalasi. |
+| AC-AD-18.2 | Kasus yang melewati batas eskalasi otomatis diteruskan kepada Owner. Admin dapat meneruskannya lebih awal dengan mencatat hasil koordinasi. | ✅ | Eskalasi otomatis melewati batas (parameter escalation_deadline) dan penerusan dini wajib catatan koordinasi; Owner dinotifikasi. Keputusan Owner di sisi Owner (OW-05) ditunda; `NoSubstitute::recordOwnerDecision` disediakan. |
+| AC-AD-18.3 | Setelah Owner memutuskan, Admin mencatat penjadwalan ulang atau pembatalan pada jadwal dan menyampaikannya kepada sekolah mitra di luar sistem. | ✅ | Setelah keputusan Owner, Admin mencatat penjadwalan ulang (memakai MeetingChanges::reschedule) atau pembatalan (MeetingChanges::cancel, hasil koordinasi wajib); kasus ditutup dan dicatat di audit. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+`App\Domain\Replacement\NoSubstitute` (`queue`, `flagWithoutCandidates`, `autoEscalate`, `escalate`, `recordOwnerDecision`, `applyDecision`, `escalationDeadline`); migration `2026_12_15_000002` (kolom eskalasi, keputusan, hasil); API `escalate` dan `apply-decision`; halaman `/admin/tanpa-pengganti`; scheduler 5 menit. Ditunda (D8): antarmuka keputusan Owner (OW-05). 17 test baru; suite 941 lulus.
 
 ## 5. Ketergantungan
 
@@ -60,3 +60,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA5.3 selesai sisi Admin |

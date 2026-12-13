@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Replacement\NoSubstitute;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\SubstituteRequests;
 use App\Enums\ReplacementKind;
@@ -93,6 +94,26 @@ class ReplacementCaseController extends Controller
     }
 
     /**
+     * Teruskan kepada Owner lebih awal
+     *
+     * Wajib menyertakan `note` hasil koordinasi.
+     */
+    public function escalate(ReplacementActionRequest $request, ReplacementCase $replacementCase): JsonResponse
+    {
+        return response()->json(['data' => self::resource(NoSubstitute::escalate($replacementCase, $request->validated('note'))->refresh())]);
+    }
+
+    /**
+     * Catat keputusan Owner pada jadwal
+     *
+     * Hanya setelah Owner memutuskan. Penjadwalan ulang memakai `date` dan `starts_at`; pembatalan memakai `reason` dan `coordination_result`.
+     */
+    public function applyDecision(ReplacementActionRequest $request, ReplacementCase $replacementCase): JsonResponse
+    {
+        return response()->json(['data' => self::resource(NoSubstitute::applyDecision($replacementCase, $request->validated())->refresh())]);
+    }
+
+    /**
      * Batalkan izin yang sudah disetujui
      */
     public function cancel(ReplacementActionRequest $request, ReplacementCase $replacementCase): JsonResponse
@@ -159,7 +180,8 @@ class ReplacementCaseController extends Controller
             'id' => $c->id, 'cause' => $c->cause->value, 'cause_label' => $c->cause->label(), 'status' => $c->status->value, 'status_label' => $c->status->label(),
             'is_urgent' => $c->is_urgent, 'is_direct' => $c->is_direct, 'is_correction' => $c->is_correction, 'correction_reason' => $c->correction_reason,
             'replacement_kind' => $c->replacement_kind?->value, 'willingness_note' => $c->willingness_note, 'decision_note' => $c->decision_note,
-            'rejection_reason' => $c->rejectionReason?->name, 'overdue' => Replacements::isOverdue($c),
+            'rejection_reason' => $c->rejectionReason?->name, 'escalation_deadline' => NoSubstitute::escalationDeadline($c)?->toIso8601String(),
+            'escalated_at' => $c->escalated_at?->toIso8601String(), 'escalation_note' => $c->escalation_note, 'owner_decision' => $c->owner_decision, 'owner_decision_note' => $c->owner_decision_note, 'outcome_note' => $c->outcome_note, 'overdue' => Replacements::isOverdue($c),
             'decision_deadline' => Replacements::decisionDeadline($m)->toIso8601String(),
             'leave' => $c->leaveRequest ? ['id' => $c->leaveRequest->id, 'kind' => $c->leaveRequest->kind->value, 'reason' => $c->leaveRequest->reason, 'status' => $c->leaveRequest->status->value] : null,
             'original_tutor' => ['id' => $c->originalTutor->id, 'name' => $c->originalTutor->name],
