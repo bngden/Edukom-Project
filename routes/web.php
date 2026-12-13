@@ -168,6 +168,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::prefix('pengesahan-pengganti')->name('pengesahan-pengganti')->controller(Admin\PengesahanPenggantiController::class)->group(function () {
         Route::get('/', 'index')->name('');
         Route::post('/sahkan', 'approve')->name('.approve');
+        Route::post('/permintaan', 'sendRequest')->name('.request');
         Route::post('/{replacementCase}/tolak-izin', 'rejectLeave')->name('.reject-leave');
         Route::post('/{replacementCase}/tolak-calon', 'rejectCandidate')->name('.reject-candidate');
         Route::post('/{replacementCase}/langsung', 'assignDirect')->name('.assign-direct');

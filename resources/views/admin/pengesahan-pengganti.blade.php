@@ -47,7 +47,10 @@
                 <select name="replacement_kind" class="field"><option value="temporary">Sementara</option><option value="permanent">Tetap</option></select></label>
             <label class="flex min-w-0 flex-1 flex-col gap-1.5"><span class="font-medium">Alasan koreksi (bila Pertemuan sudah dimulai)</span>
                 <input type="text" name="correction_reason" class="field" maxlength="1000"></label>
+            <label class="flex flex-col gap-1.5"><span class="font-medium">Calon (untuk permintaan kesediaan)</span>
+                <select name="candidate_tutor_id" class="field"><option value="">Pilih tentor…</option>@foreach ($tutors as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select></label>
             <button type="submit" class="btn btn-primary">Sahkan kasus terpilih</button>
+            <button type="submit" class="btn btn-secondary" formaction="{{ route('admin.pengesahan-pengganti.request') }}">Kirim permintaan kesediaan</button>
         </form>
 
         <ul class="mt-4 divide-y divide-line rounded-card border border-line">
@@ -55,7 +58,7 @@
                 @php $m = $c->meeting; $open = in_array($c->status->value, ['waiting_substitute', 'waiting_confirmation', 'waiting_admin', 'needs_follow_up', 'escalated'], true); @endphp
                 <li class="px-5 py-4">
                     <div class="flex flex-wrap items-center gap-3">
-                        @if ($c->status->value === 'waiting_admin')
+                        @if (in_array($c->status->value, ['waiting_admin', 'waiting_substitute', 'needs_follow_up', 'escalated'], true))
                             <input type="checkbox" form="bulk" name="case_ids[]" value="{{ $c->id }}" aria-label="Pilih kasus {{ $c->id }}">
                         @endif
                         <strong>{{ $c->originalTutor->name }}</strong>

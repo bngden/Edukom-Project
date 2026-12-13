@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Domain\Replacement\Replacements;
+use App\Domain\Replacement\SubstituteRequests;
 use App\Enums\ReplacementKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListReplacementCasesRequest;
@@ -29,6 +30,7 @@ class PengesahanPenggantiController extends Controller
             'filters' => $filters + ['status' => 'open', 'cause' => null, 'school_id' => null, 'tutor_id' => null],
             'schools' => School::query()->orderBy('name')->get(['id', 'name']),
             'reasons' => LeaveRejectionReason::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name']),
+            'tutors' => Tutor::query()->orderBy('name')->get(['id', 'name']),
             'candidates' => $items->getCollection()->mapWithKeys(fn (ReplacementCase $c) => [$c->id => Replacements::candidates($c)]),
             'eligibility' => $items->getCollection()->mapWithKeys(fn (ReplacementCase $c) => [$c->id => $c->status->value === 'waiting_admin' ? Replacements::eligibility($c) : []]),
         ]);
@@ -42,6 +44,14 @@ class PengesahanPenggantiController extends Controller
         $back = back()->with('status', count($r['approved']).' kasus disahkan.');
 
         return $r['failed'] === [] ? $back : $back->with('failed', $r['failed']);
+    }
+
+    public function sendRequest(Request $request): RedirectResponse
+    {
+        $d = $request->validate(['case_ids' => ['required', 'array', 'min:1'], 'case_ids.*' => ['integer'], 'candidate_tutor_id' => ['required', 'integer', 'exists:tutors,id']], [], ['case_ids' => 'kasus', 'candidate_tutor_id' => 'calon pengganti']);
+        SubstituteRequests::send(Tutor::query()->with('user')->findOrFail($d['candidate_tutor_id']), $d['case_ids']);
+
+        return back()->with('status', 'Permintaan kesediaan dikirim.');
     }
 
     public function rejectLeave(Request $request, ReplacementCase $replacementCase): RedirectResponse

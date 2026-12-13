@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Replacement\Replacements;
+use App\Domain\Replacement\SubstituteRequests;
 use App\Enums\ReplacementKind;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListReplacementCasesRequest;
 use App\Http\Requests\Api\V1\ReplacementActionRequest;
 use App\Models\ReplacementCase;
+use App\Models\SubstituteRequest;
 use App\Models\Tutor;
 use Illuminate\Http\JsonResponse;
 
@@ -98,6 +100,51 @@ class ReplacementCaseController extends Controller
         $d = $request->validated();
 
         return response()->json(['data' => self::resource(Replacements::cancelApproved($replacementCase, $d['reason'], $d['correction_reason'] ?? null)->refresh())]);
+    }
+
+    /**
+     * Calon untuk beberapa kasus
+     *
+     * Calon aktif yang bebas bentrok pada semua Pertemuan terpilih, jarak terdekat dahulu.
+     */
+    public function candidatesFor(ReplacementActionRequest $request): JsonResponse
+    {
+        $cases = ReplacementCase::query()->with('meeting')->whereIn('id', $request->validated('case_ids'))->get();
+        abort_if($cases->isEmpty(), 404);
+
+        return response()->json(['data' => SubstituteRequests::candidatesFor($cases)->values()]);
+    }
+
+    /**
+     * Kirim permintaan kesediaan
+     *
+     * Satu permintaan ke satu calon untuk beberapa kasus dari tentor asal yang sama.
+     */
+    public function sendRequest(ReplacementActionRequest $request): JsonResponse
+    {
+        $d = $request->validated();
+        $req = SubstituteRequests::send(Tutor::query()->with('user')->findOrFail($d['candidate_tutor_id']), $d['case_ids']);
+
+        return response()->json(['data' => self::requestResource($req)], 201);
+    }
+
+    /**
+     * Batalkan permintaan kesediaan
+     */
+    public function cancelRequest(SubstituteRequest $substituteRequest): JsonResponse
+    {
+        return response()->json(['data' => self::requestResource(SubstituteRequests::cancel($substituteRequest))]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function requestResource(SubstituteRequest $r): array
+    {
+        $r->loadMissing(['candidate:id,name', 'items']);
+
+        return ['id' => $r->id, 'status' => $r->status, 'candidate' => $r->candidate->name, 'expires_at' => $r->expires_at->toIso8601String(),
+            'items' => $r->items->map(fn ($i) => ['case_id' => $i->replacement_case_id, 'status' => $i->status->value])->values()];
     }
 
     /**

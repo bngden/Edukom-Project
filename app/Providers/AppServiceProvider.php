@@ -28,6 +28,7 @@ use App\Models\RepairTicket;
 use App\Models\ReplacementCase;
 use App\Models\RetentionRun;
 use App\Models\School;
+use App\Models\SubstituteRequest;
 use App\Models\TransportTierSet;
 use App\Models\Tutor;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -87,6 +88,7 @@ class AppServiceProvider extends ServiceProvider
             'meeting' => Meeting::class,
             'meeting_report' => MeetingReport::class,
             'replacement_case' => ReplacementCase::class,
+            'substitute_request' => SubstituteRequest::class,
             'leave_request' => LeaveRequest::class,
         ]);
 

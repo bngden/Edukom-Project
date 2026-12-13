@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA5.2 — Penggantian karena tentor nonaktif (AD-17) (2026-12-13)
+
+- **Selesai:** pembentukan kasus otomatis, calon bebas bentrok, permintaan kesediaan massal, kedaluwarsa, pembatalan; AC-05.7 ✅. 13 test baru; suite 930 lulus.
+- **Ditunda:** jawaban calon lewat antarmuka Tentor (TN-10); ketersediaan tentor pada peringkat.
+
 ### TA5.1 — Peninjauan izin dan pengesahan pengganti (AD-16) (2026-12-13)
 
 - **Selesai:** antrean, peringkat calon, pemeriksaan kelayakan, pengesahan massal Sementara/Tetap, tolak izin/calon, penetapan langsung, pembatalan, koreksi, pengingat. 14 test baru; suite 917 lulus.

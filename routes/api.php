@@ -109,6 +109,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Pengesahan pengganti (AD-16).
     Route::get('/replacement-cases', [ReplacementCaseController::class, 'index'])->name('replacement-cases.index');
     Route::post('/replacement-cases/approve', [ReplacementCaseController::class, 'approve'])->name('replacement-cases.approve');
+    Route::post('/replacement-cases/candidates', [ReplacementCaseController::class, 'candidatesFor'])->name('replacement-cases.candidates-for');
+    Route::post('/replacement-cases/request', [ReplacementCaseController::class, 'sendRequest'])->name('replacement-cases.request');
+    Route::post('/substitute-requests/{substituteRequest}/cancel', [ReplacementCaseController::class, 'cancelRequest'])->name('substitute-requests.cancel');
     Route::get('/replacement-cases/{replacementCase}/candidates', [ReplacementCaseController::class, 'candidates'])->name('replacement-cases.candidates');
     Route::post('/replacement-cases/{replacementCase}/reject-leave', [ReplacementCaseController::class, 'rejectLeave'])->name('replacement-cases.reject-leave');
     Route::post('/replacement-cases/{replacementCase}/reject-candidate', [ReplacementCaseController::class, 'rejectCandidate'])->name('replacement-cases.reject-candidate');

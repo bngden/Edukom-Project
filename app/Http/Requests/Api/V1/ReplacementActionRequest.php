@@ -21,6 +21,8 @@ class ReplacementActionRequest extends FormRequest
         return $base + match ($this->route()?->getActionMethod()) {
             'rejectLeave', 'rejectCandidate' => ['rejection_reason_id' => ['required', 'integer'], 'note' => ['nullable', 'string', 'max:1000']],
             'assignDirect' => ['candidate_tutor_id' => ['required', 'integer', 'exists:tutors,id'], 'replacement_kind' => ['nullable', Rule::in(['temporary'])], 'willingness_note' => ['required', 'string', 'max:1000']],
+            'sendRequest' => ['candidate_tutor_id' => ['required', 'integer', 'exists:tutors,id'], 'case_ids' => ['required', 'array', 'min:1', 'max:100'], 'case_ids.*' => ['integer', 'distinct']],
+            'candidatesFor' => ['case_ids' => ['required', 'array', 'min:1', 'max:100'], 'case_ids.*' => ['integer', 'distinct']],
             'cancel' => ['reason' => ['required', 'string', 'max:1000']],
             'approve' => ['case_ids' => ['required', 'array', 'min:1', 'max:100'], 'case_ids.*' => ['integer', 'distinct'], 'replacement_kind' => ['required', Rule::enum(ReplacementKind::class)]],
             default => [],

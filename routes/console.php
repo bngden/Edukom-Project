@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Replacement\Replacements;
+use App\Domain\Replacement\SubstituteRequests;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -28,6 +29,15 @@ Schedule::command('edukom:sync-obligations')
 
 Schedule::call(fn () => Replacements::sendDecisionReminders())
     ->name('edukom:replacement-reminders')
+    ->everyFiveMinutes()
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+Schedule::call(function () {
+    SubstituteRequests::syncInactiveCases();
+    SubstituteRequests::expireOverdue();
+})
+    ->name('edukom:substitute-requests')
     ->everyFiveMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();

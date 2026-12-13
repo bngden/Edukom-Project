@@ -4,6 +4,7 @@ namespace App\Domain\Tutor;
 
 use App\Domain\Audit\Audit;
 use App\Domain\FollowUp\FollowUps;
+use App\Domain\Replacement\SubstituteRequests;
 use App\Enums\FollowUpCause;
 use App\Enums\TutorInactiveReason;
 use App\Enums\TutorStatus;
@@ -129,6 +130,8 @@ class Tutors
                 FollowUpCause::TutorStatus,
                 ['type' => 'tutor', 'id' => $tutor->id, 'label' => $tutor->name],
             );
+
+            SubstituteRequests::syncInactiveCases();
 
             return $change;
         });
