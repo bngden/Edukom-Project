@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\TentorBerandaController;
 use App\Http\Controllers\Api\V1\TentorCorrectionController;
 use App\Http\Controllers\Api\V1\TentorJadwalController;
 use App\Http\Controllers\Api\V1\TentorKetersediaanController;
+use App\Http\Controllers\Api\V1\TentorLeaveController;
 use App\Http\Controllers\Api\V1\TentorLessonPlanController;
 use App\Http\Controllers\Api\V1\TentorPresensiController;
 use App\Http\Controllers\Api\V1\TentorProfileController;
@@ -88,6 +89,9 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::put('/meetings/{meeting}/assessments', [TentorAssessmentController::class, 'save'])->name('assessments.save');
     Route::post('/meetings/{meeting}/assessments/{activity}/students/{student}/portfolio', [TentorAssessmentController::class, 'upload'])->name('assessments.upload');
     Route::get('/meetings/{meeting}/assessments/{activity}/students/{student}/portfolio', [TentorAssessmentController::class, 'download'])->name('assessments.download');
+    Route::get('/leave-requests', [TentorLeaveController::class, 'index'])->name('leave.index');
+    Route::post('/leave-requests', [TentorLeaveController::class, 'store'])->name('leave.store');
+    Route::post('/leave-requests/{leave}/withdraw', [TentorLeaveController::class, 'withdraw'])->name('leave.withdraw');
     Route::get('/attendance-corrections', [TentorCorrectionController::class, 'index'])->name('corrections.index');
     Route::post('/attendance-corrections', [TentorCorrectionController::class, 'store'])->name('corrections.store');
     Route::post('/attendance-corrections/{correction}/withdraw', [TentorCorrectionController::class, 'withdraw'])->name('corrections.withdraw');
@@ -107,6 +111,7 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
 });
 
 Route::middleware(['auth:sanctum', 'role:owner,admin'])->name('api.v1.')->group(function () {
+    Route::get('/leave-requests/{leave}/attachment', [TentorLeaveController::class, 'attachment'])->name('leave-requests.attachment');
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
     Route::get('/policy-parameters', [PolicyParameterController::class, 'index'])->name('policy-parameters.index');
     Route::get('/policy-parameters/{policyParameter:key}', [PolicyParameterController::class, 'show'])->name('policy-parameters.show');

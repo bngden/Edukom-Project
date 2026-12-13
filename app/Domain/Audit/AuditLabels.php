@@ -124,6 +124,8 @@ class AuditLabels
         'retention.purged' => 'Membersihkan data lama',
         'tutor.contact_updated' => 'Mengubah kontak tentor',
         'attendance_correction.withdrawn' => 'Menarik pengajuan koreksi presensi',
+        'leave.submitted' => 'Mengajukan izin',
+        'leave.withdrawn' => 'Menarik pengajuan izin',
         'attendance.clarified' => 'Mengisi klarifikasi sesi',
         'assessment_entry.changed' => 'Mengubah nilai/portofolio siswa',
         'meeting_report.submitted' => 'Mengirim laporan Pertemuan',

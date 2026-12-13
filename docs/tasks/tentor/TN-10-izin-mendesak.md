@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/izin` |
 | Task | TT3.1 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-16, AD-18 (eskalasi ke Owner), AD-38 (lampiran) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-10 |
 | Diperbarui | 2026-12-13 |
@@ -29,11 +29,11 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-10.1 | Izin mendesak diajukan per Pertemuan dan dapat memuat beberapa Pertemuan sekaligus. | ⬜ |  |
-| AC-TN-10.2 | Alasan wajib diisi. Izin sakit wajib disertai surat keterangan dokter, sedangkan bukti untuk alasan lain bersifat opsional. | ⬜ |  |
-| AC-TN-10.3 | Pada hari pelaksanaan, izin hanya dapat diajukan sampai Pertemuan dimulai. Setelah itu, perubahan hanya dapat dilakukan melalui koreksi Admin. | ⬜ |  |
-| AC-TN-10.4 | Izin mendesak diberi penanda Mendadak dan diteruskan sebagai prioritas kepada Admin, atau kepada Owner di luar jam layanan Admin. | 🟡 | `is_urgent` + parameter `admin_service_hours`; perutean ke Owner di luar jam layanan perlu dicek di `Replacements`/`NoSubstitute`. |
-| AC-TN-10.5 | Lampiran izin sakit hanya dapat dilihat Admin dan Owner (AD-38). | 🟡 | Aturan akses berkas AD-38 tersedia; terapkan untuk lampiran izin sakit. |
+| AC-TN-10.1 | Izin mendesak diajukan per Pertemuan dan dapat memuat beberapa Pertemuan sekaligus. | ✅ | Satu kiriman memuat beberapa Pertemuan, satu kasus per Pertemuan. |
+| AC-TN-10.2 | Alasan wajib diisi. Izin sakit wajib disertai surat keterangan dokter, sedangkan bukti untuk alasan lain bersifat opsional. | ✅ | Sakit mendesak tanpa surat → 422; terencana/lainnya opsional; berkas lewat `FileRules::reject`. |
+| AC-TN-10.3 | Pada hari pelaksanaan, izin hanya dapat diajukan sampai Pertemuan dimulai. Setelah itu, perubahan hanya dapat dilakukan melalui koreksi Admin. | ✅ | 409 `MEETING_STARTED` setelah jam mulai (jam server). |
+| AC-TN-10.4 | Izin mendesak diberi penanda Mendadak dan diteruskan sebagai prioritas kepada Admin, atau kepada Owner di luar jam layanan Admin. | ✅ | Notifikasi `leave.urgent_submitted` ke Admin pada jam layanan, ke Owner di luar jam layanan (`LeaveRequests::adminInService`). |
+| AC-TN-10.5 | Lampiran izin sakit hanya dapat dilihat Admin dan Owner (AD-38). | ✅ | `GET /api/v1/leave-requests/{id}/attachment` hanya Admin/Owner (`FileRules::canOpenHealthFile`). |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -41,9 +41,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Mode mendesak pada `LeaveRequests::submit` (hari H hanya sampai jam mulai).
-- [ ] Alasan sakit → surat dokter wajib; lampiran hanya Admin & Owner.
-- [ ] Penanda Mendadak + notifikasi prioritas ke Admin, atau Owner di luar jam layanan.
+- [x] Mode mendesak pada `LeaveRequests::submit` (hari H hanya sampai jam mulai).
+- [x] Alasan sakit → surat dokter wajib; lampiran hanya Admin & Owner.
+- [x] Penanda Mendadak + notifikasi prioritas ke Admin, atau Owner di luar jam layanan.
 
 ## 6. Rancangan data
 
@@ -61,10 +61,10 @@ Sama dengan TN-09.
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Setelah jam mulai ditolak.
-- [ ] Sakit tanpa surat 422.
-- [ ] Di luar jam layanan → notifikasi Owner.
-- [ ] Tentor lain/Kurir tidak dapat membuka lampiran.
+- [x] Setelah jam mulai ditolak.
+- [x] Sakit tanpa surat 422.
+- [x] Di luar jam layanan → notifikasi Owner.
+- [x] Tentor lain/Kurir tidak dapat membuka lampiran.
 
 ## 10. Pertanyaan terbuka
 
@@ -75,3 +75,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT3.1: mode mendesak, surat dokter, perutean Admin/Owner, lampiran terbatas |

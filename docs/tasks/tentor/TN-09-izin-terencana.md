@@ -29,13 +29,13 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-09.1 | Tentor memilih Pertemuan miliknya yang sudah terbit dan belum berlangsung, mengisi alasan, lalu mengajukan izin. | ⬜ |  |
-| AC-TN-09.2 | Izin yang diajukan setelah batas waktu izin terencana diarahkan ke izin mendesak (TN-10). | ⬜ |  |
-| AC-TN-09.3 | Setelah mengajukan, tentor melanjutkan dengan memilih calon pengganti (TN-11). | ⬜ |  |
+| AC-TN-09.1 | Tentor memilih Pertemuan miliknya yang sudah terbit dan belum berlangsung, mengisi alasan, lalu mengajukan izin. | ✅ | `LeaveRequests::submit`, halaman `/tentor/izin`, `POST /api/v1/tentor/leave-requests` (TT3.1). |
+| AC-TN-09.2 | Izin yang diajukan setelah batas waktu izin terencana diarahkan ke izin mendesak (TN-10). | ✅ | Jenis ditetapkan server dari `planned_leave_deadline` dengan jam server; layar hanya memberi petunjuk. |
+| AC-TN-09.3 | Setelah mengajukan, tentor melanjutkan dengan memilih calon pengganti (TN-11). | 🟡 | Tautan "Pilih calon pengganti" muncul setelah rute TN-11 tersedia (TT3.2). |
 | AC-TN-09.4 | Selama Admin belum memutuskan, penugasan tidak berubah. | ✅ | Penugasan baru berubah saat Admin mengesahkan (`Replacements::approveMany`). |
-| AC-TN-09.5 | Tentor dapat menarik pengajuan selama belum disetujui, dan calon pengganti yang sudah diminta menerima pemberitahuan. | ⬜ |  |
-| AC-TN-09.6 | Satu Pertemuan hanya dapat berada pada satu pengajuan izin yang masih aktif. | ⬜ |  |
-| AC-TN-09.7 | Tentor Pengganti tidak dapat mengajukan izin atas Pertemuan yang ia gantikan, dan perubahan atas Pertemuan tersebut dilakukan melalui Admin. | ⬜ |  |
+| AC-TN-09.5 | Tentor dapat menarik pengajuan selama belum disetujui, dan calon pengganti yang sudah diminta menerima pemberitahuan. | ✅ | `LeaveRequests::withdraw`; permintaan ke calon dibatalkan dan calon diberi tahu. |
+| AC-TN-09.6 | Satu Pertemuan hanya dapat berada pada satu pengajuan izin yang masih aktif. | ✅ | 409 `LEAVE_ALREADY_ACTIVE` bila Pertemuan masih di kasus terbuka. |
+| AC-TN-09.7 | Tentor Pengganti tidak dapat mengajukan izin atas Pertemuan yang ia gantikan, dan perubahan atas Pertemuan tersebut dilakukan melalui Admin. | ✅ | 409 `SUBSTITUTE_CANNOT_LEAVE`. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -43,10 +43,10 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Domain `LeaveRequests::submit(Tutor, meetingIds, reason, attachment?)` → menentukan terencana/mendesak dari `planned_leave_deadline`, membuat satu `replacement_case` per Pertemuan.
-- [ ] Tolak Pertemuan yang sudah berlangsung, bukan miliknya, sudah punya pengajuan aktif, atau yang ia gantikan.
-- [ ] `LeaveRequests::withdraw()` selama belum disetujui + beri tahu calon yang sudah diminta.
-- [ ] Halaman `/tentor/izin/baru` → lanjut ke pemilihan calon (TN-11).
+- [x] Domain `LeaveRequests::submit(Tutor, meetingIds, reason, attachment?)` → menentukan terencana/mendesak dari `planned_leave_deadline`, membuat satu `replacement_case` per Pertemuan.
+- [x] Tolak Pertemuan yang sudah berlangsung, bukan miliknya, sudah punya pengajuan aktif, atau yang ia gantikan.
+- [x] `LeaveRequests::withdraw()` selama belum disetujui + beri tahu calon yang sudah diminta.
+- [x] Halaman `/tentor/izin/baru` → lanjut ke pemilihan calon (TN-11).
 
 ## 6. Rancangan data
 
@@ -65,10 +65,10 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Lewat batas → dialihkan ke mendesak.
-- [ ] Satu Pertemuan satu pengajuan aktif.
-- [ ] Pengganti tidak dapat izin atas Pertemuan yang ia gantikan.
-- [ ] Tarik pengajuan memberi tahu calon.
+- [x] Lewat batas → dialihkan ke mendesak.
+- [x] Satu Pertemuan satu pengajuan aktif.
+- [x] Pengganti tidak dapat izin atas Pertemuan yang ia gantikan.
+- [x] Tarik pengajuan memberi tahu calon.
 
 ## 10. Pertanyaan terbuka
 
@@ -79,3 +79,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT3.1: pengajuan, tarik, halaman `/tentor/izin`; AC-09.3 menunggu TT3.2 |

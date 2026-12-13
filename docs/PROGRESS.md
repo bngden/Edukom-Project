@@ -900,3 +900,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Perlu dikonfirmasi (pindahkan ke DECISIONS.md bila sudah dijawab):** ...
 - **Catatan untuk task berikutnya:** ...
 ```
+
+### TT3.1 — Pengajuan izin Tentor (2026-12-13)
+- **Branch:** feat/TT3.1-izin-pengganti
+- **Cakupan:** TN-09 (AC-09.3 menunggu TT3.2), TN-10. Domain `LeaveRequests` (`submit`, `withdraw`, jenis terencana/mendesak dari jam server), API `/api/v1/tentor/leave-requests`, lampiran `/api/v1/leave-requests/{id}/attachment` (Admin/Owner), halaman `/tentor/izin`, migration `2026_12_18_000007`.
+- **Test:** 12 test baru; suite 1222 lulus; Pint bersih.
