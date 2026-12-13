@@ -25,7 +25,7 @@
             </tbody>
         </table>
     </div>
-    @if ($period->status->value === 'closed')
+    @if (in_array($period->status->value, ['closed', 'rejected'], true))
         <div class="mt-6 grid gap-6 lg:grid-cols-2">
             <form method="POST" action="{{ route('admin.honorarium.distance') }}" class="flex flex-col gap-3">
                 @csrf

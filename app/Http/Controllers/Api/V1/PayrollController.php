@@ -3,13 +3,18 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Payroll\PayrollCalculation;
+use App\Domain\Payroll\PayrollSlips;
+use App\Domain\Payroll\PayrollSubmission;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\PayrollActionRequest;
 use App\Http\Requests\Api\V1\PeriodRecapRequest;
+use App\Models\PayrollRun;
+use App\Models\PayrollSlip;
 use App\Models\School;
 use App\Models\Tutor;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * @group Admin — Perhitungan Honorarium
@@ -80,6 +85,78 @@ class PayrollController extends Controller
         $a = PayrollCalculation::adjust(PayrollPeriodController::period($d['month']), Tutor::query()->findOrFail($d['tutor_id']), (int) $d['amount'], (string) ($d['reason'] ?? ''));
 
         return response()->json(['data' => ['id' => $a->id, 'amount' => (int) $a->amount, 'reason' => $a->reason]], 201);
+    }
+
+    /**
+     * Ajukan honorarium kepada Owner
+     *
+     * Periode Ditutup/Ditolak dan sudah dihitung; ditolak bila jarak belum lengkap (`PAYROLL_MISSING_DISTANCE`). Owner diberi notifikasi.
+     */
+    public function submit(PayrollActionRequest $request): JsonResponse
+    {
+        $p = PayrollPeriodController::period($request->validated()['month']);
+        PayrollSubmission::submit($p);
+
+        return response()->json(['data' => PayrollPeriodController::resource($p->refresh()) + ['rejection_reason' => null]]);
+    }
+
+    /**
+     * Tarik pengajuan
+     *
+     * Hanya selama Owner belum memutuskan (409 `PAYROLL_NOT_PENDING`).
+     */
+    public function withdraw(PayrollActionRequest $request): JsonResponse
+    {
+        $p = PayrollPeriodController::period($request->validated()['month']);
+        PayrollSubmission::withdraw($p);
+
+        return response()->json(['data' => PayrollPeriodController::resource($p->refresh())]);
+    }
+
+    /**
+     * Daftar slip terbaru per tentor
+     *
+     * Memuat versi, penanda revisi, dan keterangan Sudah/Belum Dibuka.
+     */
+    public function slips(PeriodRecapRequest $request): JsonResponse
+    {
+        $p = PayrollPeriodController::period($request->validated()['month'] ?? now()->format('Y-m'));
+        $run = PayrollRun::query()->where('payroll_period_id', $p->id)->first();
+
+        return response()->json(['data' => PayrollSlips::current($p)->map(fn (PayrollSlip $s) => self::slip($s))->values(),
+            'meta' => ['period' => PayrollPeriodController::resource($p), 'rejection_reason' => $run?->rejection_reason]]);
+    }
+
+    /**
+     * Riwayat versi slip satu tentor
+     */
+    public function slipHistory(PayrollActionRequest $request, Tutor $tutor): JsonResponse
+    {
+        $p = PayrollPeriodController::period($request->validated()['month']);
+
+        return response()->json(['data' => PayrollSlip::query()->where('payroll_period_id', $p->id)->where('tutor_id', $tutor->id)->orderByDesc('version')->get()->map(fn (PayrollSlip $s) => self::slip($s))->values()]);
+    }
+
+    /**
+     * Unduh slip (CSV)
+     */
+    public function slipDownload(PayrollSlip $slip): StreamedResponse
+    {
+        return self::slipDownloadFor($slip);
+    }
+
+    public static function slipDownloadFor(PayrollSlip $slip): StreamedResponse
+    {
+        return LeaveRecapController::csv(PayrollSlips::export($slip->load('tutor')), 'slip-'.$slip->tutor_id.'-v'.$slip->version);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function slip(PayrollSlip $s): array
+    {
+        return ['id' => $s->id, 'tutor_id' => $s->tutor_id, 'tutor' => $s->tutor?->name, 'version' => $s->version, 'is_current' => $s->is_current, 'is_revision' => $s->is_revision, 'revision_reason' => $s->revision_reason,
+            'total' => (int) $s->total, 'issued_at' => $s->issued_at->toIso8601String(), 'opened' => $s->opened_at !== null, 'opened_label' => $s->opened_at ? 'Sudah Dibuka' : 'Belum Dibuka', 'opened_at' => $s->opened_at?->toIso8601String(), 'content' => $s->content];
     }
 
     /**

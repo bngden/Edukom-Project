@@ -40,7 +40,7 @@ class PayrollCalculation
     {
         return DB::transaction(function () use ($period) {
             $period = PayrollPeriod::query()->lockForUpdate()->findOrFail($period->id);
-            if ($period->status !== PayrollPeriodStatus::Closed) {
+            if (! in_array($period->status, [PayrollPeriodStatus::Closed, PayrollPeriodStatus::Rejected], true)) {
                 throw ApiException::conflict('Honorarium hanya dapat dihitung pada periode yang sudah ditutup.', [], 'PERIOD_NOT_CLOSED');
             }
             $run = PayrollRun::query()->where('payroll_period_id', $period->id)->lockForUpdate()->first();
@@ -49,6 +49,7 @@ class PayrollCalculation
             }
 
             $run = $run ?? new PayrollRun(['payroll_period_id' => $period->id, 'calculation_count' => 0]);
+            $period->forceFill(['status' => PayrollPeriodStatus::Closed])->save();
             $run->forceFill(['calculation_count' => $run->calculation_count + 1, 'calculated_at' => now(), 'calculated_by' => auth()->id()])->save();
             PayrollLine::query()->where('payroll_run_id', $run->id)->delete();
 
@@ -157,7 +158,7 @@ class PayrollCalculation
             if ($run === null) {
                 throw ApiException::conflict('Honorarium periode ini belum dihitung.', [], 'PAYROLL_NOT_CALCULATED');
             }
-            if ($run->submitted_at !== null || $period->status !== PayrollPeriodStatus::Closed) {
+            if ($run->submitted_at !== null || ! in_array($period->status, [PayrollPeriodStatus::Closed, PayrollPeriodStatus::Rejected], true)) {
                 throw ApiException::conflict('Honorarium sudah diajukan kepada Owner.', [], 'PAYROLL_SUBMITTED');
             }
             $current = self::tutorTotal($period, $run, $tutor->id);

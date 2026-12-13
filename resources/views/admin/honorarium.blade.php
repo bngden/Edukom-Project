@@ -17,13 +17,25 @@
             <span class="text-muted">Dihitung {{ $summary['run']->calculated_at->format('d/m/Y H:i') }} · perhitungan ke-{{ $summary['run']->calculation_count }}</span>
         @endif
     </div>
-    @if ($period->status->value === 'closed')
+    @if ($rejection)
+        <x-alert class="mt-4">Ditolak Owner: {{ $rejection }}. Perbaiki lalu ajukan kembali.</x-alert>
+    @endif
+    @if ($period->status->value === 'awaiting_approval')
+        <form method="POST" action="{{ route('admin.honorarium.withdraw') }}" class="mt-3">@csrf<input type="hidden" name="month" value="{{ $month }}"><button type="submit" class="btn btn-secondary">Tarik pengajuan</button></form>
+    @endif
+    @if ($period->status->value === 'approved')
+        <a class="btn btn-secondary mt-3 inline-block" href="{{ route('admin.honorarium.slips', ['month' => $month]) }}">Lihat slip tentor</a>
+    @endif
+    @if (in_array($period->status->value, ['closed', 'rejected'], true))
         <form method="POST" action="{{ route('admin.honorarium.calculate') }}" class="mt-3">
             @csrf
             <input type="hidden" name="month" value="{{ $month }}">
             <button type="submit" class="btn btn-primary">{{ $summary['run'] ? 'Hitung ulang' : 'Hitung honorarium' }}</button>
         </form>
-    @else
+        @if ($summary['run'] && $summary['can_finalize'])
+            <form method="POST" action="{{ route('admin.honorarium.submit') }}" class="mt-3">@csrf<input type="hidden" name="month" value="{{ $month }}"><button type="submit" class="btn btn-primary">Ajukan kepada Owner</button></form>
+        @endif
+    @elseif (! in_array($period->status->value, ['awaiting_approval', 'approved'], true))
         <p class="mt-3 text-muted">Tutup periode di halaman Periode &amp; Rekap sebelum menghitung honorarium.</p>
     @endif
     @if ($summary['missing_distance'] > 0)

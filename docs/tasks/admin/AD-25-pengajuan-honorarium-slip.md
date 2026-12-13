@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/honorarium` |
 | Task | TA6.6 |
-| Status | ⬜ |
+| Status | 🟡 selesai sisi Admin 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-25 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,15 +28,15 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-25.1 | Admin dapat mengajukan honorarium periode yang sudah dihitung, dan Owner menerima pemberitahuan. | ⬜ |  |
-| AC-AD-25.2 | Admin dapat menarik pengajuan selama Owner belum memutuskan. | ⬜ |  |
-| AC-AD-25.3 | Honorarium yang ditolak Owner kembali kepada Admin beserta alasan penolakan untuk diperbaiki. | ⬜ |  |
-| AC-AD-25.4 | Admin dapat melihat dan mengunduh slip setiap tentor beserta keterangan Sudah Dibuka atau Belum Dibuka oleh tentor. | ⬜ |  |
-| AC-AD-25.5 | Slip yang direvisi mendapat penanda revisi, dan versi sebelumnya tetap tersimpan. | ⬜ |  |
+| AC-AD-25.1 | Admin dapat mengajukan honorarium periode yang sudah dihitung, dan Owner menerima pemberitahuan. | ✅ | `PayrollSubmission::submit` pada periode yang sudah dihitung dan jaraknya lengkap; Owner dinotifikasi (`payroll.submitted`). |
+| AC-AD-25.2 | Admin dapat menarik pengajuan selama Owner belum memutuskan. | ✅ | `withdraw` hanya saat Menunggu Persetujuan (409 PAYROLL_NOT_PENDING sesudahnya). |
+| AC-AD-25.3 | Honorarium yang ditolak Owner kembali kepada Admin beserta alasan penolakan untuk diperbaiki. | ✅ | Penolakan menyimpan alasan, status Ditolak, Admin dinotifikasi; dapat diperbaiki, dihitung ulang, dan diajukan lagi. Antarmuka keputusan Owner ⏸ OW-07 (fungsi `decide` tersedia untuk uji). |
+| AC-AD-25.4 | Admin dapat melihat dan mengunduh slip setiap tentor beserta keterangan Sudah Dibuka atau Belum Dibuka oleh tentor. | ✅ | Daftar slip terbaru per tentor, keterangan Sudah/Belum Dibuka, unduh CSV (`/api/v1/payroll/slips`, `/admin/honorarium/slip`). Pembukaan slip oleh tentor ⏸ TN-17. |
+| AC-AD-25.5 | Slip yang direvisi mendapat penanda revisi, dan versi sebelumnya tetap tersimpan. | ✅ | `PayrollSlips::revise` membuat versi baru bertanda revisi dengan alasan; versi sebelumnya tetap tersimpan dan dapat dilihat lewat riwayat. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Migration `2026_12_16_000006` (kolom pengajuan/keputusan pada `payroll_runs`, tabel `payroll_slips`), `PayrollSubmission` (`submit`, `withdraw`, `decide`), `PayrollSlips` (`issueAll`, `revise`, `current`, `export`), endpoint `/api/v1/payroll/{submit,withdraw,slips}`, halaman `/admin/honorarium/slip`. 11 test baru; suite 1009 lulus. Ditunda (D8): keputusan Owner OW-07, pembukaan slip TN-17, cetak PDF AD-35.
 
 ## 5. Ketergantungan
 
@@ -62,3 +62,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA6.6 selesai sisi Admin |

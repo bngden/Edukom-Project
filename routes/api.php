@@ -122,6 +122,11 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::get('/payroll/tutors/{tutor}', [PayrollController::class, 'show'])->name('payroll.show');
     Route::post('/payroll/calculate', [PayrollController::class, 'calculate'])->name('payroll.calculate');
     Route::post('/payroll/distance', [PayrollController::class, 'fillDistance'])->name('payroll.distance');
+    Route::post('/payroll/submit', [PayrollController::class, 'submit'])->name('payroll.submit');
+    Route::post('/payroll/withdraw', [PayrollController::class, 'withdraw'])->name('payroll.withdraw');
+    Route::get('/payroll/slips', [PayrollController::class, 'slips'])->name('payroll.slips');
+    Route::get('/payroll/slips/{slip}/download', [PayrollController::class, 'slipDownload'])->name('payroll.slips.download');
+    Route::get('/payroll/tutors/{tutor}/slips', [PayrollController::class, 'slipHistory'])->name('payroll.slips.history');
     Route::post('/payroll/adjustments', [PayrollController::class, 'adjust'])->name('payroll.adjust');
     Route::get('/attendance-corrections', [AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
     Route::get('/attendance-corrections/{correction}', [AttendanceCorrectionController::class, 'show'])->name('attendance-corrections.show');

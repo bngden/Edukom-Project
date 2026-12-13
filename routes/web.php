@@ -197,6 +197,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/hitung', 'calculate')->name('.calculate');
         Route::post('/jarak', 'fillDistance')->name('.distance');
         Route::post('/penyesuaian', 'adjust')->name('.adjust');
+        Route::post('/ajukan', 'submit')->name('.submit');
+        Route::post('/tarik', 'withdraw')->name('.withdraw');
+        Route::get('/slip', 'slips')->name('.slips');
+        Route::get('/slip/{slip}/unduh', 'slipDownload')->name('.slip-download');
     });
 
     // Koreksi presensi (AD-21).

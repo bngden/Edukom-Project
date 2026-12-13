@@ -173,7 +173,7 @@ class PeriodRecap
             if ($p->status === PayrollPeriodStatus::Open) {
                 throw ApiException::conflict('Periode masih terbuka.', [], 'PERIOD_STATE_CONFLICT');
             }
-            if (in_array($p->status, [PayrollPeriodStatus::PartiallyApproved, PayrollPeriodStatus::Approved], true)) {
+            if (in_array($p->status, [PayrollPeriodStatus::AwaitingApproval, PayrollPeriodStatus::PartiallyApproved, PayrollPeriodStatus::Approved], true)) {
                 throw ApiException::conflict('Periode tidak dapat dibuka kembali karena Owner sudah menyetujui honorarium.', [], 'PERIOD_APPROVED');
             }
             $before = $p->status->label();
