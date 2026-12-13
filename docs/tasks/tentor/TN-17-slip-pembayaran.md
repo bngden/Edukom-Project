@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/honorarium` |
 | Task | TT5.1 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-25 (slip), AD-27 (pembayaran), OW-15 (masa simpan) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-17 |
 | Diperbarui | 2026-12-13 |
@@ -29,10 +29,10 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-17.1 | Tentor hanya dapat melihat dan mengunduh slip miliknya. Tentor nonaktif tetap dapat mengunduh slip lamanya selama masa simpan. | 🟡 | `payroll_slips` (version, is_current, content) ada; akses tentor nonaktif mengikuti `TutorAccounts::allowsLogin`. |
-| AC-TN-17.2 | Tentor menerima pemberitahuan saat slip terbit atau direvisi, dan versi sebelumnya tetap dapat dilihat. | 🟡 | Notifikasi `payroll.slip_issued/slip_revised` + versi ada. |
-| AC-TN-17.3 | Tentor melihat status pembayaran Belum Dibayar, Dibayar Sebagian, Dibayar, atau Tertunda. | 🟡 | `payroll_payments` ada; status Belum/Sebagian/Dibayar/Tertunda dihitung (cek `PayrollPayments`). |
-| AC-TN-17.4 | Konfirmasi penerimaan oleh tentor bersifat opsional dan tidak mengubah status pembayaran. | ⬜ | Kolom konfirmasi penerimaan belum ada. |
+| AC-TN-17.1 | Tentor hanya dapat melihat dan mengunduh slip miliknya. Tentor nonaktif tetap dapat mengunduh slip lamanya selama masa simpan. | ✅ | `TutorPayslips::own` (404 untuk milik orang lain); tentor nonaktif memakai pengecualian `tentor.honorarium*`/`api.v1.tentor.honorarium*` pada `EnsureTutorScope`. |
+| AC-TN-17.2 | Tentor menerima pemberitahuan saat slip terbit atau direvisi, dan versi sebelumnya tetap dapat dilihat. | ✅ | Versi lama tetap dapat dibuka dari halaman slip; notifikasi `payroll.slip_issued/slip_revised` mengarah ke `/tentor/honorarium`. |
+| AC-TN-17.3 | Tentor melihat status pembayaran Belum Dibayar, Dibayar Sebagian, Dibayar, atau Tertunda. | ✅ | Memakai `PayrollPayments::status`; menampilkan dibayar, sisa, rencana bayar, dan rincian pembayaran. |
+| AC-TN-17.4 | Konfirmasi penerimaan oleh tentor bersifat opsional dan tidak mengubah status pembayaran. | ✅ | Kolom `payroll_slips.receipt_confirmed_at`; hanya slip terbaru dan setelah ada pembayaran; status pembayaran tidak berubah. |
 
 ## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
 
@@ -40,9 +40,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 5. Pekerjaan
 
-- [ ] Daftar slip + unduh (cetak HTML/PDF browser) + versi sebelumnya.
-- [ ] Status pembayaran per periode.
-- [ ] Konfirmasi penerimaan opsional.
+- [x] Daftar slip + unduh (cetak HTML/PDF browser) + versi sebelumnya.
+- [x] Status pembayaran per periode.
+- [x] Konfirmasi penerimaan opsional.
 
 ## 6. Rancangan data
 
@@ -50,7 +50,7 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 ## 7. API dan halaman
 
-- `GET /api/v1/tentor/payroll-slips` · `GET …/{id}` · `GET …/{id}/download` · `POST …/{id}/confirm-receipt`
+- halaman `/tentor/honorarium` (+ `/tentor/honorarium/{id}`) · `GET /api/v1/tentor/payroll-slips` · `GET …/{id}` · `GET …/{id}/download` · `POST …/{id}/confirm-receipt`
 
 ## 8. Ditunda / ketergantungan
 
@@ -60,9 +60,9 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Slip tentor lain 404.
-- [ ] Tentor nonaktif dalam masa akses dapat mengunduh.
-- [ ] Konfirmasi tidak mengubah status pembayaran.
+- [x] Slip tentor lain 404.
+- [x] Tentor nonaktif dalam masa akses dapat mengunduh.
+- [x] Konfirmasi tidak mengubah status pembayaran.
 
 ## 10. Pertanyaan terbuka
 
@@ -73,3 +73,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT5.1 selesai |

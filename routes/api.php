@@ -47,6 +47,7 @@ use App\Http\Controllers\Api\V1\TentorJadwalController;
 use App\Http\Controllers\Api\V1\TentorKetersediaanController;
 use App\Http\Controllers\Api\V1\TentorLeaveController;
 use App\Http\Controllers\Api\V1\TentorLessonPlanController;
+use App\Http\Controllers\Api\V1\TentorPayslipController;
 use App\Http\Controllers\Api\V1\TentorPresensiController;
 use App\Http\Controllers\Api\V1\TentorProfileController;
 use App\Http\Controllers\Api\V1\TentorRecapController;
@@ -98,6 +99,10 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::post('/substitute-requests/items/{item}/withdraw', [TentorSubstituteRequestController::class, 'withdraw'])->name('substitute-requests.withdraw');
     Route::get('/document-obligations', [TentorDocumentController::class, 'index'])->name('documents.index');
     Route::post('/document-obligations/{obligation}/submissions', [TentorDocumentController::class, 'submit'])->name('documents.submit');
+    Route::get('/payroll-slips', [TentorPayslipController::class, 'index'])->name('honorarium.index');
+    Route::get('/payroll-slips/{id}', [TentorPayslipController::class, 'show'])->name('honorarium.show');
+    Route::get('/payroll-slips/{id}/download', [TentorPayslipController::class, 'download'])->name('honorarium.download');
+    Route::post('/payroll-slips/{id}/confirm-receipt', [TentorPayslipController::class, 'confirmReceipt'])->name('honorarium.confirm');
     Route::get('/recap', [TentorRecapController::class, 'show'])->name('recap');
     Route::get('/curriculum-attachments', [TentorCurriculumController::class, 'index'])->name('curriculum.index');
     Route::post('/curriculum-attachments', [TentorCurriculumController::class, 'store'])->name('curriculum.store');

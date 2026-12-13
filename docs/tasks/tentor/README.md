@@ -74,7 +74,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | 4 Administrasi | TT4.1 | Dokumen administrasi | TN-05 | TT0.1 | ✅ 2026-12-13 |
 | | TT4.2 | Lampiran kurikulum | TN-04 | TT1.1 | ✅ 2026-12-13 |
 | | TT4.3 | Rekap administrasi pribadi | TN-08 | TT4.1, TT2.3 | ✅ 2026-12-13 |
-| 5 Honor & perangkat | TT5.1 | Slip & status pembayaran | TN-17 | TT0.1 | ⬜ |
+| 5 Honor & perangkat | TT5.1 | Slip & status pembayaran | TN-17 | TT0.1 | ✅ 2026-12-13 |
 | | TT5.2 | Sanggahan honorarium | TN-16 | TT5.1 | ⬜ |
 | | TT5.3 | Laporan kendala perangkat (QR / kode aset) | TN-18 | TT0.1 | ⬜ |
 
@@ -136,6 +136,6 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-14 | [Presensi Masuk dan Pulang](TN-14-presensi.md) | TT2.1 | 🟡 |
 | TN-15 | [Pengajuan Koreksi Presensi dan Klarifikasi Sesi](TN-15-koreksi-presensi.md) | TT2.5 | ✅ |
 | TN-16 | [Pengajuan Sanggahan Honorarium](TN-16-sanggahan-honorarium.md) | TT5.2 | 🟡 |
-| TN-17 | [Slip dan Status Pembayaran Honorarium](TN-17-slip-pembayaran.md) | TT5.1 | 🟡 |
+| TN-17 | [Slip dan Status Pembayaran Honorarium](TN-17-slip-pembayaran.md) | TT5.1 | ✅ |
 | TN-18 | [Pelaporan Kendala Perangkat](TN-18-kendala-perangkat.md) | TT5.3 | 🟡 |
 | TN-19 | [Akun, Profil, dan Notifikasi Tentor](TN-19-akun-profil-notifikasi.md) | TT0.2 | ✅ |

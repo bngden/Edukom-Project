@@ -935,3 +935,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT4.3-rekap-administrasi
 - **Cakupan:** TN-08. Domain `TutorRecap`; `GET /api/v1/tentor/recap`; halaman `/tentor/rekap` (dari Akun). Grup 4 (administrasi) tuntas.
 - **Test:** 6 test baru. Suite 1280 lulus; Pint bersih.
+
+### TT5.1 — Slip dan status pembayaran honorarium (2026-12-13)
+- **Branch:** feat/TT5.1-slip-honorarium
+- **Cakupan:** TN-17. Kolom `payroll_slips.receipt_confirmed_at`; domain `TutorPayslips`; `GET /api/v1/tentor/payroll-slips`, `…/{id}`, `…/{id}/download`, `POST …/{id}/confirm-receipt`; halaman `/tentor/honorarium`.
+- **Test:** 6 test baru; suite 1287 lulus; Pint bersih.
