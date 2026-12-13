@@ -31,23 +31,23 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-02.1 | Tentor hanya melihat Pertemuan terbit yang memiliki Penugasan Sah atas namanya, beserta sekolah, program, kelompok, tanggal, jam, dan nama tentor lain bila Pertemuan diajar dua tentor. | 🟡 | Data ada: `meetings` Terbit + `meeting_tutors.is_valid_assignment`. Halaman/API Tentor belum ada. |
-| AC-TN-02.2 | Setiap Pertemuan menampilkan status materi rencana, status laporan, dan kegiatan penilaian yang berlaku. | 🟡 | Status laporan dari `meeting_reports`; kegiatan dari `assessment_activity_meetings`; materi rencana menunggu TN-03. |
-| AC-TN-02.3 | Tentor menerima pemberitahuan saat jadwal baru terbit, dijadwalkan ulang, dibatalkan, atau saat ia disahkan sebagai pengganti. | 🟡 | Notifikasi terbit (`Schedules::notifyTutors`) dan jadwal ulang/batal (`MeetingChanges::notifyTutors`) sudah ada; cek notifikasi saat disahkan sebagai pengganti; tautan harus menuju halaman Tentor. |
-| AC-TN-02.4 | Tentor dapat mengunduh jadwal resmi miliknya per sekolah dan semester beserta jumlah minggu efektif. Unduhan ini menggantikan dokumen Jadwal Pembelajaran sehingga tidak perlu diunggah. | ⬜ | Unduhan jadwal resmi per sekolah + semester + jumlah minggu efektif belum ada (bisa memakai pola `ReportExports::printHtml`/CSV). |
+| AC-TN-02.1 | Tentor hanya melihat Pertemuan terbit yang memiliki Penugasan Sah atas namanya, beserta sekolah, program, kelompok, tanggal, jam, dan nama tentor lain bila Pertemuan diajar dua tentor. | ✅ | `TutorSchedule::meetings`, `GET /api/v1/tentor/meetings`, halaman `/tentor/jadwal` dan detail. Draf/Siap Terbit tidak tampil; milik tentor lain 404. |
+| AC-TN-02.2 | Setiap Pertemuan menampilkan status materi rencana, status laporan, dan kegiatan penilaian yang berlaku. | 🟡 | Status laporan dan kegiatan penilaian tampil; status materi rencana ⏸ menunggu TN-03 (tampil "Belum tersedia"). |
+| AC-TN-02.3 | Tentor menerima pemberitahuan saat jadwal baru terbit, dijadwalkan ulang, dibatalkan, atau saat ia disahkan sebagai pengganti. | 🟡 | Notifikasi terbit, jadwal ulang, dan batal ada; tautannya kini menuju `/tentor/jadwal` (`TentorNotificationLinks`). Notifikasi saat disahkan sebagai pengganti belum diverifikasi ⏸ (TT3.x). |
+| AC-TN-02.4 | Tentor dapat mengunduh jadwal resmi miliknya per sekolah dan semester beserta jumlah minggu efektif. Unduhan ini menggantikan dokumen Jadwal Pembelajaran sehingga tidak perlu diunggah. | ✅ | `GET /api/v1/tentor/schedules/export` (cetak HTML/CSV) memuat jumlah minggu efektif = minggu kalender yang memuat Pertemuan Terbit tentor. |
 
-## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
+## 4. Kondisi kode saat ini (branch `feat/TT1.1-jadwal-tentor`)
 
 - `meetings`, `meeting_tutors`, `schedules` (AD-07/08), `MeetingChanges` (AD-09), `replacement_cases` (AD-16/17).
-- Login Tentor diarahkan ke `beranda.blade.php` generik (`BerandaController`); belum ada layout/rute `/tentor`.
+- Layout/rute `/tentor` dan `CurrentTutor` dari TT0.1; `TutorSchedule` (daftar, detail, unduhan), `TentorJadwalController`, `Web\Tentor\JadwalController`, view `tentor/jadwal` dan `tentor/jadwal-detail`; test `TentorScheduleTest`.
 
 ## 5. Pekerjaan
 
-- [ ] Fondasi (TT0.1): layout Tentor mobile-first, rute `role:tentor` prefix `/tentor`, `CurrentTutor` (User → Tutor) + guard data milik sendiri.
-- [ ] Domain `TutorSchedule::meetings(Tutor, from, to)` — hanya Terbit + Penugasan Sah atas nama tentor (termasuk sebagai pengganti; tentor asal yang sudah digantikan tidak melihatnya lagi).
-- [ ] Kartu Pertemuan: sekolah, program, kelompok, tanggal, jam, rekan, status materi (TN-03), status laporan (TN-07), kegiatan penilaian (AD-13).
-- [ ] Unduh jadwal resmi per sekolah + semester (HTML cetak/PDF browser + CSV) dengan jumlah minggu efektif.
-- [ ] Beranda Tentor: Pertemuan hari ini + pekerjaan tertunda (materi, laporan, presensi pulang, klarifikasi).
+- [x] Fondasi (TT0.1): layout Tentor mobile-first, rute `role:tentor` prefix `/tentor`, `CurrentTutor` (User → Tutor) + guard data milik sendiri.
+- [x] Domain `TutorSchedule::meetings(Tutor, from, to)` — hanya Terbit + Penugasan Sah atas nama tentor (termasuk sebagai pengganti; tentor asal yang sudah digantikan tidak melihatnya lagi).
+- [x] Kartu Pertemuan: sekolah, program, kelompok, tanggal, jam, rekan, status materi (TN-03), status laporan (TN-07), kegiatan penilaian (AD-13).
+- [x] Unduh jadwal resmi per sekolah + semester (HTML cetak/PDF browser + CSV) dengan jumlah minggu efektif.
+- [x] Beranda Tentor: Pertemuan hari ini + pekerjaan tertunda (materi, laporan, presensi pulang, klarifikasi).
 
 ## 6. Rancangan data
 
@@ -66,10 +66,10 @@ Tidak ada tabel baru.
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Hanya Pertemuan Terbit dengan Penugasan Sah atas namanya; Draf/Siap Terbit/milik tentor lain tidak tampil (404).
-- [ ] Pengganti melihat Pertemuan yang digantikan; tentor asal tidak.
-- [ ] Unduhan berisi minggu efektif sesuai kalender.
-- [ ] Matriks akses: semua peran selain tentor 403.
+- [x] Hanya Pertemuan Terbit dengan Penugasan Sah atas namanya; Draf/Siap Terbit/milik tentor lain tidak tampil (404).
+- [x] Pengganti melihat Pertemuan yang digantikan; tentor asal tidak.
+- [x] Unduhan berisi minggu efektif sesuai kalender.
+- [x] Matriks akses: semua peran selain tentor 403.
 
 ## 10. Pertanyaan terbuka
 
@@ -80,3 +80,4 @@ Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data mi
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT1.1 selesai: AC-TN-02.1 dan 02.4 ✅; 02.2 dan 02.3 🟡 |

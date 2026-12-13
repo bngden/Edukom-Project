@@ -33,6 +33,9 @@ Route::middleware('auth')->group(function () {
 // Irisan Tentor (TT0.1): hanya data milik tentor yang sedang masuk.
 Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->name('tentor.')->group(function () {
     Route::get('/', Tentor\BerandaController::class)->name('beranda');
+    Route::get('/jadwal', [Tentor\JadwalController::class, 'index'])->name('jadwal');
+    Route::get('/jadwal/unduh', [Tentor\JadwalController::class, 'download'])->name('jadwal.unduh');
+    Route::get('/jadwal/{meeting}', [Tentor\JadwalController::class, 'show'])->whereNumber('meeting')->name('jadwal.show');
     Route::get('/akun', [Tentor\AkunController::class, 'show'])->name('akun');
     Route::put('/akun', [Tentor\AkunController::class, 'update'])->name('akun.update');
     Route::get('/notifikasi', [Tentor\AkunController::class, 'notifications'])->name('notifikasi');

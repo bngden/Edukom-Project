@@ -851,6 +851,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** Profil Tentor (`GET/PUT /api/v1/tentor/profile`, `/tentor/akun`): hanya telepon dan surel yang dapat diubah (surel perlu kata sandi saat ini; domisili, rekening, nama ditolak 422), tercatat di riwayat. Halaman `/tentor/notifikasi` dan `TentorNotificationLinks` memetakan kejadian ke rute `/tentor/...` bila rutenya ada. Middleware `tutor.scope` membatasi tentor nonaktif ke beranda, akun, notifikasi, laporan, slip. Layout Tentor disesuaikan skill responsive (target sentuh 48px, input 16px).
 - **Test:** TentorAccountTest 13 lulus; suite 1084
 
+### TT1.1 — Jadwal mengajar Tentor (2026-12-13)
+- **Branch:** feat/TT1.1-jadwal-tentor
+- **Ringkasan perubahan:** `TutorSchedule` (Pertemuan Terbit + Penugasan Sah; pengganti melihat, tentor asal tidak), `GET /api/v1/tentor/meetings[/{id}]`, `/api/v1/tentor/schedules/export` (cetak/CSV dengan minggu efektif), halaman `/tentor/jadwal`, detail, dan unduhan. AC-TN-02.1 dan 02.4 ✅; 02.2 dan 02.3 🟡 (materi TN-03 dan notifikasi pengganti ditunda).
+- **Test:** TentorScheduleTest 9; suite 1099
+
 ### Templat
 
 ```markdown

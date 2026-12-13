@@ -92,9 +92,7 @@ it('AC-TN-19.3: notifikasi milik sendiri saja dan tautan tindakan mengarah ke /t
 });
 
 it('pemetaan tautan: kejadian dikenali menjadi rute Tentor bila rutenya ada, peran lain tidak dipetakan', function () {
-    Route::get('/tentor/jadwal-uji', fn () => 'ok')->name('tentor.jadwal');
-    app('router')->getRoutes()->refreshNameLookups();
-    expect(TentorNotificationLinks::resolve($this->user, 'meeting.rescheduled', []))->toBe('/tentor/jadwal-uji')
+    expect(TentorNotificationLinks::resolve($this->user, 'meeting.rescheduled', []))->toBe('/tentor/jadwal')
         ->and(TentorNotificationLinks::resolve($this->user, 'tidak.dikenal', []))->toBeNull()
         ->and(TentorNotificationLinks::resolve($this->user, 'meeting.cancelled', ['action_url' => '/tentor/lain']))->toBe('/tentor/lain')
         ->and(TentorNotificationLinks::resolve(User::factory()->create(['role' => Role::Admin]), 'meeting.cancelled', []))->toBeNull();
