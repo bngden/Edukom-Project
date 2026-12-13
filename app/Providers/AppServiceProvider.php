@@ -20,8 +20,11 @@ use App\Models\LeaveRejectionReason;
 use App\Models\LeaveRequest;
 use App\Models\Meeting;
 use App\Models\MeetingReport;
+use App\Models\PayrollObjection;
+use App\Models\PayrollPayment;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
+use App\Models\PayrollSlip;
 use App\Models\PolicyParameter;
 use App\Models\PolicyParameterVersion;
 use App\Models\ProcurementRequest;
@@ -75,8 +78,9 @@ class AppServiceProvider extends ServiceProvider
             'retention_run' => RetentionRun::class,
             'payroll_period' => PayrollPeriod::class,
             'payroll_run' => PayrollRun::class,
-            'payroll_slip' => \App\Models\PayrollSlip::class,
-            'payroll_objection' => \App\Models\PayrollObjection::class,
+            'payroll_slip' => PayrollSlip::class,
+            'payroll_payment' => PayrollPayment::class,
+            'payroll_objection' => PayrollObjection::class,
             'school' => School::class,
             'program' => Program::class,
             'tutor' => Tutor::class,

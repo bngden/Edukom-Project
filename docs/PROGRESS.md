@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.8 — Pembayaran honorarium (AD-27) (2026-12-13)
+
+- **Selesai:** pencatatan, cicilan, transfer massal, rencana/tertunda, pembatalan beralasan, ekspor CSV. 13 test baru; suite 1021 lulus.
+- **Ditunda:** persetujuan Owner (OW-07).
+
 ### TA6.7 — Sanggahan honorarium (AD-26) (2026-12-13)
 
 - **Selesai:** antrean, tanggapan, usulan penyesuaian, pencatatan pada periode berjalan. 11 test baru; suite 1014 lulus.
