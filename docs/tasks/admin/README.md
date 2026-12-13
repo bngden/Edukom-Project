@@ -151,7 +151,7 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-25 | [Pengajuan Honorarium dan Pemantauan Slip](AD-25-pengajuan-honorarium-slip.md) | TA6.6 | 🟡 selesai sisi Admin 2026-12-13; keputusan Owner ⏸ OW-07, pembukaan slip ⏸ TN-17 |
 | AD-26 | [Penanganan Sanggahan Honorarium](AD-26-sanggahan-honorarium.md) | TA6.7 | 🟡 selesai sisi Admin 2026-12-13; pengajuan Tentor ⏸ TN-16, keputusan Owner ⏸ OW-08 |
 | AD-27 | [Pencatatan Pembayaran Honorarium](AD-27-pembayaran-honorarium.md) | TA6.8 | 🟡 selesai sisi Admin 2026-12-13; persetujuan Owner ⏸ OW-07 |
-| AD-28 | [Peninjauan Komponen Honorarium dan Parameter Kebijakan](AD-28-peninjauan-komponen-parameter.md) | TA7.1 | 🟡 |
+| AD-28 | [Peninjauan Komponen Honorarium dan Parameter Kebijakan](AD-28-peninjauan-komponen-parameter.md) | TA7.1 | ✅ selesai 2026-12-13 |
 | AD-29 | [Pengajuan Pengadaan Aset](AD-29-pengadaan-aset.md) | TA3.3 | 🟡 keputusan Owner ⏸ OW-09 |
 | AD-30 | [Pengelolaan Inventaris Perangkat dan Label QR](AD-30-inventaris-qr.md) | TA3.2 | 🟡 AC-30.4 ⏸ AD-29 |
 | AD-31 | [Penugasan Distribusi Perangkat kepada Kurir](AD-31-distribusi-kurir.md) | TA3.4 | 🟡 sisi Admin selesai 2026-12-13; AC-31.7 ✅ (TA3.5); aksi Kurir ⏸ KR |

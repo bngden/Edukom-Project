@@ -47,6 +47,10 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA7.1 — Peninjauan komponen honor dan parameter (AD-28) (2026-12-13)
+
+- **Selesai:** halaman baca-saja daftar dan riwayat; Admin tidak dapat mengubah. 8 test baru; suite 1029 lulus.
+
 ### TA6.8 — Pembayaran honorarium (AD-27) (2026-12-13)
 
 - **Selesai:** pencatatan, cicilan, transfer massal, rencana/tertunda, pembatalan beralasan, ekspor CSV. 13 test baru; suite 1021 lulus.

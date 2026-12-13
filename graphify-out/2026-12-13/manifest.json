@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "app/Providers/AppServiceProvider.php": {
-    "mtime": 1797148159.236715,
-    "seen": 1797148163.9179223,
-    "ast_hash": "5a179c2da59f6d1fd348cfd656672e2b",
+    "mtime": 1797148416.073538,
+    "seen": 1797148618.0550265,
+    "ast_hash": "2f9c650cea228acc1adeab43d2c93f11",
     "semantic_hash": ""
   },
   "artisan": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797147976.5515578,
-    "seen": 1797148163.918135,
-    "ast_hash": "16e5634fcf04ac484e7c01f0edf07a0c",
+    "mtime": 1797148415.257542,
+    "seen": 1797148618.055247,
+    "ast_hash": "ab146fb3201aa9d025101d7748fbf90c",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797147976.5515578,
-    "seen": 1797148163.9181323,
-    "ast_hash": "ffff203ecd762c61af049532092fc31f",
+    "mtime": 1797148415.257542,
+    "seen": 1797148618.0552444,
+    "ast_hash": "c0e8e4b9f210d78f70bdc1e5c5b9e79e",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797148159.239715,
-    "seen": 1797148163.9182322,
-    "ast_hash": "c9bcc04e05deeeb1cdf53b222b0c73fb",
+    "mtime": 1797148613.2646294,
+    "seen": 1797148618.0553815,
+    "ast_hash": "4e44e955d5b4b082c494f297bd1551d7",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "app/Models/PayrollPeriod.php": {
-    "mtime": 1797145864.3191776,
-    "seen": 1797146269.691197,
-    "ast_hash": "a29845a35e4b698b06cb8d8823b4173b",
+    "mtime": 1797148415.2565417,
+    "seen": 1797148618.0549827,
+    "ast_hash": "3d9e33ed7c6f2a9da0d7a81ab89d4599",
     "semantic_hash": ""
   },
   "database/factories/PayrollPeriodFactory.php": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797147976.5515578,
-    "seen": 1797148163.9172614,
-    "ast_hash": "5293c7dcd90bd7fc7d5d7d8a4087f87c",
+    "mtime": 1797148415.257542,
+    "seen": 1797148618.0543287,
+    "ast_hash": "14c078e6c46f25cd0dfa6cfbf9827953",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797147976.5515578,
-    "seen": 1797148163.917277,
-    "ast_hash": "bf0fdede30e4db5af492ffd546f469e9",
+    "mtime": 1797148415.257542,
+    "seen": 1797148618.054346,
+    "ast_hash": "8db084b83638eb3f0a2376d07262b1d8",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3348,9 +3348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-27-pembayaran-honorarium.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780383,
-    "ast_hash": "666d0d34173256929b37e91a5328d050",
+    "mtime": 1797148613.2636294,
+    "seen": 1797148618.05551,
+    "ast_hash": "b40da3ce24d516eec338469e6be601a0",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-28-peninjauan-komponen-parameter.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797148159.2387152,
-    "seen": 1797148163.9183755,
-    "ast_hash": "cdd95a87927f2218a836ae276743dee3",
+    "mtime": 1797148613.2636294,
+    "seen": 1797148618.0555272,
+    "ast_hash": "9423a08736bc7f6164976337e2cfe8d7",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -5895,6 +5895,84 @@
     "mtime": 1797148159.3247147,
     "seen": 1797148163.9184985,
     "ast_hash": "40258898bea9602d4984b099af17e326",
+    "semantic_hash": ""
+  },
+  "app/Domain/Payroll/PayrollPayments.php": {
+    "mtime": 1797148386.046677,
+    "seen": 1797148618.0544014,
+    "ast_hash": "f063af8a19721302aa322abc280b8942",
+    "semantic_hash": ""
+  },
+  "app/Enums/PaymentMethod.php": {
+    "mtime": 1797148386.045677,
+    "seen": 1797148618.0545242,
+    "ast_hash": "8a85c415a03b84f51ba321e57494a3c4",
+    "semantic_hash": ""
+  },
+  "app/Enums/PayoutStatus.php": {
+    "mtime": 1797148386.046677,
+    "seen": 1797148618.0545256,
+    "ast_hash": "5aa268709cf15d6241e7a2707843c866",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/PayrollPaymentController.php": {
+    "mtime": 1797148386.046677,
+    "seen": 1797148618.0545874,
+    "ast_hash": "ea2e6a64a11f478f1a46bc313c376533",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/PembayaranController.php": {
+    "mtime": 1797148415.2565417,
+    "seen": 1797148618.0546231,
+    "ast_hash": "eda76ce98d13990678a3d451a2c9f29f",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/PayrollBulkTransferRequest.php": {
+    "mtime": 1797148386.046677,
+    "seen": 1797148618.0547295,
+    "ast_hash": "8df3be5b5719b3274d66931af126f2d8",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/PayrollPaymentRequest.php": {
+    "mtime": 1797148386.046677,
+    "seen": 1797148618.0547304,
+    "ast_hash": "53488ff22525bcdb5a1677553c8b3296",
+    "semantic_hash": ""
+  },
+  "app/Models/PayrollPayment.php": {
+    "mtime": 1797148386.046677,
+    "seen": 1797148618.0549815,
+    "ast_hash": "b28127ad3b584e188d0526502a309961",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_16_000008_create_payroll_payments.php": {
+    "mtime": 1797148386.045677,
+    "seen": 1797148618.0551238,
+    "ast_hash": "70902b0188d944422117330a82305fb8",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/pembayaran.blade.php": {
+    "mtime": 1797148415.2565417,
+    "seen": 1797148618.055182,
+    "ast_hash": "0bb66cc0cd74c9b2313b12db20f75275",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/PayrollPaymentTest.php": {
+    "mtime": 1797148470.854285,
+    "seen": 1797148618.055279,
+    "ast_hash": "aa2a17ac72f8ac1e50f1b2081e0af439",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta6-8-pembayaran.md": {
+    "mtime": 1797148613.2646294,
+    "seen": 1797148618.0554729,
+    "ast_hash": "8cec51609f7fd89625be86e6416465ec",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_075653_6333615d_apa_yang_dikerjakan_ta6_8_pembayaran_honorarium__a.md": {
+    "mtime": 1797148613.352629,
+    "seen": 1797148618.0556064,
+    "ast_hash": "668cb928b30fe91f7e53130eb1d0dcae",
     "semantic_hash": ""
   }
 }

@@ -316,6 +316,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{device}/aktifkan', 'activate')->name('.activate');
     });
 
+    // Peninjauan komponen honorarium dan parameter kebijakan, hanya baca (AD-28).
+    Route::prefix('pengaturan')->name('pengaturan.')->controller(Admin\PengaturanKebijakanController::class)->group(function () {
+        Route::get('/parameter', 'parameters')->name('parameter');
+        Route::get('/parameter/{policyParameter:key}', 'parameter')->name('parameter.show');
+        Route::get('/komponen-honor', 'components')->name('komponen');
+        Route::get('/komponen-honor/{honorComponent}', 'component')->name('komponen.show');
+    });
+
     // Pengaturan: daftar rujukan perangkat (AD-34). {kind} = jenis-perangkat | kategori-kendala.
     Route::prefix('pengaturan')->name('pengaturan')->controller(Admin\PengaturanController::class)->group(function () {
         Route::get('/', 'index')->name('');

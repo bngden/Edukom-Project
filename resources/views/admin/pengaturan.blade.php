@@ -5,6 +5,11 @@
     $query = fn (array $extra = []) => array_filter(['daftar' => $kind->slug(), 'status' => $status === 'all' ? null : $status, 'cari' => $search, ...$extra]);
 @endphp
 <x-layouts.admin title="Pengaturan">
+    <nav aria-label="Bagian pengaturan" class="mb-5 flex flex-wrap gap-2">
+        <a class="btn btn-secondary" href="{{ route('admin.pengaturan') }}">Daftar rujukan perangkat</a>
+        <a class="btn btn-secondary" href="{{ route('admin.pengaturan.komponen') }}">Komponen honorarium</a>
+        <a class="btn btn-secondary" href="{{ route('admin.pengaturan.parameter') }}">Parameter kebijakan</a>
+    </nav>
     <p class="max-w-[72ch] text-muted">
         Daftar rujukan yang dipakai pada pengadaan, inventaris, dan laporan kendala perangkat. Butir yang sudah dipakai tidak dapat dihapus,
         hanya dinonaktifkan; data lama tetap menampilkannya dan pilihan baru tidak.

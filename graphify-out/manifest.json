@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797148415.257542,
-    "seen": 1797148618.055247,
-    "ast_hash": "ab146fb3201aa9d025101d7748fbf90c",
+    "mtime": 1797149138.4683015,
+    "seen": 1797149318.4763653,
+    "ast_hash": "9918c23843bb325195caec4d98fec61a",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797148613.2646294,
-    "seen": 1797148618.0553815,
-    "ast_hash": "4e44e955d5b4b082c494f297bd1551d7",
+    "mtime": 1797149313.8545702,
+    "seen": 1797149318.4765167,
+    "ast_hash": "5459a6f1cfbab75673e80f8ed3154a9f",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -3354,9 +3354,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-28-peninjauan-komponen-parameter.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780392,
-    "ast_hash": "cba2c9b8d52e2521d1fe84d3d009926c",
+    "mtime": 1797149313.8535702,
+    "seen": 1797149318.4766126,
+    "ast_hash": "e3ebe2d392a87f7956034f42fcb48a77",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-29-pengadaan-aset.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797148613.2636294,
-    "seen": 1797148618.0555272,
-    "ast_hash": "9423a08736bc7f6164976337e2cfe8d7",
+    "mtime": 1797149313.8535702,
+    "seen": 1797149318.4766285,
+    "ast_hash": "e3c78482f8f970654dd7d779824820e8",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -4284,9 +4284,9 @@
     "semantic_hash": ""
   },
   "resources/views/admin/pengaturan.blade.php": {
-    "mtime": 1797095794.1835997,
-    "seen": 1797095917.15064,
-    "ast_hash": "7e26f467a1031ebf433be11e514687a1",
+    "mtime": 1797149138.4683015,
+    "seen": 1797149318.4763029,
+    "ast_hash": "9f0813652c84f2c121e8b250ca93d09d",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/DeviceReferenceTest.php": {
@@ -5973,6 +5973,54 @@
     "mtime": 1797148613.352629,
     "seen": 1797148618.0556064,
     "ast_hash": "668cb928b30fe91f7e53130eb1d0dcae",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/PengaturanKebijakanController.php": {
+    "mtime": 1797149138.4673016,
+    "seen": 1797149318.4757247,
+    "ast_hash": "b06c7b29758382fca1b8da8763c0c635",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/kebijakan/komponen-detail.blade.php": {
+    "mtime": 1797149138.4683015,
+    "seen": 1797149318.4762745,
+    "ast_hash": "97b79ec183651c990eb46f407fbafebc",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/kebijakan/komponen.blade.php": {
+    "mtime": 1797149138.4683015,
+    "seen": 1797149318.476276,
+    "ast_hash": "c87c032080d30ab604b5b148f42cb3d6",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/kebijakan/parameter-detail.blade.php": {
+    "mtime": 1797149138.4683015,
+    "seen": 1797149318.4762769,
+    "ast_hash": "c5cf191fd94867cf04f2bed61f0c98a5",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/kebijakan/parameter.blade.php": {
+    "mtime": 1797149138.4683015,
+    "seen": 1797149318.476278,
+    "ast_hash": "a1ad787a331244881ba2778902e9549a",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/PolicyReviewTest.php": {
+    "mtime": 1797149179.3931391,
+    "seen": 1797149318.4764018,
+    "ast_hash": "d4f8ecda773f1b67c880e1034376fa47",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta7-1-peninjauan-kebijakan.md": {
+    "mtime": 1797149313.8545702,
+    "seen": 1797149318.476575,
+    "ast_hash": "05d8cd8d16daeae0b6cc89ac82c7fc7c",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_080833_9b20dc3f_apa_yang_dikerjakan_ta7_1_peninjauan_komponen_hono.md": {
+    "mtime": 1797149313.9385698,
+    "seen": 1797149318.4767082,
+    "ast_hash": "b4764f83ce5531d332896ffcedef5ad0",
     "semantic_hash": ""
   }
 }

@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/pengaturan` |
 | Task | TA7.1 |
-| Status | 🟡 |
+| Status | ✅ selesai 2026-12-13 |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-28 |
 | Diperbarui | 2026-12-07 |
 
@@ -26,12 +26,12 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-28.1 | Admin dapat melihat komponen honorarium, parameter kebijakan, nilai yang berlaku, tanggal mulai berlaku, dan riwayat perubahannya. | ⬜ |  |
-| AC-AD-28.2 | Admin tidak dapat menambah, mengubah, atau menonaktifkan komponen honorarium maupun parameter kebijakan. | ⬜ |  |
+| AC-AD-28.1 | Admin dapat melihat komponen honorarium, parameter kebijakan, nilai yang berlaku, tanggal mulai berlaku, dan riwayat perubahannya. | ✅ | Halaman baca-saja `/admin/pengaturan/parameter` dan `/komponen-honor` (daftar + detail) menampilkan nilai berlaku, tanggal mulai, perubahan terjadwal, dan riwayat versi; API `GET /policy-parameters`, `/honor-components` untuk Admin. |
+| AC-AD-28.2 | Admin tidak dapat menambah, mengubah, atau menonaktifkan komponen honorarium maupun parameter kebijakan. | ✅ | Tidak ada kontrol ubah di halaman Admin; endpoint tulis hanya `role:owner` (403 untuk Admin, diuji). |
 
 ## 4. Kondisi kode saat ini
 
-API `GET /policy-parameters`, `/honor-components` sudah `role:owner,admin`; halaman baca-saja Admin belum ada.
+Halaman `PengaturanKebijakanController` + view `admin/kebijakan/*` (memakai ulang `owner._version-history`); API baca sudah ada. 8 test baru; suite 1029 lulus.
 
 ## 5. Ketergantungan
 
@@ -57,3 +57,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA7.1 selesai |
