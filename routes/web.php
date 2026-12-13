@@ -31,8 +31,11 @@ Route::middleware('auth')->group(function () {
 });
 
 // Irisan Tentor (TT0.1): hanya data milik tentor yang sedang masuk.
-Route::middleware(['auth', 'role:tentor'])->prefix('tentor')->name('tentor.')->group(function () {
+Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->name('tentor.')->group(function () {
     Route::get('/', Tentor\BerandaController::class)->name('beranda');
+    Route::get('/akun', [Tentor\AkunController::class, 'show'])->name('akun');
+    Route::put('/akun', [Tentor\AkunController::class, 'update'])->name('akun.update');
+    Route::get('/notifikasi', [Tentor\AkunController::class, 'notifications'])->name('notifikasi');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {

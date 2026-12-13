@@ -122,6 +122,7 @@ class AuditLabels
         'device.label_printed' => 'Mencetak label perangkat',
         'device_import.completed' => 'Mengunggah berkas perangkat',
         'retention.purged' => 'Membersihkan data lama',
+        'tutor.contact_updated' => 'Mengubah kontak tentor',
         'audit.purged' => 'Menghapus riwayat lama',
         'access.denied' => 'Akses ditolak',
         'auth.account_locked' => 'Akun terkunci',

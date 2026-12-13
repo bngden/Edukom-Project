@@ -15,16 +15,16 @@
         <x-brand />
         <span class="flex items-center gap-2">
             @if (Route::has('tentor.notifikasi'))
-                <a href="{{ route('tentor.notifikasi') }}" aria-label="Notifikasi{{ $unread ? ', '.$unread.' belum dibaca' : '' }}" class="relative flex size-11 items-center justify-center rounded-full hover:bg-white/10">
+                <a href="{{ route('tentor.notifikasi') }}" aria-label="Notifikasi{{ $unread ? ', '.$unread.' belum dibaca' : '' }}" class="relative flex size-12 items-center justify-center rounded-full hover:bg-white/10">
                     <x-icon name="notifications" class="size-6" />
                     @if ($unread > 0)<span class="absolute top-1.5 right-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] leading-5 font-semibold">{{ $unread > 99 ? '99+' : $unread }}</span>@endif
                 </a>
             @endif
-            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" aria-label="Keluar" class="flex size-11 items-center justify-center rounded-full hover:bg-white/10"><x-icon name="logout" class="size-6" /></button></form>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" aria-label="Keluar" class="flex size-12 items-center justify-center rounded-full hover:bg-white/10"><x-icon name="logout" class="size-6" /></button></form>
         </span>
     </header>
 
-    <main class="mx-auto w-full max-w-[640px] px-4 pt-5 pb-28">
+    <main class="mx-auto w-full break-words max-w-[640px] px-4 pt-5 pb-28">
         <h1 class="text-[22px] leading-8 font-semibold">{{ $title }}</h1>
         <div class="mt-4">{{ $slot }}</div>
     </main>

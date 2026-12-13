@@ -846,6 +846,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** Layout mobile-first `layouts.tentor` (header, navigasi bawah Beranda/Jadwal/Presensi/Izin/Akun), rute `role:tentor` `/tentor`, `CurrentTutor` (pembatas data milik sendiri, 404 bila bukan miliknya, hak mengikuti Penugasan Sah), `TutorHome` (Pertemuan hari ini + pekerjaan tertunda), `GET /api/v1/tentor/beranda`; `/beranda` mengalihkan Tentor ke `/tentor`.
 - **Test:** TentorHomeTest 10 lulus; suite 1070
 
+### TT0.2 — Akun, profil, dan notifikasi Tentor (2026-12-13)
+- **Branch:** feat/TT0.2-akun-notifikasi
+- **Ringkasan perubahan:** Profil Tentor (`GET/PUT /api/v1/tentor/profile`, `/tentor/akun`): hanya telepon dan surel yang dapat diubah (surel perlu kata sandi saat ini; domisili, rekening, nama ditolak 422), tercatat di riwayat. Halaman `/tentor/notifikasi` dan `TentorNotificationLinks` memetakan kejadian ke rute `/tentor/...` bila rutenya ada. Middleware `tutor.scope` membatasi tentor nonaktif ke beranda, akun, notifikasi, laporan, slip. Layout Tentor disesuaikan skill responsive (target sentuh 48px, input 16px).
+- **Test:** TentorAccountTest 13 lulus; suite 1084
+
 ### Templat
 
 ```markdown

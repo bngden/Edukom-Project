@@ -59,7 +59,7 @@ Satu task = satu sesi agent = satu branch `feat/TTx.y-<slug>` = satu commit `fea
 | Fase | Task | Isi | TN | Ketergantungan | Status |
 |---|---|---|---|---|---|
 | 0 Fondasi | TT0.1 | Layout Tentor mobile-first (Stitch), rute `role:tentor` `/tentor`, `CurrentTutor` + pembatas data milik sendiri, beranda (Pertemuan hari ini, pekerjaan tertunda) | — | — | ✅ 2026-12-13 |
-| | TT0.2 | Akun, profil (kontak), notifikasi + tautan tindakan, batas akses tentor nonaktif | TN-19 | TT0.1 | ⬜ |
+| | TT0.2 | Akun, profil (kontak), notifikasi + tautan tindakan, batas akses tentor nonaktif | TN-19 | TT0.1 | ✅ 2026-12-13 |
 | 1 Jadwal | TT1.1 | Jadwal & penugasan, detail Pertemuan, unduh jadwal resmi | TN-02 | TT0.1 | ⬜ |
 | | TT1.2 | Ketersediaan + sambungan ke pemeriksaan jadwal & calon pengganti | TN-01 | TT0.1 | ⬜ |
 | 2 Pelaksanaan | TT2.1 | Presensi masuk/pulang dengan lokasi | TN-14 | TT1.1 | ⬜ |
@@ -138,4 +138,4 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC + status, kondisi 
 | TN-16 | [Pengajuan Sanggahan Honorarium](TN-16-sanggahan-honorarium.md) | TT5.2 | 🟡 |
 | TN-17 | [Slip dan Status Pembayaran Honorarium](TN-17-slip-pembayaran.md) | TT5.1 | 🟡 |
 | TN-18 | [Pelaporan Kendala Perangkat](TN-18-kendala-perangkat.md) | TT5.3 | 🟡 |
-| TN-19 | [Akun, Profil, dan Notifikasi Tentor](TN-19-akun-profil-notifikasi.md) | TT0.2 | 🟡 |
+| TN-19 | [Akun, Profil, dan Notifikasi Tentor](TN-19-akun-profil-notifikasi.md) | TT0.2 | ✅ |

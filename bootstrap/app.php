@@ -2,6 +2,7 @@
 
 use App\Domain\Access\Actions\RecordAccessDenial;
 use App\Exceptions\ApiException;
+use App\Http\Middleware\EnsureTutorScope;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\RequestId;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -41,7 +42,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RequestId::class);
         $middleware->statefulApi();
-        $middleware->alias(['role' => EnsureUserHasRole::class]);
+        $middleware->alias(['role' => EnsureUserHasRole::class, 'tutor.scope' => EnsureTutorScope::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('beranda'));
     })

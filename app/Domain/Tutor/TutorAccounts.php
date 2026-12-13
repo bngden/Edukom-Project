@@ -11,6 +11,7 @@ use App\Mail\TutorInvitationMail;
 use App\Models\Tutor;
 use App\Models\TutorStatusChange;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -134,6 +135,24 @@ class TutorAccounts
         $days = (int) (app(PolicyParameters::class)->getOrNull('inactive_tutor_access_days') ?? 0);
 
         return today()->lt($change->effective_from->addDays($days));
+    }
+
+    /**
+     * Tanggal berlaku status Nonaktif yang sedang berjalan, atau null bila tentor Aktif hari ini.
+     * Dipakai membatasi akses tentor nonaktif ke Pertemuan sebelum tanggal ini (AC-TN-19.4).
+     */
+    public static function inactiveSince(Tutor $tutor): ?CarbonImmutable
+    {
+        $tutor->loadMissing('statusChanges');
+
+        if ($tutor->statusOn()->canBeAssigned()) {
+            return null;
+        }
+
+        return $tutor->statusChanges
+            ->filter(fn (TutorStatusChange $c) => $c->status === TutorStatus::Inactive && $c->effective_from->lte(today()))
+            ->last()
+            ?->effective_from;
     }
 
     /**

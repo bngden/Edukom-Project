@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Tutor\TentorNotificationLinks;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class NotificationController extends Controller
         $notification = $request->user()->notifications()->whereKey($id)->firstOrFail();
         $notification->markAsRead();
 
-        $url = $notification->data['action_url'] ?? null;
+        $url = TentorNotificationLinks::resolve($request->user(), $notification->type, $notification->data);
         $internal = is_string($url) && Str::startsWith($url, '/') && ! Str::startsWith($url, '//');
 
         return $internal ? redirect($url) : back();

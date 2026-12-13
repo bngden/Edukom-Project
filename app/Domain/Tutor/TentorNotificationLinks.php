@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Domain\Tutor;
+
+use App\Enums\Role;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+/**
+ * Tautan tindakan notifikasi Tentor (AC-TN-19.3): kejadian dipetakan ke halaman `/tentor/...`.
+ * Tautan hanya dibuat bila rutenya sudah ada, sehingga halaman yang dibangun di task berikutnya
+ * otomatis tersambung tanpa mengubah notifikasi lama.
+ */
+class TentorNotificationLinks
+{
+    /** Awalan kejadian → nama rute halaman Tentor. */
+    private const MAP = [
+        'meeting.' => 'tentor.jadwal',
+        'schedule.' => 'tentor.jadwal',
+        'substitute_request.' => 'tentor.pengganti',
+        'replacement.' => 'tentor.izin',
+        'leave.' => 'tentor.izin',
+        'document.' => 'tentor.dokumen',
+        'meeting_report.' => 'tentor.laporan',
+        'material.' => 'tentor.jadwal',
+        'attendance_correction.' => 'tentor.presensi',
+        'attendance.' => 'tentor.presensi',
+        'payroll.' => 'tentor.honorarium',
+        'device_issue.' => 'tentor.kendala',
+    ];
+
+    /**
+     * @param  array<string, mixed>  $data  isi notifikasi basis data
+     */
+    public static function resolve(User $user, string $event, array $data): ?string
+    {
+        $stored = $data['action_url'] ?? null;
+
+        if (is_string($stored) && $stored !== '') {
+            return $stored;
+        }
+
+        if ($user->role !== Role::Tentor) {
+            return null;
+        }
+
+        foreach (self::MAP as $prefix => $route) {
+            if (! str_starts_with($event, $prefix)) {
+                continue;
+            }
+
+            $detail = $route.'.show';
+            if (($data['subject_type'] ?? null) === 'meeting' && ($data['subject_id'] ?? null) && Route::has($detail)) {
+                return route($detail, $data['subject_id'], false);
+            }
+
+            return Route::has($route) ? route($route, [], false) : null;
+        }
+
+        return null;
+    }
+}
