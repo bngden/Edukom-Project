@@ -66,6 +66,8 @@ class AuditLabels
         'replacement.escalated_auto' => 'Eskalasi otomatis izin tanpa pengganti',
         'replacement.owner_decided' => 'Owner memutuskan izin tanpa pengganti',
         'replacement.decision_applied' => 'Mencatat keputusan Owner pada jadwal',
+        'report.exported' => 'Mengekspor laporan rinci',
+        'report.prepared' => 'Menyiapkan berkas ekspor laporan rinci',
         'leave_recap.exported' => 'Mengekspor rekap izin dan penggantian',
         'payroll_objection.request_info' => 'Meminta informasi tambahan sanggahan',
         'payroll_objection.reject' => 'Menolak sanggahan honorarium',

@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | `/admin/laporan-ekspor` |
 | Task | TA7.3 |
-| Status | ⬜ |
+| Status | ✅ Selesai |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-35 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,19 +28,19 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-35.1 | Laporan peserta memuat sekolah, tahun ajaran, kelas, kelompok, nama siswa, NIS, dan NISN. | ⬜ |  |
-| AC-AD-35.2 | Laporan jadwal memuat sekolah, program, kelompok, tentor, tanggal, jam, status, dan penerbit jadwal. | ⬜ |  |
-| AC-AD-35.3 | Laporan realisasi memuat sekolah, kelompok, Pertemuan, tentor, hasil pelaksanaan, status laporan, keterlambatan, pemeriksa, dan jumlah siswa hadir. | ⬜ |  |
-| AC-AD-35.4 | Laporan kelengkapan dokumen memuat tentor, jenis dokumen, periode, cakupan, tenggat, status, waktu unggah pertama, dan keterangan keterlambatan. | ⬜ |  |
-| AC-AD-35.5 | Hasil mengikuti seluruh penyaring yang dipilih, menampilkan keterangan Hasil Kosong bila tidak ada data, dan dapat diekspor. | ⬜ |  |
-| AC-AD-35.6 | Ekspor tersedia dalam bentuk lembar kerja dan dokumen siap cetak, serta memuat judul, penyaring yang dipakai, nama pengekspor, dan waktu ekspor. | ⬜ |  |
-| AC-AD-35.7 | Ekspor hanya memuat data yang berwenang dilihat oleh pengguna dan mengikuti penyaring yang sedang aktif. | ⬜ |  |
-| AC-AD-35.8 | Bila data terlalu banyak, sistem meminta pengguna mempersempit penyaring atau menyiapkan berkas ekspor dan memberi tahu pengguna setelah siap diunduh. | ⬜ |  |
-| AC-AD-35.9 | Setiap ekspor tercatat pada riwayat perubahan data (OW-14). | ⬜ |  |
+| AC-AD-35.1 | Laporan peserta memuat sekolah, tahun ajaran, kelas, kelompok, nama siswa, NIS, dan NISN. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.2 | Laporan jadwal memuat sekolah, program, kelompok, tentor, tanggal, jam, status, dan penerbit jadwal. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.3 | Laporan realisasi memuat sekolah, kelompok, Pertemuan, tentor, hasil pelaksanaan, status laporan, keterlambatan, pemeriksa, dan jumlah siswa hadir. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.4 | Laporan kelengkapan dokumen memuat tentor, jenis dokumen, periode, cakupan, tenggat, status, waktu unggah pertama, dan keterangan keterlambatan. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.5 | Hasil mengikuti seluruh penyaring yang dipilih, menampilkan keterangan Hasil Kosong bila tidak ada data, dan dapat diekspor. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.6 | Ekspor tersedia dalam bentuk lembar kerja dan dokumen siap cetak, serta memuat judul, penyaring yang dipakai, nama pengekspor, dan waktu ekspor. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.7 | Ekspor hanya memuat data yang berwenang dilihat oleh pengguna dan mengikuti penyaring yang sedang aktif. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.8 | Bila data terlalu banyak, sistem meminta pengguna mempersempit penyaring atau menyiapkan berkas ekspor dan memberi tahu pengguna setelah siap diunduh. | ✅ | Dites di `ReportExportTest`. |
+| AC-AD-35.9 | Setiap ekspor tercatat pada riwayat perubahan data (OW-14). | ✅ | Dites di `ReportExportTest`. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Laporan peserta/jadwal/realisasi/dokumen dengan penyaring, Hasil Kosong, ekspor CSV dan dokumen cetak, penyiapan berkas lewat job + notifikasi, audit `report.exported`. Halaman `/admin/laporan-ekspor`; API `/api/v1/reports/*`.
 
 ## 5. Ketergantungan
 
@@ -48,10 +48,12 @@ Belum ada kode untuk kebutuhan ini.
 
 ## 6. Rancangan data, API, dan halaman
 
-Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagian ini sebelum kode dibuat:
-- tabel dan kolom (ikuti konvensi `CLAUDE.md`: uang integer, `DATE`/`DATETIME(6)`, data induk tidak dihapus);
-- endpoint `/api/v1/...` (`role:admin`, FormRequest, Resource) dan halaman Blade yang memanggil Domain yang sama;
-- event notifikasi dan aksi audit (`<subjek>.<kejadian>`).
+- Tabel `report_exports` (pemilik, jenis, format, penyaring JSON, status pending/ready/failed, berkas di disk `local`, jumlah baris, `ready_at` DATETIME(6)).
+- Domain `App\Domain\Reporting\ReportCatalog` (empat laporan: peserta, jadwal, realisasi, dokumen + penyaring) dan `ReportExports` (pratinjau, ekspor langsung, antre, berkas). Job `PrepareReportExport`.
+- API (`role:admin`): `GET /api/v1/reports/{type}`, `GET /reports/{type}/export?format=csv|print`, `POST /reports/{type}/exports` (202), `GET /report-exports`, `GET /report-exports/{id}/download` (hanya pemilik).
+- Halaman `/admin/laporan-ekspor` (penyaring, pratinjau 50 baris, Hasil Kosong, ekspor, daftar berkas saya).
+- Batas `export_row_limit` (K6): kosong = tidak dibatasi; terlampaui = 409 `EXPORT_TOO_LARGE`.
+- Notifikasi `report.export_ready`/`report.export_failed`; audit `report.exported`, `report.prepared`.
 
 ## 7. Test wajib
 
@@ -66,3 +68,4 @@ Disusun di awal task (rencana agent → persetujuan user), lalu ditulis di bagia
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | TA7.3: pencarian dan ekspor laporan rinci. |

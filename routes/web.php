@@ -236,6 +236,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{attendance}/putuskan', 'decide')->name('.decide');
     });
 
+    // Pencarian dan ekspor laporan rinci (AD-35).
+    Route::prefix('laporan-ekspor')->name('laporan-ekspor')->controller(Admin\LaporanEksporController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/ekspor', 'export')->name('.export');
+        Route::post('/siapkan', 'prepare')->name('.prepare');
+        Route::get('/berkas/{reportExport}', 'download')->name('.download');
+    });
+
     // Rekap izin dan penggantian (AD-19).
     Route::prefix('rekap-izin')->name('rekap-izin')->controller(Admin\RekapIzinController::class)->group(function () {
         Route::get('/', 'index')->name('');

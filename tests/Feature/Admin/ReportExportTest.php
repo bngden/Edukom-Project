@@ -1,0 +1,129 @@
+<?php
+
+use App\Domain\Administration\DocumentReviews;
+use App\Domain\Reporting\MeetingReportReviews;
+use App\Domain\Versioning\VersionTimeline;
+use App\Enums\Role;
+use App\Models\AuditLog;
+use App\Models\DocumentObligation;
+use App\Models\Meeting;
+use App\Models\MeetingTutor;
+use App\Models\PolicyParameter;
+use App\Models\PolicyParameterVersion;
+use App\Models\ReportExport;
+use Database\Seeders\PolicyParameterSeeder;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    $this->travelTo('2026-11-25 10:00:00');
+    Storage::fake();
+    $this->withHeaders(spaHeaders());
+    (new PolicyParameterSeeder)->run(['session_duration_minutes', 'inter_school_gap_warning_minutes', 'follow_up_urgent_days', 'meeting_report_deadline_hours']);
+    $this->world = scheduleWorld();
+    $this->admin = actingAsRole(Role::Admin);
+    $id = readySchedule($this->world);
+    $this->postJson(scheduleUrl($this->world, $id, '/publish'), ['confirm_laptop_check' => true])->assertOk();
+    $this->meeting = Meeting::query()->orderBy('date')->first();
+    $this->mt = MeetingTutor::query()->where('meeting_id', $this->meeting->id)->where('is_valid_assignment', true)->with('tutor')->first();
+    $this->html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
+});
+
+it('laporan peserta memuat sekolah, tahun ajaran, kelas, kelompok, nama siswa, NIS, dan NISN (AC-AD-35.1)', function () {
+    $d = $this->getJson('/api/v1/reports/participants')->assertOk()->json('data');
+    expect($d['headers'])->toBe(['Sekolah', 'Tahun ajaran', 'Kelas', 'Kelompok', 'Nama siswa', 'NIS', 'NISN', 'Status'])
+        ->and($d['total'])->toBe(3)->and($d['rows'][0][0])->toBe('SD Negeri 2 Depok')->and($d['rows'][0][2])->toBe('4A')->and($d['rows'][0][3])->toBe('Kelompok A');
+});
+
+it('laporan jadwal memuat sekolah, program, kelompok, tentor, tanggal, jam, status, dan penerbit (AC-AD-35.2)', function () {
+    $d = $this->getJson('/api/v1/reports/schedule')->assertOk()->json('data');
+    expect($d['headers'])->toBe(['Sekolah', 'Program', 'Kelompok', 'Tentor', 'Tanggal', 'Jam', 'Status', 'Penerbit jadwal'])
+        ->and($d['total'])->toBeGreaterThan(0)->and($d['rows'][0][6])->toBe('Terbit')->and($d['rows'][0][7])->toBe($this->admin->name);
+});
+
+it('laporan realisasi memuat hasil, status laporan, pemeriksa, dan siswa hadir (AC-AD-35.3)', function () {
+    MeetingReportReviews::submit($this->meeting, $this->mt->tutor, ['result' => 'Terlaksana', 'attendance' => ['hadir' => 3]]);
+    $d = $this->getJson('/api/v1/reports/realization?from='.$this->meeting->date->toDateString().'&to='.$this->meeting->date->toDateString())->assertOk()->json('data');
+    expect($d['headers'])->toContain('Hasil pelaksanaan', 'Status laporan', 'Keterlambatan', 'Pemeriksa', 'Siswa hadir')
+        ->and($d['rows'][0][4])->toBe('Terlaksana')->and($d['rows'][0][5])->toBe('Menunggu Verifikasi')->and($d['rows'][0][8])->toBe(3);
+});
+
+it('laporan kelengkapan dokumen memuat tentor, jenis, periode, cakupan, tenggat, status, unggah pertama, keterlambatan (AC-AD-35.4)', function () {
+    $o = DocumentObligation::query()->whereHas('type', fn ($q) => $q->where('code', 'prosem'))->firstOrFail();
+    Storage::put('docs/p.pdf', '%PDF-1.4 x');
+    $this->travelTo($o->due_date->addDays(3)->setTime(9, 0));
+    DocumentReviews::submit($o, 'docs/p.pdf', 'p.pdf');
+    $d = $this->getJson('/api/v1/reports/documents?tutor_id='.$o->tutor_id)->assertOk()->json('data');
+    $row = collect($d['rows'])->first(fn ($r) => $r[4] === $o->due_date->toDateString() && $r[1] === $o->type->name);
+    expect($d['headers'])->toBe(['Tentor', 'Jenis dokumen', 'Periode', 'Cakupan', 'Tenggat', 'Status', 'Unggah pertama', 'Keterangan keterlambatan'])
+        ->and($row[5])->toBe('Menunggu pemeriksaan')->and($row[7])->toBe('Terlambat 3 hari')->and($row[6])->not->toBe('');
+});
+
+it('hasil mengikuti penyaring dan menampilkan Hasil Kosong (AC-AD-35.5)', function () {
+    $this->getJson('/api/v1/reports/participants?class_id='.$this->world['group']->division->classes()->first()->id)->assertOk()->assertJsonPath('data.total', 3);
+    $this->getJson('/api/v1/reports/participants?academic_year=2030/2031')->assertOk()->assertJsonPath('data.total', 0)->assertJsonPath('data.empty', true);
+    $this->getJson('/api/v1/reports/schedule?status=draft')->assertOk()->assertJsonPath('data.empty', true);
+    $this->getJson('/api/v1/reports/participants?from=2026-12-31&to=2026-01-01')->assertStatus(422);
+    $this->withHeaders($this->html)->get('/admin/laporan-ekspor?jenis=participants&academic_year=2030/2031')->assertOk()->assertSee('Tidak ada data pada penyaring ini');
+});
+
+it('ekspor tersedia sebagai lembar kerja dan dokumen siap cetak dengan judul, penyaring, pengekspor, dan waktu (AC-AD-35.6)', function () {
+    $csv = $this->get('/api/v1/reports/participants/export?format=csv&academic_year=2026/2027')->assertOk()->streamedContent();
+    expect($csv)->toContain('Laporan Peserta')->toContain('"Tahun ajaran";2026/2027')->toContain('"Diekspor oleh"')->toContain($this->admin->name)->toContain('"Waktu ekspor";"25/11/2026 10:00"')->toContain('Nama siswa');
+
+    $html = $this->get('/api/v1/reports/participants/export?format=print')->assertOk()->getContent();
+    expect($html)->toContain('<h1>Laporan Peserta</h1>')->toContain('Diekspor oleh '.$this->admin->name)->toContain('25/11/2026 10:00');
+    $this->get('/api/v1/reports/unknown')->assertNotFound();
+});
+
+it('ekspor hanya untuk Admin dan berkas siap hanya dapat diunduh pemiliknya (AC-AD-35.7)', function () {
+    $export = ReportExport::query()->findOrFail($this->postJson('/api/v1/reports/schedule/exports', ['format' => 'csv'])->assertStatus(202)->json('data.id'));
+    expect($export->user_id)->toBe($this->admin->id);
+
+    actingAsRole(Role::Admin);
+    $this->getJson("/api/v1/report-exports/{$export->id}/download")->assertForbidden();
+
+    foreach ([Role::Owner, Role::Tentor, Role::Kurir, Role::Teknisi] as $role) {
+        actingAsRole($role);
+        $this->getJson('/api/v1/reports/participants')->assertForbidden();
+        $this->get('/api/v1/reports/participants/export')->assertForbidden();
+        $this->postJson('/api/v1/reports/schedule/exports')->assertForbidden();
+        $this->getJson('/api/v1/report-exports')->assertForbidden();
+        $this->withHeaders($this->html)->get('/admin/laporan-ekspor')->assertForbidden();
+    }
+});
+
+it('melebihi batas ekspor langsung ditolak dan berkas dapat disiapkan lalu diunduh dengan notifikasi (AC-AD-35.8)', function () {
+    (new PolicyParameterSeeder)->run(['export_row_limit']);
+    $p = PolicyParameter::query()->where('key', 'export_row_limit')->firstOrFail();
+    VersionTimeline::add((new PolicyParameterVersion(['policy_parameter_id' => $p->id, 'value' => 2, 'effective_from' => config('edukom.policy_base_date')]))->setRelation('parameter', $p), 'Uji');
+    $this->getJson('/api/v1/reports/participants/export')->assertStatus(409)->assertJsonPath('code', 'EXPORT_TOO_LARGE');
+
+    $id = $this->postJson('/api/v1/reports/participants/exports', ['format' => 'csv'])->assertStatus(202)->json('data.id');
+    $e = ReportExport::query()->findOrFail($id);
+    expect($e->status)->toBe('ready')->and($e->row_count)->toBe(3);
+    expect($this->admin->notifications()->where('data->event', 'report.export_ready')->count())->toBe(1);
+
+    $r = $this->get("/api/v1/report-exports/{$id}/download")->assertOk();
+    expect($r->getContent())->toContain('Laporan Peserta')->toContain('Nama siswa');
+    $this->getJson('/api/v1/report-exports')->assertOk()->assertJsonPath('data.0.status', 'ready');
+
+    $printId = $this->postJson('/api/v1/reports/participants/exports', ['format' => 'print'])->json('data.id');
+    $this->get("/api/v1/report-exports/{$printId}/download")->assertOk()->assertSee('<h1>Laporan Peserta</h1>', false);
+    $this->postJson('/api/v1/reports/participants/exports', ['format' => 'xls'])->assertStatus(422);
+});
+
+it('setiap ekspor tercatat pada riwayat perubahan (AC-AD-35.9)', function () {
+    $this->get('/api/v1/reports/schedule/export')->assertOk();
+    $this->postJson('/api/v1/reports/schedule/exports', ['format' => 'csv'])->assertStatus(202);
+
+    $log = AuditLog::query()->where('action', 'report.exported')->sole();
+    expect($log->actor_id ?? $log->user_id)->toBe($this->admin->id)->and($log->subject_label ?? 'Laporan Jadwal')->toBe('Laporan Jadwal');
+    expect(AuditLog::query()->where('action', 'report.prepared')->count())->toBe(1);
+});
+
+it('halaman Laporan & Ekspor menampilkan jenis laporan, penyaring, dan berkas saya', function () {
+    $this->postJson('/api/v1/reports/schedule/exports', ['format' => 'csv'])->assertStatus(202);
+    $this->withHeaders($this->html)->get('/admin/laporan-ekspor?jenis=schedule')->assertOk()
+        ->assertSee('Laporan Jadwal')->assertSee('Ekspor lembar kerja')->assertSee('Dokumen siap cetak')->assertSee('Berkas ekspor saya')->assertSee('Unduh');
+    $this->withHeaders($this->html)->get('/admin/laporan-ekspor/ekspor?jenis=schedule&format=csv')->assertOk();
+});

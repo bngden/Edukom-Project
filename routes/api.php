@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\V1\ProgramController;
 use App\Http\Controllers\Api\V1\ProgramTargetController;
 use App\Http\Controllers\Api\V1\ReadinessController;
 use App\Http\Controllers\Api\V1\ReplacementCaseController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RetentionController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
@@ -106,6 +107,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     Route::get('/follow-ups', [FollowUpController::class, 'index'])->name('follow-ups.index');
     Route::post('/follow-ups/sync', [FollowUpController::class, 'sync'])->name('follow-ups.sync');
     Route::post('/follow-ups/{followUp}/resolve', [FollowUpController::class, 'resolve'])->name('follow-ups.resolve');
+
+    // Pencarian dan ekspor laporan rinci (AD-35).
+    Route::get('/reports/{type}', [ReportController::class, 'show'])->name('reports.show');
+    Route::get('/reports/{type}/export', [ReportController::class, 'export'])->name('reports.export');
+    Route::post('/reports/{type}/exports', [ReportController::class, 'prepare'])->name('reports.prepare');
+    Route::get('/report-exports', [ReportController::class, 'mine'])->name('report-exports.index');
+    Route::get('/report-exports/{reportExport}/download', [ReportController::class, 'download'])->name('report-exports.download');
 
     // Verifikasi laporan Pertemuan (AD-14).
     Route::get('/meeting-reports', [MeetingReportReviewController::class, 'index'])->name('meeting-reports.index');
