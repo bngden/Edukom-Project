@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\V1\TentorLessonPlanController;
 use App\Http\Controllers\Api\V1\TentorPresensiController;
 use App\Http\Controllers\Api\V1\TentorProfileController;
 use App\Http\Controllers\Api\V1\TentorReportController;
+use App\Http\Controllers\Api\V1\TentorSubstituteRequestController;
 use App\Http\Controllers\Api\V1\TutorController;
 use App\Http\Controllers\Api\V1\UserAccountController;
 use Illuminate\Support\Facades\Route;
@@ -89,6 +90,9 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::put('/meetings/{meeting}/assessments', [TentorAssessmentController::class, 'save'])->name('assessments.save');
     Route::post('/meetings/{meeting}/assessments/{activity}/students/{student}/portfolio', [TentorAssessmentController::class, 'upload'])->name('assessments.upload');
     Route::get('/meetings/{meeting}/assessments/{activity}/students/{student}/portfolio', [TentorAssessmentController::class, 'download'])->name('assessments.download');
+    Route::get('/substitute-requests', [TentorSubstituteRequestController::class, 'index'])->name('substitute-requests.index');
+    Route::post('/substitute-requests/items/{item}/respond', [TentorSubstituteRequestController::class, 'respond'])->name('substitute-requests.respond');
+    Route::post('/substitute-requests/items/{item}/withdraw', [TentorSubstituteRequestController::class, 'withdraw'])->name('substitute-requests.withdraw');
     Route::get('/leave-requests', [TentorLeaveController::class, 'index'])->name('leave.index');
     Route::post('/leave-requests', [TentorLeaveController::class, 'store'])->name('leave.store');
     Route::post('/leave-requests/{leave}/withdraw', [TentorLeaveController::class, 'withdraw'])->name('leave.withdraw');

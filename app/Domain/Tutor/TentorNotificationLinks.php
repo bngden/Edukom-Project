@@ -17,7 +17,8 @@ class TentorNotificationLinks
     private const MAP = [
         'meeting.' => 'tentor.jadwal',
         'schedule.' => 'tentor.jadwal',
-        'substitute_request.' => 'tentor.pengganti',
+        'substitute_request.withdrawn_by' => 'tentor.izin',
+        'substitute_request.' => 'tentor.permintaan-pengganti',
         'replacement.' => 'tentor.izin',
         'leave.' => 'tentor.izin',
         'document.' => 'tentor.dokumen',

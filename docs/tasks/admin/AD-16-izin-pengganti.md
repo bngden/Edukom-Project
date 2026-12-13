@@ -45,11 +45,11 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 4. Kondisi kode saat ini
 
-Tabel `leave_requests`, `replacement_cases`, `substitute_requests`, `substitute_request_items` (migration `2026_12_15_000001`). `App\Domain\Replacement\Replacements` (antrean, peringkat calon, pemeriksaan kelayakan, pengesahan massal Sementara/Tetap, tolak izin/calon, penetapan langsung, pembatalan, koreksi, pengingat). API `/api/v1/replacement-cases`, halaman `/admin/pengesahan-pengganti`. Pengajuan izin oleh Tentor dan pembentukan kasus tersedia sejak TT3.1 (TN-09, TN-10, `LeaveRequests`). Ditunda: respons kesediaan oleh Tentor (TN-12); pemilihan calon oleh Tentor tersedia sejak TT3.2 (TN-11); parameter diatur Owner (OW-05). 14 test baru; suite 917 lulus.
+Tabel `leave_requests`, `replacement_cases`, `substitute_requests`, `substitute_request_items` (migration `2026_12_15_000001`). `App\Domain\Replacement\Replacements` (antrean, peringkat calon, pemeriksaan kelayakan, pengesahan massal Sementara/Tetap, tolak izin/calon, penetapan langsung, pembatalan, koreksi, pengingat). API `/api/v1/replacement-cases`, halaman `/admin/pengesahan-pengganti`. Pengajuan izin oleh Tentor dan pembentukan kasus tersedia sejak TT3.1 (TN-09, TN-10, `LeaveRequests`). Respons kesediaan oleh Tentor (TN-12) tersedia sejak TT3.3; pemilihan calon oleh Tentor tersedia sejak TT3.2 (TN-11); parameter diatur Owner (OW-05). 14 test baru; suite 917 lulus.
 
 ## 5. Ketergantungan
 
-- AD-08; ✅ OW-03 alasan penolakan; ✅ TN-09, TN-10; ❌ TN-11–TN-12
+- AD-08; ✅ OW-03 alasan penolakan; ✅ TN-09–TN-12
 
 ## 6. Rancangan data, API, dan halaman
 

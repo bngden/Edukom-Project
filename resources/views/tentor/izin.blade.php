@@ -4,6 +4,8 @@
         <div id="notice" role="status" aria-live="polite" class="mt-3 hidden rounded-card border border-line bg-white p-4"></div>
         <div id="errors" role="alert" class="mt-3 hidden rounded-card border border-line bg-danger-bg p-4 text-danger"></div>
 
+        <a href="{{ route('tentor.permintaan-pengganti') }}" class="mt-4 flex min-h-12 items-center justify-center rounded-card border border-line bg-white font-medium">Permintaan menjadi pengganti</a>
+
         <section class="mt-4">
             <h2 class="font-semibold">Ajukan izin</h2>
             <p class="text-muted">Pilih Pertemuan yang belum dimulai. Penugasan Anda tidak berubah sampai Admin menyetujui.</p>

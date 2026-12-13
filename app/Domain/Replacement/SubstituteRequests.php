@@ -3,7 +3,9 @@
 namespace App\Domain\Replacement;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Honorarium\HonorRates;
 use App\Domain\Notification\Notifier;
+use App\Domain\Notification\Recipients;
 use App\Domain\Policy\PolicyParameters;
 use App\Enums\LeaveKind;
 use App\Enums\MeetingStatus;
@@ -122,8 +124,15 @@ class SubstituteRequests
             }
             Audit::record('substitute_request.sent', $request, null, ['Calon' => $candidate->name, 'Tentor asal' => $cases->first()->originalTutor->name, 'Pertemuan' => $cases->count()]);
             if ($candidate->user) {
+                $lines = $cases->load('meeting.school', 'meeting.group')->take(3)->map(function ($c) use ($candidate) {
+                    $m = $c->meeting;
+                    $km = $candidate->distanceTo($m->school)?->km;
+                    $t = $km === null ? null : HonorRates::transportAmountFor($km, $m->date);
+
+                    return "{$m->school->name} · {$m->group?->name} · {$m->date->format('d/m/Y')} {$m->timeLabel()}".($t === null ? '' : ' · transport ± Rp'.number_format($t, 0, ',', '.'));
+                })->implode('; ');
                 Notifier::send($candidate->user, new EdukomNotification('substitute_request.received', 'Permintaan kesediaan menggantikan',
-                    "Anda diminta menggantikan {$cases->first()->originalTutor->name} pada {$cases->count()} Pertemuan. Jawab sebelum {$request->expires_at->format('d/m H.i')}.", 'substitute_request', $request->id));
+                    "Anda diminta menggantikan {$cases->first()->originalTutor->name} pada {$cases->count()} Pertemuan: {$lines}. Jawab sebelum {$request->expires_at->format('d/m H.i')}.", 'substitute_request', $request->id));
             }
 
             return $request;
@@ -201,6 +210,56 @@ class SubstituteRequests
 
             return $request->refresh();
         });
+    }
+
+    /**
+     * Calon membatalkan kesediaan sebelum Admin mengesahkan; kasus kembali dicarikan pengganti (AC-TN-12.4).
+     */
+    public static function withdrawAccepted(SubstituteRequestItem $item): SubstituteRequestItem
+    {
+        return DB::transaction(function () use ($item) {
+            $item = SubstituteRequestItem::query()->with(['request.candidate', 'replacementCase.meeting', 'replacementCase.originalTutor.user'])->lockForUpdate()->findOrFail($item->id);
+            $case = $item->replacementCase->refresh();
+            if ($item->status !== SubstituteItemStatus::Accepted || $case->status !== ReplacementStatus::WaitingAdmin) {
+                throw ApiException::conflict('Kesediaan hanya dapat dibatalkan sebelum Admin mengesahkan; setelah itu melalui Admin.', [], 'WITHDRAW_NOT_ALLOWED');
+            }
+            $item->forceFill(['status' => SubstituteItemStatus::Cancelled, 'withdrawn_at' => now()])->save();
+            $case->forceFill(['status' => ReplacementStatus::WaitingSubstitute, 'candidate_tutor_id' => null])->save();
+            self::closeIfDone($item->request);
+            Audit::record('substitute_request.withdrawn', $item->request, null, ['Calon' => $item->request->candidate->name, 'Pertemuan' => $case->meeting->date->format('d/m/Y')]);
+            $msg = "{$item->request->candidate->name} membatalkan kesediaan menggantikan Pertemuan {$case->meeting->date->format('d/m/Y')}; dicarikan pengganti lain.";
+            Notifier::send(Recipients::admins(), new EdukomNotification('substitute_request.withdrawn_by_candidate', 'Calon pengganti membatalkan', $msg, 'replacement_case', $case->id, '/admin/pengesahan-pengganti'));
+            if ($case->originalTutor->user) {
+                Notifier::send($case->originalTutor->user, new EdukomNotification('substitute_request.withdrawn_by_candidate', 'Calon pengganti membatalkan', $msg, 'replacement_case', $case->id));
+            }
+
+            return $item;
+        });
+    }
+
+    /**
+     * Setelah calon menerima satu Pertemuan, permintaan lain miliknya yang bentrok waktu ditolak otomatis: hanya yang pertama diterima berlaku (AC-TN-12.3).
+     */
+    public static function declineConflicting(SubstituteRequestItem $accepted): int
+    {
+        $meeting = $accepted->replacementCase->meeting;
+        $candidateId = $accepted->request->candidate_tutor_id;
+        $n = 0;
+        $others = SubstituteRequestItem::query()->with(['request', 'replacementCase.meeting'])->where('id', '!=', $accepted->id)->where('status', SubstituteItemStatus::WaitingResponse)
+            ->whereHas('request', fn ($r) => $r->where('candidate_tutor_id', $candidateId)->where('expires_at', '>', now()))->get();
+        foreach ($others as $o) {
+            $m = $o->replacementCase->meeting;
+            if ($m->date->toDateString() === $meeting->date->toDateString() && $m->startMinutes() < $meeting->endMinutes() && $meeting->startMinutes() < $m->endMinutes()) {
+                $o->forceFill(['status' => SubstituteItemStatus::Declined, 'note' => 'Ditolak otomatis: bentrok dengan Pertemuan yang lebih dulu diterima.', 'responded_at' => now()])->save();
+                if (! self::hasOtherWaiting($o)) {
+                    $o->replacementCase->forceFill(['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
+                }
+                self::closeIfDone($o->request);
+                $n++;
+            }
+        }
+
+        return $n;
     }
 
     private static function hasOtherWaiting(SubstituteRequestItem $item): bool
