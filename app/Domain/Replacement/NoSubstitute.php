@@ -132,6 +132,7 @@ class NoSubstitute
         Notifier::send(Recipients::owners(), new EdukomNotification('replacement.escalated', 'Izin tanpa pengganti diteruskan',
             "{$case->originalTutor->name} · {$case->meeting->school->name} · {$case->meeting->date->format('d/m/Y')} {$case->meeting->timeLabel()} belum memperoleh pengganti.",
             'replacement_case', $case->id));
+        Replacements::notify($case->originalTutor, 'replacement.escalated_notice', 'Izin Anda diteruskan kepada Owner', "Pertemuan {$case->meeting->date->format('d/m/Y')} belum memperoleh pengganti dan diteruskan kepada Owner.", $case);
 
         return $case;
     }
@@ -189,6 +190,7 @@ class NoSubstitute
             $case->forceFill(['status' => $status, 'outcome_at' => now(), 'outcome_note' => $data['coordination_result'] ?? $data['reason'] ?? null, 'decided_by' => auth()->id(), 'decided_at' => now()])->save();
             $case->leaveRequest?->forceFill(['status' => LeaveStatus::Approved, 'decided_by' => auth()->id(), 'decided_at' => now()])->save();
             Audit::record('replacement.decision_applied', $case, null, ['Hasil' => $status->label()], $data['coordination_result'] ?? $data['reason'] ?? null);
+            Replacements::notify($case->originalTutor()->first(), 'replacement.outcome', 'Hasil penanganan izin', "Pertemuan {$case->meeting->date->format('d/m/Y')} {$status->label()}.", $case);
 
             return $case;
         });

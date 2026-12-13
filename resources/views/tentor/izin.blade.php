@@ -6,6 +6,8 @@
 
         <a href="{{ route('tentor.permintaan-pengganti') }}" class="mt-4 flex min-h-12 items-center justify-center rounded-card border border-line bg-white font-medium">Permintaan menjadi pengganti</a>
 
+        <a href="{{ route('tentor.izin.riwayat') }}" class="mt-2 flex min-h-12 items-center justify-center rounded-card border border-line bg-white font-medium">Riwayat izin dan penggantian</a>
+
         <section class="mt-4">
             <h2 class="font-semibold">Ajukan izin</h2>
             <p class="text-muted">Pilih Pertemuan yang belum dimulai. Penugasan Anda tidak berubah sampai Admin menyetujui.</p>

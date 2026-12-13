@@ -93,6 +93,7 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::get('/substitute-requests', [TentorSubstituteRequestController::class, 'index'])->name('substitute-requests.index');
     Route::post('/substitute-requests/items/{item}/respond', [TentorSubstituteRequestController::class, 'respond'])->name('substitute-requests.respond');
     Route::post('/substitute-requests/items/{item}/withdraw', [TentorSubstituteRequestController::class, 'withdraw'])->name('substitute-requests.withdraw');
+    Route::get('/leave-history', [TentorLeaveController::class, 'history'])->name('leave.history');
     Route::get('/leave-requests', [TentorLeaveController::class, 'index'])->name('leave.index');
     Route::post('/leave-requests', [TentorLeaveController::class, 'store'])->name('leave.store');
     Route::post('/leave-requests/{leave}/withdraw', [TentorLeaveController::class, 'withdraw'])->name('leave.withdraw');

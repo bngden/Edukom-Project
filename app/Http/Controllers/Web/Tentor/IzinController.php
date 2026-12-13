@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web\Tentor;
 
+use App\Domain\Replacement\LeaveHistory;
 use App\Domain\Replacement\LeaveRequests;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\TutorSubstitutes;
@@ -37,5 +38,10 @@ class IzinController extends Controller
         $l = LeaveRequest::query()->with('cases.meeting.school:id,name')->where('tutor_id', $tutor->id)->whereKey($leave)->firstOrFail();
 
         return view('tentor.izin-calon', ['leave' => LeaveRequests::resource($l), 'candidates' => TutorSubstitutes::candidates($l), 'requests' => TutorSubstitutes::requests($l)]);
+    }
+
+    public function riwayat(Request $request): View
+    {
+        return view('tentor.izin-riwayat', ['history' => LeaveHistory::for(CurrentTutor::for($request->user()))]);
     }
 }

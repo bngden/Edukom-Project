@@ -493,7 +493,7 @@ class Replacements
             + ($new === LeaveStatus::Rejected ? ['rejection_reason_id' => $reasonId, 'decision_note' => $note] : []))->save();
     }
 
-    private static function notify(?Tutor $tutor, string $event, string $title, string $message, ReplacementCase $case): void
+    public static function notify(?Tutor $tutor, string $event, string $title, string $message, ReplacementCase $case): void
     {
         $user = $tutor?->user;
         if ($user) {

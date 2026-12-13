@@ -155,10 +155,14 @@ class SubstituteRequests
             $case = $item->replacementCase;
             $item->forceFill(['status' => $accept ? SubstituteItemStatus::Accepted : SubstituteItemStatus::Declined, 'rejection_reason_id' => $accept ? null : $reasonId,
                 'note' => $note, 'responded_at' => now()])->save();
+            $who = $item->request->candidate->name;
+            $date = $case->meeting()->first()->date->format('d/m/Y');
             if ($accept) {
+                Replacements::notify($case->originalTutor()->first(), 'replacement.candidate_accepted', 'Calon pengganti bersedia', "{$who} bersedia menggantikan Pertemuan {$date}; menunggu pengesahan Admin.", $case);
                 $case->forceFill(['status' => ReplacementStatus::WaitingAdmin, 'candidate_tutor_id' => $item->request->candidate_tutor_id, 'is_direct' => false])->save();
                 self::cancelOtherWaiting($item); // calon pertama yang menerima dipakai (AC-TN-11.4)
             } elseif (! self::hasOtherWaiting($item)) {
+                Replacements::notify($case->originalTutor()->first(), 'replacement.candidate_declined', 'Calon pengganti menolak', "{$who} menolak menggantikan Pertemuan {$date}; kasus Perlu Tindak Lanjut.", $case);
                 $case->forceFill(['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
             }
             self::closeIfDone($item->request);
@@ -181,6 +185,7 @@ class SubstituteRequests
                     $i->forceFill(['status' => SubstituteItemStatus::Expired])->save();
                     if (! self::hasOtherWaiting($i)) {
                         $i->replacementCase->forceFill(['status' => ReplacementStatus::NeedsFollowUp, 'candidate_tutor_id' => null])->save();
+                        Replacements::notify($i->replacementCase->originalTutor()->first(), 'replacement.request_expired', 'Permintaan pengganti kedaluwarsa', "Permintaan kepada calon untuk Pertemuan {$i->replacementCase->meeting()->first()->date->format('d/m/Y')} tidak dijawab sampai batas waktu.", $i->replacementCase);
                     }
                     $count++;
                 }

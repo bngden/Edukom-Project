@@ -915,3 +915,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT3.3-tanggapan-pengganti
 - **Cakupan:** TN-12. Domain `SubstituteInbox`; `SubstituteRequests::withdrawAccepted` dan `declineConflicting`; notifikasi permintaan memuat sekolah, kelompok, jam, perkiraan transport; migration `substitute_request_items.withdrawn_at`; API `/api/v1/tentor/substitute-requests`; halaman `/tentor/permintaan-pengganti`.
 - **Test:** 10 test baru; suite 1248 lulus (satu kali jalan penuh sempat 1 gagal tak teridentifikasi, jalan ulang hijau); Pint bersih.
+
+### TT3.4 — Riwayat izin dan penggantian (2026-12-13)
+- **Branch:** feat/TT3.4-riwayat-izin
+- **Cakupan:** TN-13. Domain `LeaveHistory`; `GET /api/v1/tentor/leave-history`; halaman `/tentor/izin/riwayat` (izin saya, digantikan, menggantikan); notifikasi ke pemohon saat calon bersedia/menolak/kedaluwarsa dan saat kasus diteruskan ke Owner serta hasil keputusannya.
+- **Test:** 5 test baru; suite 1254 lulus; Pint bersih.

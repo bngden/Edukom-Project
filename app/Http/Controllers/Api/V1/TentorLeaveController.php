@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Files\FileRules;
+use App\Domain\Replacement\LeaveHistory;
 use App\Domain\Replacement\LeaveRequests;
 use App\Domain\Replacement\TutorSubstitutes;
 use App\Domain\Tutor\CurrentTutor;
@@ -28,6 +29,16 @@ class TentorLeaveController extends Controller
         $tutor = self::tutor($request);
 
         return response()->json(['data' => LeaveRequest::query()->with('cases.meeting.school:id,name')->where('tutor_id', $tutor->id)->orderByDesc('id')->limit(100)->get()->map(fn ($l) => LeaveRequests::resource($l))->values()]);
+    }
+
+    /**
+     * Riwayat izin dan penggantian saya
+     *
+     * Tiga bagian: `leaves` (izin yang saya ajukan), `replaced` (Pertemuan saya yang digantikan), `substituting` (Pertemuan yang saya gantikan). Hanya data milik sendiri.
+     */
+    public function history(Request $request): JsonResponse
+    {
+        return response()->json(['data' => LeaveHistory::for(self::tutor($request))]);
     }
 
     /**
