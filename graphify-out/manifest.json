@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797151161.6082938,
-    "seen": 1797151166.6445239,
-    "ast_hash": "ea99a142d3cafd81f19bcadf3efdf953",
+    "mtime": 1797151170.6412542,
+    "seen": 1797151175.326662,
+    "ast_hash": "972e0d69037f3f2c0cfd916961c853d6",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -3414,9 +3414,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-38-berkas-lampiran.md": {
-    "mtime": 1797151161.6042938,
-    "seen": 1797151166.6446397,
-    "ast_hash": "d0259f24632bbfddfbd296da44a63129",
+    "mtime": 1797151170.640254,
+    "seen": 1797151175.3267806,
+    "ast_hash": "369be72625b8bde13f27ffdbb2c4e5b3",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-39-riwayat-perubahan.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797151161.6072938,
-    "seen": 1797151166.644643,
-    "ast_hash": "984ffda2c032150c36d7ab6161190dd8",
+    "mtime": 1797151170.640254,
+    "seen": 1797151175.3267848,
+    "ast_hash": "d1a0d8dce857fad3d2ee758d4aa92cab",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -6255,6 +6255,18 @@
     "mtime": 1797151161.6912935,
     "seen": 1797151166.644727,
     "ast_hash": "e45b31f0a5218c97466600134a756466",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta7-4-berkas.md": {
+    "mtime": 1797151170.6412542,
+    "seen": 1797151175.326728,
+    "ast_hash": "9c038e4515bb094e8f3585e6437383ab",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_083930_4cc0f7d2_apa_yang_dikerjakan_ta7_4_berkas_dan_lampiran.md": {
+    "mtime": 1797151170.7252538,
+    "seen": 1797151175.326872,
+    "ast_hash": "4f82c0a9eda810b89864cd3a3cfd96c7",
     "semantic_hash": ""
   }
 }

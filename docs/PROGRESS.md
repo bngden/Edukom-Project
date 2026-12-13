@@ -47,6 +47,9 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA7.4 — TA7.4 berkas dan lampiran (AD-38)
+- Tanggal: 2026-12-13. `FileRules` (jenis, ukuran, alasan penolakan, akses berkas kesehatan); tes akses unduhan tanpa login. Suite 1058 lulus.
+
 ### TA7.4 — TA7.4 akun pengguna (AD-36)
 - Tanggal: 2026-12-13. Halaman `/admin/pengaturan/akun` + API `/api/v1/users`: buat Kurir/Teknisi + undangan, nonaktifkan, aktifkan, atur ulang kata sandi. Pembatasan data per peran menunggu modul Tentor/Kurir/Teknisi. Suite 1058 lulus.
 

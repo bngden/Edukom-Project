@@ -161,6 +161,6 @@ Setiap PRD memuat: kebutuhan fungsional, user story, tabel AC beserta status, ko
 | AD-35 | [Pencarian dan Ekspor Laporan Administrasi](AD-35-laporan-ekspor.md) | TA7.3 | ✅ TA7.3 |
 | AD-36 | [Pengelolaan Akun Pengguna dan Hak Akses](AD-36-akun-hak-akses.md) | TA7.4 | 🟡 Sisi Admin selesai TA7.4; AC-36.4 sebagian ⏸ |
 | AD-37 | [Penentuan Jarak Domisili Tentor ke Sekolah](AD-37-jarak-domisili.md) | TA7.4 | 🟡 |
-| AD-38 | [Pengelolaan Berkas dan Lampiran](AD-38-berkas-lampiran.md) | TA7.4 | 🟡 |
+| AD-38 | [Pengelolaan Berkas dan Lampiran](AD-38-berkas-lampiran.md) | TA7.4 | 🟡 Aturan dasar siap; penerapan unggahan Tentor ⏸ |
 | AD-39 | [Penelusuran Riwayat Perubahan Data Operasional](AD-39-riwayat-perubahan.md) | TA7.4 | 🟡 |
 | AD-40 | [Akun, Profil, dan Notifikasi Admin](AD-40-akun-profil-notifikasi.md) | TA7.4 | 🟡 |

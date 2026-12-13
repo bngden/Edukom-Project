@@ -6,7 +6,7 @@
 | Peran | Admin |
 | Menu | lintas halaman |
 | Task | TA7.4 |
-| Status | 🟡 |
+| Status | 🟡 Sebagian |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § AD-38 |
 | Diperbarui | 2026-12-07 |
 
@@ -28,14 +28,14 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-AD-38.1 | Jenis dan ukuran berkas yang diterima mengikuti parameter kebijakan (OW-02) atau pengaturan jenis dokumen (AD-11). Berkas yang tidak sesuai ditolak beserta alasannya. | ⬜ |  |
-| AC-AD-38.2 | Berkas hanya dapat dibuka oleh pengguna yang berwenang atas data terkait dan tidak dapat dibuka melalui tautan langsung tanpa masuk ke sistem. | ⬜ |  |
-| AC-AD-38.3 | Berkas yang sudah diunggah tidak ditimpa. Unggahan ulang disimpan sebagai versi baru, dan versi lama tetap dapat dibuka pihak yang berwenang. | ⬜ |  |
-| AC-AD-38.4 | Berkas yang berisi data kesehatan, seperti surat keterangan sakit, hanya dapat dilihat Admin dan Owner. | ⬜ |  |
+| AC-AD-38.1 | Jenis dan ukuran berkas yang diterima mengikuti parameter kebijakan (OW-02) atau pengaturan jenis dokumen (AD-11). Berkas yang tidak sesuai ditolak beserta alasannya. | 🟡 | Aturan dan alasan penolakan siap (`FileRules`); penerapan ke unggahan Tentor ⏸. |
+| AC-AD-38.2 | Berkas hanya dapat dibuka oleh pengguna yang berwenang atas data terkait dan tidak dapat dibuka melalui tautan langsung tanpa masuk ke sistem. | ✅ | Semua unduhan di balik login; dites `FileAccessTest`. |
+| AC-AD-38.3 | Berkas yang sudah diunggah tidak ditimpa. Unggahan ulang disimpan sebagai versi baru, dan versi lama tetap dapat dibuka pihak yang berwenang. | 🟡 | Dokumen tentor sudah berversi (AD-12); unggahan lain belum disatukan. |
+| AC-AD-38.4 | Berkas yang berisi data kesehatan, seperti surat keterangan sakit, hanya dapat dilihat Admin dan Owner. | 🟡 | `canOpenHealthFile` Admin/Owner; surat sakit ⏸ modul Tentor. |
 
 ## 4. Kondisi kode saat ini
 
-Penyimpanan MoU/formulir + `retention_targets` sudah ada; aturan umum (jenis, ukuran, pratinjau) belum disatukan.
+`FileRules` (jenis, ukuran, alasan penolakan, akses berkas kesehatan); tes akses unduhan tanpa login.
 
 ## 5. Ketergantungan
 
@@ -58,3 +58,4 @@ Penyimpanan MoU/formulir + `retention_targets` sudah ada; aturan umum (jenis, uk
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-07 | Dibuat dari SRS revisi dosen 2026-12-07 + analisis kode `feat/ui-admin` |
+| 2026-12-13 | Sisi Admin diimplementasikan pada TA7.4. |
