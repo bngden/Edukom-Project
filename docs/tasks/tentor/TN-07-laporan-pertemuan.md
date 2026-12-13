@@ -6,7 +6,7 @@
 | Peran | Tentor (termasuk Tentor Pengganti) |
 | Halaman | `/tentor/jadwal` |
 | Task | TT2.3 |
-| Status | 🟡 |
+| Status | ✅ |
 | Pasangan sisi Admin/Owner | AD-14 (verifikasi), AD-03.4 (Terlaksana), AD-15 (laporan belum dikirim), AD-20 (presensi) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TN-07 |
 | Diperbarui | 2026-12-13 |
@@ -33,29 +33,28 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TN-07.1 | Tentor hanya dapat mengisi dan mengirim laporannya sendiri. Laporan tentor lain pada Pertemuan yang sama dapat dilihat, tetapi tidak dapat diubah. | 🟡 | `MeetingReportReviews::submit(meeting, tutor, content)` menyimpan snapshot berversi; cek kepemilikan + tampilan laporan rekan belum. |
-| AC-TN-07.2 | Laporan Terlaksana dapat diisi sejak Pertemuan dimulai dan dikirim setelah Pertemuan selesai. Laporan Tidak Terlaksana dapat diisi sejak tanggal Pertemuan. | ⬜ | Aturan waktu isi/kirim belum ada. |
-| AC-TN-07.3 | Daftar absensi berisi anggota kelompok pada tanggal Pertemuan, dan setiap siswa diberi tepat satu status kehadiran. | ⬜ | Daftar absensi dari anggota kelompok pada tanggal Pertemuan (`GroupMemberships`) belum dirangkai. |
-| AC-TN-07.4 | Sistem menampilkan isian wajib yang masih kosong dan menolak pengiriman sampai seluruh isian wajib terisi. | 🟡 | `AssessmentActivities::missingRequired` ada; validasi isian wajib lainnya belum. |
-| AC-TN-07.5 | Bila seluruh siswa tidak hadir pada laporan Terlaksana, sistem meminta konfirmasi dan menyarankan pilihan Tidak Terlaksana. | ⬜ | Konfirmasi seluruh siswa tidak hadir. |
-| AC-TN-07.6 | Laporan yang belum dikirim sampai tenggat diberi penanda Terlambat dan tetap dapat dikirim. | 🟡 | Parameter `meeting_report_deadline_hours` + `MeetingReportReviews::overdue()` ada. |
-| AC-TN-07.7 | Laporan menampilkan keterangan presensi tentor sebagai informasi. Laporan tanpa presensi diberi penanda Tanpa Presensi, tetapi tetap dapat dikirim. | ⬜ | Keterangan presensi + penanda Tanpa Presensi. |
-| AC-TN-07.8 | Bila sambungan internet terputus, isian laporan disimpan sementara dan dikirim saat sambungan kembali. | ⬜ | Simpan sementara offline (localStorage + kirim saat online) belum ada. |
-| AC-TN-07.9 | Laporan yang sudah dikirim tidak dapat diubah. Laporan berstatus Perlu Perbaikan menampilkan catatan Admin dan dapat diperbaiki lalu dikirim ulang sebagai versi baru. | 🟡 | Versi + keputusan Perlu Perbaikan ada di AD-14; tampilan catatan untuk Tentor belum. |
+| AC-TN-07.1 | Tentor hanya dapat mengisi dan mengirim laporannya sendiri. Laporan tentor lain pada Pertemuan yang sama dapat dilihat, tetapi tidak dapat diubah. | ✅ | `TutorReports`, laporan rekan baca-saja |
+| AC-TN-07.2 | Laporan Terlaksana dapat diisi sejak Pertemuan dimulai dan dikirim setelah Pertemuan selesai. Laporan Tidak Terlaksana dapat diisi sejak tanggal Pertemuan. | ✅ | `REPORT_TOO_EARLY` (Terlaksana setelah selesai, Tidak Terlaksana sejak tanggal) |
+| AC-TN-07.3 | Daftar absensi berisi anggota kelompok pada tanggal Pertemuan, dan setiap siswa diberi tepat satu status kehadiran. | ✅ | Siswa dari `AssessmentActivities::targetStudents` (anggota aktif pada tanggal) |
+| AC-TN-07.4 | Sistem menampilkan isian wajib yang masih kosong dan menolak pengiriman sampai seluruh isian wajib terisi. | ✅ | 422 berisi daftar isian wajib + penilaian wajib TN-06 |
+| AC-TN-07.5 | Bila seluruh siswa tidak hadir pada laporan Terlaksana, sistem meminta konfirmasi dan menyarankan pilihan Tidak Terlaksana. | ✅ | 409 `ALL_ABSENT_CONFIRM` |
+| AC-TN-07.6 | Laporan yang belum dikirim sampai tenggat diberi penanda Terlambat dan tetap dapat dikirim. | ✅ | `meeting_reports.is_late` |
+| AC-TN-07.7 | Laporan menampilkan keterangan presensi tentor sebagai informasi. Laporan tanpa presensi diberi penanda Tanpa Presensi, tetapi tetap dapat dikirim. | ✅ | `no_attendance` + keterangan presensi di formulir |
+| AC-TN-07.8 | Bila sambungan internet terputus, isian laporan disimpan sementara dan dikirim saat sambungan kembali. | ✅ | Draf server (`meeting_report_drafts`) + localStorage dikirim saat online. Pengiriman akhir butuh sinyal. |
+| AC-TN-07.9 | Laporan yang sudah dikirim tidak dapat diubah. Laporan berstatus Perlu Perbaikan menampilkan catatan Admin dan dapat diperbaiki lalu dikirim ulang sebagai versi baru. | ✅ | 423 bila terkirim; Perlu Perbaikan menampilkan catatan, kirim ulang = versi baru |
 
-## 4. Kondisi kode saat ini (branch `feat/TA7.4-akun-hak-akses`)
+## 4. Kondisi kode saat ini (branch `feat/TT2.3-laporan-pertemuan`)
 
-- Tabel `meeting_reports` (version, status, snapshot JSON), `meeting_report_reviews`, `meeting_not_held` (dicatat Admin); enum `NotHeldCategory`.
-- `ProgramTargets` Terlaksana dan Daftar Tindak Lanjut "laporan belum dikirim" menunggu TN-07.
+- Tabel `meeting_report_drafts`; kolom baru `meeting_reports.result/is_late/no_attendance`. Domain `TutorReports`, `TentorReportController`, halaman `/tentor/jadwal/{meeting}/laporan`. `ProgramTargets.completed` kini menghitung laporan Terlaksana (halaman Program Admin menampilkan angka). Tidak Terlaksana dari tentor dicatat sebagai laporan `result=not_held`, bukan `meeting_not_held` (milik Admin).
 
 ## 5. Pekerjaan
 
-- [ ] Draf laporan di server (`meeting_report_drafts`) + autosave; `snapshot` dibekukan saat kirim.
-- [ ] Form: Terlaksana/Tidak Terlaksana (kategori + uraian), absensi H/I/S/A per anggota, materi disampaikan, jurnal, nilai/portofolio wajib (TN-06).
-- [ ] Validasi isian wajib → daftar yang kosong; konfirmasi bila semua tidak hadir.
-- [ ] Penanda Terlambat & Tanpa Presensi (baca `attendances`).
-- [ ] Offline: simpan di localStorage, antrean kirim saat online (tanpa service worker dulu — tanya).
-- [ ] Hubungkan Terlaksana ke `ProgramTargets` dan sumber tindak lanjut AD-15.
+- [x] Draf laporan di server (`meeting_report_drafts`) + autosave; `snapshot` dibekukan saat kirim.
+- [x] Form: Terlaksana/Tidak Terlaksana (kategori + uraian), absensi H/I/S/A per anggota, materi disampaikan, jurnal, nilai/portofolio wajib (TN-06).
+- [x] Validasi isian wajib → daftar yang kosong; konfirmasi bila semua tidak hadir.
+- [x] Penanda Terlambat & Tanpa Presensi (baca `attendances`).
+- [x] Offline: simpan di localStorage, antrean kirim saat online (tanpa service worker dulu — tanya).
+- [x] Hubungkan Terlaksana ke `ProgramTargets` dan sumber tindak lanjut AD-15.
 
 ## 6. Rancangan data
 
@@ -77,19 +76,20 @@ Status: ✅ terpenuhi · 🟡 fondasi/sebagian sudah ada · ⬜ belum · ⏸ dit
 
 Setiap endpoint diuji dengan: tentor pemilik (200), tentor lain (404 — data milik orang lain tidak diungkap), peran lain (403), tamu (401).
 
-- [ ] Terlaksana sebelum mulai ditolak; kirim sebelum selesai ditolak; Tidak Terlaksana sejak tanggal.
-- [ ] Absensi tepat satu status per anggota aktif pada tanggal.
-- [ ] Isian wajib kosong 422 berisi daftar.
-- [ ] Lewat tenggat → Terlambat tapi diterima; tanpa presensi → Tanpa Presensi.
-- [ ] Laporan terkirim tidak dapat diubah; Perlu Perbaikan → versi baru.
-- [ ] Terlaksana masuk hitungan AD-03.
+- [x] Terlaksana sebelum mulai ditolak; kirim sebelum selesai ditolak; Tidak Terlaksana sejak tanggal.
+- [x] Absensi tepat satu status per anggota aktif pada tanggal.
+- [x] Isian wajib kosong 422 berisi daftar.
+- [x] Lewat tenggat → Terlambat tapi diterima; tanpa presensi → Tanpa Presensi.
+- [x] Laporan terkirim tidak dapat diubah; Perlu Perbaikan → versi baru.
+- [x] Terlaksana masuk hitungan AD-03.
 
 ## 10. Pertanyaan terbuka
 
-- Simpan offline cukup localStorage di halaman, atau perlu PWA/service worker?
+- Simpan offline: dijawab default — localStorage + draf server, tanpa service worker.
 
 ## Riwayat dokumen
 
 | Tanggal | Perubahan |
 |---|---|
 | 2026-12-13 | Dibuat dari SRS revisi 2026-12-07 + analisis kode sisi Admin |
+| 2026-12-13 | TT2.3 selesai |

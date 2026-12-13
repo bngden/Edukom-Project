@@ -170,7 +170,7 @@
                                 <td class="px-3 py-3 sm:px-5 max-sm:hidden">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span></td>
                                 <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['target'] }}</td>
                                 <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['published'] }}</td>
-                                <td class="px-3 py-3 sm:px-5 text-right text-caption text-muted max-sm:hidden" title="Menunggu laporan Pertemuan dari tentor (TN-07)">Belum tersedia</td>
+                                <td class="px-3 py-3 sm:px-5 tabular-nums text-right max-sm:hidden" title="Pertemuan dengan laporan Terlaksana dari tentor">{{ $row['completed'] }}</td>
                                 <td class="px-3 py-3 sm:px-5 max-sm:hidden">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live])</td>
                             </tr>
                         @empty

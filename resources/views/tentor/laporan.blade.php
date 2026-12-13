@@ -1,0 +1,148 @@
+<x-layouts.tentor title="Laporan Pertemuan" active="jadwal">
+    <a href="{{ route('tentor.jadwal.show', $m->id) }}" class="inline-flex min-h-12 items-center underline">← Kembali ke Pertemuan</a>
+    <div class="mt-2 rounded-card border border-line bg-white p-4">
+        <p class="text-muted">{{ $m->date->translatedFormat('l, d F Y') }} · {{ $f['starts_at'] }}–{{ $f['ends_at'] }}</p>
+        <p class="font-medium">{{ $m->school->name }}</p>
+        <p class="text-muted">{{ $m->group->name }} · {{ $m->program->name }}</p>
+        <p class="mt-2">
+            @if ($f['tutor_attendance'])<x-chip tone="neutral">Presensi: {{ $f['tutor_attendance']['status_label'] }}</x-chip>@endif
+            @if ($f['no_attendance'])<x-chip tone="warning">Tanpa Presensi</x-chip>@endif
+            @if ($f['late'])<x-chip tone="warning">Lewat tenggat (Terlambat)</x-chip>@endif
+        </p>
+    </div>
+
+    @if ($f['latest'] && $f['latest']['note'])
+        <div class="mt-3 rounded-card border border-line bg-warning-bg p-4" role="alert"><p class="font-semibold">Perlu perbaikan (versi {{ $f['latest']['version'] }})</p><p class="whitespace-pre-line">{{ $f['latest']['note'] }}</p></div>
+    @endif
+
+    <div id="report" data-base="{{ url('/api/v1/tentor/meetings/'.$m->id) }}" data-csrf="{{ csrf_token() }}" data-key="tentor-laporan-{{ $m->id }}"
+         data-draft='@json($f['draft'] ?? ($f['latest']['snapshot'] ?? null))' data-editable="{{ $f['editable'] ? 1 : 0 }}">
+        <div id="notice" role="status" aria-live="polite" class="mt-3 hidden rounded-card border border-line bg-white p-4"></div>
+        <div id="errors" role="alert" class="mt-3 hidden rounded-card border border-line bg-danger-bg p-4 text-danger"></div>
+
+        @if (! $f['editable'])
+            <p class="mt-3 rounded-card border border-line bg-surface p-4">Laporan versi {{ $f['latest']['version'] }} sudah dikirim ({{ $f['latest']['status_label'] }}) dan tidak dapat diubah.</p>
+        @endif
+
+        <form id="form" class="mt-3 space-y-5" @if(! $f['editable']) inert @endif>
+            <fieldset>
+                <legend class="font-semibold">Hasil pelaksanaan</legend>
+                <label class="mt-1 flex min-h-12 items-center gap-3"><input type="radio" name="result" value="held" class="size-5"> Terlaksana</label>
+                <label class="flex min-h-12 items-center gap-3"><input type="radio" name="result" value="not_held" class="size-5"> Tidak Terlaksana</label>
+            </fieldset>
+
+            <div id="held" class="space-y-5">
+                <fieldset>
+                    <legend class="font-semibold">Kehadiran siswa</legend>
+                    @forelse ($f['students'] as $s)
+                        <div class="mt-2 rounded-card border border-line bg-white p-3">
+                            <p class="font-medium">{{ $s['name'] }}</p>
+                            <div class="mt-1 grid grid-cols-4 gap-2">
+                                @foreach ($f['attendance_options'] as $val => $label)
+                                    <label class="flex min-h-12 items-center justify-center rounded-card border border-line text-[14px] has-[:checked]:border-royal has-[:checked]:bg-royal-50"><input type="radio" name="att-{{ $s['id'] }}" value="{{ $val }}" data-student="{{ $s['id'] }}" class="sr-only">{{ $label }}</label>
+                                @endforeach
+                            </div>
+                        </div>
+                    @empty
+                        <p class="mt-2 text-muted">Kelompok belum memiliki anggota aktif pada tanggal ini.</p>
+                    @endforelse
+                </fieldset>
+                <div><label for="material" class="font-semibold">Materi yang disampaikan</label>
+                    <textarea id="material" rows="4" maxlength="5000" class="mt-1 block w-full rounded-card border border-line p-3 text-[16px]"></textarea></div>
+                <div><label for="journal" class="font-semibold">Jurnal kegiatan</label>
+                    <textarea id="journal" rows="4" maxlength="5000" class="mt-1 block w-full rounded-card border border-line p-3 text-[16px]"></textarea></div>
+                @if ($f['missing_required'])
+                    <div class="rounded-card border border-line bg-warning-bg p-4"><p class="font-semibold">Penilaian wajib belum lengkap</p>
+                        @foreach ($f['missing_required'] as $a)<p>{{ $a['name'] }}: {{ $a['missing_students'] }} siswa belum dinilai</p>@endforeach</div>
+                @endif
+            </div>
+
+            <div id="notheld" class="hidden space-y-5">
+                <div><label for="cat" class="font-semibold">Kategori penyebab</label>
+                    <select id="cat" class="mt-1 block min-h-12 w-full rounded-card border border-line bg-white px-3 text-[16px]"><option value="">Pilih kategori</option>
+                        @foreach ($f['not_held_categories'] as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
+                <div><label for="reason" class="font-semibold">Uraian penyebab</label>
+                    <textarea id="reason" rows="4" maxlength="2000" class="mt-1 block w-full rounded-card border border-line p-3 text-[16px]"></textarea></div>
+            </div>
+
+            <p id="draft-state" class="text-caption text-muted"></p>
+            <button type="submit" class="btn btn-primary min-h-12 w-full">Kirim laporan</button>
+        </form>
+
+        @if ($f['peers'])
+            <h2 class="mt-6 font-semibold">Laporan rekan mengajar (baca saja)</h2>
+            @foreach ($f['peers'] as $p)
+                <div class="mt-2 rounded-card border border-line bg-surface p-3"><p class="font-medium">{{ $p['tutor'] }} · {{ $p['status_label'] }}</p>
+                    <p class="text-muted whitespace-pre-line">{{ $p['material'] }}</p></div>
+            @endforeach
+        @endif
+
+        @if (count($f['history']) > 0)
+            <h2 class="mt-6 font-semibold">Riwayat versi</h2>
+            <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">
+                @foreach ($f['history'] as $h)<li class="px-4 py-3"><p class="font-medium">Versi {{ $h['version'] }} · {{ $h['status_label'] }}</p>
+                    <p class="text-muted">{{ \Carbon\Carbon::parse($h['submitted_at'])->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}@if ($h['late']) · Terlambat @endif @if ($h['no_attendance']) · Tanpa Presensi @endif</p>
+                    @if ($h['note'])<p class="whitespace-pre-line">{{ $h['note'] }}</p>@endif</li>@endforeach
+            </ul>
+        @endif
+    </div>
+
+    <script>
+    (() => {
+        const root = document.getElementById('report'), form = document.getElementById('form');
+        const base = root.dataset.base, csrf = root.dataset.csrf, KEY = root.dataset.key;
+        const $ = (id) => document.getElementById(id);
+        const say = (t) => { $('notice').textContent = t; $('notice').classList.remove('hidden'); };
+        const hdr = { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
+        const collect = () => {
+            const att = {}; form.querySelectorAll('input[data-student]:checked').forEach(i => att[i.dataset.student] = i.value);
+            return { result: (form.querySelector('input[name=result]:checked') || {}).value || null, attendance: att, material: $('material').value, journal: $('journal').value, not_held_category: $('cat').value || null, not_held_reason: $('reason').value };
+        };
+        const fill = (d) => {
+            if (!d) return;
+            if (d.result) { const r = form.querySelector('input[name=result][value=' + d.result + ']'); if (r) r.checked = true; }
+            Object.entries(d.attendance || {}).forEach(([s, v]) => { const i = form.querySelector('input[data-student="' + s + '"][value="' + v + '"]'); if (i) i.checked = true; });
+            $('material').value = d.material || ''; $('journal').value = d.journal || ''; $('cat').value = d.not_held_category || ''; $('reason').value = d.not_held_reason || '';
+        };
+        const toggle = () => { const r = collect().result; $('held').classList.toggle('hidden', r === 'not_held'); $('notheld').classList.toggle('hidden', r !== 'not_held'); };
+
+        let server = null; try { server = JSON.parse(root.dataset.draft); } catch (e) {}
+        let local = null; try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+        // Salinan di HP yang lebih baru dari server dipakai bila ada (hasil simpan saat offline).
+        fill(local && local.pending ? local.data : server); toggle();
+
+        let timer = null;
+        const stateText = (t) => $('draft-state').textContent = t;
+        async function push() {
+            const data = collect();
+            localStorage.setItem(KEY, JSON.stringify({ data, pending: true }));
+            if (!navigator.onLine) { stateText('Tersimpan di HP. Dikirim otomatis saat sinyal kembali.'); return; }
+            try {
+                const r = await fetch(base + '/report-draft', { method: 'PUT', credentials: 'same-origin', headers: hdr, body: JSON.stringify(data) });
+                if (r.ok) { localStorage.setItem(KEY, JSON.stringify({ data, pending: false })); stateText('Draf tersimpan.'); }
+                else if (r.status >= 500 || r.status === 419) stateText('Tersimpan di HP. Akan dikirim ulang.');
+                else stateText('Draf belum dapat disimpan.');
+            } catch (e) { stateText('Tersimpan di HP. Dikirim otomatis saat sinyal kembali.'); }
+        }
+        const later = () => { toggle(); clearTimeout(timer); timer = setTimeout(push, 800); };
+        form.addEventListener('input', later); form.addEventListener('change', later);
+        window.addEventListener('online', () => { const l = JSON.parse(localStorage.getItem(KEY) || 'null'); if (l && l.pending) push(); });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); $('errors').classList.add('hidden');
+            const body = collect(); const send = async (confirm) => fetch(base + '/report', { method: 'POST', credentials: 'same-origin', headers: hdr, body: JSON.stringify({ ...body, confirm_all_absent: confirm }) });
+            let r; try { r = await send(false); } catch (err) { say('Tidak ada sinyal. Isian tersimpan di HP; tekan Kirim lagi saat sinyal kembali.'); push(); return; }
+            let j = await r.json().catch(() => ({}));
+            if (r.status === 409 && j.code === 'ALL_ABSENT_CONFIRM') {
+                if (!confirm(j.message + '\n\nKirim sebagai Terlaksana?')) return;
+                r = await send(true); j = await r.json().catch(() => ({}));
+            }
+            if (r.ok) { localStorage.removeItem(KEY); say('Laporan terkirim.'); setTimeout(() => location.reload(), 900); return; }
+            const list = Object.values(j.errors || {}).flat();
+            $('errors').innerHTML = ''; const p = document.createElement('p'); p.className = 'font-semibold'; p.textContent = j.message || 'Laporan belum dapat dikirim.'; $('errors').append(p);
+            list.forEach(t => { const q = document.createElement('p'); q.textContent = '• ' + t; $('errors').append(q); });
+            $('errors').classList.remove('hidden'); $('errors').scrollIntoView({ block: 'center' });
+        });
+    })();
+    </script>
+</x-layouts.tentor>

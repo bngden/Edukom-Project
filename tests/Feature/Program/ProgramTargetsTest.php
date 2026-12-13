@@ -42,7 +42,7 @@ it('menampilkan target, Terbit, dan Terlaksana per kelompok × program', functio
             'group' => 'Kelompok A', 'program' => 'TIK-DASAR', 'target' => 16,
             'published' => 3, 'shortfall' => 13, 'unmet' => true,
         ])
-        ->and($data['rows'][0]['completed'])->toBeNull()
+        ->and($data['rows'][0]['completed'])->toBe(0)
         ->and($data['unmet_count'])->toBe(1);
 });
 
@@ -146,7 +146,7 @@ it('halaman Program memuat panel Pemantauan Target', function () {
         ->assertSee('Pemantauan Target')
         ->assertSee('Kelompok A')
         ->assertSee('Target Belum Terpenuhi')
-        ->assertSee('Belum tersedia')
+        ->assertSee('Terlaksana')
         ->assertSee('Jadwal Terbit');
 
     $w['program']->update(['planned_meetings' => 3]);

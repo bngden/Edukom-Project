@@ -18,7 +18,7 @@ class ProgramTargetController extends Controller
      * Pemantauan target program
      *
      * Per kelompok × program pada kesepakatan versi terbaru sekolah di satu semester: `target`, `published`
-     * (Pertemuan Terbit; Dibatalkan tidak dihitung), `completed` (selalu `null` sampai laporan Pertemuan TN-07 ada),
+     * (Pertemuan Terbit; Dibatalkan tidak dihitung), `completed` (Pertemuan dengan laporan Terlaksana dari tentor, TN-07),
      * `shortfall`, dan `unmet` (Target Belum Terpenuhi bila Terbit kurang dari target) (AC-AD-03.4, 03.5).
      */
     public function index(ProgramTargetRequest $request, School $school): JsonResponse

@@ -68,6 +68,14 @@ class Meeting extends Model
     }
 
     /**
+     * @return HasMany<MeetingReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(MeetingReport::class);
+    }
+
+    /**
      * @return HasMany<MeetingTutor, $this>
      */
     public function tutors(): HasMany

@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\V1\TentorKetersediaanController;
 use App\Http\Controllers\Api\V1\TentorLessonPlanController;
 use App\Http\Controllers\Api\V1\TentorPresensiController;
 use App\Http\Controllers\Api\V1\TentorProfileController;
+use App\Http\Controllers\Api\V1\TentorReportController;
 use App\Http\Controllers\Api\V1\TutorController;
 use App\Http\Controllers\Api\V1\UserAccountController;
 use Illuminate\Support\Facades\Route;
@@ -78,6 +79,10 @@ Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.
     Route::get('/meetings/{meeting}', [TentorJadwalController::class, 'show'])->name('meetings.show');
     Route::get('/meetings/{meeting}/lesson-plan', [TentorLessonPlanController::class, 'show'])->name('lesson-plan.show');
     Route::put('/meetings/{meeting}/lesson-plan', [TentorLessonPlanController::class, 'update'])->name('lesson-plan.update');
+    Route::get('/meetings/{meeting}/report-draft', [TentorReportController::class, 'show'])->name('report.show');
+    Route::put('/meetings/{meeting}/report-draft', [TentorReportController::class, 'saveDraft'])->name('report.draft');
+    Route::post('/meetings/{meeting}/report', [TentorReportController::class, 'submit'])->name('report.submit');
+    Route::get('/meetings/{meeting}/reports', [TentorReportController::class, 'history'])->name('report.history');
     Route::get('/schedules/export', [TentorJadwalController::class, 'export'])->name('schedules.export');
     Route::get('/attendance/today', [TentorPresensiController::class, 'today'])->name('attendance.today');
     Route::get('/attendance/history', [TentorPresensiController::class, 'history'])->name('attendance.history');

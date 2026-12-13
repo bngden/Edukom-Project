@@ -871,6 +871,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Ringkasan perubahan:** Tabel `meeting_lesson_plans` berversi + `lesson_plan_reminders`, domain `LessonPlans` (simpan, kunci setelah laporan, materi rekan baca-saja, status Materi Belum Terisi, pengingat per jam), API GET/PUT `/api/v1/tentor/meetings/{id}/lesson-plan`, formulir di detail jadwal. AC-TN-03.1–03.5 ✅; AC-TN-02.2 ✅.
 - **Test:** TentorLessonPlanTest 13; suite 1152
 
+### TT2.3 — Laporan Pertemuan Tentor (2026-12-13)
+- **Branch:** feat/TT2.3-laporan-pertemuan
+- **Ringkasan perubahan:** `TutorReports` (draf server + autosave, aturan waktu isi/kirim, absensi H/I/S/A per anggota aktif, isian wajib 422 berisi daftar, konfirmasi seluruh Alpa, penanda Terlambat dan Tanpa Presensi, laporan rekan baca-saja, versi baru setelah Perlu Perbaikan), API `/api/v1/tentor/meetings/{id}/report-draft|report|reports`, halaman `/tentor/jadwal/{id}/laporan` dengan simpan offline localStorage. `ProgramTargets.completed` kini menghitung laporan Terlaksana. AC-TN-07.1–07.9 ✅.
+- **Test:** TentorReportTest 16; suite 1172
+
 ### Templat
 
 ```markdown

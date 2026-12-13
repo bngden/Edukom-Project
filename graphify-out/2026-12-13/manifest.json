@@ -156,15 +156,15 @@
     "semantic_hash": ""
   },
   "routes/console.php": {
-    "mtime": 1797154634.6573033,
-    "seen": 1797155008.3232548,
-    "ast_hash": "9456f17dcf396f36c1fd96a23bce3b2e",
+    "mtime": 1797155397.8617983,
+    "seen": 1797155585.7357535,
+    "ast_hash": "a014e1a853c24926e92bfc880245a214",
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797154633.7623074,
-    "seen": 1797155008.3232558,
-    "ast_hash": "c3165fb88285b3320cc35f6f8a6271e5",
+    "mtime": 1797155361.4309664,
+    "seen": 1797155585.7357547,
+    "ast_hash": "b805198f49a2d92bd922833cb2761c8e",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797154633.7633073,
-    "seen": 1797155008.3232534,
-    "ast_hash": "d922d2197d0284a30bbb872c6fa0ae34",
+    "mtime": 1797155361.4299664,
+    "seen": 1797155585.735752,
+    "ast_hash": "a95e6b6a67ba9a3d34040acb50c3d54f",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797155002.9046109,
-    "seen": 1797155008.323404,
-    "ast_hash": "39b8305ebb633baf2924880373b9391c",
+    "mtime": 1797155580.2279515,
+    "seen": 1797155585.735901,
+    "ast_hash": "faf039a1a457977c0efc94b190c4b2c6",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797154594.230489,
-    "seen": 1797155008.3222308,
-    "ast_hash": "ab731254dbac361f3c44ecf34462c4ab",
+    "mtime": 1797155374.807905,
+    "seen": 1797155585.734763,
+    "ast_hash": "58f7fe69589cc075eefddc77c3fb801f",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2154,9 +2154,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Access/OwnerPhase1AccessTest.php": {
-    "mtime": 1797154633.7633073,
-    "seen": 1797155008.3232584,
-    "ast_hash": "ddf5228908d7299e4ebbb189a6894403",
+    "mtime": 1797155374.8089051,
+    "seen": 1797155585.7357907,
+    "ast_hash": "91589e987f9017aaf2f7e0e1e0a30484",
     "semantic_hash": ""
   },
   "tests/Feature/Audit/ObjectHistoryTest.php": {
@@ -6348,9 +6348,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/README.md": {
-    "mtime": 1797155002.9036107,
-    "seen": 1797155008.3235934,
-    "ast_hash": "7c074ea293a056fff5bc6cec321bd00e",
+    "mtime": 1797155580.2269516,
+    "seen": 1797155585.7360544,
+    "ast_hash": "f3d32b7a2d844af2e1c49fa7ea0a2a9f",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-01-ketersediaan.md": {
@@ -6360,15 +6360,15 @@
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-02-jadwal-penugasan.md": {
-    "mtime": 1797153691.692726,
-    "seen": 1797153696.9407873,
-    "ast_hash": "8cd8c7a4a8c48f94f1af1121d1d14c03",
+    "mtime": 1797155580.2269516,
+    "seen": 1797155585.736057,
+    "ast_hash": "8a83043a6af354bfbffb7aa4e2aa8321",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-03-materi-rencana.md": {
-    "mtime": 1797151994.3425164,
-    "seen": 1797152459.925746,
-    "ast_hash": "996a5ca6fbbb08cd879a5aeff3e6ca09",
+    "mtime": 1797155580.2259514,
+    "seen": 1797155585.736058,
+    "ast_hash": "2b8346f197fa846642c0a62aebd34b95",
     "semantic_hash": ""
   },
   "docs/tasks/tentor/TN-04-lampiran-kurikulum.md": {
@@ -6540,9 +6540,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Tutor/TutorSchedule.php": {
-    "mtime": 1797153291.6726077,
-    "seen": 1797153696.9396555,
-    "ast_hash": "a9665ef59718c91e373b8c4d1a15e7ef",
+    "mtime": 1797155374.8089051,
+    "seen": 1797155585.7348866,
+    "ast_hash": "f41599ff3e0df365ba7fe65f72d5609d",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/TentorJadwalController.php": {
@@ -6552,9 +6552,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Tentor/JadwalController.php": {
-    "mtime": 1797153294.3305955,
-    "seen": 1797153696.9398518,
-    "ast_hash": "7c42966629c5528ab11c5ae8e1a6fd35",
+    "mtime": 1797155374.807905,
+    "seen": 1797155585.7350929,
+    "ast_hash": "c9926345e96a141c4a34ec4edb306466",
     "semantic_hash": ""
   },
   "app/Http/Requests/Api/V1/TentorMeetingIndexRequest.php": {
@@ -6570,9 +6570,9 @@
     "semantic_hash": ""
   },
   "resources/views/tentor/jadwal-detail.blade.php": {
-    "mtime": 1797153291.6726077,
-    "seen": 1797153696.9404762,
-    "ast_hash": "78265e294a7f43fb99a541b9089dd644",
+    "mtime": 1797155374.8089051,
+    "seen": 1797155585.7357461,
+    "ast_hash": "ab76011b0832444dbe4d3e4c0fbd86b6",
     "semantic_hash": ""
   },
   "resources/views/tentor/jadwal.blade.php": {
@@ -6582,9 +6582,9 @@
     "semantic_hash": ""
   },
   "tests/Feature/Tentor/TentorScheduleTest.php": {
-    "mtime": 1797153530.2625139,
-    "seen": 1797153696.9406016,
-    "ast_hash": "a15a3fd1a64fda575050c528c2c96d9c",
+    "mtime": 1797155565.0210214,
+    "seen": 1797155585.7358701,
+    "ast_hash": "7192e21bffc97d2268d47a4145d2de5e",
     "semantic_hash": ""
   },
   "docs/graphify/log/2026-12-13-tt1-1-jadwal-tentor.md": {
@@ -6717,6 +6717,54 @@
     "mtime": 1797155002.9916105,
     "seen": 1797155008.3236892,
     "ast_hash": "854e9f5a0a40c8306eeb641432e46d96",
+    "semantic_hash": ""
+  },
+  "app/Domain/Tutor/LessonPlans.php": {
+    "mtime": 1797155361.4299664,
+    "seen": 1797155585.734876,
+    "ast_hash": "e8fa660da2bfe2d335199f0edb7e2614",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/TentorLessonPlanController.php": {
+    "mtime": 1797155361.4299664,
+    "seen": 1797155585.7350245,
+    "ast_hash": "7269b7a3436ba3c60c35e701efdf6d78",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/TentorLessonPlanRequest.php": {
+    "mtime": 1797155361.4299664,
+    "seen": 1797155585.73524,
+    "ast_hash": "8755a377a88550bc8bf7828a11f58dde",
+    "semantic_hash": ""
+  },
+  "app/Models/MeetingLessonPlan.php": {
+    "mtime": 1797155361.4299664,
+    "seen": 1797155585.735415,
+    "ast_hash": "84baafb5e9fa80f7f3197de8878253bb",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000003_create_meeting_lesson_plans_table.php": {
+    "mtime": 1797155361.4299664,
+    "seen": 1797155585.7356074,
+    "ast_hash": "06b54fac78a33b10ee08819acd7f40f6",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Tentor/TentorLessonPlanTest.php": {
+    "mtime": 1797155397.5228,
+    "seen": 1797155585.735869,
+    "ast_hash": "db3c125c2f190772360e774f8c2a8c8b",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-tt2-2-materi-rencana.md": {
+    "mtime": 1797155580.2279515,
+    "seen": 1797155585.7359767,
+    "ast_hash": "6b443884e805e361f1376a4f93b2a0e9",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_095300_1ec96fcc_apa_yang_dikerjakan_tt2_2_materi_rencana_tentor.md": {
+    "mtime": 1797155580.3119512,
+    "seen": 1797155585.7361472,
+    "ast_hash": "7b9286f7b76b6e4b8727c1c37f0645a1",
     "semantic_hash": ""
   }
 }

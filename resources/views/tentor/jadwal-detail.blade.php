@@ -9,7 +9,8 @@
     <dl class="mt-4 divide-y divide-line rounded-card border border-line bg-white">
         <div class="px-4 py-3"><dt class="text-caption text-muted">Rekan mengajar</dt><dd class="font-medium">{{ collect($m['co_tutors'])->pluck('name')->join(', ') ?: '—' }}</dd></div>
         <div class="px-4 py-3"><dt class="text-caption text-muted">Materi rencana</dt><dd class="font-medium">{{ $m['material_status_label'] }}</dd></div>
-        <div class="px-4 py-3"><dt class="text-caption text-muted">Laporan Pertemuan</dt><dd class="font-medium">{{ $m['report_status_label'] }}</dd></div>
+        <div class="px-4 py-3"><dt class="text-caption text-muted">Laporan Pertemuan</dt><dd class="font-medium">{{ $m['report_status_label'] }}</dd>
+            <a href="{{ route('tentor.jadwal.laporan', $m['id']) }}" class="mt-2 inline-flex min-h-12 items-center underline">Buka laporan Pertemuan</a></div>
         <div class="px-4 py-3"><dt class="text-caption text-muted">Kegiatan penilaian</dt>
             <dd class="font-medium">@forelse ($m['assessment_activities'] as $a){{ $a['name'] }}@if ($a['is_required']) (wajib)@endif @if (! $loop->last), @endif @empty — @endforelse</dd></div>
     </dl>

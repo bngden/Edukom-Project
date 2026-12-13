@@ -13,7 +13,7 @@ class MeetingReport extends Model
 
     protected function casts(): array
     {
-        return ['status' => ReportStatus::class, 'snapshot' => 'array', 'submitted_at' => 'immutable_datetime'];
+        return ['status' => ReportStatus::class, 'is_late' => 'boolean', 'no_attendance' => 'boolean', 'snapshot' => 'array', 'submitted_at' => 'immutable_datetime'];
     }
 
     /**

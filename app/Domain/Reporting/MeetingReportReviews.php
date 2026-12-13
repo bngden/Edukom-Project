@@ -70,6 +70,7 @@ class MeetingReportReviews
 
             return MeetingReport::query()->create([
                 'meeting_id' => $meeting->id, 'tutor_id' => $tutor->id, 'version' => $version, 'status' => ReportStatus::Submitted, 'submitted_at' => now(),
+                'result' => $content['result'] ?? null, 'is_late' => (bool) ($content['flags']['late'] ?? false), 'no_attendance' => (bool) ($content['flags']['no_attendance'] ?? false),
                 'snapshot' => $content + ['schedule' => ['date' => $meeting->date->toDateString(), 'starts_at' => substr((string) $meeting->starts_at, 0, 5), 'ends_at' => substr((string) $meeting->ends_at, 0, 5), 'school_id' => $meeting->school_id, 'program_id' => $meeting->program_id, 'learning_group_id' => $meeting->learning_group_id]],
             ]);
         });

@@ -5,6 +5,7 @@ namespace App\Domain\Program;
 use App\Enums\MeetingStatus;
 use App\Enums\Semester;
 use App\Models\Meeting;
+use App\Models\MeetingReport;
 use App\Models\ScheduleAgreement;
 use App\Models\School;
 use Illuminate\Support\Collection;
@@ -12,8 +13,7 @@ use Illuminate\Support\Collection;
 /**
  * Pemantauan target per kelompok × program × semester (AC-AD-03.4, 03.5). Baris = setiap pasangan kelompok dan
  * program pada kesepakatan versi terbaru; target = programs.planned_meetings; Terbit = Pertemuan berstatus Terbit
- * dari jadwal kesepakatan itu (Dibatalkan tidak dihitung). Terlaksana menunggu laporan Pertemuan (TN-07) sehingga
- * selalu null ("Belum tersedia"), bukan 0.
+ * dari jadwal kesepakatan itu (Dibatalkan tidak dihitung). Terlaksana = Pertemuan dengan laporan Terlaksana dari tentor (TN-07).
  */
 class ProgramTargets
 {
@@ -64,13 +64,21 @@ class ProgramTargets
             ->get()
             ->mapWithKeys(fn ($m) => [$m->learning_group_id.'|'.$m->program_id => (int) $m->total]);
 
-        $rows = self::rows($agreement)->sortBy([['group', 'asc'], ['program', 'asc']])->values()->map(function (array $row) use ($published) {
+        // Terlaksana = Pertemuan dengan laporan Terlaksana terbaru yang belum diminta diperbaiki (AC-AD-03.4).
+        $held = $schedule === null ? collect() : Meeting::query()
+            ->where('schedule_id', $schedule->id)->where('status', MeetingStatus::Published)
+            ->whereHas('reports', fn ($q) => $q->where('result', 'held')->where('status', '!=', 'needs_revision')
+                ->whereIn('id', MeetingReport::query()->selectRaw('MAX(id)')->groupBy('meeting_id', 'tutor_id')))
+            ->selectRaw('learning_group_id, program_id, count(*) as total')->groupBy('learning_group_id', 'program_id')->get()
+            ->mapWithKeys(fn ($m) => [$m->learning_group_id.'|'.$m->program_id => (int) $m->total]);
+
+        $rows = self::rows($agreement)->sortBy([['group', 'asc'], ['program', 'asc']])->values()->map(function (array $row) use ($published, $held) {
             $count = (int) ($published[$row['group_id'].'|'.$row['program_id']] ?? 0);
 
             return [
                 ...$row,
                 'published' => $count,
-                'completed' => null,
+                'completed' => (int) ($held[$row['group_id'].'|'.$row['program_id']] ?? 0),
                 'shortfall' => max(0, $row['target'] - $count),
                 'unmet' => $count < $row['target'],
             ];
