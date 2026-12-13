@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
+use App\Http\Controllers\Api\V1\PayrollPeriodController;
 use App\Http\Controllers\Api\V1\PolicyParameterController;
 use App\Http\Controllers\Api\V1\ProcurementRequestController;
 use App\Http\Controllers\Api\V1\ProgramController;
@@ -112,6 +113,10 @@ Route::middleware(['auth:sanctum', 'role:admin'])->name('api.v1.')->group(functi
     // Pengesahan pengganti (AD-16).
     Route::get('/replacement-cases', [ReplacementCaseController::class, 'index'])->name('replacement-cases.index');
     Route::post('/replacement-cases/approve', [ReplacementCaseController::class, 'approve'])->name('replacement-cases.approve');
+    Route::get('/period-recap', [PayrollPeriodController::class, 'recap'])->name('period-recap.index');
+    Route::get('/period-recap/export', [PayrollPeriodController::class, 'export'])->name('period-recap.export');
+    Route::post('/period-recap/close', [PayrollPeriodController::class, 'close'])->name('period-recap.close');
+    Route::post('/period-recap/reopen', [PayrollPeriodController::class, 'reopen'])->name('period-recap.reopen');
     Route::get('/attendance-corrections', [AttendanceCorrectionController::class, 'index'])->name('attendance-corrections.index');
     Route::get('/attendance-corrections/{correction}', [AttendanceCorrectionController::class, 'show'])->name('attendance-corrections.show');
     Route::post('/attendance-corrections/{correction}/decide', [AttendanceCorrectionController::class, 'decide'])->name('attendance-corrections.decide');

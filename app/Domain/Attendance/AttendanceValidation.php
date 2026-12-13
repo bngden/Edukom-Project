@@ -3,6 +3,8 @@
 namespace App\Domain\Attendance;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Payroll\PeriodGuard;
+use App\Domain\Payroll\PeriodRecap;
 use App\Domain\Policy\PolicyParameters;
 use App\Domain\Replacement\Replacements;
 use App\Enums\AttendanceStatus;
@@ -53,7 +55,7 @@ class AttendanceValidation
         foreach ($q->get() as $a) {
             DB::transaction(function () use ($a, &$out) {
                 $a = Attendance::query()->with('meeting')->lockForUpdate()->find($a->id);
-                if ($a === null || $a->status !== AttendanceStatus::Pending) {
+                if ($a === null || $a->status !== AttendanceStatus::Pending || PeriodGuard::isLocked($a->meeting->date)) {
                     return;
                 }
                 if (self::isAutoEligible($a)) {
@@ -80,7 +82,7 @@ class AttendanceValidation
         $n = 0;
         $meetings = Meeting::query()->where('status', MeetingStatus::Published)->whereDate('date', '<=', today()->toDateString())->get();
         foreach ($meetings as $m) {
-            if (now()->lt($m->date->toImmutable()->setTimeFromTimeString($time))) {
+            if (now()->lt($m->date->toImmutable()->setTimeFromTimeString($time)) || PeriodGuard::isLocked($m->date)) {
                 continue;
             }
             foreach (MeetingTutor::query()->where('meeting_id', $m->id)->where('is_valid_assignment', true)->get() as $mt) {
@@ -120,6 +122,7 @@ class AttendanceValidation
             if ($a->status === AttendanceStatus::NeedsClarification && blank($a->late_reason)) {
                 throw ApiException::conflict('Menunggu alasan keterlambatan dari tentor.', [], 'CLARIFICATION_PENDING');
             }
+            PeriodRecap::assertEditable($a->meeting->date);
             $before = $a->status;
             $a->forceFill(['status' => AttendanceStatus::from($decision), 'status_note' => $note, 'decided_via' => 'admin', 'decided_by' => auth()->id(), 'decided_at' => now()])->save();
             Audit::record('attendance.decided', $a, ['status' => $before->label()], ['status' => $a->status->label()], $note);

@@ -23,6 +23,8 @@ class PayrollPeriod extends Model
             'starts_on' => 'immutable_date',
             'ends_on' => 'immutable_date',
             'status' => PayrollPeriodStatus::class,
+            'closed_at' => 'immutable_datetime',
+            'reopened_at' => 'immutable_datetime',
         ];
     }
 }

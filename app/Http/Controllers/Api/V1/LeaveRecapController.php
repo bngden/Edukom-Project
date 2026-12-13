@@ -34,7 +34,7 @@ class LeaveRecapController extends Controller
     /**
      * @param  list<list<string|int>>  $lines
      */
-    public static function csv(array $lines): StreamedResponse
+    public static function csv(array $lines, string $name = 'rekap-izin'): StreamedResponse
     {
         return response()->streamDownload(function () use ($lines) {
             $h = fopen('php://output', 'w');
@@ -43,6 +43,6 @@ class LeaveRecapController extends Controller
                 fputcsv($h, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@]/', $v) ? "'".$v : $v, $l), ';');
             }
             fclose($h);
-        }, 'rekap-izin-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, $name.'-'.now()->format('Ymd-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

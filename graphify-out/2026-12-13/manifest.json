@@ -156,15 +156,15 @@
     "semantic_hash": ""
   },
   "routes/console.php": {
-    "mtime": 1797143630.5167859,
-    "seen": 1797143870.6792107,
-    "ast_hash": "f404114a971ff67724bbff69d9218bd0",
+    "mtime": 1797145566.089518,
+    "seen": 1797145806.6106956,
+    "ast_hash": "618acd2b9c3457b12f28c7bcc44f1972",
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797145263.093914,
-    "seen": 1797145412.4041338,
-    "ast_hash": "dfd91bab3d79230747e782bb46fa70f0",
+    "mtime": 1797145543.457622,
+    "seen": 1797145806.610697,
+    "ast_hash": "61e0249fd15b31ea7c285462c89788f5",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797145263.093914,
-    "seen": 1797145412.4041317,
-    "ast_hash": "464bc13a60fa6f6f679021c4bf510f31",
+    "mtime": 1797145527.0796971,
+    "seen": 1797145806.6106942,
+    "ast_hash": "e378736ae213b809eeb3042217353610",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797145407.9782434,
-    "seen": 1797145412.4042242,
-    "ast_hash": "335bdfff69f009d89654797733bdaad4",
+    "mtime": 1797145802.0444632,
+    "seen": 1797145806.6107914,
+    "ast_hash": "1630dabfdce4143ad47c14d42259c608",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797145263.093914,
-    "seen": 1797145412.4033096,
-    "ast_hash": "7fa64c339cdf1b651246fb3356dbe0b3",
+    "mtime": 1797145543.458622,
+    "seen": 1797145806.609872,
+    "ast_hash": "87679a47199e0031f2e988cb6eb21514",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3318,9 +3318,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-22-validasi-presensi.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780323,
-    "ast_hash": "6f712c35fa4867d0bf77e9dd7950a1d2",
+    "mtime": 1797145802.0434632,
+    "seen": 1797145806.6109085,
+    "ast_hash": "7e5cc20a97db605707fdb259236ffbfc",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-23-rekap-presensi-periode.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797145407.9772434,
-    "seen": 1797145412.404359,
-    "ast_hash": "62576651740f1fbb56852dcdb2dbdfd6",
+    "mtime": 1797145802.0434632,
+    "seen": 1797145806.610931,
+    "ast_hash": "860b2e35aafa218c4bdcb4dc819df53a",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -5448,15 +5448,15 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/AttendanceController.php": {
-    "mtime": 1797145060.632856,
-    "seen": 1797145196.37078,
-    "ast_hash": "ef0ae7dcac34583c4e85cf9ee2913c6d",
+    "mtime": 1797145565.7405198,
+    "seen": 1797145806.6100452,
+    "ast_hash": "e4ecc030b031835315f66778d573e584",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/PresensiController.php": {
-    "mtime": 1797145060.632856,
-    "seen": 1797145196.3708436,
-    "ast_hash": "c57943aef77e42fe72465c0e667cb5e9",
+    "mtime": 1797145565.70552,
+    "seen": 1797145806.6101081,
+    "ast_hash": "599947932186f4eb333f0a95b5e964a4",
     "semantic_hash": ""
   },
   "app/Http/Requests/Api/V1/ListAttendancesRequest.php": {
@@ -5466,9 +5466,9 @@
     "semantic_hash": ""
   },
   "app/Models/Attendance.php": {
-    "mtime": 1797145263.092914,
-    "seen": 1797145412.4038432,
-    "ast_hash": "1b7760f9305032846bf573c5caa0126b",
+    "mtime": 1797145451.3090444,
+    "seen": 1797145806.6103897,
+    "ast_hash": "a2538ad7ab2c9facb264b20f49ac10e1",
     "semantic_hash": ""
   },
   "app/Models/AttendanceAttempt.php": {
@@ -5484,15 +5484,15 @@
     "semantic_hash": ""
   },
   "resources/views/admin/presensi-detail.blade.php": {
-    "mtime": 1797145060.632856,
-    "seen": 1797145196.3713708,
-    "ast_hash": "c96b017935b3576aa56a497f50f0b965",
+    "mtime": 1797145543.458622,
+    "seen": 1797145806.6106446,
+    "ast_hash": "004d16ee4372ab541be211aeb14b02e9",
     "semantic_hash": ""
   },
   "resources/views/admin/presensi.blade.php": {
-    "mtime": 1797145060.632856,
-    "seen": 1797145196.3713717,
-    "ast_hash": "f8745e44ca48cd12d656ad7b5004d43c",
+    "mtime": 1797145543.457622,
+    "seen": 1797145806.610646,
+    "ast_hash": "515c76927d9a1470f3cc4810170089eb",
     "semantic_hash": ""
   },
   "tests/Feature/Admin/AttendanceDailyTest.php": {
@@ -5589,6 +5589,48 @@
     "mtime": 1797145408.064243,
     "seen": 1797145412.4044447,
     "ast_hash": "5d082fcf9b9952b32a44057b3344c66e",
+    "semantic_hash": ""
+  },
+  "app/Domain/Attendance/AttendanceValidation.php": {
+    "mtime": 1797145565.887519,
+    "seen": 1797145806.609867,
+    "ast_hash": "34974e08011796caa6502bbba50f5244",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/BulkDecideAttendanceRequest.php": {
+    "mtime": 1797145527.0786972,
+    "seen": 1797145806.6101367,
+    "ast_hash": "f8844e66e7943be2286005d32b7353e6",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/DecideAttendanceRequest.php": {
+    "mtime": 1797145527.0786972,
+    "seen": 1797145806.6101577,
+    "ast_hash": "543588e52a367ee0821037a2d2d8c2e0",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_16_000003_add_validation_to_attendances.php": {
+    "mtime": 1797145451.3080444,
+    "seen": 1797145806.610584,
+    "ast_hash": "a1e3bde624a3144fd06cca05e5fdba62",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/AttendanceValidationTest.php": {
+    "mtime": 1797145565.9675186,
+    "seen": 1797145806.6107085,
+    "ast_hash": "37a3a518052aced897a9cdab75fcefeb",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta6-3-validasi-presensi.md": {
+    "mtime": 1797145802.0454633,
+    "seen": 1797145806.6108773,
+    "ast_hash": "f8038988eb5a4ee3969ce60bc8cd695c",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_071002_28070398_apa_yang_dikerjakan_ta6_3_validasi_presensi__ad_22.md": {
+    "mtime": 1797145802.136463,
+    "seen": 1797145806.611003,
+    "ast_hash": "2d21b6431cb815ee152bc1c4f642a04c",
     "semantic_hash": ""
   }
 }

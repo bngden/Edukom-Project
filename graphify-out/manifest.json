@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797145543.457622,
-    "seen": 1797145806.610697,
-    "ast_hash": "61e0249fd15b31ea7c285462c89788f5",
+    "mtime": 1797145902.0620015,
+    "seen": 1797146269.6914701,
+    "ast_hash": "e65faab01923a5a024faa5b2bcd98a94",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797145527.0796971,
-    "seen": 1797145806.6106942,
-    "ast_hash": "e378736ae213b809eeb3042217353610",
+    "mtime": 1797145904.5599897,
+    "seen": 1797146269.6914673,
+    "ast_hash": "cad13f33533961adf5e6d7cbc7bb4d29",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797145802.0444632,
-    "seen": 1797145806.6107914,
-    "ast_hash": "1630dabfdce4143ad47c14d42259c608",
+    "mtime": 1797146265.0923395,
+    "seen": 1797146269.691567,
+    "ast_hash": "4dffa038de6d55305d640a0136324f4f",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "app/Models/PayrollPeriod.php": {
-    "mtime": 1797094102.979851,
-    "seen": 1797095312.777715,
-    "ast_hash": "b53fe0b50a67a81375f401be74166e78",
+    "mtime": 1797145864.3191776,
+    "seen": 1797146269.691197,
+    "ast_hash": "a29845a35e4b698b06cb8d8823b4173b",
     "semantic_hash": ""
   },
   "database/factories/PayrollPeriodFactory.php": {
@@ -846,15 +846,15 @@
     "semantic_hash": ""
   },
   "app/Domain/Admin/AdminMenu.php": {
-    "mtime": 1797145263.093914,
-    "seen": 1797145412.4032934,
-    "ast_hash": "8e27b61a6eb0b2602001b49cb2b618cf",
+    "mtime": 1797145902.0620015,
+    "seen": 1797146269.690567,
+    "ast_hash": "9a30098579ccd0e29cc39b80bc02c95f",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797145543.458622,
-    "seen": 1797145806.609872,
-    "ast_hash": "87679a47199e0031f2e988cb6eb21514",
+    "mtime": 1797145902.0620015,
+    "seen": 1797146269.6905851,
+    "ast_hash": "d61ba5a497300eb2607955545c507467",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -3324,9 +3324,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-23-rekap-presensi-periode.md": {
-    "mtime": 1797094102.9958508,
-    "seen": 1797095312.7780337,
-    "ast_hash": "c004e50e938f90444f770d2a86ab762e",
+    "mtime": 1797146265.0913396,
+    "seen": 1797146269.6916893,
+    "ast_hash": "176df493c6abfe74b78a43cfb9afee7c",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-24-perhitungan-honorarium.md": {
@@ -3432,9 +3432,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/README.md": {
-    "mtime": 1797145802.0434632,
-    "seen": 1797145806.610931,
-    "ast_hash": "860b2e35aafa218c4bdcb4dc819df53a",
+    "mtime": 1797146265.0913396,
+    "seen": 1797146269.6917121,
+    "ast_hash": "5b72b1b186153acb3780a9d0262dd58b",
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
@@ -5394,9 +5394,9 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/LeaveRecapController.php": {
-    "mtime": 1797143918.7804484,
-    "seen": 1797144071.9201171,
-    "ast_hash": "435772d41ca890bd7d3a4219d8ca717a",
+    "mtime": 1797145902.0610015,
+    "seen": 1797146269.6907997,
+    "ast_hash": "fd31905045f73be168e9b4c0319addde",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/RekapIzinController.php": {
@@ -5448,15 +5448,15 @@
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/AttendanceController.php": {
-    "mtime": 1797145565.7405198,
-    "seen": 1797145806.6100452,
-    "ast_hash": "e4ecc030b031835315f66778d573e584",
+    "mtime": 1797145903.0199971,
+    "seen": 1797146269.6907778,
+    "ast_hash": "1a85b099da9d05be3210b456d42d6899",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Web/Admin/PresensiController.php": {
-    "mtime": 1797145565.70552,
-    "seen": 1797145806.6101081,
-    "ast_hash": "599947932186f4eb333f0a95b5e964a4",
+    "mtime": 1797145902.813998,
+    "seen": 1797146269.6908493,
+    "ast_hash": "a6d666a8fdead402fc97f4395fe9fdeb",
     "semantic_hash": ""
   },
   "app/Http/Requests/Api/V1/ListAttendancesRequest.php": {
@@ -5514,9 +5514,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Attendance/AttendanceCorrections.php": {
-    "mtime": 1797145284.418815,
-    "seen": 1797145412.403305,
-    "ast_hash": "8f92de98b7dd44f025d32304f1d48e55",
+    "mtime": 1797145904.0519922,
+    "seen": 1797146269.690579,
+    "ast_hash": "6b17e898a41f4a6f801e0db769939a0e",
     "semantic_hash": ""
   },
   "app/Enums/CorrectionKind.php": {
@@ -5592,9 +5592,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Attendance/AttendanceValidation.php": {
-    "mtime": 1797145565.887519,
-    "seen": 1797145806.609867,
-    "ast_hash": "34974e08011796caa6502bbba50f5244",
+    "mtime": 1797145902.0600016,
+    "seen": 1797146269.690581,
+    "ast_hash": "d728855296a48b54a6798bcc18841b2e",
     "semantic_hash": ""
   },
   "app/Http/Requests/Api/V1/BulkDecideAttendanceRequest.php": {
@@ -5631,6 +5631,66 @@
     "mtime": 1797145802.136463,
     "seen": 1797145806.611003,
     "ast_hash": "2d21b6431cb815ee152bc1c4f642a04c",
+    "semantic_hash": ""
+  },
+  "app/Domain/Payroll/PeriodRecap.php": {
+    "mtime": 1797145972.1786745,
+    "seen": 1797146269.6906414,
+    "ast_hash": "40b765dff65db30d33c82e0e0d9e70b4",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/PayrollPeriodController.php": {
+    "mtime": 1797145902.0610015,
+    "seen": 1797146269.6908064,
+    "ast_hash": "fc09fe1e1245882f0c96319bd6941188",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Admin/PeriodeRekapController.php": {
+    "mtime": 1797145902.0610015,
+    "seen": 1797146269.6908453,
+    "ast_hash": "798ececfbbd323ef04a82b01ef668807",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/PeriodActionRequest.php": {
+    "mtime": 1797145902.0610015,
+    "seen": 1797146269.6909444,
+    "ast_hash": "07caf7a89d8565657ea5804ab7ff61cf",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/PeriodRecapRequest.php": {
+    "mtime": 1797145902.0610015,
+    "seen": 1797146269.6909459,
+    "ast_hash": "1fdec7f347f2e06f0eab291d1d65cb6e",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_16_000004_add_closing_to_payroll_periods.php": {
+    "mtime": 1797145864.3191776,
+    "seen": 1797146269.691333,
+    "ast_hash": "433235b787a3da62c250884a102eb79e",
+    "semantic_hash": ""
+  },
+  "resources/views/admin/periode-rekap.blade.php": {
+    "mtime": 1797145902.0610015,
+    "seen": 1797146269.691394,
+    "ast_hash": "86625b0fc67acdaf7aca232d225c8d15",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Admin/PeriodRecapTest.php": {
+    "mtime": 1797146136.1269271,
+    "seen": 1797146269.691501,
+    "ast_hash": "45647d795eb7117351645e3c3662c00b",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-13-ta6-4-rekap-presensi.md": {
+    "mtime": 1797146265.0923395,
+    "seen": 1797146269.6916566,
+    "ast_hash": "47b872bfb22a724a04ef82bc1f8590a9",
+    "semantic_hash": ""
+  },
+  "graphify-out/memory/query_20261213_071745_e28c454d_apa_yang_dikerjakan_ta6_4_rekap_presensi_periode.md": {
+    "mtime": 1797146265.1793392,
+    "seen": 1797146269.6917863,
+    "ast_hash": "7da0132c53e7a5f1404d083a089c3322",
     "semantic_hash": ""
   }
 }

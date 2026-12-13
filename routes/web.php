@@ -182,6 +182,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{replacementCase}/catat', 'applyDecision')->name('.apply');
     });
 
+    // Periode dan rekap presensi (AD-23).
+    Route::prefix('periode-rekap')->name('periode-rekap')->controller(Admin\PeriodeRekapController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/ekspor', 'export')->name('.export');
+        Route::post('/tutup', 'close')->name('.close');
+        Route::post('/buka-kembali', 'reopen')->name('.reopen');
+    });
+
     // Koreksi presensi (AD-21).
     Route::prefix('koreksi-presensi')->name('koreksi-presensi')->controller(Admin\KoreksiPresensiController::class)->group(function () {
         Route::get('/', 'index')->name('');

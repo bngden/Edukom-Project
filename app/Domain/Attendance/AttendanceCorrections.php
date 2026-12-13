@@ -5,6 +5,7 @@ namespace App\Domain\Attendance;
 use App\Domain\Audit\Audit;
 use App\Domain\Notification\Notifier;
 use App\Domain\Notification\Recipients;
+use App\Domain\Payroll\PeriodRecap;
 use App\Domain\Policy\PolicyParameters;
 use App\Enums\AttendanceStatus;
 use App\Enums\CorrectionKind;
@@ -30,6 +31,7 @@ class AttendanceCorrections
      */
     public static function submit(Meeting $meeting, Tutor $tutor, array $data): AttendanceCorrection
     {
+        PeriodRecap::assertEditable($meeting->date);
         $days = (int) (app(PolicyParameters::class)->getOrNull('attendance_correction_deadline_days') ?? 60);
         if ($meeting->date->addDays($days)->endOfDay()->isPast()) {
             throw ApiException::conflict("Batas pengajuan koreksi {$days} hari setelah Pertemuan telah lewat.", [], 'CORRECTION_DEADLINE_PASSED');
@@ -99,6 +101,7 @@ class AttendanceCorrections
                 throw ApiException::conflict('Pengajuan sudah diputuskan oleh pengguna lain.', [], 'CORRECTION_STATE_CONFLICT');
             }
 
+            PeriodRecap::assertEditable($c->meeting->date);
             $checkOut = null;
             if ($decision === 'accepted' && $c->kind === CorrectionKind::ForgotCheckOut) {
                 $checkOut = self::parseCheckOut($c, $correctedCheckOut);

@@ -47,6 +47,11 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### TA6.4 — Rekap presensi dan penutupan periode (AD-23) (2026-12-13)
+
+- **Selesai:** rekap, ekspor, penutupan dengan penghalang, kunci data, buka kembali. 16 test baru; suite 990 lulus.
+- **Ditunda:** persetujuan honorarium Owner (OW-07/08).
+
 ### TA6.3 — Validasi presensi (AD-22) (2026-12-13)
 
 - **Selesai:** pengesahan otomatis, Perlu Klarifikasi, Tidak Hadir otomatis, keputusan manual dan massal. 15 test baru; suite 980 lulus.

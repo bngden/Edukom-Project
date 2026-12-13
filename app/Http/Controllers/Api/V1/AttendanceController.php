@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Attendance\Attendances;
 use App\Domain\Attendance\AttendanceValidation;
 use App\Enums\AttendanceStatus;
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\BulkDecideAttendanceRequest;
 use App\Http\Requests\Api\V1\DecideAttendanceRequest;
@@ -80,8 +81,12 @@ class AttendanceController extends Controller
 
                 continue;
             }
-            AttendanceValidation::decide($a, $d['decision'], $d['note'], $a->status->value);
-            $done[] = $a->id;
+            try {
+                AttendanceValidation::decide($a, $d['decision'], $d['note'], $a->status->value);
+                $done[] = $a->id;
+            } catch (ApiException) {
+                $skipped[] = $a->id; // periode terkunci atau status berubah
+            }
         }
 
         return response()->json(['data' => ['decided' => $done, 'skipped' => array_values(array_unique([...$skipped, ...array_diff($d['ids'], $done, $skipped)]))]]);

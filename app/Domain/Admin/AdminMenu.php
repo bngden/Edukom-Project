@@ -138,7 +138,7 @@ class AdminMenu
      *
      * @var list<string>
      */
-    public const IMPLEMENTED = ['beranda', 'sekolah-mitra', 'peserta-kelas', 'program', 'kelompok', 'tentor', 'kesepakatan-kalender', 'jadwal', 'tindak-lanjut', 'kesiapan-operasional', 'pengaturan', 'inventaris', 'pengadaan', 'distribusi', 'laporan-kendala', 'kewajiban-dokumen', 'kegiatan-penilaian', 'verifikasi-dokumen', 'verifikasi-laporan', 'pengesahan-pengganti', 'tanpa-pengganti', 'rekap-izin', 'presensi', 'koreksi-presensi'];
+    public const IMPLEMENTED = ['beranda', 'sekolah-mitra', 'peserta-kelas', 'program', 'kelompok', 'tentor', 'kesepakatan-kalender', 'jadwal', 'tindak-lanjut', 'kesiapan-operasional', 'pengaturan', 'inventaris', 'pengadaan', 'distribusi', 'laporan-kendala', 'kewajiban-dokumen', 'kegiatan-penilaian', 'verifikasi-dokumen', 'verifikasi-laporan', 'pengesahan-pengganti', 'tanpa-pengganti', 'rekap-izin', 'presensi', 'koreksi-presensi', 'periode-rekap'];
 
     /**
      * Slug yang halamannya masih berupa kerangka.

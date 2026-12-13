@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web\Admin;
 use App\Domain\Attendance\Attendances;
 use App\Domain\Attendance\AttendanceValidation;
 use App\Enums\AttendanceStatus;
+use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\BulkDecideAttendanceRequest;
 use App\Http\Requests\Api\V1\DecideAttendanceRequest;
@@ -61,8 +62,12 @@ class PresensiController extends Controller
         $d = $request->validated();
         $n = 0;
         foreach (Attendance::query()->whereIn('id', $d['ids'])->whereIn('status', ['pending', 'absent'])->get() as $a) {
-            AttendanceValidation::decide($a, $d['decision'], $d['note'], $a->status->value);
-            $n++;
+            try {
+                AttendanceValidation::decide($a, $d['decision'], $d['note'], $a->status->value);
+                $n++;
+            } catch (ApiException) {
+                // dilewati: periode terkunci atau status berubah
+            }
         }
 
         return back()->with('status', "{$n} presensi ditetapkan.");
