@@ -8,7 +8,7 @@
             [null, 'Honorarium', 'payments'],
             [null, 'Penyesuaian Honor', 'balance'],
             ['owner.pengadaan', 'Pengadaan Aset', 'shopping_cart'],
-            [null, 'Eskalasi & Izin Mendesak', 'warning'],
+            ['owner.eskalasi', 'Eskalasi & Izin Mendesak', 'warning'],
         ],
         'Pemantauan' => [
             ['owner.pembelajaran', 'Pembelajaran', 'co_present'],

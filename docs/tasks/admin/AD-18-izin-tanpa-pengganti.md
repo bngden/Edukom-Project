@@ -38,7 +38,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 ## 5. Ketergantungan
 
-- AD-16; ❌ OW-05
+- AD-16; ✅ OW-05 (TO3c: antarmuka keputusan Owner di `/owner/eskalasi`)
 
 ## 6. Rancangan data, API, dan halaman
 

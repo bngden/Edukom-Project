@@ -960,3 +960,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TO3b-buka-kembali-laporan
 - **Cakupan:** OW-06. Migrasi `2026_12_18_000014` (`reopened_from_id`, `reopened_by`, `reopened_at`, `reopen_reason`); domain `MeetingReportReopening` (versi baru Perlu Perbaikan, versi lama tetap); `GET /api/v1/owner/meeting-reports`, `…/{id}`, `POST …/reopen`; halaman `/owner/pembelajaran` (menu Pembelajaran aktif); alasan tampil sebagai catatan di formulir laporan Tentor; notifikasi `meeting_report.reopened` ke tentor dan Admin.
 - **Test:** 6 test baru; suite 1321 lulus; Pint bersih.
+
+### TO3c — Izin mendesak dan eskalasi tanpa pengganti (2026-12-14)
+- **Branch:** feat/TO3c-izin-mendesak
+- **Cakupan:** OW-04 dan OW-05. Tanpa migrasi. Domain `OwnerLeaveDecisions` (memakai `Replacements` dan `NoSubstitute`); `GET /api/v1/owner/urgent-leaves`, `POST …/{id}/approve|reject`, `GET /api/v1/owner/escalations`, `POST …/{id}/decide`; halaman `/owner/eskalasi` (tab Izin mendesak dan Tanpa pengganti, menu Eskalasi & Izin Mendesak aktif); notifikasi `replacement.owner_processed` ke Admin.
+- **Test:** 10 test baru; suite 1331 lulus; Pint bersih.

@@ -140,6 +140,20 @@ Tautan "Lihat Riwayat" mengisi `GET /audit-logs?subject_type=<alias>&subject_id=
 - Audit lain: `access.denied`, `auth.account_locked`, `audit.purged`.
 - Notifikasi: `retention.purged` (ke Owner setelah pembersihan terjadwal). Kode event lain ditambah oleh task pemicunya.
 
+## Izin mendesak dan eskalasi (TO3c, OW-04, OW-05)
+
+Peran `owner`; lainnya 403, tamu 401.
+
+| Metode | Jalur | Fungsi |
+|---|---|---|
+| GET | `/api/v1/owner/urgent-leaves` | Izin mendesak belum diputuskan; kosong selama jam layanan Admin (`meta.admin_in_service`) |
+| POST | `…/{id}/approve` | `replacement_kind` (temporary bawaan, permanent); pemeriksaan kelayakan sama dengan Admin; 409 `ADMIN_IN_SERVICE`, `NOT_URGENT_LEAVE`, `CASE_NOT_APPROVABLE` |
+| POST | `…/{id}/reject` | `rejection_reason_id` (alasan baku aktif), `note` opsional |
+| GET | `/api/v1/owner/escalations` | Kasus Dieskalasi, riwayat permintaan, catatan koordinasi, calon layak |
+| POST | `…/{id}/decide` | `decision` assign (wajib `candidate_tutor_id`) / reschedule / cancel; `note` wajib; 409 `CASE_STATE_CONFLICT` |
+
+Notifikasi `replacement.owner_processed` ke Admin; keputusan Owner tercatat pada riwayat perubahan (`replacement.approved`, `replacement.leave_rejected`, `replacement.owner_decided`).
+
 ## Laporan Pertemuan (TO3b, OW-06)
 
 Peran `owner`; lainnya 403, tamu 401.

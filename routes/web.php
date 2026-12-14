@@ -61,6 +61,15 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/', Owner\BerandaController::class)->name('beranda');
     Route::get('/pengaturan/riwayat', Owner\RiwayatController::class)->name('riwayat');
 
+    // Izin mendesak di luar jam layanan Admin dan kasus tanpa pengganti (OW-04, OW-05).
+    Route::prefix('eskalasi')->name('eskalasi')->controller(Owner\EskalasiController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::post('/{replacementCase}/sahkan', 'approve')->name('.approve');
+        Route::post('/{replacementCase}/tolak', 'reject')->name('.reject');
+        Route::post('/{replacementCase}/putuskan', 'decide')->name('.decide');
+        Route::get('/izin/{leave}/lampiran', 'attachment')->whereNumber('leave')->name('.attachment');
+    });
+
     // Pemantauan pembelajaran dan pembukaan kembali laporan (OW-06).
     Route::prefix('pembelajaran')->name('pembelajaran')->controller(Owner\PembelajaranController::class)->group(function () {
         Route::get('/', 'index')->name('');

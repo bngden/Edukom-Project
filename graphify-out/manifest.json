@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797206688.887446,
-    "seen": 1797207152.0075552,
-    "ast_hash": "f156d9960d3b5e0ce5b59adf9546c4f3",
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.094848,
+    "ast_hash": "31ea52289f82674e704e486ab4d1c545",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797206688.887446,
-    "seen": 1797207152.007553,
-    "ast_hash": "780cc5a0fcc263496247a30f83890774",
+    "mtime": 1797208443.7735212,
+    "seen": 1797208652.0948458,
+    "ast_hash": "9a73bb371bdef94d21ac8a607a8c3bce",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797207138.1274195,
-    "seen": 1797207152.0076942,
-    "ast_hash": "eb71f5098872854acb89cc5dbd5aae58",
+    "mtime": 1797208642.7646096,
+    "seen": 1797208652.0949864,
+    "ast_hash": "143dfc3ca88e88626384716994219ec6",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLabels.php": {
-    "mtime": 1797206739.8372178,
-    "seen": 1797207152.0062761,
-    "ast_hash": "01a94e3abeb84929aeefa9ee869e98e0",
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.0936563,
+    "ast_hash": "67410b2d04a17818642e2ee154c4c2aa",
     "semantic_hash": ""
   },
   "app/Domain/Audit/AuditLogQuery.php": {
@@ -2076,9 +2076,9 @@
     "semantic_hash": ""
   },
   "resources/views/components/layouts/owner.blade.php": {
-    "mtime": 1797206688.8884459,
-    "seen": 1797207152.0075042,
-    "ast_hash": "892abed008e9cfc1316329b5c1569b66",
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.0947955,
+    "ast_hash": "f6f6ff93688a9d9434426c0eb79fc6a3",
     "semantic_hash": ""
   },
   "resources/views/owner/_retention-summary.blade.php": {
@@ -3270,9 +3270,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-14-verifikasi-laporan.md": {
-    "mtime": 1797099520.236415,
-    "seen": 1797143328.217487,
-    "ast_hash": "fe0cd92ab3b216813ab92a9f0c298d66",
+    "mtime": 1797208442.5615268,
+    "seen": 1797208652.0951025,
+    "ast_hash": "cc905edd63f852acd3dbfe0179d0190b",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-15-tindak-lanjut.md": {
@@ -3438,15 +3438,15 @@
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
-    "mtime": 1797207138.1214197,
-    "seen": 1797207152.007848,
-    "ast_hash": "19d8fcf826f62aaf2b88e299432457d4",
+    "mtime": 1797208442.5415268,
+    "seen": 1797208652.0951364,
+    "ast_hash": "39307b08ddcee55fa92fab28a9f9efd4",
     "semantic_hash": ""
   },
   "docs/tasks/owner/README.md": {
-    "mtime": 1797207138.1284196,
-    "seen": 1797207152.0078502,
-    "ast_hash": "1001f5062ce7348353e72586c427b089",
+    "mtime": 1797208442.5545268,
+    "seen": 1797208652.0951405,
+    "ast_hash": "61b9f9b79ab63866ce61eeeeabe5dc6c",
     "semantic_hash": ""
   },
   "docs/tasks/owner/T0.1-autentikasi.md": {
@@ -5238,9 +5238,9 @@
     "semantic_hash": ""
   },
   "app/Models/MeetingReport.php": {
-    "mtime": 1797157389.071659,
-    "seen": 1797157757.3354638,
-    "ast_hash": "38142dcb94ba31b82be0cd2a50220bdb",
+    "mtime": 1797208360.834899,
+    "seen": 1797208652.0944405,
+    "ast_hash": "21d9f05a733154db68e95d0eab612dbd",
     "semantic_hash": ""
   },
   "app/Models/MeetingReportReview.php": {
@@ -6768,9 +6768,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Reporting/TutorReports.php": {
-    "mtime": 1797157957.375013,
-    "seen": 1797158223.2358937,
-    "ast_hash": "dd1bcaba2e453d196943ab05ef7524a9",
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.0937777,
+    "ast_hash": "c504132fb745fad007dcd8141f75bfad",
     "semantic_hash": ""
   },
   "app/Http/Controllers/Api/V1/TentorReportController.php": {
@@ -7425,6 +7425,66 @@
     "mtime": 1797207144.058393,
     "seen": 1797207152.0078492,
     "ast_hash": "e24c1ba9c510875341a7b4de5fef74d0",
+    "semantic_hash": ""
+  },
+  "app/Domain/Reporting/MeetingReportReopening.php": {
+    "mtime": 1797208443.2735236,
+    "seen": 1797208652.0937705,
+    "ast_hash": "d0bb0437505479427647a3f8e7749ab6",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/OwnerMeetingReportController.php": {
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.0939279,
+    "ast_hash": "b325d4680d971d6214f94bfe9f6048bd",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Owner/PembelajaranController.php": {
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.0940402,
+    "ast_hash": "f9c08dd70dda30f836b61b6200079c23",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/ListOwnerReportsRequest.php": {
+    "mtime": 1797208360.8358989,
+    "seen": 1797208652.0941355,
+    "ast_hash": "b848ff2bc24755b26941808ba43b19cd",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_18_000014_add_reopen_to_meeting_reports.php": {
+    "mtime": 1797208338.8829992,
+    "seen": 1797208652.0946283,
+    "ast_hash": "5052b9e6a2050bfed0578fda974e7d1c",
+    "semantic_hash": ""
+  },
+  "resources/views/owner/pembelajaran/index.blade.php": {
+    "mtime": 1797208394.1667466,
+    "seen": 1797208652.0948126,
+    "ast_hash": "b41afae928cb58bfc6958e67e6dd908f",
+    "semantic_hash": ""
+  },
+  "resources/views/owner/pembelajaran/show.blade.php": {
+    "mtime": 1797208394.1667466,
+    "seen": 1797208652.094814,
+    "ast_hash": "6f7b58be9161199ae61f74a757601bc5",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Owner/MeetingReportReopenTest.php": {
+    "mtime": 1797208443.3435233,
+    "seen": 1797208652.0949163,
+    "ast_hash": "5ee49f0eff8d9e4f125bd2ec61ea91b9",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-14-to3b-buka-kembali-laporan.md": {
+    "mtime": 1797208442.5405269,
+    "seen": 1797208652.0950813,
+    "ast_hash": "f78f52a8b915072b50b50cb6e7153df7",
+    "semantic_hash": ""
+  },
+  "docs/tasks/owner/OW-06-buka-kembali-laporan.md": {
+    "mtime": 1797208442.520527,
+    "seen": 1797208652.0951378,
+    "ast_hash": "ca91813a1babb28c5c4dfad130ba3fec",
     "semantic_hash": ""
   }
 }

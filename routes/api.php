@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\LeaveRecapController;
 use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OwnerEscalationController;
 use App\Http\Controllers\Api\V1\OwnerMeetingReportController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\OwnerProcurementController;
@@ -449,6 +450,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('student-enrollments')
 
 Route::middleware(['auth:sanctum', 'role:owner'])->name('api.v1.')->group(function () {
     Route::get('/owner/overview', OwnerOverviewController::class)->name('owner.overview');
+
+    // Izin mendesak dan kasus tanpa pengganti (OW-04, OW-05).
+    Route::get('/owner/urgent-leaves', [OwnerEscalationController::class, 'urgent'])->name('owner.urgent-leaves.index');
+    Route::post('/owner/urgent-leaves/{replacementCase}/approve', [OwnerEscalationController::class, 'approve'])->name('owner.urgent-leaves.approve');
+    Route::post('/owner/urgent-leaves/{replacementCase}/reject', [OwnerEscalationController::class, 'reject'])->name('owner.urgent-leaves.reject');
+    Route::get('/owner/escalations', [OwnerEscalationController::class, 'escalated'])->name('owner.escalations.index');
+    Route::post('/owner/escalations/{replacementCase}/decide', [OwnerEscalationController::class, 'decide'])->name('owner.escalations.decide');
 
     // Pembukaan kembali laporan Pertemuan (OW-06).
     Route::prefix('owner/meeting-reports')->name('owner.meeting-reports.')->controller(OwnerMeetingReportController::class)->group(function () {
