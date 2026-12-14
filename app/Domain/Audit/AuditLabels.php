@@ -80,6 +80,7 @@ class AuditLabels
         'report.exported' => 'Mengekspor laporan rinci',
         'report.prepared' => 'Menyiapkan berkas ekspor laporan rinci',
         'leave_recap.exported' => 'Mengekspor rekap izin dan penggantian',
+        'asset.exported' => 'Mengekspor daftar aset dan perangkat',
         'payroll_objection.request_info' => 'Meminta informasi tambahan sanggahan',
         'payroll_objection.reject' => 'Menolak sanggahan honorarium',
         'payroll_objection.accept' => 'Menerima sanggahan dan mengusulkan penyesuaian',

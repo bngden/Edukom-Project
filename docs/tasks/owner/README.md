@@ -51,4 +51,4 @@ Peta lengkap ada di bagian *FASE 3* `TASK_OWNER.md`. Satu PRD per fitur (`OW-xx-
 | TO3b | Buka kembali laporan terverifikasi | OW-06 | [OW-06-buka-kembali-laporan.md](OW-06-buka-kembali-laporan.md) | ✅ |
 | TO3c | Izin mendesak dan eskalasi tanpa pengganti | OW-04, OW-05 | [OW-04-05-izin-mendesak-eskalasi.md](OW-04-05-izin-mendesak-eskalasi.md) | ✅ |
 | TO3d | Persetujuan honorarium, sanggahan, pemantauan pembayaran | OW-07, OW-08, OW-13 | [OW-07-08-13-honorarium-owner.md](OW-07-08-13-honorarium-owner.md) | ✅ |
-| TO3e | Dashboard pembelajaran, aset, izin | OW-10, OW-11, OW-12 | belum | ⬜ |
+| TO3e | Dashboard pembelajaran, aset, izin | OW-10, OW-11, OW-12 | [OW-10-11-12-dashboard-owner.md](OW-10-11-12-dashboard-owner.md) | ✅ |

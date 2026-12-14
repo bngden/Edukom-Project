@@ -1,5 +1,6 @@
 <x-layouts.owner title="Pembelajaran">
     <p class="max-w-[72ch] text-muted">Laporan Pertemuan dari tentor. Laporan Terverifikasi yang keliru dapat dibuka kembali agar diperbaiki tentor; versi sebelumnya tetap tersimpan.</p>
+    <p class="mt-2"><a href="{{ route('owner.pembelajaran.ringkasan') }}" class="link">Lihat ringkasan pembelajaran</a></p>
 
     @if (session('status'))
         <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>

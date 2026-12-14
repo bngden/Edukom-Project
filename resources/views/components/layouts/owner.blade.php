@@ -12,8 +12,8 @@
         ],
         'Pemantauan' => [
             ['owner.pembelajaran', 'Pembelajaran', 'co_present'],
-            [null, 'Aset & Perangkat', 'laptop_chromebook'],
-            [null, 'Izin & Penggantian', 'swap_horiz'],
+            ['owner.aset', 'Aset & Perangkat', 'laptop_chromebook'],
+            ['owner.izin', 'Izin & Penggantian', 'swap_horiz'],
             ['owner.pembayaran', 'Pembayaran Honor', 'receipt_long'],
         ],
         'Kebijakan' => [

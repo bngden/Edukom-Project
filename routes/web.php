@@ -73,8 +73,23 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     // Pemantauan pembelajaran dan pembukaan kembali laporan (OW-06).
     Route::prefix('pembelajaran')->name('pembelajaran')->controller(Owner\PembelajaranController::class)->group(function () {
         Route::get('/', 'index')->name('');
+        Route::get('/ringkasan', 'ringkasan')->name('.ringkasan');
         Route::get('/laporan/{meetingReport}', 'show')->name('.show');
         Route::post('/laporan/{meetingReport}/buka-kembali', 'reopen')->name('.reopen');
+    });
+
+    // Pemantauan aset dan perangkat (OW-11), hanya baca.
+    Route::prefix('aset')->name('aset')->controller(Owner\AsetController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/ekspor', 'export')->name('.export');
+        Route::get('/cari', 'find')->name('.find');
+        Route::get('/unit/{device}', 'unit')->whereNumber('device')->name('.unit');
+    });
+
+    // Rekap izin dan penggantian (OW-12), hanya baca.
+    Route::prefix('izin')->name('izin')->controller(Owner\IzinController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/ekspor', 'export')->name('.export');
     });
 
     // Persetujuan honorarium periode (OW-07).

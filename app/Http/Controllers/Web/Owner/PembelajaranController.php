@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Web\Owner;
 
+use App\Domain\Owner\LearningDashboard;
 use App\Domain\Reporting\MeetingReportReopening;
 use App\Domain\Reporting\MeetingReportReviews;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\LearningDashboardRequest;
 use App\Http\Requests\Api\V1\ListOwnerReportsRequest;
 use App\Http\Requests\Api\V1\ProcurementReasonRequest;
+use App\Models\LearningGroup;
 use App\Models\MeetingReport;
+use App\Models\Program;
 use App\Models\School;
+use App\Models\Tutor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -25,6 +30,20 @@ class PembelajaranController extends Controller
             'items' => MeetingReportReopening::query($filters)->paginate(20)->withQueryString(),
             'filters' => $filters,
             'schools' => School::query()->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    public function ringkasan(LearningDashboardRequest $request): View
+    {
+        $filters = $request->validated() + ['from' => today()->startOfMonth()->toDateString(), 'to' => today()->endOfMonth()->toDateString(), 'school_id' => null, 'program_id' => null, 'group_id' => null, 'tutor_id' => null];
+
+        return view('owner.pembelajaran.ringkasan', [
+            'd' => LearningDashboard::build($filters),
+            'filters' => $filters,
+            'schools' => School::query()->orderBy('name')->get(['id', 'name']),
+            'programs' => Program::query()->orderBy('name')->get(['id', 'name']),
+            'groups' => LearningGroup::query()->orderBy('name')->limit(500)->get(['id', 'name']),
+            'tutors' => Tutor::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
