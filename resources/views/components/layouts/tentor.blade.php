@@ -49,7 +49,12 @@
             <div class="min-w-0">
                 <h1 class="text-[22px] leading-7 font-extrabold tracking-tight text-ink">{{ $heading ?? $title }}</h1>
                 @if ($eyebrow)
-                    <p class="mt-1 flex items-center gap-2 text-[12px] font-medium tracking-wide text-muted uppercase">{{ $eyebrow }}</p>
+                    <p class="mt-1 flex flex-wrap items-center gap-2 text-[12px] leading-4 font-medium tracking-[0.2px] text-muted">
+                        @foreach (explode(' · ', $eyebrow) as $i => $part)
+                            @if ($i > 0)<span class="size-1.5 shrink-0 rounded-[2px] {{ $i === 1 ? 'bg-jingga' : 'bg-line hidden md:inline-block' }}" aria-hidden="true"></span>@endif
+                            <span class="{{ $i < 2 ? 'uppercase tabular-nums' : 'hidden md:inline' }}">{{ $part }}</span>
+                        @endforeach
+                    </p>
                 @endif
             </div>
             <span class="flex shrink-0 items-center gap-2">
@@ -60,7 +65,7 @@
                     </a>
                 @endif
                 @if (Route::has('tentor.akun'))
-                    <a href="{{ route('tentor.akun') }}" aria-label="Profil {{ $user->name }}" class="flex size-11 items-center justify-center rounded-full bg-royal text-[13px] font-extrabold text-white transition-all duration-150 active:scale-95">{{ $initials }}</a>
+                    <a href="{{ route('tentor.akun') }}" aria-label="Profil {{ $user->name }}" class="flex items-center gap-2 rounded-full bg-royal text-[13px] font-extrabold text-white transition-all duration-150 active:scale-95 max-md:size-11 max-md:justify-center md:border md:border-line md:bg-white md:py-1.5 md:pr-3 md:pl-1.5 md:font-semibold md:text-ink md:hover:bg-royal-50"><span class="md:flex md:size-8 md:items-center md:justify-center md:rounded-full md:bg-royal md:text-white">{{ $initials }}</span><span class="hidden text-[14px] md:inline">{{ $user->name }}</span></a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}" class="md:hidden">@csrf<button type="submit" aria-label="Keluar" class="flex size-11 items-center justify-center rounded-full text-muted transition-all duration-150 hover:bg-quiet active:scale-95"><x-icon name="logout" class="size-5" /></button></form>
             </span>
