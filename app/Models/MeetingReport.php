@@ -13,7 +13,7 @@ class MeetingReport extends Model
 
     protected function casts(): array
     {
-        return ['status' => ReportStatus::class, 'is_late' => 'boolean', 'no_attendance' => 'boolean', 'snapshot' => 'array', 'submitted_at' => 'immutable_datetime'];
+        return ['status' => ReportStatus::class, 'is_late' => 'boolean', 'no_attendance' => 'boolean', 'snapshot' => 'array', 'submitted_at' => 'immutable_datetime', 'reopened_at' => 'immutable_datetime'];
     }
 
     /**
@@ -30,6 +30,14 @@ class MeetingReport extends Model
     public function tutor(): BelongsTo
     {
         return $this->belongsTo(Tutor::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reopener(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reopened_by');
     }
 
     /**

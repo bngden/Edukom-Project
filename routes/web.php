@@ -61,6 +61,13 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/', Owner\BerandaController::class)->name('beranda');
     Route::get('/pengaturan/riwayat', Owner\RiwayatController::class)->name('riwayat');
 
+    // Pemantauan pembelajaran dan pembukaan kembali laporan (OW-06).
+    Route::prefix('pembelajaran')->name('pembelajaran')->controller(Owner\PembelajaranController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/laporan/{meetingReport}', 'show')->name('.show');
+        Route::post('/laporan/{meetingReport}/buka-kembali', 'reopen')->name('.reopen');
+    });
+
     // Keputusan pengadaan aset (OW-09).
     Route::prefix('pengadaan')->name('pengadaan')->controller(Owner\PengadaanController::class)->group(function () {
         Route::get('/', 'index')->name('');

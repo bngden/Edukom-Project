@@ -62,6 +62,7 @@ class AuditLabels
         'assessment_activity.activated' => 'Mengaktifkan kegiatan penilaian',
         'assessment_activity.deactivated' => 'Menonaktifkan kegiatan penilaian',
         'meeting_report.reviewed' => 'Memutuskan verifikasi laporan Pertemuan',
+        'meeting_report.reopened' => 'Membuka kembali laporan Pertemuan',
         'meeting_report.not_held' => 'Mencatat Pertemuan Tidak Terlaksana',
         'substitute_request.sent' => 'Mengirim permintaan kesediaan pengganti',
         'substitute_request.cancelled' => 'Membatalkan permintaan kesediaan',

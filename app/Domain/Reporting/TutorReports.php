@@ -71,9 +71,9 @@ class TutorReports
             'deadline_at' => self::deadline($m)->toIso8601String(), 'late' => now()->gt(self::deadline($m)),
             'tutor_attendance' => $att === null ? null : ['check_in_at' => $att->check_in_at?->toIso8601String(), 'check_out_at' => $att->check_out_at?->toIso8601String(), 'status_label' => $att->status->label()],
             'no_attendance' => $att?->check_in_at === null,
-            'latest' => $latest === null ? null : self::summary($latest) + ['note' => $latest->status === ReportStatus::NeedsRevision ? $latest->review?->note : null, 'snapshot' => $latest->snapshot],
+            'latest' => $latest === null ? null : self::summary($latest) + ['note' => $latest->status === ReportStatus::NeedsRevision ? ($latest->review?->note ?? $latest->reopen_reason) : null, 'snapshot' => $latest->snapshot],
             'history' => MeetingReport::query()->with('review')->where('meeting_id', $m->id)->where('tutor_id', $tutor->id)->orderByDesc('version')->get()
-                ->map(fn ($r) => self::summary($r) + ['note' => $r->review?->note])->all(),
+                ->map(fn ($r) => self::summary($r) + ['note' => $r->review?->note ?? $r->reopen_reason])->all(),
             'missing_required' => AssessmentActivities::missingRequired($m, $tutor->id),
             'peers' => MeetingReport::query()->with('tutor:id,name')->where('meeting_id', $m->id)->where('tutor_id', '!=', $tutor->id)->orderByDesc('version')->get()->unique('tutor_id')
                 ->map(fn ($r) => ['tutor' => $r->tutor->name] + self::summary($r) + ['material' => $r->snapshot['material'] ?? null, 'journal' => $r->snapshot['journal'] ?? null])->values()->all(),

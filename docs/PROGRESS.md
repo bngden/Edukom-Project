@@ -934,7 +934,7 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 ### TT4.3 — Rekap administrasi pribadi (2026-12-13)
 - **Branch:** feat/TT4.3-rekap-administrasi
 - **Cakupan:** TN-08. Domain `TutorRecap`; `GET /api/v1/tentor/recap`; halaman `/tentor/rekap` (dari Akun). Grup 4 (administrasi) tuntas.
-- **Test:** 6 test baru. Suite 1280 lulus; Pint bersih.
+- **Test:** 6 test baru; suite 1321 lulus; Pint bersih. Suite 1280 lulus; Pint bersih.
 
 ### TT5.1 — Slip dan status pembayaran honorarium (2026-12-13)
 - **Branch:** feat/TT5.1-slip-honorarium
@@ -955,3 +955,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TO3a-pengadaan-aset
 - **Cakupan:** OW-09. Migrasi `2026_12_18_000013` (`decided_by`, `reminded_at`, `specification`, `estimated_budget`, `devices.procurement_request_item_id`); domain `ProcurementDecisions` (setujui, tolak final, batalkan keputusan, status penerimaan, pengingat); `GET /api/v1/owner/procurement-requests`, `…/{id}`, `POST …/approve|reject|revoke`, unduh lampiran; halaman `/owner/pengadaan`; Admin memilih pengajuan asal saat mendaftarkan perangkat; pengingat terjadwal per jam.
 - **Test:** 13 test baru; suite 1315 lulus; Pint bersih.
+
+### TO3b — Buka kembali laporan Pertemuan (2026-12-14)
+- **Branch:** feat/TO3b-buka-kembali-laporan
+- **Cakupan:** OW-06. Migrasi `2026_12_18_000014` (`reopened_from_id`, `reopened_by`, `reopened_at`, `reopen_reason`); domain `MeetingReportReopening` (versi baru Perlu Perbaikan, versi lama tetap); `GET /api/v1/owner/meeting-reports`, `…/{id}`, `POST …/reopen`; halaman `/owner/pembelajaran` (menu Pembelajaran aktif); alasan tampil sebagai catatan di formulir laporan Tentor; notifikasi `meeting_report.reopened` ke tentor dan Admin.
+- **Test:** 6 test baru; suite 1321 lulus; Pint bersih.

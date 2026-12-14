@@ -140,6 +140,18 @@ Tautan "Lihat Riwayat" mengisi `GET /audit-logs?subject_type=<alias>&subject_id=
 - Audit lain: `access.denied`, `auth.account_locked`, `audit.purged`.
 - Notifikasi: `retention.purged` (ke Owner setelah pembersihan terjadwal). Kode event lain ditambah oleh task pemicunya.
 
+## Laporan Pertemuan (TO3b, OW-06)
+
+Peran `owner`; lainnya 403, tamu 401.
+
+| Metode | Jalur | Fungsi |
+|---|---|---|
+| GET | `/api/v1/owner/meeting-reports` | Versi terbaru per tentor per Pertemuan; filter `status` (bawaan `verified`), `school_id`, `tutor_id` |
+| GET | `/api/v1/owner/meeting-reports/{id}` | Isi saat dikirim (`snapshot`) dan seluruh versi |
+| POST | `…/{id}/reopen` | `reason` wajib; versi baru Perlu Perbaikan; 409 `REPORT_NOT_VERIFIED`, `NOT_LATEST_VERSION` |
+
+Audit: `meeting_report.reopened`. Notifikasi `meeting_report.reopened` ke tentor pemilik dan Admin.
+
 ## Pengadaan aset (TO3a, OW-09)
 
 Peran `owner`; lainnya 403, tamu 401.

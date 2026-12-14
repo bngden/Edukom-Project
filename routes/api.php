@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\V1\LeaveRecapController;
 use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\OwnerMeetingReportController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
 use App\Http\Controllers\Api\V1\OwnerProcurementController;
 use App\Http\Controllers\Api\V1\PayrollController;
@@ -448,6 +449,13 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('student-enrollments')
 
 Route::middleware(['auth:sanctum', 'role:owner'])->name('api.v1.')->group(function () {
     Route::get('/owner/overview', OwnerOverviewController::class)->name('owner.overview');
+
+    // Pembukaan kembali laporan Pertemuan (OW-06).
+    Route::prefix('owner/meeting-reports')->name('owner.meeting-reports.')->controller(OwnerMeetingReportController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{meetingReport}', 'show')->name('show');
+        Route::post('/{meetingReport}/reopen', 'reopen')->name('reopen');
+    });
 
     // Keputusan pengadaan aset (OW-09).
     Route::prefix('owner/procurement-requests')->name('owner.procurement-requests.')->controller(OwnerProcurementController::class)->group(function () {

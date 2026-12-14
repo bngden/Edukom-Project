@@ -11,7 +11,7 @@
             [null, 'Eskalasi & Izin Mendesak', 'warning'],
         ],
         'Pemantauan' => [
-            [null, 'Pembelajaran', 'co_present'],
+            ['owner.pembelajaran', 'Pembelajaran', 'co_present'],
             [null, 'Aset & Perangkat', 'laptop_chromebook'],
             [null, 'Izin & Penggantian', 'swap_horiz'],
             [null, 'Pembayaran Honor', 'receipt_long'],
