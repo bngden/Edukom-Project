@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797208360.8358989,
-    "seen": 1797208652.094848,
-    "ast_hash": "31ea52289f82674e704e486ab4d1c545",
+    "mtime": 1797210644.6734388,
+    "seen": 1797210965.909134,
+    "ast_hash": "821a24b8d5784ddfdcdc6c9429d2a33f",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797208443.7735212,
-    "seen": 1797208652.0948458,
-    "ast_hash": "9a73bb371bdef94d21ac8a607a8c3bce",
+    "mtime": 1797210644.6744387,
+    "seen": 1797210965.9091315,
+    "ast_hash": "65bce0fef73c5d516cc3e7559c5b05d5",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797208642.7646096,
-    "seen": 1797208652.0949864,
-    "ast_hash": "143dfc3ca88e88626384716994219ec6",
+    "mtime": 1797210956.2140622,
+    "seen": 1797210965.909273,
+    "ast_hash": "9a896977723c589836c7944e29bc2bd2",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "resources/views/components/brand.blade.php": {
-    "mtime": 1797094103.0428507,
-    "seen": 1797095312.7778738,
-    "ast_hash": "5441b777582ee28b53c23c5139af74f6",
+    "mtime": 1797210286.786075,
+    "seen": 1797210965.90907,
+    "ast_hash": "ca9844ba848d13c33a09dec3121fe449",
     "semantic_hash": ""
   },
   "resources/views/components/field.blade.php": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "resources/views/components/layouts/app.blade.php": {
-    "mtime": 1797094103.0428507,
-    "seen": 1797095312.7778795,
-    "ast_hash": "5dbf90e97a6419b94ac2d49cf604fe5b",
+    "mtime": 1797210286.7890751,
+    "seen": 1797210965.9090767,
+    "ast_hash": "b9f235976eb4afb1edc6ad4c71e13634",
     "semantic_hash": ""
   },
   "resources/views/components/layouts/base.blade.php": {
@@ -2070,15 +2070,15 @@
     "semantic_hash": ""
   },
   "resources/views/components/layouts/admin.blade.php": {
-    "mtime": 1797150880.724501,
-    "seen": 1797151166.644331,
-    "ast_hash": "1b3c22c0b44a9b75d700e7e1dfbb3298",
+    "mtime": 1797210286.788075,
+    "seen": 1797210965.9090755,
+    "ast_hash": "f477f27849bc12e13443f657509180f0",
     "semantic_hash": ""
   },
   "resources/views/components/layouts/owner.blade.php": {
-    "mtime": 1797208360.8358989,
-    "seen": 1797208652.0947955,
-    "ast_hash": "f6f6ff93688a9d9434426c0eb79fc6a3",
+    "mtime": 1797210644.6744387,
+    "seen": 1797210965.9090796,
+    "ast_hash": "62dcfa606086df371be4db67f7b2822e",
     "semantic_hash": ""
   },
   "resources/views/owner/_retention-summary.blade.php": {
@@ -3282,9 +3282,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-16-izin-pengganti.md": {
-    "mtime": 1797169135.1112406,
-    "seen": 1797169140.7410002,
-    "ast_hash": "7966e90f7548842a3a43d55827220dce",
+    "mtime": 1797210753.5199428,
+    "seen": 1797210965.9093947,
+    "ast_hash": "5cf070790dc9da6d6881b6000022eb68",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-17-penggantian-tentor-nonaktif.md": {
@@ -3294,9 +3294,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-18-izin-tanpa-pengganti.md": {
-    "mtime": 1797143866.364692,
-    "seen": 1797143870.6793706,
-    "ast_hash": "3831988464fb50b03b179693640b2c2f",
+    "mtime": 1797210753.5199428,
+    "seen": 1797210965.9093974,
+    "ast_hash": "813f58473b16fb04f039744f72e4e57d",
     "semantic_hash": ""
   },
   "docs/tasks/admin/AD-19-rekap-izin.md": {
@@ -3438,15 +3438,15 @@
     "semantic_hash": ""
   },
   "docs/tasks/owner/API_OWNER.md": {
-    "mtime": 1797208442.5415268,
-    "seen": 1797208652.0951364,
-    "ast_hash": "39307b08ddcee55fa92fab28a9f9efd4",
+    "mtime": 1797210753.520943,
+    "seen": 1797210965.9094691,
+    "ast_hash": "84d9792b1b004d10b08138e7ba386e58",
     "semantic_hash": ""
   },
   "docs/tasks/owner/README.md": {
-    "mtime": 1797208442.5545268,
-    "seen": 1797208652.0951405,
-    "ast_hash": "61b9f9b79ab63866ce61eeeeabe5dc6c",
+    "mtime": 1797210753.5189428,
+    "seen": 1797210965.9094748,
+    "ast_hash": "d5b6b9315e194e05528c16c22125ea6d",
     "semantic_hash": ""
   },
   "docs/tasks/owner/T0.1-autentikasi.md": {
@@ -7485,6 +7485,66 @@
     "mtime": 1797208442.520527,
     "seen": 1797208652.0951378,
     "ast_hash": "ca91813a1babb28c5c4dfad130ba3fec",
+    "semantic_hash": ""
+  },
+  "app/Domain/Replacement/OwnerLeaveDecisions.php": {
+    "mtime": 1797210636.4024765,
+    "seen": 1797210965.908051,
+    "ast_hash": "48609433140bc46305e0ba954f8178b3",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/OwnerEscalationController.php": {
+    "mtime": 1797210636.4024765,
+    "seen": 1797210965.9082167,
+    "ast_hash": "11d116f6f4968f02647926cad9b0a0a8",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Owner/EskalasiController.php": {
+    "mtime": 1797210636.4024765,
+    "seen": 1797210965.9083242,
+    "ast_hash": "4fe22b6f2711af7f778292980310795c",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/OwnerEscalationDecisionRequest.php": {
+    "mtime": 1797210636.4024765,
+    "seen": 1797210965.9084537,
+    "ast_hash": "8354f8400244a20db53dab9c1372a2de",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/OwnerLeaveApproveRequest.php": {
+    "mtime": 1797210636.4024765,
+    "seen": 1797210965.9084551,
+    "ast_hash": "b277629629d2df88dc60582339b71c48",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Api/V1/OwnerLeaveRejectRequest.php": {
+    "mtime": 1797210636.4024765,
+    "seen": 1797210965.9084566,
+    "ast_hash": "262f7f9f647aba2b9f7cd70dec22ec20",
+    "semantic_hash": ""
+  },
+  "resources/views/owner/eskalasi/index.blade.php": {
+    "mtime": 1797210663.0763547,
+    "seen": 1797210965.9090898,
+    "ast_hash": "ff410d82c32cb499d2f0f27a85e5b375",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Owner/UrgentLeaveEscalationTest.php": {
+    "mtime": 1797210754.2209396,
+    "seen": 1797210965.9092066,
+    "ast_hash": "6602ac807ef2b9779b7fa75acaef4c6f",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-14-to3c-izin-mendesak.md": {
+    "mtime": 1797210753.520943,
+    "seen": 1797210965.9093714,
+    "ast_hash": "4d0379cf3d60096091c912232a5a3746",
+    "semantic_hash": ""
+  },
+  "docs/tasks/owner/OW-04-05-izin-mendesak-eskalasi.md": {
+    "mtime": 1797210753.520943,
+    "seen": 1797210965.9094706,
+    "ast_hash": "2361073473af1f5945844d1b67be1f48",
     "semantic_hash": ""
   }
 }
