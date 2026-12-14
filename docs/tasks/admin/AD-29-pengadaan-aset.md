@@ -34,7 +34,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | AC-AD-29.2 | Sistem menampilkan peringatan kepada Admin ketika jumlah perangkat yang tersedia berada di bawah batas stok minimum. | ✅ | Parameter baru `min_device_stock` (grup Operasional, kosong = peringatan nonaktif; Owner mengisi di Parameter Kebijakan). Menghitung perangkat berstatus Tersedia per jenis. |
 | AC-AD-29.3 | Sistem memperingatkan bila sudah ada pengajuan lain yang masih menunggu untuk jenis perangkat yang sama, tanpa menghalangi pengajuan. | ✅ | Peringatan `pending_similar` memuat nomor pengajuan Diajukan lain; tidak menghalangi. |
 | AC-AD-29.4 | Admin dapat mengubah atau membatalkan pengajuan selama belum diputuskan. Pengajuan yang ditolak tidak diubah, tetapi dapat disalin menjadi pengajuan baru. | ✅ | Ubah/batal hanya saat Diajukan (409 `REQUEST_NOT_OPEN`); salin pengajuan Ditolak (`copied_from_id`). Status Ditolak diisi modul Owner. |
-| AC-AD-29.5 | Admin menerima pemberitahuan keputusan Owner dan dapat menyaring daftar pengajuan berdasarkan status, jenis perangkat, dan tanggal. | 🟡 | Saring status/jenis/tanggal ✅. Pemberitahuan keputusan Owner ⏸ menunggu OW-09 (kolom keputusan sudah disiapkan). |
+| AC-AD-29.5 | Admin menerima pemberitahuan keputusan Owner dan dapat menyaring daftar pengajuan berdasarkan status, jenis perangkat, dan tanggal. | ✅ | Saring status/jenis/tanggal ✅. Pemberitahuan keputusan Owner ✅ (TO3a: `procurement_request.approved/rejected/revoked`); progres penerimaan tampil di `/admin/pengadaan`. |
 
 ## 4. Kondisi kode saat ini
 

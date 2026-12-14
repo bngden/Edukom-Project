@@ -47,7 +47,7 @@ Peta lengkap ada di bagian *FASE 3* `TASK_OWNER.md`. Satu PRD per fitur (`OW-xx-
 
 | Task | Judul | Kode SRS | PRD | Status |
 |---|---|---|---|---|
-| TO3a | Keputusan pengadaan aset | OW-09 | [OW-09-keputusan-pengadaan-aset.md](OW-09-keputusan-pengadaan-aset.md) | 🟡 |
+| TO3a | Keputusan pengadaan aset | OW-09 | [OW-09-keputusan-pengadaan-aset.md](OW-09-keputusan-pengadaan-aset.md) | ✅ |
 | TO3b | Buka kembali laporan terverifikasi | OW-06 | belum | ⬜ |
 | TO3c | Izin mendesak dan eskalasi tanpa pengganti | OW-04, OW-05 | belum | ⬜ |
 | TO3d | Persetujuan honorarium, sanggahan, pemantauan pembayaran | OW-07, OW-08, OW-13 | belum | ⬜ |

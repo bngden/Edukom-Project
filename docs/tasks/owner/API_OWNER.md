@@ -139,3 +139,17 @@ Tautan "Lihat Riwayat" mengisi `GET /audit-logs?subject_type=<alias>&subject_id=
 
 - Audit lain: `access.denied`, `auth.account_locked`, `audit.purged`.
 - Notifikasi: `retention.purged` (ke Owner setelah pembersihan terjadwal). Kode event lain ditambah oleh task pemicunya.
+
+## Pengadaan aset (TO3a, OW-09)
+
+Peran `owner`; lainnya 403, tamu 401.
+
+| Metode | Jalur | Fungsi |
+|---|---|---|
+| GET | `/api/v1/owner/procurement-requests` | Daftar (filter `status`); yang dibatalkan Admin tidak tampil |
+| GET | `/api/v1/owner/procurement-requests/{id}` | Detail, item, lampiran, status penerimaan |
+| POST | `…/{id}/approve` | `items[{id, approved_quantity, specification, estimated_budget}]`, `note`; minimal satu item > 0 |
+| POST | `…/{id}/reject` | `reason` wajib; final |
+| POST | `…/{id}/revoke` | `reason` wajib; kembali Diajukan; 409 `ALREADY_RECEIVED`, `ALREADY_COPIED`, `REQUEST_NOT_DECIDED` |
+
+Audit: `procurement_request.approved/rejected/revoked`. Notifikasi ke Admin: `procurement_request.approved/rejected/revoked`; ke Owner: `procurement_request.reminder` (satu kali).

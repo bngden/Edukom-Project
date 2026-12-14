@@ -6,7 +6,7 @@
 | Peran | Owner |
 | Menu | `/owner/pengadaan` (menu "Pengadaan Aset") |
 | Task | TO3a |
-| Status | 🟡 sedang dikerjakan (branch `feat/TO3a-pengadaan-aset`) |
+| Status | ✅ selesai 2026-12-14 (branch `feat/TO3a-pengadaan-aset`) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § OW-09; koreksi desain `TASK_OWNER.md` tabel 4.1 ("Ditolak" final, alasan wajib) |
 | Pasangan | AD-29 (pengajuan Admin), AD-28 (inventaris perangkat) |
 
@@ -25,12 +25,12 @@ Owner meninjau pengajuan pengadaan perangkat dari Admin, memutuskan Disetujui at
 
 | Kode | Kriteria | Status | Rencana implementasi |
 |---|---|---|---|
-| AC-OW-09.1 | Owner menerima pemberitahuan pengajuan dan melihat daftar yang menunggu keputusan beserta jenis, jumlah, alasan, lampiran. | ⬜ | Notifikasi `procurement_request.submitted` sudah ada (AD-29), diberi tautan ke halaman Owner. Daftar `/owner/pengadaan` (default Diajukan) dan detail. |
-| AC-OW-09.2 | Owner memutuskan Disetujui atau Ditolak; penolakan wajib beralasan. | ⬜ | `ProcurementDecisions::approve|reject`. Ditolak bersifat final (Admin membuat pengajuan baru atau menyalin). |
-| AC-OW-09.3 | Pada Disetujui, Owner menetapkan spesifikasi dan jumlah disetujui, dan dapat mencatat perkiraan anggaran. | ⬜ | Kolom baru per item: `specification`, `estimated_budget` (Rupiah). Jumlah disetujui 0..jumlah diajukan; minimal satu item > 0. |
-| AC-OW-09.4 | Pengajuan yang sudah diputuskan tidak dapat diubah. Pembatalan keputusan hanya oleh Owner dengan alasan. | ⬜ | `revoke`: kembali ke Diajukan, isian keputusan dikosongkan (tetap ada di riwayat perubahan). Ditolak bila sudah ada perangkat yang diterima atau sudah disalin. |
-| AC-OW-09.5 | Owner memantau penerimaan: Belum Diterima, Diterima Sebagian, Diterima Lengkap. | ⬜ | Kolom baru `devices.procurement_request_item_id` (boleh kosong). Penerimaan dihitung dari perangkat tertaut. Admin memilih pengajuan asal saat mendaftarkan perangkat; tidak boleh melebihi jumlah disetujui dan jenisnya harus sama. |
-| AC-OW-09.6 | Owner menerima pengingat atas pengajuan yang belum diputuskan melewati batas waktu. | ⬜ | Parameter `procurement_reminder_workdays` (bawaan 3 hari kerja). Perintah terjadwal, satu pengingat per pengajuan (`reminded_at`). |
+| AC-OW-09.1 | Owner menerima pemberitahuan pengajuan dan melihat daftar yang menunggu keputusan beserta jenis, jumlah, alasan, lampiran. | ✅ | Notifikasi `procurement_request.submitted` sudah ada (AD-29), diberi tautan ke halaman Owner. Daftar `/owner/pengadaan` (default Diajukan) dan detail. |
+| AC-OW-09.2 | Owner memutuskan Disetujui atau Ditolak; penolakan wajib beralasan. | ✅ | `ProcurementDecisions::approve|reject`. Ditolak bersifat final (Admin membuat pengajuan baru atau menyalin). |
+| AC-OW-09.3 | Pada Disetujui, Owner menetapkan spesifikasi dan jumlah disetujui, dan dapat mencatat perkiraan anggaran. | ✅ | Kolom baru per item: `specification`, `estimated_budget` (Rupiah). Jumlah disetujui 0..jumlah diajukan; minimal satu item > 0. |
+| AC-OW-09.4 | Pengajuan yang sudah diputuskan tidak dapat diubah. Pembatalan keputusan hanya oleh Owner dengan alasan. | ✅ | `revoke`: kembali ke Diajukan, isian keputusan dikosongkan (tetap ada di riwayat perubahan). Ditolak bila sudah ada perangkat yang diterima atau sudah disalin. |
+| AC-OW-09.5 | Owner memantau penerimaan: Belum Diterima, Diterima Sebagian, Diterima Lengkap. | ✅ | Kolom baru `devices.procurement_request_item_id` (boleh kosong). Penerimaan dihitung dari perangkat tertaut. Admin memilih pengajuan asal saat mendaftarkan perangkat; tidak boleh melebihi jumlah disetujui dan jenisnya harus sama. |
+| AC-OW-09.6 | Owner menerima pengingat atas pengajuan yang belum diputuskan melewati batas waktu. | ✅ | Parameter `procurement_reminder_workdays` (bawaan 3 hari kerja). Perintah terjadwal, satu pengingat per pengajuan (`reminded_at`). |
 
 ## 4. Rancangan data, API, halaman
 
@@ -54,4 +54,4 @@ Satu test per AC, matriks akses (Admin/Tentor 403, tamu 401), tautan perangkat (
 
 | Tanggal | Perubahan |
 |---|---|
-| 2026-12-14 | Dibuat untuk TO3a |
+| 2026-12-14 | Dibuat dan selesai di TO3a |

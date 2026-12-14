@@ -950,3 +950,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TT5.3-kendala-perangkat
 - **Cakupan:** TN-18. Kolom `device_reference_items.is_damage` (Admin mengubah di Pengaturan); `DeviceIssues::report` hanya menandai Rusak untuk kategori kerusakan (juga berlaku untuk Kurir); `TutorDevices`; `GET /api/v1/tentor/devices/lookup`, `GET|POST /api/v1/tentor/device-issue-reports`; halaman `/tentor/kendala-perangkat` (ketik kode aset / pindai `BarcodeDetector`, antrean offline localStorage).
 - **Test:** 7 test baru; suite 1302 lulus; Pint bersih. **Seluruh 19 task irisan Tentor (TT0.1–TT5.3) selesai.**
+
+### TO3a — Keputusan pengadaan aset Owner (2026-12-14)
+- **Branch:** feat/TO3a-pengadaan-aset
+- **Cakupan:** OW-09. Migrasi `2026_12_18_000013` (`decided_by`, `reminded_at`, `specification`, `estimated_budget`, `devices.procurement_request_item_id`); domain `ProcurementDecisions` (setujui, tolak final, batalkan keputusan, status penerimaan, pengingat); `GET /api/v1/owner/procurement-requests`, `…/{id}`, `POST …/approve|reject|revoke`, unduh lampiran; halaman `/owner/pengadaan`; Admin memilih pengajuan asal saat mendaftarkan perangkat; pengingat terjadwal per jam.
+- **Test:** 13 test baru; suite 1315 lulus; Pint bersih.
