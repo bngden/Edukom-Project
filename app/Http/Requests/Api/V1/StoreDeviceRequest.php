@@ -11,7 +11,10 @@ class StoreDeviceRequest extends FormRequest
      */
     public function rules(): array
     {
-        return DeviceRules::rules();
+        return DeviceRules::rules() + [
+            // Pengajuan asal (OW-09.5); kecocokan jenis dan jumlah dicek di domain.
+            'procurement_request_item_id' => ['nullable', 'integer'],
+        ];
     }
 
     /**
@@ -19,7 +22,7 @@ class StoreDeviceRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return DeviceRules::attributes();
+        return DeviceRules::attributes() + ['procurement_request_item_id' => 'pengajuan asal'];
     }
 
     /**

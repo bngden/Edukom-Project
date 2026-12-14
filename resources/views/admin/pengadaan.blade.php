@@ -89,6 +89,22 @@
                             @endforeach
                         </p>
                     @endif
+                    @if ($r->status === ProcurementStatus::Approved)
+                        @php($receipt = \App\Domain\Procurement\ProcurementDecisions::receipt($r))
+                        <div class="rounded-control bg-quiet px-4 py-3 text-caption">
+                            <p class="flex flex-wrap items-center gap-2 font-medium">
+                                Disetujui Owner {{ $r->decided_at?->timezone('Asia/Jakarta')->format('d/m/Y') }}
+                                <x-chip :tone="$receipt['status']->tone()">{{ $receipt['status']->label() }}</x-chip>
+                                <span class="text-muted">{{ $receipt['received'] }} dari {{ $receipt['approved'] }} perangkat diterima</span>
+                            </p>
+                            <ul class="mt-1 list-disc pl-5">
+                                @foreach ($r->items->where('approved_quantity', '>', 0) as $i)
+                                    <li>{{ $i->approved_quantity }} {{ $i->type->name }}: {{ $i->specification }}</li>
+                                @endforeach
+                            </ul>
+                            <p class="mt-1 text-muted">Daftarkan perangkat yang datang di Inventaris dan pilih pengajuan asalnya agar penerimaan tercatat.</p>
+                        </div>
+                    @endif
                     @if ($r->decision_note)
                         <p class="text-caption">Catatan Owner: {{ $r->decision_note }}</p>
                     @endif

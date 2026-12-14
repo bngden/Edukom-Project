@@ -4,6 +4,7 @@ use App\Domain\Attendance\AttendanceCheckIns;
 use App\Domain\Attendance\AttendanceValidation;
 use App\Domain\Attendance\TutorClarifications;
 use App\Domain\FollowUp\FollowUpSync;
+use App\Domain\Procurement\ProcurementDecisions;
 use App\Domain\Replacement\Replacements;
 use App\Domain\Replacement\SubstituteRequests;
 use App\Domain\Tutor\LessonPlans;
@@ -36,6 +37,12 @@ Schedule::call(fn () => FollowUpSync::run())
 
 Schedule::command('edukom:sync-obligations')
     ->dailyAt('01:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();
+
+Schedule::call(fn () => ProcurementDecisions::sendReminders())
+    ->name('edukom:procurement-reminders')
+    ->hourly()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
 

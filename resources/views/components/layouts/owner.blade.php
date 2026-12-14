@@ -7,7 +7,7 @@
         'Persetujuan' => [
             [null, 'Honorarium', 'payments'],
             [null, 'Penyesuaian Honor', 'balance'],
-            [null, 'Pengadaan Aset', 'shopping_cart'],
+            ['owner.pengadaan', 'Pengadaan Aset', 'shopping_cart'],
             [null, 'Eskalasi & Izin Mendesak', 'warning'],
         ],
         'Pemantauan' => [

@@ -19,6 +19,7 @@ class ProcurementRequest extends Model
             'submitted_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
             'decided_at' => 'immutable_datetime',
+            'reminded_at' => 'immutable_datetime',
         ];
     }
 
@@ -44,6 +45,14 @@ class ProcurementRequest extends Model
     public function copiedFrom(): BelongsTo
     {
         return $this->belongsTo(self::class, 'copied_from_id');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
     }
 
     public function isOpen(): bool

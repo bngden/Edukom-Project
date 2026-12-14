@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Pengajuan pengadaan aset oleh Admin (AD-29). Pengajuan terkirim berstatus Diajukan, bernomor, dan diteruskan ke
  * Owner. Diubah atau dibatalkan hanya selama belum diputuskan; yang ditolak tidak diubah tetapi dapat disalin.
- * Keputusan Owner (OW-09) belum ada di sistem; kolom keputusan disiapkan untuk modul itu.
+ * Keputusan Owner ada di ProcurementDecisions (OW-09).
  */
 class ProcurementRequests
 {
@@ -113,7 +113,7 @@ class ProcurementRequests
 
                 Notifier::send(Recipients::owners(), new EdukomNotification(
                     'procurement_request.submitted', 'Pengajuan pengadaan baru',
-                    "Pengajuan {$request->number} menunggu keputusan Owner.", 'procurement_request', $request->id,
+                    "Pengajuan {$request->number} menunggu keputusan Owner.", 'procurement_request', $request->id, '/owner/pengadaan/'.$request->id,
                 ));
 
                 return $request;
@@ -179,7 +179,7 @@ class ProcurementRequests
 
             Notifier::send(Recipients::owners(), new EdukomNotification(
                 'procurement_request.cancelled', 'Pengajuan pengadaan dibatalkan',
-                "Pengajuan {$request->number} dibatalkan Admin.", 'procurement_request', $request->id,
+                "Pengajuan {$request->number} dibatalkan Admin.", 'procurement_request', $request->id, '/owner/pengadaan/'.$request->id,
             ));
 
             return $request->load('items.type:id,name', 'attachments');

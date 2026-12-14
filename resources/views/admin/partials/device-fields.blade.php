@@ -51,3 +51,18 @@
     <span class="font-medium">Catatan <span class="font-normal text-muted">(opsional)</span></span>
     <textarea name="notes" rows="2" maxlength="1000" class="field">{{ old('notes', $d?->notes) }}</textarea>
 </label>
+@unless ($d)
+    @php($receivable = \App\Domain\Procurement\ProcurementDecisions::receivableItems())
+    @if ($receivable->isNotEmpty())
+        <label class="flex flex-col gap-1.5">
+            <span class="font-medium">Pengajuan asal <span class="font-normal text-muted">(opsional)</span></span>
+            <select name="procurement_request_item_id" class="field">
+                <option value="">Bukan dari pengajuan</option>
+                @foreach ($receivable as $item)
+                    <option value="{{ $item->id }}" @selected((int) old('procurement_request_item_id') === $item->id)>{{ $item->request->number }} · {{ $item->type->name }} (diterima {{ $item->devices_count }} dari {{ $item->approved_quantity }})</option>
+                @endforeach
+            </select>
+            <span class="text-caption text-muted">Jenis perangkat harus sama dengan item pengajuan.</span>
+        </label>
+    @endif
+@endunless

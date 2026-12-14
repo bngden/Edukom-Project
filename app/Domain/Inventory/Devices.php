@@ -3,6 +3,7 @@
 namespace App\Domain\Inventory;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Procurement\ProcurementDecisions;
 use App\Enums\DeviceCondition;
 use App\Enums\DeviceReferenceKind;
 use App\Enums\DeviceStatus;
@@ -47,7 +48,7 @@ class Devices
     }
 
     /**
-     * @param  array{device_type_id: int, brand: string, model_name: string, serial_number: string, acquired_on?: ?string, condition?: ?string, school_id?: ?int, notes?: ?string}  $data
+     * @param  array{device_type_id: int, brand: string, model_name: string, serial_number: string, acquired_on?: ?string, condition?: ?string, school_id?: ?int, notes?: ?string, procurement_request_item_id?: ?int}  $data
      */
     public static function create(array $data): Device
     {
@@ -56,9 +57,15 @@ class Devices
             self::assertSchool($data['school_id'] ?? null);
             self::assertSerialFree($data['serial_number']);
 
+            // Pengajuan asal (OW-09.5): opsional; perangkat dihitung sebagai penerimaan atas item pengajuan.
+            $itemId = filled($data['procurement_request_item_id'] ?? null) ? (int) $data['procurement_request_item_id'] : null;
+            if ($itemId !== null) {
+                ProcurementDecisions::assertReceivable($itemId, (int) $data['device_type_id']);
+            }
+
             $device = new Device;
             $device->fill(self::clean($data));
-            $device->forceFill(['asset_code' => 'TMP-'.Str::random(12), 'status' => DeviceStatus::Available, 'condition' => $data['condition'] ?? DeviceCondition::Good->value])->save();
+            $device->forceFill(['asset_code' => 'TMP-'.Str::random(12), 'status' => DeviceStatus::Available, 'condition' => $data['condition'] ?? DeviceCondition::Good->value, 'procurement_request_item_id' => $itemId])->save();
             $device->forceFill(['asset_code' => sprintf('EDK-%06d', $device->id)])->save();
 
             Audit::record('device.created', $device, null, self::snapshot($device));

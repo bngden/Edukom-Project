@@ -61,6 +61,16 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/', Owner\BerandaController::class)->name('beranda');
     Route::get('/pengaturan/riwayat', Owner\RiwayatController::class)->name('riwayat');
 
+    // Keputusan pengadaan aset (OW-09).
+    Route::prefix('pengadaan')->name('pengadaan')->controller(Owner\PengadaanController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/{procurementRequest}', 'show')->name('.show');
+        Route::post('/{procurementRequest}/setujui', 'approve')->name('.approve');
+        Route::post('/{procurementRequest}/tolak', 'reject')->name('.reject');
+        Route::post('/{procurementRequest}/batalkan-keputusan', 'revoke')->name('.revoke');
+        Route::get('/{procurementRequest}/lampiran/{attachment}', 'attachment')->name('.attachment');
+    });
+
     Route::scopeBindings()->prefix('kebijakan/parameter')->name('parameter')->controller(Owner\ParameterController::class)->group(function () {
         Route::get('/', 'index')->name('');
         Route::get('/{policyParameter:key}', 'show')->name('.show');

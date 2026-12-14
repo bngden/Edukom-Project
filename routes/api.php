@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\LeaveRejectionReasonController;
 use App\Http\Controllers\Api\V1\MeetingReportReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OwnerOverviewController;
+use App\Http\Controllers\Api\V1\OwnerProcurementController;
 use App\Http\Controllers\Api\V1\PayrollController;
 use App\Http\Controllers\Api\V1\PayrollObjectionController;
 use App\Http\Controllers\Api\V1\PayrollPaymentController;
@@ -447,6 +448,16 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('student-enrollments')
 
 Route::middleware(['auth:sanctum', 'role:owner'])->name('api.v1.')->group(function () {
     Route::get('/owner/overview', OwnerOverviewController::class)->name('owner.overview');
+
+    // Keputusan pengadaan aset (OW-09).
+    Route::prefix('owner/procurement-requests')->name('owner.procurement-requests.')->controller(OwnerProcurementController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{procurementRequest}', 'show')->name('show');
+        Route::post('/{procurementRequest}/approve', 'approve')->name('approve');
+        Route::post('/{procurementRequest}/reject', 'reject')->name('reject');
+        Route::post('/{procurementRequest}/revoke', 'revoke')->name('revoke');
+        Route::get('/{procurementRequest}/attachments/{attachment}', 'attachment')->name('attachment');
+    });
     Route::get('/retention', [RetentionController::class, 'index'])->name('retention.index');
     Route::get('/retention-runs', [RetentionController::class, 'runs'])->name('retention-runs.index');
     Route::post('/retention-runs/dry-run', [RetentionController::class, 'dryRun'])->name('retention-runs.dry-run');
