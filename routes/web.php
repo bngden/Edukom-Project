@@ -77,6 +77,25 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
         Route::post('/laporan/{meetingReport}/buka-kembali', 'reopen')->name('.reopen');
     });
 
+    // Persetujuan honorarium periode (OW-07).
+    Route::prefix('honorarium')->name('honorarium')->controller(Owner\HonorariumController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/{month}', 'show')->name('.show');
+        Route::get('/{month}/tentor/{tutor}', 'tutor')->name('.tutor');
+        Route::post('/{month}/setujui', 'approve')->name('.approve');
+        Route::post('/{month}/tolak', 'reject')->name('.reject');
+    });
+
+    // Keputusan usulan penyesuaian honorarium (OW-08).
+    Route::prefix('penyesuaian')->name('penyesuaian')->controller(Owner\PenyesuaianController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/{objection}', 'show')->name('.show');
+        Route::post('/{objection}/putuskan', 'decide')->name('.decide');
+    });
+
+    // Pemantauan pembayaran honorarium, hanya baca (OW-13).
+    Route::get('/pembayaran', Owner\PembayaranController::class.'@index')->name('pembayaran');
+
     // Keputusan pengadaan aset (OW-09).
     Route::prefix('pengadaan')->name('pengadaan')->controller(Owner\PengadaanController::class)->group(function () {
         Route::get('/', 'index')->name('');

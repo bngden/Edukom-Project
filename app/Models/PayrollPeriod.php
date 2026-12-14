@@ -6,6 +6,7 @@ use App\Enums\PayrollPeriodStatus;
 use Database\Factories\PayrollPeriodFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Satu periode = satu bulan kalender; cut-off = hari terakhir bulan.
@@ -27,5 +28,11 @@ class PayrollPeriod extends Model
             'closed_at' => 'immutable_datetime',
             'reopened_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return HasMany<PayrollRun, $this> */
+    public function runs(): HasMany
+    {
+        return $this->hasMany(PayrollRun::class);
     }
 }

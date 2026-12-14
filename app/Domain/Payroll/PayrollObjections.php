@@ -178,6 +178,9 @@ class PayrollObjections
             $o->forceFill(['status' => $approve ? ObjectionStatus::Settled : ObjectionStatus::OwnerRejected, 'owner_note' => $note, 'owner_decided_at' => now()])->save();
             Audit::record('payroll_objection.owner_decided', $o, null, ['Keputusan' => $o->status->label()], $note);
             Notifier::send(Recipients::admins(), new EdukomNotification('payroll.objection_owner_decided', 'Owner memutuskan usulan penyesuaian', 'Usulan penyesuaian '.$o->tutor->name.': '.$o->status->label().'.', 'payroll_objection', $o->id));
+            if ($o->tutor->user) {
+                Notifier::send($o->tutor->user, new EdukomNotification('payroll.objection_owner_decided', 'Keputusan atas sanggahan Anda', 'Usulan penyesuaian atas sanggahan honorarium periode '.$o->period->starts_on->format('m/Y').': '.$o->status->label().'.', 'payroll_objection', $o->id));
+            }
 
             return $o;
         });

@@ -5,8 +5,8 @@
     $groups = [
         'Utama' => [['owner.beranda', 'Beranda', 'home']],
         'Persetujuan' => [
-            [null, 'Honorarium', 'payments'],
-            [null, 'Penyesuaian Honor', 'balance'],
+            ['owner.honorarium', 'Honorarium', 'payments'],
+            ['owner.penyesuaian', 'Penyesuaian Honor', 'balance'],
             ['owner.pengadaan', 'Pengadaan Aset', 'shopping_cart'],
             ['owner.eskalasi', 'Eskalasi & Izin Mendesak', 'warning'],
         ],
@@ -14,7 +14,7 @@
             ['owner.pembelajaran', 'Pembelajaran', 'co_present'],
             [null, 'Aset & Perangkat', 'laptop_chromebook'],
             [null, 'Izin & Penggantian', 'swap_horiz'],
-            [null, 'Pembayaran Honor', 'receipt_long'],
+            ['owner.pembayaran', 'Pembayaran Honor', 'receipt_long'],
         ],
         'Kebijakan' => [
             ['owner.komponen-honor', 'Komponen Honor', 'toll'],

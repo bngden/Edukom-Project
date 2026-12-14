@@ -12,7 +12,7 @@ class PayrollRun extends Model
 
     protected function casts(): array
     {
-        return ['calculated_at' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime'];
+        return ['calculated_at' => 'immutable_datetime', 'submitted_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime', 'reminded_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<PayrollPeriod, $this> */
@@ -25,5 +25,11 @@ class PayrollRun extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(PayrollLine::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function decider(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'decided_by');
     }
 }
