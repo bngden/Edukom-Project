@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Payroll\PayrollCalculation;
 use App\Domain\Payroll\PayrollObjections;
 use App\Domain\Payroll\PayrollPayments;
 use App\Domain\Payroll\PayrollSubmission;
@@ -15,6 +16,7 @@ use App\Models\Attendance;
 use App\Models\Meeting;
 use App\Models\PayrollAdjustment;
 use App\Models\PayrollObjection;
+use App\Models\PayrollPayment;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollSlip;
 use App\Models\TutorSchoolDistance;
@@ -75,7 +77,7 @@ it('AC-07.1 Owner melihat daftar, ringkasan, rincian tentor sampai presensi, dan
     expect($owner->notifications()->first()->data['action_url'])->toBe('/owner/honorarium/'.$this->month);
     ownerPage($this);
     $this->get('/owner/honorarium')->assertOk()->assertSee('1 periode menunggu keputusan');
-    $this->get("/owner/honorarium/{$this->month}")->assertOk()->assertSee($this->world['tutor']->name)->assertSee('Setujui honorarium');
+    $this->get("/owner/honorarium/{$this->month}")->assertOk()->assertSee($this->world['tutor']->name)->assertSee('Setujui semua');
     $this->get("/owner/honorarium/{$this->month}/tentor/{$this->world['tutor']->id}")->assertOk()->assertSee('Uang Transportasi')->assertSee('Sah');
     $this->get("/owner/honorarium/{$this->month}/tentor/{$this->world['tutor2']->id}")->assertNotFound();
 });
@@ -95,7 +97,7 @@ it('AC-07.2/07.5 Owner menyetujui sehingga slip terbit; menolak wajib beralasan 
     $this->post("/owner/honorarium/{$this->month}/setujui")->assertRedirect();
     expect(PayrollPeriod::query()->first()->status)->toBe(PayrollPeriodStatus::Approved)->and(PayrollSlip::query()->count())->toBe(1);
     $this->post("/owner/honorarium/{$this->month}/setujui")->assertSessionHasErrors();
-    $this->get("/owner/honorarium/{$this->month}")->assertOk()->assertSee('Slip sudah diterbitkan')->assertDontSee('Setujui honorarium');
+    $this->get("/owner/honorarium/{$this->month}")->assertOk()->assertSee('Slip sudah diterbitkan')->assertDontSee('Setujui semua');
 });
 
 it('AC-07.7 pengingat terkirim satu kali setelah batas hari', function () {
@@ -151,3 +153,37 @@ it('halaman Owner honorarium menolak Admin dan Tentor', function (Role $role) {
         $this->get($u)->assertForbidden();
     }
 })->with([Role::Admin, Role::Tentor]);
+
+it('AC-07.3 Owner menyetujui sebagian tentor: slip hanya untuk mereka, sisanya tetap menunggu', function () {
+    ($this->dist)(12.0);
+    ($this->close)();
+    $this->postJson('/api/v1/payroll/calculate', ['month' => $this->month])->assertOk();
+    $this->postJson('/api/v1/payroll/submit', ['month' => $this->month])->assertOk();
+    ownerPage($this);
+    $rows = PayrollCalculation::summary(PayrollPeriod::query()->first())['rows'];
+    $first = $rows->first()['tutor_id'];
+    $this->post("/owner/honorarium/{$this->month}/setujui-tentor", [])->assertSessionHasErrors('tutor_ids');
+    $this->post("/owner/honorarium/{$this->month}/setujui-tentor", ['tutor_ids' => [$first]])->assertRedirect();
+    $status = PayrollPeriod::query()->first()->status;
+    expect(PayrollSlip::query()->where('is_current', true)->pluck('tutor_id')->all())->toBe([$first]);
+    expect($status)->toBe($rows->count() > 1 ? PayrollPeriodStatus::PartiallyApproved : PayrollPeriodStatus::Approved);
+    if ($rows->count() > 1) {
+        $this->post("/owner/honorarium/{$this->month}/setujui")->assertRedirect();
+        expect(PayrollPeriod::query()->first()->status)->toBe(PayrollPeriodStatus::Approved)->and(PayrollSlip::query()->where('is_current', true)->count())->toBe($rows->count());
+    }
+});
+
+it('AC-07.6 batalkan persetujuan menarik slip; ditolak bila sudah ada pembayaran', function () {
+    ownerApprovedSlip($this);
+    $period = PayrollPeriod::query()->first();
+    $tutor = $this->world['tutor'];
+    ownerPage($this);
+    $this->post("/owner/honorarium/{$this->month}/tentor/{$tutor->id}/batalkan", ['reason' => ''])->assertSessionHasErrors('reason');
+    PayrollPayments::record($period, $tutor, today()->toDateString(), 10000, PaymentMethod::Cash, null, null);
+    $this->post("/owner/honorarium/{$this->month}/tentor/{$tutor->id}/batalkan", ['reason' => 'Salah hitung'])->assertSessionHasErrors();
+    expect(PayrollSlip::query()->where('is_current', true)->count())->toBe(1);
+    PayrollPayment::query()->update(['voided_at' => now(), 'void_reason' => 'x']);
+    $this->post("/owner/honorarium/{$this->month}/tentor/{$tutor->id}/batalkan", ['reason' => 'Salah hitung'])->assertRedirect();
+    expect(PayrollSlip::query()->where('is_current', true)->count())->toBe(0)->and(PayrollSlip::query()->whereNotNull('withdrawn_at')->count())->toBe(1)
+        ->and(PayrollPeriod::query()->first()->status)->toBe(PayrollPeriodStatus::AwaitingApproval);
+});

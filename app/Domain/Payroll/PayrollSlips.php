@@ -23,6 +23,8 @@ class PayrollSlips
     {
         $run = PayrollRun::query()->where('payroll_period_id', $period->id)->firstOrFail();
         $ids = collect(PayrollCalculation::summary($period)['rows'])->pluck('tutor_id');
+        $has = PayrollSlip::query()->where('payroll_period_id', $period->id)->where('is_current', true)->pluck('tutor_id');
+        $ids = $ids->diff($has);
         foreach (Tutor::query()->whereIn('id', $ids)->get() as $tutor) {
             self::issue($period, $tutor, false, null);
         }
@@ -31,7 +33,7 @@ class PayrollSlips
         return $ids->count();
     }
 
-    private static function issue(PayrollPeriod $period, Tutor $tutor, bool $revision, ?string $reason): PayrollSlip
+    public static function issue(PayrollPeriod $period, Tutor $tutor, bool $revision, ?string $reason): PayrollSlip
     {
         $detail = PayrollCalculation::detail($period, $tutor);
         $version = (int) PayrollSlip::query()->where('payroll_period_id', $period->id)->where('tutor_id', $tutor->id)->max('version') + 1;

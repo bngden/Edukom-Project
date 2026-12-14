@@ -83,6 +83,8 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
         Route::get('/{month}', 'show')->name('.show');
         Route::get('/{month}/tentor/{tutor}', 'tutor')->name('.tutor');
         Route::post('/{month}/setujui', 'approve')->name('.approve');
+        Route::post('/{month}/setujui-tentor', 'approveTutors')->name('.approve-tutors');
+        Route::post('/{month}/tentor/{tutor}/batalkan', 'revoke')->name('.revoke');
         Route::post('/{month}/tolak', 'reject')->name('.reject');
     });
 

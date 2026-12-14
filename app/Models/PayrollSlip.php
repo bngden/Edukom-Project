@@ -11,7 +11,7 @@ class PayrollSlip extends Model
 
     protected function casts(): array
     {
-        return ['content' => 'array', 'is_current' => 'boolean', 'is_revision' => 'boolean', 'issued_at' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'receipt_confirmed_at' => 'immutable_datetime'];
+        return ['content' => 'array', 'is_current' => 'boolean', 'is_revision' => 'boolean', 'issued_at' => 'immutable_datetime', 'opened_at' => 'immutable_datetime', 'receipt_confirmed_at' => 'immutable_datetime', 'withdrawn_at' => 'immutable_datetime'];
     }
 
     /** @return BelongsTo<Tutor, $this> */

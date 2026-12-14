@@ -7,6 +7,8 @@ use App\Domain\Payroll\PayrollSubmission;
 use App\Enums\PayrollPeriodStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\PayrollApproval;
+use App\Models\PayrollPayment;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
 use App\Models\Tutor;
@@ -39,7 +41,9 @@ class HonorariumController extends Controller
         $period = $this->period($month);
         $run = PayrollRun::query()->where('payroll_period_id', $period->id)->with('decider:id,name')->firstOrFail();
 
-        return view('owner.honorarium.show', ['period' => $period, 'month' => $month, 'run' => $run, 'summary' => PayrollCalculation::summary($period)]);
+        return view('owner.honorarium.show', ['period' => $period, 'month' => $month, 'run' => $run, 'summary' => PayrollCalculation::summary($period),
+            'approved' => PayrollApproval::query()->where('payroll_period_id', $period->id)->pluck('tutor_id')->all(),
+            'paid' => PayrollPayment::query()->where('payroll_period_id', $period->id)->whereNull('voided_at')->pluck('tutor_id')->unique()->all()]);
     }
 
     public function tutor(string $month, Tutor $tutor): View
@@ -57,6 +61,22 @@ class HonorariumController extends Controller
         PayrollSubmission::decide($this->period($month), 'approved');
 
         return to_route('owner.honorarium.show', $month)->with('status', 'Honorarium disetujui; slip diterbitkan kepada tentor.');
+    }
+
+    public function approveTutors(Request $request, string $month): RedirectResponse
+    {
+        $d = $request->validate(['tutor_ids' => ['required', 'array', 'min:1'], 'tutor_ids.*' => ['integer']], ['tutor_ids.required' => 'Pilih minimal satu tentor.'], ['tutor_ids' => 'tentor']);
+        PayrollSubmission::approveTutors($this->period($month), $d['tutor_ids']);
+
+        return to_route('owner.honorarium.show', $month)->with('status', 'Honorarium tentor terpilih disetujui; slip diterbitkan. Tentor lain tetap menunggu keputusan.');
+    }
+
+    public function revoke(Request $request, string $month, Tutor $tutor): RedirectResponse
+    {
+        $d = $request->validate(['reason' => ['required', 'string', 'max:2000']], [], ['reason' => 'alasan pembatalan']);
+        PayrollSubmission::revokeTutor($this->period($month), $tutor, $d['reason']);
+
+        return to_route('owner.honorarium.show', $month)->with('status', "Persetujuan honorarium {$tutor->name} dibatalkan dan slipnya ditarik.");
     }
 
     public function reject(Request $request, string $month): RedirectResponse
