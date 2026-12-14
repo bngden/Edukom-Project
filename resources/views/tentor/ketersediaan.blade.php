@@ -3,9 +3,9 @@
     @if ($errors->any())<x-alert type="danger" class="mb-4">{{ $errors->first() }}</x-alert>@endif
 
     <section aria-labelledby="aktif">
-        <h2 id="aktif" class="text-[16px] leading-6 font-semibold">Ketersediaan saya</h2>
+        <h2 id="aktif" class="flex items-center gap-2 text-[16px] leading-6 font-extrabold tracking-tight"><span class="size-2 rounded-[2px] bg-royal" aria-hidden="true"></span>Ketersediaan saya</h2>
         @forelse ($active as $a)
-            <div class="mt-2 rounded-card border border-line bg-white p-4">
+            <div class="card-lift mt-2 rounded-card border border-line bg-white p-4">
                 <p class="font-semibold">{{ \App\Domain\Tutor\TutorAvailabilities::dayName($a->weekday) }}, {{ substr($a->starts_at, 0, 5) }}–{{ substr($a->ends_at, 0, 5) }}</p>
                 <p class="text-muted">{{ $a->valid_from->translatedFormat('d M Y') }} – {{ $a->valid_until->translatedFormat('d M Y') }}</p>
                 @if ($a->note)<p class="text-muted">{{ $a->note }}</p>@endif
@@ -16,7 +16,7 @@
     </section>
 
     <section aria-labelledby="baru" class="mt-8">
-        <h2 id="baru" class="text-[16px] leading-6 font-semibold">Tambah atau ubah</h2>
+        <h2 id="baru" class="flex items-center gap-2 text-[16px] leading-6 font-extrabold tracking-tight"><span class="size-2 rounded-[2px] bg-jingga" aria-hidden="true"></span>Tambah atau ubah</h2>
         <p class="mt-1 text-muted">Menggantikan ketersediaan lama pada hari dan tanggal yang sama. Jadwal yang sudah terbit tidak berubah.</p>
         <form method="POST" action="{{ route('tentor.ketersediaan.store') }}" class="mt-3 flex flex-col gap-4" novalidate>
             @csrf
@@ -37,10 +37,10 @@
 
     @if ($history->isNotEmpty())
         <section aria-labelledby="riwayat" class="mt-8">
-            <h2 id="riwayat" class="text-[16px] leading-6 font-semibold">Riwayat perubahan</h2>
+            <h2 id="riwayat" class="flex items-center gap-2 text-[16px] leading-6 font-extrabold tracking-tight"><span class="size-2 rounded-[2px] bg-royal" aria-hidden="true"></span>Riwayat perubahan</h2>
             <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">
                 @foreach ($history as $h)
-                    <li class="px-4 py-2.5"><p class="font-medium">{{ \App\Domain\Tutor\TutorAvailabilities::dayName($h->weekday) }}, {{ substr($h->starts_at, 0, 5) }}–{{ substr($h->ends_at, 0, 5) }}</p>
+                    <li class="px-4 py-2.5"><p class="font-semibold">{{ \App\Domain\Tutor\TutorAvailabilities::dayName($h->weekday) }}, {{ substr($h->starts_at, 0, 5) }}–{{ substr($h->ends_at, 0, 5) }}</p>
                         <p class="text-caption text-muted">{{ $h->valid_from->format('d/m/Y') }}–{{ $h->valid_until->format('d/m/Y') }} · diganti {{ $h->superseded_at->format('d/m/Y H:i') }}</p></li>
                 @endforeach
             </ul>
