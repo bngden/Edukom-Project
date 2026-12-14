@@ -9,30 +9,33 @@
         <p class="relative mt-1"><span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold">{{ $slip['payment']['status_label'] }}</span></p>
     </article>
     <div id="slip" data-csrf="{{ csrf_token() }}" data-id="{{ $slip['id'] }}">
-        <ul class="stagger mt-3 space-y-2">
-            @foreach ($c['lines'] as $l)
-                <li class="rounded-card border border-line bg-white p-3">{{ \Carbon\Carbon::parse($l['date'])->format('d/m/Y') }} · {{ $l['component'] }}@if ($l['school']) · {{ $l['school'] }}@endif<br><b>Rp {{ number_format($l['amount'], 0, ',', '.') }}</b></li>
-            @endforeach
-            @foreach ($c['adjustments'] as $a)
-                <li class="rounded-card border border-line bg-white p-3">Penyesuaian: {{ $a['reason'] }}<br><b>Rp {{ number_format($a['amount'], 0, ',', '.') }}</b></li>
-            @endforeach
-        </ul>
-        <p class="mt-3 text-[18px] font-extrabold tracking-tight">Total Rp {{ number_format($slip['total'], 0, ',', '.') }}</p>
+        <section class="mt-3 overflow-hidden rounded-card border border-line bg-white">
+            <div class="flex items-center justify-between gap-2 border-b border-line px-4 py-3"><h2 class="text-[16px] leading-[22px] font-semibold">Rincian Komponen &amp; Penyesuaian</h2><span class="text-[11px] leading-[14px] font-medium text-muted tabular-nums">{{ count($c['lines']) + count($c['adjustments']) }} item</span></div>
+            <ul class="divide-y divide-line">
+                @foreach ($c['lines'] as $l)
+                    <li class="flex items-start justify-between gap-2 px-4 py-3"><div class="flex min-w-0 flex-col gap-0.5"><span class="text-[14px] leading-5 font-semibold">{{ $l['component'] }}@if ($l['school']) · {{ $l['school'] }}@endif</span><span class="text-[11px] leading-[14px] font-medium text-muted tabular-nums">{{ \Carbon\Carbon::parse($l['date'])->format('d/m/Y') }}</span></div><span class="shrink-0 text-[14px] leading-5 font-semibold tabular-nums">Rp {{ number_format($l['amount'], 0, ',', '.') }}</span></li>
+                @endforeach
+                @foreach ($c['adjustments'] as $a)
+                    <li class="flex items-start justify-between gap-2 bg-surface px-4 py-3"><div class="flex min-w-0 flex-col gap-0.5"><span class="text-[14px] leading-5 font-semibold">Penyesuaian: {{ $a['reason'] }}</span></div><span class="shrink-0 text-[14px] leading-5 font-semibold text-royal tabular-nums">Rp {{ number_format($a['amount'], 0, ',', '.') }}</span></li>
+                @endforeach
+            </ul>
+            <div class="flex items-center justify-between border-t border-line px-4 py-3"><span class="text-[14px] font-semibold">Total</span><span class="text-[18px] leading-6 font-extrabold text-royal tabular-nums">Rp {{ number_format($slip['total'], 0, ',', '.') }}</span></div>
+        </section>
 
          <h2 class="mt-5 font-extrabold tracking-tight">Status pembayaran: {{ $slip['payment']['status_label'] }}</h2>
         <p class="text-muted">Dibayar Rp {{ number_format($slip['payment']['paid'], 0, ',', '.') }} dari Rp {{ number_format($slip['payment']['approved'], 0, ',', '.') }}@if ($slip['payment']['planned_pay_on']) · rencana bayar {{ \Carbon\Carbon::parse($slip['payment']['planned_pay_on'])->format('d/m/Y') }}@endif</p>
         @foreach ($slip['payment']['items'] as $p)<p>{{ \Carbon\Carbon::parse($p['paid_on'])->format('d/m/Y') }} · Rp {{ number_format($p['amount'], 0, ',', '.') }} · {{ $p['method_label'] }}</p>@endforeach
 
         <div class="mt-4 space-y-2 print:hidden">
-            <button type="button" onclick="window.print()" class="btn btn-secondary min-h-12 w-full">Cetak / simpan PDF</button>
-            <a href="/api/v1/tentor/payroll-slips/{{ $slip['id'] }}/download" class="btn btn-secondary min-h-12 w-full justify-center">Unduh CSV</a>
+            <button type="button" onclick="window.print()" class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-royal bg-white px-4 text-[14px] leading-5 font-semibold text-royal transition-all duration-150 active:scale-[0.97]"><x-icon name="print" class="size-4" />Cetak / simpan PDF</button>
+            <a href="/api/v1/tentor/payroll-slips/{{ $slip['id'] }}/download" class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border border-line bg-white px-4 text-[14px] leading-5 font-semibold transition-all duration-150 active:scale-[0.97]"><x-icon name="download" class="size-4" />Unduh CSV</a>
             @if ($slip['is_current'])
                 @if ($slip['receipt_confirmed_at'])
                     <p class="rounded-card border border-line bg-white p-3">Penerimaan sudah Anda konfirmasi.</p>
                 @elseif ($slip['payment']['paid'] > 0)
                     <div id="notice" role="alert" class="hidden rounded-card border border-line bg-danger-bg p-3 text-danger"></div>
                     <div id="confirm-wait" class="wait-bar hidden" aria-hidden="true"></div>
-                    <button type="button" id="confirm" class="btn btn-primary min-h-12 w-full">Saya sudah menerima pembayaran</button>
+                    <button type="button" id="confirm" class="inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full bg-jingga px-5 text-[14px] leading-5 font-semibold text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97]"><x-icon name="check_circle" class="size-5" />Saya sudah menerima pembayaran</button>
                 @endif
             @endif
         </div>
