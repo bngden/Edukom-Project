@@ -1,16 +1,19 @@
 @php($hm = fn ($v) => str_replace(':', '.', $v))
 <x-layouts.tentor title="Presensi" active="presensi" heading="Presensi" :eyebrow="now()->translatedFormat('l, j M Y')">
+    <x-slot:action><a href="{{ route('tentor.koreksi') }}" class="inline-flex items-center gap-1 rounded-full border border-royal bg-white px-3 py-2 text-[12px] leading-4 font-medium text-royal transition-all duration-150 hover:bg-royal-50 active:scale-[0.97]"><x-icon name="edit_note" class="size-4" />Koreksi Presensi</a></x-slot:action>
     <div id="presensi" data-base="{{ url('/api/v1/tentor') }}" data-csrf="{{ csrf_token() }}" class="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
         <div class="flex min-w-0 flex-col gap-4 lg:col-span-7">
-            <aside class="divide-y divide-line rounded-card border border-line bg-white lg:flex lg:items-center lg:justify-between lg:divide-y-0" aria-label="Status GPS dan antrean">
+            <aside class="divide-y divide-line rounded-card border border-line bg-white" aria-label="Status GPS dan antrean">
                 <div class="flex items-center gap-1.5 px-3 py-2">
-                    <x-icon name="pin_drop" class="size-[18px] shrink-0 text-royal" />
-                    <span class="shrink-0 text-[14px] leading-5 font-semibold">Lokasi</span>
-                    <span class="truncate text-[12px] leading-4 text-muted">· dibaca saat tombol ditekan</span>
+                    <x-icon name="pin_drop" id="gps-icon" class="size-[18px] shrink-0 text-muted" />
+                    <span id="gps-title" class="shrink-0 text-[14px] leading-5 font-semibold">Lokasi</span>
+                    <span id="gps-hint" class="truncate text-[12px] leading-4 text-muted">· memeriksa izin lokasi</span>
                 </div>
-                <div id="queue" class="hidden items-center justify-between gap-3 bg-jingga-50 px-3 py-2 max-lg:rounded-b-card lg:rounded-r-card">
-                    <div class="flex min-w-0 items-center gap-1.5"><x-icon name="warning" class="size-[18px] shrink-0 text-[#b45309]" /><span class="text-[14px] leading-5 font-semibold tabular-nums"><span id="queue-count">0</span> antrean offline</span></div>
-                    <button type="button" id="queue-send" class="shrink-0 rounded-full bg-jingga px-4 py-1.5 text-[12px] font-medium text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97]">Kirim sekarang</button>
+                <div id="queue" class="hidden">
+                    <div class="flex items-center justify-between gap-3 px-3 py-2">
+                        <div class="flex min-w-0 items-center gap-1.5"><x-icon name="warning" class="size-[18px] shrink-0 text-[#b45309]" /><span class="text-[14px] leading-5 font-semibold tabular-nums"><span id="queue-count">0</span> antrean offline</span></div>
+                        <button type="button" id="queue-send" class="shrink-0 rounded-full bg-jingga px-4 py-1 text-[11px] leading-[14px] font-medium text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97]">Kirim sekarang</button>
+                    </div>
                 </div>
             </aside>
             <div id="notice" role="status" aria-live="polite" class="hidden rounded-card border border-line bg-white p-4"></div>
@@ -177,6 +180,21 @@
         document.getElementById('queue-send').addEventListener('click', flush);
         window.addEventListener('online', flush);
         save(load()); flush();
+    })();
+    </script>
+
+    <script>
+    (() => {
+        const ic = document.getElementById('gps-icon'), ti = document.getElementById('gps-title'), hi = document.getElementById('gps-hint');
+        const set = (state) => {
+            const on = state === 'granted', off = state === 'denied';
+            ti.textContent = on ? 'GPS Aktif' : off ? 'GPS Nonaktif' : 'Lokasi';
+            hi.textContent = on ? '· siap dipakai untuk presensi' : off ? '· Aktifkan izin lokasi' : '· izin diminta saat presensi';
+            ic.classList.toggle('text-[#dc2626]', off); ic.classList.toggle('text-[#1f9d63]', on); ic.classList.toggle('text-muted', !on && !off);
+        };
+        if (navigator.permissions && navigator.permissions.query) {
+            navigator.permissions.query({ name: 'geolocation' }).then((p) => { set(p.state); p.onchange = () => set(p.state); }).catch(() => set('prompt'));
+        } else { set('prompt'); }
     })();
     </script>
 </x-layouts.tentor>

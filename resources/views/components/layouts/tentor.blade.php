@@ -56,6 +56,7 @@
                         @endforeach
                     </p>
                 @endif
+                @if (! empty($action ?? null))<div class="mt-3">{{ $action }}</div>@endif
             </div>
             <span class="flex shrink-0 items-center gap-2">
                 @if (Route::has('tentor.notifikasi'))
