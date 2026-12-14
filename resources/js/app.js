@@ -254,3 +254,29 @@ document.querySelectorAll('[data-academic-year-dates]').forEach((form) => {
         }
     });
 });
+
+// Bilah progres di paling atas halaman saat berpindah halaman atau mengirim formulir (layout Tentor).
+(() => {
+    const bar = () => document.getElementById('topbar');
+    const start = () => bar()?.classList.add('is-running');
+    const stop = () => bar()?.classList.remove('is-running');
+
+    document.addEventListener('click', (event) => {
+        const a = event.target.closest?.('a[href]');
+        if (!a || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        if (a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin || a.getAttribute('href').startsWith('#')) {
+            return;
+        }
+        start();
+    });
+
+    document.addEventListener('submit', (event) => {
+        if (!event.defaultPrevented) {
+            start();
+        }
+    });
+
+    window.addEventListener('pageshow', stop);
+})();

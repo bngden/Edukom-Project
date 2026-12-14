@@ -1,46 +1,89 @@
-@props(['title', 'active' => null])
+@props(['title', 'active' => null, 'heading' => null, 'eyebrow' => null])
 @php
     $user = auth()->user();
     $unread = $user->unreadNotifications()->count();
+    $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     $nav = [
         ['beranda', 'tentor.beranda', 'Beranda', 'home'],
-        ['jadwal', 'tentor.jadwal', 'Jadwal', 'event_available'],
-        ['presensi', 'tentor.presensi', 'Presensi', 'pin_drop'],
-        ['izin', 'tentor.izin', 'Izin', 'swap_horiz'],
+        ['jadwal', 'tentor.jadwal', 'Jadwal', 'calendar_month'],
+        ['presensi', 'tentor.presensi', 'Presensi', 'fact_check'],
+        ['izin', 'tentor.izin', 'Izin', 'event_busy'],
         ['akun', 'tentor.akun', 'Akun', 'person'],
     ];
 @endphp
 <x-layouts.base :title="$title">
-    <header class="sticky top-0 z-20 flex h-14 items-center justify-between rounded-b-card bg-royal px-4 text-white">
-        <x-brand />
-        <span class="flex items-center gap-2">
-            @if (Route::has('tentor.notifikasi'))
-                <a href="{{ route('tentor.notifikasi') }}" aria-label="Notifikasi{{ $unread ? ', '.$unread.' belum dibaca' : '' }}" class="relative flex size-12 items-center justify-center rounded-full hover:bg-white/10">
-                    <x-icon name="notifications" class="size-6" />
-                    @if ($unread > 0)<span class="absolute top-1.5 right-1.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] leading-5 font-semibold">{{ $unread > 99 ? '99+' : $unread }}</span>@endif
-                </a>
-            @endif
-            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" aria-label="Keluar" class="flex size-12 items-center justify-center rounded-full hover:bg-white/10"><x-icon name="logout" class="size-6" /></button></form>
-        </span>
-    </header>
+    <div id="topbar" aria-hidden="true"></div>
 
-    <main class="mx-auto w-full break-words max-w-[640px] px-4 pt-5 pb-28">
-        <h1 class="text-[22px] leading-8 font-semibold">{{ $title }}</h1>
-        <div class="mt-4">{{ $slot }}</div>
-    </main>
+    {{-- Sidebar desktop (>= 768 px) --}}
+    <aside class="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col justify-between bg-royal p-4 text-white md:flex">
+        <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-1.5 px-1 pt-1">
+                <x-brand />
+                <span class="text-[11px] font-medium tracking-widest text-white/75 uppercase">Tentor Portal</span>
+            </div>
+            <nav aria-label="Menu Tentor">
+                <ul class="flex flex-col gap-1">
+                    @foreach ($nav as [$slug, $route, $label, $icon])
+                        <li>
+                            @if (Route::has($route))
+                                <a href="{{ route($route) }}" @if ($active === $slug) aria-current="page" @endif
+                                    class="group flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[14px] font-medium text-white/85 transition-all duration-[220ms] hover:bg-white/10 hover:text-white aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-royal">
+                                    <span class="flex items-center gap-3"><x-icon :name="$icon" class="size-5 transition-transform duration-200 group-hover:translate-x-0.5" />{{ $label }}</span>
+                                    @if ($active === $slug)<span class="size-2 rounded-[2px] bg-jingga" aria-hidden="true"></span>@endif
+                                </a>
+                            @else
+                                <span aria-disabled="true" title="{{ $label }} belum tersedia" class="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14px] font-medium text-white/40"><x-icon :name="$icon" class="size-5" />{{ $label }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </nav>
+        </div>
+        <form method="POST" action="{{ route('logout') }}" class="border-t border-white/15 pt-4">@csrf
+            <button type="submit" class="group flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-[14px] font-medium text-white/75 transition-all duration-200 hover:bg-white/10 hover:text-white"><x-icon name="logout" class="size-5 transition-transform duration-200 group-hover:translate-x-0.5" />Keluar</button>
+        </form>
+    </aside>
 
-    <nav aria-label="Menu Tentor" class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white">
-        <ul class="mx-auto flex max-w-[640px]">
+    <div class="md:pl-60">
+        <header class="mx-auto flex w-full max-w-[640px] items-start justify-between gap-3 px-4 pt-6 pb-3 md:max-w-[1100px] md:px-8">
+            <div class="min-w-0">
+                <h1 class="text-[22px] leading-7 font-extrabold tracking-tight text-ink">{{ $heading ?? $title }}</h1>
+                @if ($eyebrow)
+                    <p class="mt-1 flex items-center gap-2 text-[12px] font-medium tracking-wide text-muted uppercase">{{ $eyebrow }}</p>
+                @endif
+            </div>
+            <span class="flex shrink-0 items-center gap-2">
+                @if (Route::has('tentor.notifikasi'))
+                    <a href="{{ route('tentor.notifikasi') }}" aria-label="Notifikasi{{ $unread ? ', '.$unread.' belum dibaca' : '' }}" class="relative flex size-11 items-center justify-center rounded-full border border-line bg-white text-ink transition-all duration-150 hover:bg-royal-50 active:scale-95">
+                        <x-icon name="notifications" class="size-5" />
+                        @if ($unread > 0)<span class="dot-ping absolute top-2.5 right-3 size-2" aria-hidden="true"><span class="relative size-2 rounded-full bg-jingga ring-2 ring-white"></span></span>@endif
+                    </a>
+                @endif
+                @if (Route::has('tentor.akun'))
+                    <a href="{{ route('tentor.akun') }}" aria-label="Profil {{ $user->name }}" class="flex size-11 items-center justify-center rounded-full bg-royal text-[13px] font-extrabold text-white transition-all duration-150 active:scale-95">{{ $initials }}</a>
+                @endif
+                <form method="POST" action="{{ route('logout') }}" class="md:hidden">@csrf<button type="submit" aria-label="Keluar" class="flex size-11 items-center justify-center rounded-full text-muted transition-all duration-150 hover:bg-quiet active:scale-95"><x-icon name="logout" class="size-5" /></button></form>
+            </span>
+        </header>
+
+        <main class="mx-auto w-full max-w-[640px] px-4 pt-2 pb-28 break-words md:max-w-[1100px] md:px-8 md:pb-10">
+            <div class="anim-in">{{ $slot }}</div>
+        </main>
+    </div>
+
+    {{-- Bottom nav mobile (< 768 px) --}}
+    <nav aria-label="Menu Tentor" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
+        <ul class="mx-auto grid max-w-[640px] grid-cols-5">
             @foreach ($nav as [$slug, $route, $label, $icon])
-                <li class="flex-1">
+                <li>
                     @if (Route::has($route))
-                        <a href="{{ route($route) }}" @if ($active === $slug) aria-current="page" @endif class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-caption font-medium text-muted aria-[current=page]:text-royal">
-                            <x-icon :name="$icon" class="size-6" />{{ $label }}
+                        <a href="{{ route($route) }}" @if ($active === $slug) aria-current="page" @endif class="group relative flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted transition-colors duration-200 aria-[current=page]:font-bold aria-[current=page]:text-royal">
+                            @if ($active === $slug)<span class="anim-down absolute top-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-[2px] bg-royal" aria-hidden="true"></span>@endif
+                            <span class="inline-flex items-center justify-center rounded-full px-4 py-0.5 transition-all duration-200 group-aria-[current=page]:scale-110 group-aria-[current=page]:bg-royal-50"><x-icon :name="$icon" class="size-5" /></span>
+                            {{ $label }}
                         </a>
                     @else
-                        <span aria-disabled="true" title="{{ $label }} belum tersedia" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-caption font-medium text-muted/50">
-                            <x-icon :name="$icon" class="size-6" />{{ $label }}
-                        </span>
+                        <span aria-disabled="true" title="{{ $label }} belum tersedia" class="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted/50"><x-icon :name="$icon" class="size-5" />{{ $label }}</span>
                     @endif
                 </li>
             @endforeach

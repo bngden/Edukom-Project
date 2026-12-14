@@ -1,22 +1,29 @@
-@import '@fontsource/poppins/latin-400.css';
-@import '@fontsource/poppins/latin-500.css';
-@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-800.css';
 @import 'tailwindcss';
 
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-royal: #2b5fd9;
-    --color-royal-700: #1f48b0;
-    --color-royal-50: #eef3ff;
-    --color-ink: #1b2433;
-    --color-muted: #6b7385;
-    --color-line: #e7ebf2;
-    --color-canvas: #f4f6fa;
-    --color-quiet: #eef0f4;
+    --color-royal: #1e2a78;
+    --color-royal-700: #161f5c;
+    --color-royal-50: #f0efff;
+    --color-jingga: #f26b3a;
+    --color-jingga-50: #ffede8;
+    --color-jingga-700: #a93705;
+    --color-surface: #f7f2ea;
+    --color-shimmer: #ede7dc;
+    --color-ink: #151a3a;
+    --color-muted: #5c627d;
+    --color-line: #e8e2d6;
+    --color-canvas: #f7f2ea;
+    --color-quiet: #efe9dd;
     --color-danger: #d94848;
     --color-danger-bg: #fdecec;
     --color-success: #1f9d63;
@@ -31,7 +38,9 @@
     --radius-panel: 24px;
     --radius-curve: 40px;
 
-    --shadow-float: 0 8px 24px rgb(27 36 51 / 0.06);
+    --shadow-float: none;
+
+    --ease-edukom: cubic-bezier(0.22, 0.8, 0.3, 1);
 
     --text-title: 26px;
     --text-title--line-height: 34px;
@@ -59,6 +68,7 @@
         *::before,
         *::after {
             transition: none !important;
+            animation: none !important;
         }
     }
 }
@@ -166,7 +176,7 @@
     }
 
     .btn {
-        @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-control px-4 font-medium whitespace-nowrap transition-colors disabled:opacity-50;
+        @apply inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-control px-4 font-medium whitespace-nowrap transition-all duration-150 hover:brightness-105 active:scale-[0.97] disabled:opacity-50;
     }
 
     .btn-primary {
@@ -192,4 +202,204 @@
     border-radius: 9999px;
     background: var(--color-royal);
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+
+/*
+ * Sistem animasi Tentor (Plus Jakarta Sans, indigo #1E2A78, jingga #F26B3A).
+ * Kurva tunggal --ease-edukom; seluruhnya dimatikan oleh prefers-reduced-motion di atas.
+ */
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pixelFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(-3px); }
+}
+
+@keyframes pixelPulse {
+    from { opacity: 0.35; }
+    to { opacity: 0.9; }
+}
+
+@keyframes ringPulse {
+    0% { box-shadow: 0 0 0 0 rgb(242 107 58 / 0.45); }
+    100% { box-shadow: 0 0 0 10px rgb(242 107 58 / 0); }
+}
+
+@keyframes scanLine {
+    from { top: 6%; }
+    to { top: 92%; }
+}
+
+@keyframes growWidth {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes growBar {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+@keyframes topbarRun {
+    0% { transform: scaleX(0); }
+    70% { transform: scaleX(0.82); }
+    100% { transform: scaleX(0.94); }
+}
+
+@keyframes indeterminate {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@layer components {
+    .anim-in { animation: fadeSlideUp 260ms var(--ease-edukom) both; }
+    .anim-down { animation: fadeSlideDown 200ms var(--ease-edukom) both; }
+
+    /* Stagger ringan: 40 ms per anak, maksimum 200 ms. */
+    .stagger > * { animation: fadeSlideUp 260ms var(--ease-edukom) both; }
+    .stagger > :nth-child(2) { animation-delay: 40ms; }
+    .stagger > :nth-child(3) { animation-delay: 80ms; }
+    .stagger > :nth-child(4) { animation-delay: 120ms; }
+    .stagger > :nth-child(5) { animation-delay: 160ms; }
+    .stagger > :nth-child(n + 6) { animation-delay: 200ms; }
+
+    /* Latar kisi piksel pada banner hero dan piksel dekoratif. */
+    .pixel-grid {
+        background-image:
+            linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+        background-size: 16px 16px;
+    }
+
+    .pixel-float { animation: pixelFloat 4s ease-in-out infinite alternate; }
+    .pixel-pulse { animation: pixelPulse 5s ease-in-out infinite alternate; }
+
+    /* Kartu dan menu yang dapat disentuh. */
+    .card-lift {
+        transition: transform 200ms var(--ease-edukom), border-color 200ms var(--ease-edukom), background-color 200ms var(--ease-edukom);
+    }
+    .card-lift:hover { transform: translateY(-2px); border-color: rgb(30 42 120 / 0.35); }
+    .card-lift:active { transform: scale(0.98); }
+    .card-lift .tile { transition: transform 200ms var(--ease-edukom); }
+    .card-lift:hover .tile { transform: scale(1.1) rotate(-3deg); }
+    .card-lift .chev { transition: transform 200ms var(--ease-edukom); }
+    .card-lift:hover .chev { transform: translateX(4px); }
+
+    /* Dot notifikasi dengan efek radar. */
+    .dot-ping { position: relative; display: inline-flex; }
+    .dot-ping::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        background: var(--color-jingga);
+        opacity: 0.45;
+        animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .ring-pulse { animation: ringPulse 1.8s ease-out infinite; }
+
+    /* Peringatan, banner status, dan akordeon. */
+    [role='status'].anim-down, #notice:not([hidden]), #errors:not([hidden]), #queue:not([hidden]) { animation: fadeSlideDown 200ms var(--ease-edukom) both; }
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details .chev-open { transition: transform 200ms var(--ease-edukom); }
+    details[open] .chev-open { transform: rotate(180deg); }
+
+    /* Kartu pilihan (radio/checkbox) dan dropzone. */
+    .choice { transition: border-color 180ms var(--ease-edukom), background-color 180ms var(--ease-edukom), transform 180ms var(--ease-edukom); }
+    .choice:has(:checked) { border-color: var(--color-royal); background-color: var(--color-royal-50); transform: scale(0.98); }
+    .dropzone { transition: border-color 200ms var(--ease-edukom), background-color 200ms var(--ease-edukom); }
+    .dropzone:hover, .dropzone.is-drag { border-color: var(--color-royal); background-color: var(--color-royal-50); }
+    .dropzone .up-icon { transition: transform 200ms var(--ease-edukom); }
+    .dropzone:hover .up-icon, .dropzone.is-drag .up-icon { transform: translateY(-2px); }
+
+    /* Filter tab / chip. */
+    .tab-pill { transition: background-color 200ms var(--ease-edukom), color 200ms var(--ease-edukom), border-color 200ms var(--ease-edukom); }
+
+    /* Grafik batang/progres pada Rekap. */
+    .grow-w { transform-origin: left center; animation: growWidth 500ms ease-out both; }
+    .grow-h { transform-origin: center bottom; animation: growBar 500ms ease-out both; }
+
+    /* Placeholder memuat. */
+    .skeleton-shimmer {
+        background: linear-gradient(90deg, #ede7dc 0%, #f7f2ea 50%, #ede7dc 100%);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s linear infinite;
+        border-radius: var(--radius-control);
+        color: transparent;
+    }
+
+    /* Garis laser pemindai QR. */
+    .scan-frame { position: relative; overflow: hidden; }
+    .scan-frame::after {
+        content: '';
+        position: absolute;
+        left: 6%;
+        right: 6%;
+        height: 2px;
+        background: var(--color-jingga);
+        box-shadow: 0 0 8px var(--color-jingga);
+        animation: scanLine 2s linear infinite alternate;
+    }
+
+    /* Indikator menunggu (GPS, unggah) tipis di bawah tombol/kartu. */
+    .wait-bar { position: relative; height: 3px; overflow: hidden; border-radius: 9999px; background: var(--color-quiet); }
+    .wait-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 40%;
+        border-radius: inherit;
+        background: var(--color-jingga);
+        animation: indeterminate 1.2s var(--ease-edukom) infinite;
+    }
+
+    /* Spinner otomatis pada tombol yang sedang memproses. */
+    button[aria-busy='true']::before,
+    a[aria-busy='true']::before,
+    .is-loading::before {
+        content: '';
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        margin-right: 0.5rem;
+        flex: none;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 9999px;
+        animation: spin 0.7s linear infinite;
+    }
+    button[aria-busy='true'] { opacity: 1 !important; cursor: progress; }
+
+    /* Bilah progres halaman paling atas. */
+    #topbar {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 60;
+        height: 2.5px;
+        background: var(--color-jingga);
+        transform: scaleX(0);
+        transform-origin: left center;
+        opacity: 0;
+        pointer-events: none;
+    }
+    #topbar.is-running { opacity: 1; animation: topbarRun 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
 }
