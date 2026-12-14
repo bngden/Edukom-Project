@@ -33,7 +33,7 @@
     <aside class="fixed inset-y-0 left-0 z-10 hidden w-20 flex-col justify-between rounded-tr-curve bg-royal text-white md:flex lg:w-[264px]">
         <div>
             <div class="flex h-[72px] items-center justify-center lg:justify-start lg:px-6">
-                <x-brand class="[&>span:last-child]:hidden lg:[&>span:last-child]:inline" />
+                <x-brand class="[&>[data-wordmark]]:hidden [&>[data-mark]]:block lg:[&>[data-wordmark]]:flex lg:[&>[data-mark]]:hidden" />
             </div>
             <nav class="mt-2 flex flex-col gap-1 px-3">
                 @foreach ($nav as $item)

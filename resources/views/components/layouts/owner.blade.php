@@ -33,7 +33,7 @@
     <aside id="owner-sidebar" aria-label="Menu utama"
            class="fixed inset-y-0 left-0 z-30 flex w-[272px] -translate-x-full flex-col rounded-tr-curve bg-royal text-white transition-transform duration-300 md:w-20 md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
         <div class="flex h-[72px] shrink-0 items-center px-6 md:justify-center md:px-0 lg:justify-start lg:px-6">
-            <x-brand class="md:[&>span:last-child]:hidden lg:[&>span:last-child]:inline" />
+            <x-brand class="md:[&>[data-wordmark]]:hidden md:[&>[data-mark]]:block lg:[&>[data-wordmark]]:flex lg:[&>[data-mark]]:hidden" />
         </div>
 
         <nav class="flex-1 overflow-y-auto pb-6 pl-3 [scrollbar-width:none]">
@@ -84,7 +84,7 @@
 
     <div class="min-h-screen p-3 sm:p-4 md:pl-24 lg:pl-[280px]">
         <div class="mb-3 flex h-14 items-center justify-between rounded-card bg-royal px-4 md:hidden">
-            <x-brand class="[&>svg]:size-7 [&>span:last-child]:text-[18px]" />
+            <x-brand class="[&_img]:h-6" />
             <button type="button" data-drawer-toggle aria-controls="owner-sidebar" aria-expanded="false" aria-label="Buka menu"
                     class="flex size-10 items-center justify-center rounded-control text-white hover:bg-white/10">
                 <x-icon name="menu" class="size-6" />
