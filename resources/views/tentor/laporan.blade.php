@@ -1,10 +1,11 @@
 <x-layouts.tentor title="Laporan Pertemuan" active="jadwal">
-    <a href="{{ route('tentor.jadwal.show', $m->id) }}" class="inline-flex min-h-12 items-center underline">← Kembali ke Pertemuan</a>
-    <div class="mt-2 rounded-card border border-line bg-white p-4">
-        <p class="text-muted">{{ $m->date->translatedFormat('l, d F Y') }} · {{ $f['starts_at'] }}–{{ $f['ends_at'] }}</p>
-        <p class="font-medium">{{ $m->school->name }}</p>
-        <p class="text-muted">{{ $m->group->name }} · {{ $m->program->name }}</p>
-        <p class="mt-2">
+    <a href="{{ route('tentor.jadwal.show', $m->id) }}" class="group inline-flex min-h-12 items-center gap-1 font-medium text-royal"><x-icon name="chevron_left" class="size-5 transition-transform duration-200 group-hover:-translate-x-1" />Kembali ke Pertemuan</a>
+    <div class="pixel-grid relative mt-2 overflow-hidden rounded-card bg-royal p-4 text-white">
+        <div class="absolute top-3 right-3 grid grid-cols-2 gap-1" aria-hidden="true"><span class="pixel-float size-1.5 rounded-[2px] bg-jingga"></span><span class="size-1.5 rounded-[2px] bg-white/25"></span><span class="size-1.5 rounded-[2px] bg-white/25"></span><span class="pixel-pulse size-1.5 rounded-[2px] bg-jingga"></span></div>
+        <p class="relative pr-10 text-[12px] text-white/90">{{ $m->date->translatedFormat('l, d F Y') }} · <span class="tabular-nums">{{ $f['starts_at'] }}–{{ $f['ends_at'] }}</span></p>
+        <p class="relative mt-1 text-[18px] leading-6 font-extrabold tracking-tight">{{ $m->school->name }}</p>
+        <p class="relative text-[12px] text-white/90">{{ $m->group->name }} · {{ $m->program->name }}</p>
+        <p class="relative mt-2 flex flex-wrap gap-2">
             @if ($f['tutor_attendance'])<x-chip tone="neutral">Presensi: {{ $f['tutor_attendance']['status_label'] }}</x-chip>@endif
             @if ($f['no_attendance'])<x-chip tone="warning">Tanpa Presensi</x-chip>@endif
             @if ($f['late'])<x-chip tone="warning">Lewat tenggat (Terlambat)</x-chip>@endif
@@ -27,8 +28,8 @@
         <form id="form" class="mt-3 space-y-5" @if(! $f['editable']) inert @endif>
             <fieldset>
                 <legend class="font-semibold">Hasil pelaksanaan</legend>
-                <label class="mt-1 flex min-h-12 items-center gap-3"><input type="radio" name="result" value="held" class="size-5"> Terlaksana</label>
-                <label class="flex min-h-12 items-center gap-3"><input type="radio" name="result" value="not_held" class="size-5"> Tidak Terlaksana</label>
+                <label class="choice mt-1 flex min-h-12 items-center gap-3 rounded-card border border-line bg-white px-3"><input type="radio" name="result" value="held" class="size-5 accent-royal"> Terlaksana</label>
+                <label class="choice mt-2 flex min-h-12 items-center gap-3 rounded-card border border-line bg-white px-3"><input type="radio" name="result" value="not_held" class="size-5 accent-royal"> Tidak Terlaksana</label>
             </fieldset>
 
             <div id="held" class="space-y-5">
@@ -39,7 +40,7 @@
                             <p class="font-medium">{{ $s['name'] }}</p>
                             <div class="mt-1 grid grid-cols-4 gap-2">
                                 @foreach ($f['attendance_options'] as $val => $label)
-                                    <label class="flex min-h-12 items-center justify-center rounded-card border border-line text-[14px] has-[:checked]:border-royal has-[:checked]:bg-royal-50"><input type="radio" name="att-{{ $s['id'] }}" value="{{ $val }}" data-student="{{ $s['id'] }}" class="sr-only">{{ $label }}</label>
+                                    <label class="choice flex min-h-12 cursor-pointer items-center justify-center rounded-card border border-line text-[14px] font-medium"><input type="radio" name="att-{{ $s['id'] }}" value="{{ $val }}" data-student="{{ $s['id'] }}" class="sr-only">{{ $label }}</label>
                                 @endforeach
                             </div>
                         </div>
@@ -48,9 +49,9 @@
                     @endforelse
                 </fieldset>
                 <div><label for="material" class="font-semibold">Materi yang disampaikan</label>
-                    <textarea id="material" rows="4" maxlength="5000" class="mt-1 block w-full rounded-card border border-line p-3 text-[16px]"></textarea></div>
+                    <textarea id="material" rows="4" maxlength="5000" class="field mt-1 block text-base"></textarea></div>
                 <div><label for="journal" class="font-semibold">Jurnal kegiatan</label>
-                    <textarea id="journal" rows="4" maxlength="5000" class="mt-1 block w-full rounded-card border border-line p-3 text-[16px]"></textarea></div>
+                    <textarea id="journal" rows="4" maxlength="5000" class="field mt-1 block text-base"></textarea></div>
                 @if ($f['missing_required'])
                     <div class="rounded-card border border-line bg-warning-bg p-4"><p class="font-semibold">Penilaian wajib belum lengkap</p>
                         @foreach ($f['missing_required'] as $a)<p>{{ $a['name'] }}: {{ $a['missing_students'] }} siswa belum dinilai</p>@endforeach</div>
@@ -59,14 +60,15 @@
 
             <div id="notheld" class="hidden space-y-5">
                 <div><label for="cat" class="font-semibold">Kategori penyebab</label>
-                    <select id="cat" class="mt-1 block min-h-12 w-full rounded-card border border-line bg-white px-3 text-[16px]"><option value="">Pilih kategori</option>
+                    <select id="cat" class="field mt-1 block min-h-12 text-base"><option value="">Pilih kategori</option>
                         @foreach ($f['not_held_categories'] as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
                 <div><label for="reason" class="font-semibold">Uraian penyebab</label>
-                    <textarea id="reason" rows="4" maxlength="2000" class="mt-1 block w-full rounded-card border border-line p-3 text-[16px]"></textarea></div>
+                    <textarea id="reason" rows="4" maxlength="2000" class="field mt-1 block text-base"></textarea></div>
             </div>
 
             <p id="draft-state" class="text-caption text-muted"></p>
             <button type="submit" class="btn btn-primary min-h-12 w-full">Kirim laporan</button>
+            <div id="send-wait" class="wait-bar hidden" aria-hidden="true"></div>
         </form>
 
 
@@ -81,14 +83,15 @@
                         @foreach ($a['students'] as $s)
                             <div class="mt-2 border-t border-line pt-2" data-student="{{ $s['student_id'] }}">
                                 <label class="block">{{ $s['name'] }}
-                                    <input type="number" inputmode="numeric" min="{{ $as['range']['min'] }}" max="{{ $as['range']['max'] }}" step="1" value="{{ $s['score'] }}" placeholder="Belum dinilai" class="score mt-1 block min-h-12 w-full rounded-card border border-line px-3 text-[16px]" @disabled($as['locked'])></label>
+                                    <input type="number" inputmode="numeric" min="{{ $as['range']['min'] }}" max="{{ $as['range']['max'] }}" step="1" value="{{ $s['score'] }}" placeholder="Belum dinilai" class="score field mt-1 block min-h-12 text-base" @disabled($as['locked'])></label>
                                 <label class="mt-1 block text-caption">Portofolio {{ $s['portfolio_name'] ? '('.$s['portfolio_name'].')' : '' }}
-                                    <input type="file" class="file mt-1 block w-full min-h-12" @disabled($as['locked'])></label>
+                                    <input type="file" class="file dropzone mt-1 block min-h-12 w-full rounded-card border border-dashed border-line bg-white p-2 text-[12px]" @disabled($as['locked'])></label>
                             </div>
                         @endforeach
                         @unless ($as['locked'])
-                            @if ($as['reason_required'])<label class="mt-3 block">Alasan perubahan<input type="text" maxlength="500" class="reason mt-1 block min-h-12 w-full rounded-card border border-line px-3 text-[16px]"></label>@endif
+                            @if ($as['reason_required'])<label class="mt-3 block">Alasan perubahan<input type="text" maxlength="500" class="reason field mt-1 block min-h-12 text-base"></label>@endif
                             <button type="button" class="save-assess btn btn-primary mt-3 min-h-12 w-full">Simpan nilai</button>
+                            <div class="assess-wait wait-bar mt-2 hidden" aria-hidden="true"></div>
                             <p class="assess-msg mt-2 text-caption" role="status"></p>
                         @endunless
                     </div>
@@ -157,14 +160,18 @@
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault(); $('errors').classList.add('hidden');
+            const sendBtn = form.querySelector('button[type=submit]'), sendWait = $('send-wait');
+            const restore = window.edukomBusy(sendBtn, 'Mengirim…'); sendWait.classList.remove('hidden');
+            const done = () => { restore(); sendWait.classList.add('hidden'); };
             const body = collect(); const send = async (confirm) => fetch(base + '/report', { method: 'POST', credentials: 'same-origin', headers: hdr, body: JSON.stringify({ ...body, confirm_all_absent: confirm }) });
-            let r; try { r = await send(false); } catch (err) { say('Tidak ada sinyal. Isian tersimpan di HP; tekan Kirim lagi saat sinyal kembali.'); push(); return; }
+            let r; try { r = await send(false); } catch (err) { done(); say('Tidak ada sinyal. Isian tersimpan di HP; tekan Kirim lagi saat sinyal kembali.'); push(); return; }
             let j = await r.json().catch(() => ({}));
             if (r.status === 409 && j.code === 'ALL_ABSENT_CONFIRM') {
-                if (!confirm(j.message + '\n\nKirim sebagai Terlaksana?')) return;
+                if (!confirm(j.message + '\n\nKirim sebagai Terlaksana?')) { done(); return; }
                 r = await send(true); j = await r.json().catch(() => ({}));
             }
             if (r.ok) { localStorage.removeItem(KEY); say('Laporan terkirim.'); setTimeout(() => location.reload(), 900); return; }
+            done();
             const list = Object.values(j.errors || {}).flat();
             $('errors').innerHTML = ''; const p = document.createElement('p'); p.className = 'font-semibold'; p.textContent = j.message || 'Laporan belum dapat dikirim.'; $('errors').append(p);
             list.forEach(t => { const q = document.createElement('p'); q.textContent = '• ' + t; $('errors').append(q); });
@@ -177,6 +184,7 @@
         const entries = [...box.querySelectorAll('[data-student]')].map(r => { const v = r.querySelector('.score').value; return { student_id: +r.dataset.student, score: v === '' ? null : parseInt(v, 10) }; });
         const h = { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
         msg.textContent = 'Menyimpan…';
+        const wait = box.querySelector('.assess-wait'), restore = window.edukomBusy(btn, 'Menyimpan…'); wait.classList.remove('hidden');
         try {
             const r = await fetch(base + '/assessments', { method: 'PUT', credentials: 'same-origin', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ activity_id: +box.dataset.activity, entries, reason }) });
             const j = await r.json().catch(() => ({}));
@@ -188,7 +196,7 @@
                 if (!u.ok) { const uj = await u.json().catch(() => ({})); msg.textContent = (Object.values(uj.errors || {}).flat()[0]) || 'Portofolio belum dapat diunggah.'; return; }
             }
             msg.textContent = 'Nilai tersimpan.';
-        } catch (e) { msg.textContent = 'Tidak ada sinyal. Coba lagi saat tersambung.'; }
+        } catch (e) { msg.textContent = 'Tidak ada sinyal. Coba lagi saat tersambung.'; } finally { restore(); wait.classList.add('hidden'); }
     }));
     </script>
 </x-layouts.tentor>

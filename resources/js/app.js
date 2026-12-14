@@ -280,3 +280,19 @@ document.querySelectorAll('[data-academic-year-dates]').forEach((form) => {
 
     window.addEventListener('pageshow', stop);
 })();
+
+// Pembantu untuk tombol yang memproses lewat fetch: tampilkan spinner dan teks proses, kembalikan fungsi pemulih.
+window.edukomBusy = (button, text) => {
+    if (!button) {
+        return () => {};
+    }
+    const idle = button.innerHTML;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.textContent = text;
+    return () => {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+        button.innerHTML = idle;
+    };
+};
