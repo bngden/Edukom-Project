@@ -98,23 +98,20 @@ if (root) {
         counters.forEach((el) => co.observe(el));
     }
 
-    // Slider foto dokumentasi: otomatis ganti, bisa dipilih lewat titik, berhenti saat disorot kursor.
-    const slider = root.querySelector('[data-slider]');
-    if (slider) {
-        const slides = [...slider.querySelectorAll('.lp-slide')];
-        const dots = [...slider.querySelectorAll('[data-slide-dot]')];
-        let cur = 0;
-        let timer = null;
-        const show = (n) => {
-            cur = (n + slides.length) % slides.length;
-            slides.forEach((s, i) => s.classList.toggle('is-active', i === cur));
-            dots.forEach((d, i) => d.classList.toggle('is-active', i === cur));
-        };
-        const stop = () => { clearInterval(timer); timer = null; };
-        const start = () => { if (!reduced && !timer && slides.length > 1) timer = setInterval(() => show(cur + 1), 4500); };
-        dots.forEach((d, i) => d.addEventListener('click', () => { show(i); stop(); start(); }));
-        slider.addEventListener('mouseenter', stop);
-        slider.addEventListener('mouseleave', start);
-        start();
-    }
+    // Saring sekolah di ponsel: Kulon Progo / Sleman (di layar lebar semua tampil).
+    const chips = [...root.querySelectorAll('[data-filter]')];
+    const cards = [...root.querySelectorAll('[data-kab]')];
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+        chips.forEach((c) => {
+            const on = c === chip;
+            c.classList.toggle('is-active', on);
+            c.setAttribute('aria-pressed', String(on));
+        });
+        cards.forEach((card) => {
+            const hide = card.dataset.kab !== chip.dataset.filter;
+            card.classList.toggle('max-lg:hidden', hide);
+            if (!hide) card.classList.add('is-in');
+        });
+    }));
+    cards.forEach((card) => card.classList.toggle('max-lg:hidden', card.dataset.kab !== 'kulon'));
 }
