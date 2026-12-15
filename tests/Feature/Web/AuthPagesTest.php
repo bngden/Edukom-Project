@@ -15,7 +15,7 @@ beforeEach(function () {
 });
 
 it('mengarahkan tamu ke halaman masuk', function () {
-    $this->get('/')->assertRedirect('/beranda');
+    $this->get('/')->assertOk()->assertSee('Masuk Portal')->assertSee(route('login'), false);
     $this->get('/beranda')->assertRedirect('/login');
 
     $this->get('/login')

@@ -13,7 +13,8 @@ use App\Http\Controllers\Web\PerangkatController;
 use App\Http\Controllers\Web\Tentor;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/beranda');
+// Halaman profil perusahaan: pintu pertama untuk semua pengunjung; portal dimulai dari tombol "Masuk Portal".
+Route::view('/', 'landing')->name('landing');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
