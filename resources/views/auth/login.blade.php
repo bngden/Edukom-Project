@@ -1,5 +1,6 @@
 @php
     $failed = $errors->has('auth');
+    $bad = fn ($n) => $failed || $errors->has($n);
     $field = 'lg-field relative flex items-center rounded-control border bg-white transition-colors focus-within:border-royal focus-within:ring-1 focus-within:ring-royal';
     $input = 'h-12 w-full border-0 bg-transparent px-3 text-body text-ink placeholder:text-muted focus:ring-0 focus:outline-none';
     $pixels = ['bg-jingga', 'bg-white/25', 'bg-white/15', 'bg-white/10', 'bg-white/25', 'bg-jingga/80', 'bg-white/20', 'bg-white/10', 'bg-white/15', 'bg-white/20', 'bg-jingga', 'bg-white/25', 'bg-white/10', 'bg-white/10', 'bg-white/25', 'bg-white/40'];
@@ -68,17 +69,18 @@
 
                         <div class="flex flex-col gap-1.5">
                             <label for="email" class="text-caption font-semibold text-ink">Email</label>
-                            <div data-field class="{{ $field }} {{ $failed ? 'border-danger' : 'border-line hover:border-muted/40' }}">
+                            <div data-field class="{{ $field }} {{ $bad('email') ? 'border-danger' : 'border-line hover:border-muted/40' }}">
                                 <x-icon name="mail" class="ml-3.5 size-5 shrink-0 text-muted" />
                                 <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="nama@edukom.id"
                                        autocomplete="username" autofocus required class="{{ $input }}"
                                        @if ($failed) aria-invalid="true" @endif>
                             </div>
+                            @error('email')<p class="lg-alert-in text-caption font-medium text-danger">{{ $message }}</p>@enderror
                         </div>
 
                         <div class="flex flex-col gap-1.5">
                             <label for="password" class="text-caption font-semibold text-ink">Kata sandi</label>
-                            <div data-field class="{{ $field }} {{ $failed ? 'border-danger' : 'border-line hover:border-muted/40' }}">
+                            <div data-field class="{{ $field }} {{ $bad('password') ? 'border-danger' : 'border-line hover:border-muted/40' }}">
                                 <x-icon name="lock" class="ml-3.5 size-5 shrink-0 text-muted" />
                                 <input id="password" name="password" type="password" placeholder="Masukkan kata sandi"
                                        autocomplete="current-password" required class="{{ $input }}"
@@ -89,6 +91,7 @@
                                     <span data-icon-hide hidden><x-icon name="visibility_off" /></span>
                                 </button>
                             </div>
+                            @error('password')<p class="lg-alert-in text-caption font-medium text-danger">{{ $message }}</p>@enderror
                         </div>
 
                         <button type="submit" data-pending-label="Memproses…"
