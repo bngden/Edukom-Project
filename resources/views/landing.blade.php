@@ -11,8 +11,12 @@
         ['02', 'Modul Ajar Tingkat SD', 'Materi praktik komputer disusun bertahap per jenjang kelas agar siswa langsung menguasai keterampilan dasar.'],
         ['03', 'Presensi & Laporan Kelas', 'Setiap sesi tatap muka tercatat oleh tentor di lokasi sekolah beserta kehadiran siswa dan catatan materi.'],
     ];
-    $fotoHero = file_exists(public_path('images/landing/dokumentasi.jpg')) ? asset('images/landing/dokumentasi.jpg') : null;
-    $fotoKantor = file_exists(public_path('images/landing/kantor.jpg')) ? asset('images/landing/kantor.jpg') : null;
+    $fotoKelas = [
+        ['dokumentasi-1.jpg', 'Siswa SD belajar komputer di kelas TIK bersama tentor Edukom'],
+        ['dokumentasi-2.jpg', 'Kelas TIK dengan laptop di salah satu sekolah dasar mitra'],
+        ['dokumentasi-3.jpg', 'Siswa mengerjakan tugas komputer di kelas TIK sekolah mitra'],
+    ];
+    $fotoKantor = asset('images/landing/kantor.jpg');
     $btnWa = 'lp-btn inline-flex items-center justify-center gap-2 rounded-full bg-[#0f766e] px-6 py-3 text-[14px] leading-5 font-semibold text-white';
     $btnLine = 'lp-btn inline-flex items-center justify-center gap-1.5 rounded-full border border-royal bg-white px-5 py-3 text-[14px] leading-5 font-semibold text-royal hover:bg-royal-50';
     $eyebrow = 'font-mono text-[11px] leading-[14px] font-medium tracking-[0.08em] text-jingga-700 uppercase';
@@ -32,9 +36,8 @@
         {{-- Header --}}
         <header data-header class="lp-header sticky top-0 z-40 w-full border-b border-line bg-surface">
             <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 md:h-[76px] md:px-6">
-                <a href="#top" class="flex shrink-0 flex-col leading-none" aria-label="edukom jaya abadi, ke atas">
-                    <span class="text-[18px] leading-none font-extrabold tracking-tight text-royal md:text-[22px]">edukom</span>
-                    <span class="mt-1 text-[11px] leading-none font-medium tracking-wider text-muted uppercase">Jaya Abadi</span>
+                <a href="#top" class="lp-logo shrink-0" aria-label="Edukom Jaya Abadi, ke atas">
+                    <img src="{{ asset('favicon.svg') }}" alt="Edukom Jaya Abadi" class="h-9 w-auto md:h-11">
                 </a>
 
                 <nav aria-label="Navigasi utama" class="hidden items-center gap-6 md:flex">
@@ -92,14 +95,16 @@
                                     <span class="size-1.5 rounded-[2px] bg-white/30"></span><span class="size-1.5 rounded-[2px] bg-jingga"></span>
                                 </span>
                             </div>
-                            <div class="overflow-hidden rounded-[12px] bg-white">
-                                @if ($fotoHero)
-                                    <img src="{{ $fotoHero }}" alt="Dokumentasi kelas TIK CV. Edukom Jaya Abadi" class="h-[190px] w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-[290px]">
-                                @else
-                                    <div class="lp-photo-ph flex h-[190px] items-center justify-center lg:h-[290px]" role="img" aria-label="Foto dokumentasi kelas segera ditambahkan">
-                                        <x-icon name="school" class="size-12 text-white/70" />
-                                    </div>
-                                @endif
+                            <div data-slider class="lp-slider relative h-[190px] overflow-hidden rounded-[12px] bg-royal-50 lg:h-[290px]">
+                                @foreach ($fotoKelas as $i => [$file, $alt])
+                                    <img src="{{ asset('images/landing/'.$file) }}" alt="{{ $alt }}" width="1561" height="877" @if ($i > 0) loading="lazy" @endif
+                                        class="lp-slide absolute inset-0 size-full object-cover {{ $i === 0 ? 'is-active' : '' }}">
+                                @endforeach
+                                <div class="absolute inset-x-0 bottom-2 flex justify-center gap-1.5" aria-label="Pilih foto">
+                                    @foreach ($fotoKelas as $i => $f)
+                                        <button type="button" data-slide-dot="{{ $i }}" aria-label="Foto {{ $i + 1 }}" class="lp-dot {{ $i === 0 ? 'is-active' : '' }}"></button>
+                                    @endforeach
+                                </div>
                             </div>
                             <figcaption class="flex items-center justify-between gap-2 px-1 py-0.5">
                                 <span class="font-mono text-[11px] font-medium tracking-[0.08em] text-white uppercase">Moyudan, Sleman · Operasi sejak 2009</span>
@@ -184,13 +189,7 @@
 
                     <div class="flex flex-col gap-3">
                         <div class="overflow-hidden rounded-[12px] border border-line bg-surface">
-                            @if ($fotoKantor)
-                                <img src="{{ $fotoKantor }}" alt="Tampak depan kantor CV. Edukom Jaya Abadi" class="h-[200px] w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-[240px]">
-                            @else
-                                <div class="lp-photo-ph flex h-[200px] items-center justify-center lg:h-[240px]" role="img" aria-label="Foto kantor segera ditambahkan">
-                                    <x-icon name="domain" class="size-12 text-white/70" />
-                                </div>
-                            @endif
+                            <img src="{{ $fotoKantor }}" alt="Tampak depan kantor CV. Edukom Jaya Abadi" width="1171" height="877" loading="lazy" class="h-[200px] w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-[240px]">
                         </div>
                         <a href="{{ $maps }}" target="_blank" rel="noopener noreferrer"
                             class="lp-btn group flex items-start gap-3 rounded-[12px] border border-line bg-surface p-3 text-left hover:border-royal"
@@ -209,9 +208,9 @@
 
         <footer class="w-full bg-royal text-white">
             <div class="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 py-6 md:flex-row md:items-center md:justify-between md:px-6">
-                <div class="flex flex-col">
-                    <span class="text-[16px] leading-none font-extrabold">edukom</span>
-                    <span class="mt-1 text-[12px] leading-4 text-white/80">Cerdas Digital Sejak Dini</span>
+                <div class="flex flex-col items-start gap-2">
+                    <span class="rounded-[12px] bg-white px-3 py-1.5"><img src="{{ asset('favicon.svg') }}" alt="Edukom Jaya Abadi" class="h-8 w-auto"></span>
+                    <span class="text-[12px] leading-4 text-white/80">Cerdas Digital Sejak Dini</span>
                 </div>
                 <div class="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
                     <span class="font-mono text-[11px] leading-4 tracking-[0.04em] text-white/80">WA: 0896-5061-6979 · info@edukom.id · © {{ now()->year }} CV. Edukom Jaya Abadi</span>

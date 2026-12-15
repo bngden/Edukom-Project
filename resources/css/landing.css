@@ -159,3 +159,12 @@ html:has([data-landing]) {
         transform: none;
     }
 }
+
+/* Slider foto dokumentasi */
+.lp-slide { opacity: 0; transform: scale(1.04); transition: opacity 0.9s ease, transform 4s ease; }
+.lp-slide.is-active { opacity: 1; transform: scale(1); }
+.lp-dot { width: 8px; height: 8px; border-radius: 2px; background: rgb(255 255 255 / 0.55); box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); transition: width 0.25s ease, background-color 0.25s ease; }
+.lp-dot:hover { background: #fff; }
+.lp-dot.is-active { width: 22px; background: var(--color-jingga); }
+.lp-logo { display: inline-flex; transition: transform 0.25s ease, opacity 0.25s ease; }
+.lp-logo:hover { transform: translateY(-1px) scale(1.03); }
