@@ -1,0 +1,93 @@
+/* Halaman masuk: animasi ketik "Selamat Datang" dan getar saat gagal. */
+
+.lg-caret {
+    display: inline-block;
+    width: 3px;
+    height: 0.8em;
+    margin-left: 3px;
+    vertical-align: -0.04em;
+    border-radius: 1px;
+    background: var(--color-jingga);
+    animation: lg-blink 900ms steps(1) infinite;
+}
+
+@keyframes lg-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Kartu / formulir bergetar ke kiri-kanan ketika kata sandi salah. */
+.lg-shake {
+    animation: lg-shake 520ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes lg-shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-8px); }
+    40%, 60% { transform: translateX(8px); }
+}
+
+/* Bidang yang salah berkedip merah sekali, lalu tetap bergaris merah. */
+.lg-flash {
+    animation: lg-flash 900ms ease-out 1;
+}
+
+@keyframes lg-flash {
+    0% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.45); }
+    100% { box-shadow: 0 0 0 10px rgb(220 38 38 / 0); }
+}
+
+/* Pesan galat turun dari atas. */
+.lg-alert-in {
+    animation: lg-alert-in 380ms var(--ease-edukom, ease-out) both;
+}
+
+@keyframes lg-alert-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Masuk: kartu muncul halus, tombol terangkat saat hover. */
+.lg-card {
+    animation: lg-rise 600ms var(--ease-edukom, ease-out) both;
+}
+
+@keyframes lg-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
+.lg-btn {
+    transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+    box-shadow: 0 6px 16px -10px rgb(242 107 58 / 0.7);
+}
+
+.lg-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px -12px rgb(242 107 58 / 0.85);
+}
+
+.lg-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.lg-btn .lg-arrow {
+    transition: transform 180ms ease;
+}
+
+.lg-btn:hover .lg-arrow {
+    transform: translateX(3px);
+}
+
+.lg-btn:disabled {
+    cursor: wait;
+    opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lg-card, .lg-shake, .lg-flash, .lg-alert-in, .lg-caret {
+        animation: none;
+    }
+}
