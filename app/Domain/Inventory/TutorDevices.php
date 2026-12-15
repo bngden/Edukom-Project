@@ -77,6 +77,14 @@ class TutorDevices
     /**
      * @return list<int>
      */
+    /** Sekolah tempat pengguna Tentor memiliki Penugasan Sah (kosong bila tanpa profil tentor). */
+    public static function schoolIdsFor(User $user): array
+    {
+        $tutor = Tutor::query()->where('user_id', $user->id)->first();
+
+        return $tutor ? self::schoolIds($tutor) : [];
+    }
+
     private static function schoolIds(Tutor $tutor): array
     {
         return CurrentTutor::meetings($tutor)->whereNotNull('school_id')->distinct()->pluck('school_id')->map(fn ($i) => (int) $i)->all();

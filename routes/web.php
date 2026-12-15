@@ -9,6 +9,7 @@ use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Owner;
 use App\Http\Controllers\Web\PasswordController;
+use App\Http\Controllers\Web\PerangkatController;
 use App\Http\Controllers\Web\Tentor;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('akun.kata-sandi');
     Route::put('/akun/kata-sandi', [PasswordController::class, 'update'])->name('akun.kata-sandi.update');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.baca-semua');
+    // Profil perangkat dari label QR (KR-05): hanya setelah masuk.
+    Route::get('/p/{code}', [PerangkatController::class, 'show'])->where('code', '[^/]+')->name('perangkat.profil');
     Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'read'])->name('notifikasi.baca');
 });
 
@@ -64,6 +67,8 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->grou
     Route::get('/akun', [Lapangan\AkunController::class, 'show'])->name('akun');
     Route::put('/akun', [Lapangan\AkunController::class, 'update'])->name('akun.update');
     Route::get('/notifikasi', [Lapangan\AkunController::class, 'notifications'])->name('notifikasi');
+    Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
+    Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {

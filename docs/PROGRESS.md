@@ -970,3 +970,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR0-layout-akun-kurir
 - **Cakupan:** KR-06.1, KR-06.3. Tanpa migrasi. Layout bersama peran lapangan `x-layouts.lapangan` (dipakai ulang Teknisi), controller `Lapangan\\AkunController`/`BerandaController`, halaman `/kurir`, `/kurir/akun`, `/kurir/notifikasi`, tautan notifikasi Kurir di `TentorNotificationLinks`, ikon baru.
 - **Test:** 12 test baru; suite 1359 lulus (1 test lama disesuaikan); Pint bersih.
+
+### TKR1 — QR profil perangkat dan pemindai (2026-12-16)
+- **Branch:** feat/TKR1-qr-profil-perangkat
+- **Cakupan:** Isi QR kini tautan `/p/{kode aset}` (dulu hanya kode). Halaman profil perangkat `/p/{kode}` (data aset, kendala terbuka, riwayat transaksi: serah terima, laporan kerusakan, tiket perbaikan) dengan cakupan per peran; pemindai `/kurir/pindai` (kamera BarcodeDetector + input kode). Tanpa migrasi.
+- **Test:** 7 tes baru; suite 1366 lulus; Pint bersih.

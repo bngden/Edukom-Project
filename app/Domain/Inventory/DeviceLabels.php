@@ -11,7 +11,7 @@ use BaconQrCode\Writer;
 use Illuminate\Support\Collection;
 
 /**
- * Label QR perangkat (AC-AD-30.7). QR memuat kode aset (tetap seumur perangkat), jadi cetak ulang tidak mengubah identitas.
+ * Label QR perangkat (AC-AD-30.7). QR memuat tautan `/p/{kode aset}` (kode tetap seumur perangkat), jadi cetak ulang tidak mengubah identitas.
  * Dibuat sebagai SVG di server, tanpa layanan luar.
  */
 class DeviceLabels
@@ -19,11 +19,17 @@ class DeviceLabels
     /** Batas label per cetak agar halaman tetap ringan. */
     public const MAX = 200;
 
+    /** Isi QR: tautan profil perangkat. Kode aset tetap menjadi identitas; tautan hanya membuka halaman setelah masuk. */
+    public static function payload(string $assetCode): string
+    {
+        return url('/p/'.rawurlencode($assetCode));
+    }
+
     public static function svg(string $assetCode): string
     {
         $writer = new Writer(new ImageRenderer(new RendererStyle(200, 1), new SvgImageBackEnd));
 
-        return $writer->writeString($assetCode);
+        return $writer->writeString(self::payload($assetCode));
     }
 
     /**
