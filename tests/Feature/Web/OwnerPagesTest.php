@@ -45,6 +45,9 @@ it('owner dan admin yang membuka /beranda diarahkan ke beranda perannya, peran l
     $this->get('/beranda')->assertRedirect('/tentor');
 
     actingAsRole(Role::Kurir);
+    $this->get('/beranda')->assertRedirect('/kurir');
+
+    actingAsRole(Role::Teknisi);
     $this->get('/beranda')->assertOk();
 });
 

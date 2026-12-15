@@ -4,6 +4,7 @@ use App\Domain\Admin\AdminMenu;
 use App\Http\Controllers\Web\ActivationController;
 use App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Web\BerandaController;
+use App\Http\Controllers\Web\Lapangan;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Owner;
@@ -55,6 +56,14 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/akun', [Tentor\AkunController::class, 'show'])->name('akun');
     Route::put('/akun', [Tentor\AkunController::class, 'update'])->name('akun.update');
     Route::get('/notifikasi', [Tentor\AkunController::class, 'notifications'])->name('notifikasi');
+});
+
+// Irisan Kurir (KR-06): layout ponsel, akun, notifikasi. Halaman tugas dan pindai menyusul di TKR1-TKR5.
+Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->group(function () {
+    Route::get('/', Lapangan\BerandaController::class)->name('beranda');
+    Route::get('/akun', [Lapangan\AkunController::class, 'show'])->name('akun');
+    Route::put('/akun', [Lapangan\AkunController::class, 'update'])->name('akun.update');
+    Route::get('/notifikasi', [Lapangan\AkunController::class, 'notifications'])->name('notifikasi');
 });
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {

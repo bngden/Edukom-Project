@@ -965,3 +965,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TO3c-izin-mendesak
 - **Cakupan:** OW-04 dan OW-05. Tanpa migrasi. Domain `OwnerLeaveDecisions` (memakai `Replacements` dan `NoSubstitute`); `GET /api/v1/owner/urgent-leaves`, `POST …/{id}/approve|reject`, `GET /api/v1/owner/escalations`, `POST …/{id}/decide`; halaman `/owner/eskalasi` (tab Izin mendesak dan Tanpa pengganti, menu Eskalasi & Izin Mendesak aktif); notifikasi `replacement.owner_processed` ke Admin.
 - **Test:** 10 test baru; suite 1331 lulus; Pint bersih.
+
+### TKR0 — Layout dan akun Kurir (2026-12-16)
+- **Branch:** feat/TKR0-layout-akun-kurir
+- **Cakupan:** KR-06.1, KR-06.3. Tanpa migrasi. Layout bersama peran lapangan `x-layouts.lapangan` (dipakai ulang Teknisi), controller `Lapangan\\AkunController`/`BerandaController`, halaman `/kurir`, `/kurir/akun`, `/kurir/notifikasi`, tautan notifikasi Kurir di `TentorNotificationLinks`, ikon baru.
+- **Test:** 12 test baru; suite 1359 lulus (1 test lama disesuaikan); Pint bersih.

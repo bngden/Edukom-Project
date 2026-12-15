@@ -61,7 +61,7 @@ Urutan mengikuti ketergantungan: akun dan layout dulu, lalu komponen pemindai QR
 
 | Task | Isi | Kode | PRD | Ketergantungan | Status |
 |---|---|---|---|---|---|
-| TKR0 | Layout `/kurir` (mobile), aktivasi akun dari undangan, profil + kata sandi, panel notifikasi | KR-06.1, KR-06.3 | [KR-06](KR-06-akun-profil-notifikasi.md) | T0.1, T0.4, AD-05; ❌ AD-36 (akun dibuat lewat seeder/command sementara) | ⬜ |
+| TKR0 | Layout `/kurir` (mobile), aktivasi akun dari undangan, profil + kata sandi, panel notifikasi | KR-06.1, KR-06.3 | [KR-06](KR-06-akun-profil-notifikasi.md) | T0.1, T0.4, AD-05; ❌ AD-36 (akun dibuat lewat seeder/command sementara) | ✅ |
 | TKR1 | Komponen pemindai QR + input kode aset manual, profil singkat perangkat `/p/{qr_token}` | KR-05 | [KR-05](KR-05-profil-perangkat-qr.md) | ❌ AD-30 | ⬜ |
 | TKR2 | Daftar dan rincian tugas, status, informasi perubahan jadwal, riwayat tugas selesai | KR-01, KR-06.2 | [KR-01](KR-01-tugas-distribusi.md) | TKR0; ❌ AD-31 | ⬜ |
 | TKR3 | Serah terima pengantaran: pindai per unit, foto kamera + pemeriksaan lokasi, penerima, selesai otomatis | KR-02 | [KR-02](KR-02-serah-terima-pengantaran.md) | TKR1, TKR2 | ⬜ |
