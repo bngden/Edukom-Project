@@ -975,3 +975,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR1-qr-profil-perangkat
 - **Cakupan:** Isi QR kini tautan `/p/{kode aset}` (dulu hanya kode). Halaman profil perangkat `/p/{kode}` (data aset, kendala terbuka, riwayat transaksi: serah terima, laporan kerusakan, tiket perbaikan) dengan cakupan per peran; pemindai `/kurir/pindai` (kamera BarcodeDetector + input kode). Tanpa migrasi.
 - **Test:** 7 tes baru; suite 1366 lulus; Pint bersih.
+
+### TKR2 — Daftar dan rincian tugas Kurir (2026-12-16)
+- **Branch:** feat/TKR2-tugas-kurir
+- **Cakupan:** KR-01, KR-06.2. Tanpa migrasi. Domain `CourierTasks` (baca), `DistributionAssignmentPolicy`, halaman `/kurir/tugas` (tab status), `/kurir/tugas/{id}` (banner jadwal berubah, unit, peta, kontak Admin), `/kurir/riwayat`; `GET /api/v1/courier/assignments[/{id}]`; Kurir kini diberi notifikasi saat jadwal Pertemuan berubah; tautan notifikasi `distribution.*` membuka rincian tugas.
+- **Test:** 11 tes baru (`tests/Feature/Kurir/KurirTaskTest.php`); suite 1380 lulus; Pint bersih.

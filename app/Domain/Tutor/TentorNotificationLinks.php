@@ -43,7 +43,7 @@ class TentorNotificationLinks
         }
 
         if ($user->role === Role::Kurir) {
-            return self::forCourier($event);
+            return self::forCourier($event, $data);
         }
 
         if ($user->role !== Role::Tentor) {
@@ -67,10 +67,15 @@ class TentorNotificationLinks
     }
 
     /** Kejadian Kurir (KR-06.3) → halaman tugas atau notifikasi; tautan hanya dibuat bila rutenya sudah ada. */
-    private static function forCourier(string $event): ?string
+    private static function forCourier(string $event, array $data = []): ?string
     {
+        // Kejadian penugasan (`distribution.*`) membuka rincian tugasnya bila ada; selain itu daftar tugas.
+        if (str_starts_with($event, 'distribution.') && ($data['subject_type'] ?? null) === 'distribution_assignment' && ($data['subject_id'] ?? null) && Route::has('kurir.tugas.show')) {
+            return route('kurir.tugas.show', $data['subject_id'], false);
+        }
+
         $route = match (true) {
-            str_starts_with($event, 'assignment.') => 'kurir.tugas',
+            str_starts_with($event, 'assignment.'), str_starts_with($event, 'distribution.') => 'kurir.tugas',
             str_starts_with($event, 'device_issue.') => 'kurir.laporan',
             default => null,
         };

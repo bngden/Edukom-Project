@@ -310,6 +310,7 @@ class DistributionAssignments
             $assignment->forceFill(['schedule_changed_at' => now(), 'schedule_change_note' => $message])->save();
 
             Audit::record('distribution.schedule_changed', $assignment, null, ['Perubahan' => $message]);
+            self::notifyCourier($assignment, 'distribution.schedule_changed', 'Jadwal tugas berubah', "{$assignment->number}: {$message} Tunggu penyesuaian dari Admin.");
             Notifier::send(Recipients::admins(), new EdukomNotification(
                 'distribution.schedule_changed', 'Jadwal penugasan distribusi berubah',
                 "{$assignment->number}: {$message} Tinjau dan sesuaikan penugasan.", 'distribution_assignment', $assignment->id, '/admin/distribusi',

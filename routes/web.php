@@ -4,6 +4,7 @@ use App\Domain\Admin\AdminMenu;
 use App\Http\Controllers\Web\ActivationController;
 use App\Http\Controllers\Web\Admin;
 use App\Http\Controllers\Web\BerandaController;
+use App\Http\Controllers\Web\Kurir;
 use App\Http\Controllers\Web\Lapangan;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\NotificationController;
@@ -61,12 +62,15 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/notifikasi', [Tentor\AkunController::class, 'notifications'])->name('notifikasi');
 });
 
-// Irisan Kurir (KR-06): layout ponsel, akun, notifikasi. Halaman tugas dan pindai menyusul di TKR1-TKR5.
+// Irisan Kurir: layout ponsel, akun, notifikasi (KR-06), tugas dan riwayat (KR-01), pindai (KR-05). Serah terima menyusul di TKR3-TKR5.
 Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->group(function () {
     Route::get('/', Lapangan\BerandaController::class)->name('beranda');
     Route::get('/akun', [Lapangan\AkunController::class, 'show'])->name('akun');
     Route::put('/akun', [Lapangan\AkunController::class, 'update'])->name('akun.update');
     Route::get('/notifikasi', [Lapangan\AkunController::class, 'notifications'])->name('notifikasi');
+    Route::get('/tugas', [Kurir\TugasController::class, 'index'])->name('tugas');
+    Route::get('/tugas/{distributionAssignment}', [Kurir\TugasController::class, 'show'])->whereNumber('distributionAssignment')->name('tugas.show');
+    Route::get('/riwayat', [Kurir\TugasController::class, 'riwayat'])->name('riwayat');
     Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });

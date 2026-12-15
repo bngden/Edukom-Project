@@ -13,6 +13,9 @@
     <nav aria-label="Menu akun" class="mt-5 flex flex-col gap-4">
         <ul class="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
             <li><a href="{{ route($p.'.notifikasi') }}" class="card-lift group flex min-h-14 items-center justify-between gap-2 px-4 py-3"><span class="flex min-w-0 items-center gap-3"><span class="tile flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-royal-50 text-royal"><x-icon name="notifications" class="size-5" /></span><span class="truncate text-[14px] leading-5 font-semibold">Notifikasi</span></span><x-icon name="chevron_right" class="chev size-[18px] shrink-0 text-muted" /></a></li>
+            @if ($p === 'kurir')
+                <li><a href="{{ route('kurir.riwayat') }}" class="card-lift group flex min-h-14 items-center justify-between gap-2 px-4 py-3"><span class="flex min-w-0 items-center gap-3"><span class="tile flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-royal-50 text-royal"><x-icon name="history" class="size-5" /></span><span class="truncate text-[14px] leading-5 font-semibold">Riwayat tugas selesai</span></span><x-icon name="chevron_right" class="chev size-[18px] shrink-0 text-muted" /></a></li>
+            @endif
             <li><a href="{{ route('akun.kata-sandi') }}" class="card-lift group flex min-h-14 items-center justify-between gap-2 px-4 py-3"><span class="flex min-w-0 items-center gap-3"><span class="tile flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-surface border border-line text-muted"><x-icon name="lock" class="size-5" /></span><span class="truncate text-[14px] leading-5 font-semibold">Ganti kata sandi</span></span><x-icon name="chevron_right" class="chev size-[18px] shrink-0 text-muted" /></a></li>
         </ul>
     </nav>

@@ -29,7 +29,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
 | AC-KR-06.1 | Kurir mengaktifkan akun melalui undangan dari Admin dengan menetapkan kata sandi, lalu masuk ke sistem dengan akun tersebut dan dapat mengubah kontak serta kata sandinya. | ✅ | Aktivasi memakai `UserAccounts::activate`; halaman `/kurir/akun` mengubah kontak, kata sandi lewat `/akun/kata-sandi`. Test: `KurirAccountTest`. |
-| AC-KR-06.2 | Kurir dapat melihat riwayat tugas yang sudah selesai beserta unit, sekolah, dan waktu serah terimanya. | ⬜ |  |
+| AC-KR-06.2 | Kurir dapat melihat riwayat tugas yang sudah selesai beserta unit, sekolah, dan waktu serah terimanya. | ✅ | `/kurir/riwayat` memuat tugas Selesai (nomor, sekolah, jumlah unit diserahterimakan, waktu selesai, serah terima terakhir), tertaut dari Akun dan halaman Tugas (TKR2). |
 | AC-KR-06.3 | Notifikasi disampaikan di dalam sistem dan memuat jenis kejadian, data terkait, waktu, serta tautan ke halaman tindakan, dengan keterangan Belum Dibaca atau Sudah Dibaca. | 🟡 | Panel `/kurir/notifikasi` + tandai dibaca selesai; pemicu notifikasi tugas/laporan menunggu TKR2 dan TKR4. |
 
 ## 4. Kondisi kode saat ini

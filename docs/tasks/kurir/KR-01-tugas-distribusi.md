@@ -6,7 +6,7 @@
 | Peran | Kurir |
 | Menu | `/kurir/tugas` |
 | Task | TKR2 |
-| Status | ⬜ |
+| Status | ✅ (TKR2, 2026-12-16) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § KR-01 |
 | Diperbarui | 2026-12-11 |
 
@@ -28,10 +28,10 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-KR-01.1 | Kurir hanya melihat tugas yang ditugaskan kepadanya, dan menerima pemberitahuan saat tugas baru dibuat atau diubah. | ⬜ |  |
-| AC-KR-01.2 | Setiap tugas menampilkan status Ditugaskan, Sedang Berjalan, Selesai, atau Dibatalkan. | ⬜ |  |
-| AC-KR-01.3 | Bila jadwal Pertemuan yang terkait tugas berubah, Kurir melihat informasi perubahan tersebut pada tugasnya. | ⬜ |  |
-| AC-KR-01.4 | Kurir tidak dapat menolak tugas melalui sistem. Kurir yang berhalangan menghubungi Admin untuk penggantian. | ⬜ |  |
+| AC-KR-01.1 | Kurir hanya melihat tugas yang ditugaskan kepadanya, dan menerima pemberitahuan saat tugas baru dibuat atau diubah. | ✅ | Daftar `/kurir/tugas` dan `GET /api/v1/courier/assignments` dibatasi `courier_id`; tugas Kurir lain 403 + `access_denials` (`DistributionAssignmentPolicy`). Notifikasi `distribution.assigned/updated/cancelled` sudah dikirim `DistributionAssignments`; tautannya membuka rincian tugas. |
+| AC-KR-01.2 | Setiap tugas menampilkan status Ditugaskan, Sedang Berjalan, Selesai, atau Dibatalkan. | ✅ | Tab Akan Datang, Berjalan, Selesai, Dibatalkan beserta jumlahnya; chip status pada tiap tugas. |
+| AC-KR-01.3 | Bila jadwal Pertemuan yang terkait tugas berubah, Kurir melihat informasi perubahan tersebut pada tugasnya. | ✅ | Banner "Jadwal berubah" dari `schedule_changed_at`/`schedule_change_note`; Kurir kini juga diberi notifikasi `distribution.schedule_changed`. Banner hilang saat Admin menyesuaikan (AC-AD-31.8). Tombol "tandai sudah dibaca" oleh Kurir tidak dibuat karena penanda itu milik keputusan Admin. |
+| AC-KR-01.4 | Kurir tidak dapat menolak tugas melalui sistem. Kurir yang berhalangan menghubungi Admin untuk penggantian. | ✅ | Tidak ada tombol atau endpoint tolak; rincian tugas menampilkan "Berhalangan? Hubungi Admin" beserta nomor Admin aktif. |
 
 ## 4. Kondisi kode saat ini
 

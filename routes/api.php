@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\AttendanceCorrectionController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
+use App\Http\Controllers\Api\V1\CourierAssignmentController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceIssueReportController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
@@ -84,6 +85,12 @@ Route::middleware('auth:sanctum')->prefix('notifications')->name('api.v1.notific
     Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
     Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
     Route::post('/{id}/read', [NotificationController::class, 'markRead'])->name('read');
+});
+
+// Tugas distribusi milik Kurir (KR-01), hanya baca.
+Route::middleware(['auth:sanctum', 'role:kurir'])->name('api.v1.courier.')->prefix('courier')->group(function () {
+    Route::get('/assignments', [CourierAssignmentController::class, 'index'])->name('assignments.index');
+    Route::get('/assignments/{distributionAssignment}', [CourierAssignmentController::class, 'show'])->whereNumber('distributionAssignment')->name('assignments.show');
 });
 
 Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.tentor.')->prefix('tentor')->group(function () {
