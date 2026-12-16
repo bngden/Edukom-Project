@@ -67,18 +67,20 @@ Urutan mengikuti ketergantungan: akun dan layout dulu, lalu komponen pemindai QR
 | TKR3 | Serah terima pengantaran: pindai per unit, foto kamera + pemeriksaan lokasi, penerima, selesai otomatis | KR-02 | [KR-02](KR-02-serah-terima-pengantaran.md) | TKR1, TKR2 | ✅ |
 | TKR4 | Laporan kendala perangkat (menu + dari penjemputan), simpan sementara saat luring, token idempoten | KR-04 | [KR-04](KR-04-laporan-kendala.md) | TKR1; ❌ AD-34 | ✅ |
 | TKR5 | Serah terima penjemputan: pindai, peringatan unit belum dipindai, foto kondisi, unit Tidak Ditemukan | KR-03 | [KR-03](KR-03-serah-terima-penjemputan.md) | TKR3, TKR4 | ✅ |
-| TKR6 | Konsolidasi: matriks akses peran × endpoint Kurir, uji lapangan (kamera, lokasi, sinyal lemah), data demo | semua | semua | TKR0–TKR5 | ⬜ |
+| TKR6 | Konsolidasi: matriks akses peran × endpoint Kurir, uji lapangan (kamera, lokasi, sinyal lemah), data demo | semua | semua | TKR0–TKR5 | ✅ |
 
 ## 5. Status per kebutuhan (ringkas, 2026-12-11)
 
 | Kode | Status | Catatan |
 |---|---|---|
-| KR-01 | ⬜ | Menunggu tabel penugasan AD-31 |
+| KR-01 | ✅ | TKR2 |
 | KR-02 | ✅ | Pemeriksaan lokasi dibangun di sini dan dipakai ulang TN-14 |
-| KR-03 | ⬜ | Konfirmasi Hilang tetap di Admin (AD-32.3) |
-| KR-04 | 🟡 | Satu alur laporan dipakai bersama TN-18 dan AD-33.2 |
-| KR-05 | ⬜ | Halaman profil QR dipakai bersama Tentor (TN-18) dan Teknisi (TK-04.2) |
-| KR-06 | ⬜ | Aktivasi akun memakai ulang mekanisme undangan AD-05 |
+| KR-03 | ✅ | TKR5; konfirmasi Hilang tetap di Admin (AD-32.3) |
+| KR-04 | ✅ | TKR4; satu alur laporan dipakai bersama TN-18 dan AD-33.2 |
+| KR-05 | ✅ | TKR1; halaman profil QR dipakai bersama Tentor dan Teknisi |
+| KR-06 | ✅ | TKR0, TKR2 |
+
+Uji lapangan manual: [UJI-LAPANGAN.md](UJI-LAPANGAN.md) (kamera, lokasi, sinyal lemah — belum dijalankan di ponsel nyata).
 
 ## 6. Cara kerja
 
@@ -113,10 +115,10 @@ data/API/halaman, hal yang ditunda, test wajib, dan pertanyaan terbuka.
 |---|---|---|---|
 | KR-01 | [Melihat Tugas Distribusi](KR-01-tugas-distribusi.md) | TKR2 | ✅ |
 | KR-02 | [Serah Terima Pengantaran Perangkat](KR-02-serah-terima-pengantaran.md) | TKR3 | ✅ |
-| KR-03 | [Serah Terima Penjemputan Perangkat](KR-03-serah-terima-penjemputan.md) | TKR5 | ⬜ |
-| KR-04 | [Pelaporan Kendala Perangkat](KR-04-laporan-kendala.md) | TKR4 | ⬜ |
-| KR-05 | [Melihat Profil Perangkat melalui Label QR](KR-05-profil-perangkat-qr.md) | TKR1 | ⬜ |
-| KR-06 | [Akun, Profil, dan Notifikasi Kurir](KR-06-akun-profil-notifikasi.md) | TKR0, TKR2 (riwayat) | ⬜ |
+| KR-03 | [Serah Terima Penjemputan Perangkat](KR-03-serah-terima-penjemputan.md) | TKR5 | ✅ |
+| KR-04 | [Pelaporan Kendala Perangkat](KR-04-laporan-kendala.md) | TKR4 | ✅ |
+| KR-05 | [Melihat Profil Perangkat melalui Label QR](KR-05-profil-perangkat-qr.md) | TKR1 | ✅ |
+| KR-06 | [Akun, Profil, dan Notifikasi Kurir](KR-06-akun-profil-notifikasi.md) | TKR0, TKR2 (riwayat) | ✅ |
 
 > **Catatan 2026-12-15:** sebagian modul Admin yang disebut ❌ sudah ada di kode. Lihat [`../kurir/REKONSILIASI-2026-12-15.md`](../kurir/REKONSILIASI-2026-12-15.md).
 

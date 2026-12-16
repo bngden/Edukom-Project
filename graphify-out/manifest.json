@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797393434.9898489,
-    "seen": 1797393441.6162899,
-    "ast_hash": "ed99001feaea9059e347bcdb90cf22a8",
+    "mtime": 1797393897.6249123,
+    "seen": 1797394224.1819975,
+    "ast_hash": "46caa181fdad77400c1c5126a1ac5a61",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -7668,15 +7668,15 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/Courier/DeliveryRequest.php": {
-    "mtime": 1797390994.413987,
-    "seen": 1797391299.9775782,
-    "ast_hash": "bf038926886ba935192acce8c62a5265",
+    "mtime": 1797393862.1785972,
+    "seen": 1797394224.1811936,
+    "ast_hash": "65c727156e0f41886f05fdc6e36a3abb",
     "semantic_hash": ""
   },
   "app/Http/Requests/Courier/ScanRequest.php": {
-    "mtime": 1797390898.1868484,
-    "seen": 1797391299.9775796,
-    "ast_hash": "ad35ed09bc1829007fa9cd9af4f550e3",
+    "mtime": 1797393862.1785972,
+    "seen": 1797394224.1811974,
+    "ast_hash": "c0d28e6c03eb7919f6e93adcbc28e798",
     "semantic_hash": ""
   },
   "app/Http/Requests/Web/OwnerDashboardRequest.php": {
@@ -7992,9 +7992,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/kurir/README.md": {
-    "mtime": 1797393434.988849,
-    "seen": 1797393441.6164844,
-    "ast_hash": "73ba95fbd83bb2c537ed0470b06c4636",
+    "mtime": 1797394218.1117208,
+    "seen": 1797394224.182165,
+    "ast_hash": "7a97053173bcaa127774a32e823d632f",
     "semantic_hash": ""
   },
   "docs/tasks/kurir/REKONSILIASI-2026-12-15.md": {
@@ -8292,15 +8292,15 @@
     "semantic_hash": ""
   },
   "app/Http/Requests/Courier/NotFoundRequest.php": {
-    "mtime": 1797393092.960451,
-    "seen": 1797393441.6155033,
-    "ast_hash": "97f098e982a1a8bcc77c7a6d4ccbd7f5",
+    "mtime": 1797393862.1785972,
+    "seen": 1797394224.181195,
+    "ast_hash": "c6e0bddca22d1fe41f3ecfa06304b807",
     "semantic_hash": ""
   },
   "app/Http/Requests/Courier/PickupRequest.php": {
-    "mtime": 1797393092.960451,
-    "seen": 1797393441.615505,
-    "ast_hash": "ebc7ea464b801bf49a5d047b46bedaa7",
+    "mtime": 1797393862.1785972,
+    "seen": 1797394224.1811962,
+    "ast_hash": "54306a598c4a8dbd164009dbbe98db1c",
     "semantic_hash": ""
   },
   "database/migrations/2026_12_16_000003_add_arrived_at_office_to_devices.php": {
@@ -8325,6 +8325,36 @@
     "mtime": 1797393434.9908488,
     "seen": 1797393441.6163971,
     "ast_hash": "f8efdaf186962819e65c966b998fb3d7",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Courier/AuthorizesOwnAssignment.php": {
+    "mtime": 1797393862.177597,
+    "seen": 1797394224.181191,
+    "ast_hash": "f1bfc68977d8f5e667dac80600b56dc7",
+    "semantic_hash": ""
+  },
+  "database/seeders/KurirDemoSeeder.php": {
+    "mtime": 1797393835.7061086,
+    "seen": 1797394224.1815677,
+    "ast_hash": "15e4fbecb4f54982c96fd46ffb773e67",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Kurir/KurirAccessMatrixTest.php": {
+    "mtime": 1797393849.6408393,
+    "seen": 1797394224.181887,
+    "ast_hash": "a8edad96ef38545c74a487b224fe87d1",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-16-tkr6-konsolidasi-kurir.md": {
+    "mtime": 1797393897.6259122,
+    "seen": 1797394224.1821032,
+    "ast_hash": "dc9324096c88b1f180e112f46dfc6ff9",
+    "semantic_hash": ""
+  },
+  "docs/tasks/kurir/UJI-LAPANGAN.md": {
+    "mtime": 1797393897.6239123,
+    "seen": 1797394224.1821675,
+    "ast_hash": "84fe9dbeed745ca85b3271ac09088824",
     "semantic_hash": ""
   }
 }

@@ -1,0 +1,1 @@
+# TKR6 — Konsolidasi Kurir\n\n- Branch: feat/TKR6-konsolidasi-kurir\n- Cakupan: matriks akses rute Kurir, `AuthorizesOwnAssignment`, `KurirDemoSeeder`, `UJI-LAPANGAN.md`.\n- Test: 5 tes baru (KurirAccessMatrixTest).\n

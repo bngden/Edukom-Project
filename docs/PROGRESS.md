@@ -995,3 +995,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR5-serah-terima-penjemputan
 - **Cakupan:** KR-03. `Handovers::checkScan` (cabang penjemputan), `confirmPickup`, `markNotFound`, `finishPickup`; kolom `devices.arrived_at_office_at`; layar `/kurir/tugas/{id}/penjemputan`; API `/courier/assignments/{id}/pickups|items/{item}/not-found|finish`; tombol Laporkan kendala per unit (menutup AC-KR-04.3).
 - **Test:** 9 tes baru (KurirPickupTest); satu tes KR-02 disesuaikan (pemindaian dipakai bersama).
+
+### TKR6 — Konsolidasi Kurir (2026-12-16)
+- **Branch:** feat/TKR6-konsolidasi-kurir
+- **Cakupan:** matriks akses seluruh rute Kurir (web + API, diambil dari daftar rute), `AuthorizesOwnAssignment` pada FormRequest (Kurir lain 403 sebelum validasi), `KurirDemoSeeder` (tugas contoh untuk krr001), daftar uji lapangan manual `docs/tasks/kurir/UJI-LAPANGAN.md`.
+- **Test:** 5 tes baru (KurirAccessMatrixTest).
