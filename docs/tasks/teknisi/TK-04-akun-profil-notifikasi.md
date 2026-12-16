@@ -6,7 +6,7 @@
 | Peran | Teknisi |
 | Menu | `/aktivasi/{token}`, `/teknisi/profil`, `/p/{qr_token}`, panel notifikasi |
 | Task | TTK0 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TK-04, § 5.4.1, § 5.4.3 |
 | Diperbarui | 2026-12-11 |
 
@@ -28,9 +28,9 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TK-04.1 | Teknisi mengaktifkan akun melalui undangan dari Admin dengan menetapkan kata sandi, lalu masuk ke sistem dengan akun tersebut dan dapat mengubah kontak serta kata sandinya. | ⬜ |  |
-| AC-TK-04.2 | Teknisi dapat membuka profil dan riwayat perbaikan perangkat dengan memindai label QR, tanpa akses ke data penggajian maupun administrasi siswa. | ⬜ |  |
-| AC-TK-04.3 | Notifikasi disampaikan di dalam sistem dan memuat jenis kejadian, data terkait, waktu, serta tautan ke halaman tindakan, dengan keterangan Belum Dibaca atau Sudah Dibaca. | ⬜ |  |
+| AC-TK-04.1 | Teknisi mengaktifkan akun melalui undangan dari Admin dengan menetapkan kata sandi, lalu masuk ke sistem dengan akun tersebut dan dapat mengubah kontak serta kata sandinya. | ✅ | `/teknisi/akun` memakai controller Lapangan bersama Kurir; aktivasi `/aktivasi/{token}` umum; setelah masuk `/beranda` → `/teknisi`. |
+| AC-TK-04.2 | Teknisi dapat membuka profil dan riwayat perbaikan perangkat dengan memindai label QR, tanpa akses ke data penggajian maupun administrasi siswa. | ✅ | `/teknisi/pindai` → `/p/{kode aset}` (D1 QR berisi tautan, tetap D16); Teknisi melihat riwayat lengkap termasuk tiket perbaikan; tindakan/suku cadang/biaya menyusul TTK2. Teknisi 403 + `access_denials` di rute peran lain. |
+| AC-TK-04.3 | Notifikasi disampaikan di dalam sistem dan memuat jenis kejadian, data terkait, waktu, serta tautan ke halaman tindakan, dengan keterangan Belum Dibaca atau Sudah Dibaca. | ✅ | `repair_ticket.created`, `repair_ticket.device_arrived`, `repair_ticket.unrepairable_decided` ke `Recipients::technicians()` (aktif saja); tautan ke `/teknisi/tiket/{id}` tersambung otomatis saat TTK1 menambah rutenya. |
 
 ## 4. Kondisi kode saat ini
 

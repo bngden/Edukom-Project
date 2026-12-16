@@ -25,6 +25,16 @@ class Recipients
     }
 
     /**
+     * Semua Teknisi aktif (TK-04.3); Teknisi nonaktif tidak menerima.
+     *
+     * @return Collection<int, User>
+     */
+    public static function technicians(): Collection
+    {
+        return self::active(Role::Teknisi);
+    }
+
+    /**
      * @return Collection<int, User>
      */
     private static function active(Role $role): Collection

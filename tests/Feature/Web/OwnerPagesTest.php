@@ -48,7 +48,7 @@ it('owner dan admin yang membuka /beranda diarahkan ke beranda perannya, peran l
     $this->get('/beranda')->assertRedirect('/kurir');
 
     actingAsRole(Role::Teknisi);
-    $this->get('/beranda')->assertOk();
+    $this->get('/beranda')->assertRedirect('/teknisi');
 });
 
 it('Beranda menampilkan parameter yang belum dikonfigurasi dan ringkasan kebijakan', function () {

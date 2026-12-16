@@ -1000,3 +1000,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR6-konsolidasi-kurir
 - **Cakupan:** matriks akses seluruh rute Kurir (web + API, diambil dari daftar rute), `AuthorizesOwnAssignment` pada FormRequest (Kurir lain 403 sebelum validasi), `KurirDemoSeeder` (tugas contoh untuk krr001), daftar uji lapangan manual `docs/tasks/kurir/UJI-LAPANGAN.md`.
 - **Test:** 5 tes baru (KurirAccessMatrixTest).
+
+### TTK0 — Layout, akun, notifikasi, dan profil perangkat Teknisi (2026-12-16)
+- **Branch:** feat/TTK0-layout-akun-teknisi
+- **Cakupan:** TK-04. Rute `/teknisi` (beranda, akun, notifikasi, pindai) memakai ulang controller dan layout Lapangan; `Recipients::technicians()`; notifikasi `repair_ticket.created|device_arrived|unrepairable_decided`; tautan notifikasi Teknisi; perbaikan galat 500 pada profil perangkat (relasi `DeviceIssueReportEvent::user()` tidak ada) yang menimpa semua peran bila perangkat punya riwayat laporan.
+- **Test:** 7 tes baru (TeknisiAccountTest).

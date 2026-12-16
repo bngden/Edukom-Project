@@ -89,14 +89,9 @@ it('mengarahkan Admin ke beranda Admin', function () {
         ->assertRedirect('/admin');
 });
 
-it('menampilkan pesan modul belum tersedia untuk peran Teknisi', function (Role $role) {
-    $user = User::factory()->role($role)->create();
-
-    $this->actingAs($user)
-        ->get('/beranda')
-        ->assertOk()
-        ->assertSee("Modul untuk peran {$role->label()} belum tersedia");
-})->with([Role::Teknisi]);
+it('mengalihkan Teknisi ke beranda Teknisi', function () {
+    $this->actingAs(User::factory()->role(Role::Teknisi)->create())->get('/beranda')->assertRedirect('/teknisi');
+});
 
 it('mengalihkan Kurir ke beranda Kurir', function () {
     $this->actingAs(User::factory()->role(Role::Kurir)->create())->get('/beranda')->assertRedirect('/kurir');

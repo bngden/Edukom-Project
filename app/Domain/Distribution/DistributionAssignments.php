@@ -14,6 +14,7 @@ use App\Enums\DistributionStatus;
 use App\Enums\DistributionUnitStatus;
 use App\Enums\IssueReportStatus;
 use App\Enums\MeetingStatus;
+use App\Enums\RepairTicketStatus;
 use App\Enums\Role;
 use App\Exceptions\ApiException;
 use App\Models\Device;
@@ -21,6 +22,7 @@ use App\Models\DeviceIssueReport;
 use App\Models\DistributionAssignment;
 use App\Models\DistributionAssignmentUnit;
 use App\Models\Meeting;
+use App\Models\RepairTicket;
 use App\Models\School;
 use App\Models\User;
 use App\Notifications\EdukomNotification;
@@ -354,6 +356,12 @@ class DistributionAssignments
                     'school_id' => null,
                     'arrived_at_office_at' => in_array($device->status, [DeviceStatus::Damaged, DeviceStatus::Repair], true) ? now() : null])->save();
             Audit::record('distribution.unit_scanned', $assignment, null, ['Unit' => $device->asset_code, 'status' => $device->status->value]);
+            if ($device->arrived_at_office_at !== null) {
+                $ticket = RepairTicket::query()->where('device_id', $device->id)->whereIn('status', [RepairTicketStatus::Open, RepairTicketStatus::InProgress])->latest('id')->first();
+                if ($ticket) {
+                    Notifier::send(Recipients::technicians(), new EdukomNotification('repair_ticket.device_arrived', 'Perangkat sudah tiba di kantor', "{$ticket->number}: {$device->asset_code} sudah dijemput dan siap diperbaiki.", 'repair_ticket', $ticket->id));
+                }
+            }
 
             return $unit;
         });

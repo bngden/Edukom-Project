@@ -10,7 +10,6 @@ use App\Enums\DeviceReferenceKind;
 use App\Enums\DeviceStatus;
 use App\Enums\IssueReportStatus;
 use App\Enums\RepairTicketStatus;
-use App\Enums\Role;
 use App\Exceptions\ApiException;
 use App\Models\Device;
 use App\Models\DeviceIssueReport;
@@ -151,7 +150,7 @@ class DeviceIssues
             self::event($report, 'confirmed', DeviceStatus::Repair, $note);
             Audit::record('device_issue.confirmed', $report, ['status' => 'submitted'], ['status' => 'confirmed', 'Tiket' => $ticket->number], $note);
             self::notifyReporter($report, 'Laporan kendala dikonfirmasi', "Laporan {$report->number} dikonfirmasi sebagai kerusakan dan diteruskan ke Teknisi.");
-            $technicians = User::query()->where('role', Role::Teknisi)->active()->get();
+            $technicians = Recipients::technicians();
             if ($technicians->isNotEmpty()) {
                 Notifier::send($technicians, new EdukomNotification('repair_ticket.created', 'Tiket perbaikan baru', "{$ticket->number}: {$device->asset_code}.", 'repair_ticket', $ticket->id));
             }
@@ -193,6 +192,7 @@ class DeviceIssues
             $ticket->forceFill(['status' => RepairTicketStatus::Unrepairable, 'decided_at' => now()])->save();
             Devices::deactivate($ticket->device);
             $report = $ticket->report;
+            Notifier::send(Recipients::technicians(), new EdukomNotification('repair_ticket.unrepairable_decided', 'Pengajuan Tidak Dapat Diperbaiki disetujui', "{$ticket->number}: perangkat {$ticket->device->asset_code} dinonaktifkan oleh Admin.", 'repair_ticket', $ticket->id));
             self::event($report, 'unrepairable', DeviceStatus::Inactive, $ticket->technician_note);
             Audit::record('repair_ticket.unrepairable_confirmed', $ticket, ['status' => 'unrepairable_proposed'], ['status' => 'unrepairable', 'Perangkat' => 'nonaktif']);
 

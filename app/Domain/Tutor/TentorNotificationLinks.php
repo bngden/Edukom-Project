@@ -46,6 +46,10 @@ class TentorNotificationLinks
             return self::forCourier($event, $data);
         }
 
+        if ($user->role === Role::Teknisi) {
+            return self::forTechnician($event, $data);
+        }
+
         if ($user->role !== Role::Tentor) {
             return null;
         }
@@ -81,5 +85,18 @@ class TentorNotificationLinks
         };
 
         return $route !== null && Route::has($route) ? route($route, [], false) : null;
+    }
+
+    /** Kejadian Teknisi (TK-04.3) → rincian tiket bila halamannya ada; selain itu daftar tiket; selain itu tidak ada tautan. */
+    private static function forTechnician(string $event, array $data): ?string
+    {
+        if (! str_starts_with($event, 'repair_ticket.')) {
+            return null;
+        }
+        if (($data['subject_type'] ?? null) === 'repair_ticket' && ($data['subject_id'] ?? null) && Route::has('teknisi.tiket.show')) {
+            return route('teknisi.tiket.show', $data['subject_id'], false);
+        }
+
+        return Route::has('teknisi.tiket') ? route('teknisi.tiket', [], false) : null;
     }
 }

@@ -30,6 +30,10 @@ class BerandaController extends Controller
             return redirect()->route('kurir.beranda');
         }
 
+        if ($role === Role::Teknisi) {
+            return redirect()->route('teknisi.beranda');
+        }
+
         return view('beranda', ['roleLabel' => $role->label()]);
     }
 }

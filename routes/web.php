@@ -87,6 +87,16 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->grou
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });
 
+// Irisan Teknisi (TTK0): layout, akun, notifikasi, pindai (TK-04). Tiket dan penanganan menyusul di TTK1-TTK3.
+Route::middleware(['auth', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')->group(function () {
+    Route::get('/', Lapangan\BerandaController::class)->name('beranda');
+    Route::get('/akun', [Lapangan\AkunController::class, 'show'])->name('akun');
+    Route::put('/akun', [Lapangan\AkunController::class, 'update'])->name('akun.update');
+    Route::get('/notifikasi', [Lapangan\AkunController::class, 'notifications'])->name('notifikasi');
+    Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
+    Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
+});
+
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/', Owner\BerandaController::class)->name('beranda');
     Route::get('/pengaturan/riwayat', Owner\RiwayatController::class)->name('riwayat');
