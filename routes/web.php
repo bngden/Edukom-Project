@@ -75,6 +75,9 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->grou
     Route::get('/tugas/{distributionAssignment}/serah-terima', [Kurir\SerahTerimaController::class, 'show'])->whereNumber('distributionAssignment')->name('serah-terima');
     Route::post('/tugas/{distributionAssignment}/serah-terima/pindai', [Kurir\SerahTerimaController::class, 'scan'])->whereNumber('distributionAssignment')->name('serah-terima.pindai');
     Route::post('/tugas/{distributionAssignment}/serah-terima', [Kurir\SerahTerimaController::class, 'deliver'])->whereNumber('distributionAssignment')->name('serah-terima.kirim');
+    Route::get('/laporan-kendala', [Kurir\LaporanKendalaController::class, 'index'])->name('laporan');
+    Route::get('/laporan-kendala/baru', [Kurir\LaporanKendalaController::class, 'create'])->name('laporan.baru');
+    Route::post('/laporan-kendala', [Kurir\LaporanKendalaController::class, 'store'])->name('laporan.kirim');
     Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });

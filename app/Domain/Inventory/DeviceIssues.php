@@ -65,13 +65,27 @@ class DeviceIssues
     public static function report(array $data, ?UploadedFile $photo = null, ?User $reporter = null): DeviceIssueReport
     {
         $reporter ??= auth()->user();
+
+        // Kirim ulang dengan token yang sama (sinyal putus, antrean luring) mengembalikan laporan semula (REL-04).
+        $token = $data['client_token'] ?? null;
+        if ($token && $existing = DeviceIssueReport::query()->where('client_token', $token)->where('reporter_id', $reporter->id)->first()) {
+            return self::fresh($existing);
+        }
+
         $path = $photo?->store(self::DIR);
         if ($path) {
             DB::afterRollBack(fn () => Storage::delete($path));
         }
 
-        return DB::transaction(function () use ($data, $path, $reporter) {
+        return DB::transaction(function () use ($data, $path, $reporter, $token) {
             $device = Device::query()->lockForUpdate()->findOrFail($data['device_id']);
+            if ($token && $dup = DeviceIssueReport::query()->where('client_token', $token)->where('reporter_id', $reporter->id)->first()) {
+                if ($path) {
+                    Storage::delete($path);
+                }
+
+                return self::fresh($dup);
+            }
             $category = DeviceReferenceItem::query()->where('kind', DeviceReferenceKind::IssueCategory->value)->where('is_active', true)->find($data['category_id']);
 
             if (! $category) {
@@ -86,6 +100,7 @@ class DeviceIssues
                 'number' => 'TMP-'.bin2hex(random_bytes(6)), 'device_id' => $device->id, 'school_id' => $device->school_id, 'reporter_id' => $reporter->id,
                 'reporter_role' => $reporter->role->value, 'category_id' => $category->id, 'description' => trim($data['description']), 'photo_path' => $path,
                 'status' => IssueReportStatus::Submitted, 'previous_device_status' => $device->status, 'reported_at' => now(),
+                'client_token' => $token, 'client_created_at' => $data['client_created_at'] ?? null, 'distribution_assignment_unit_id' => $data['assignment_unit_id'] ?? null,
             ])->save();
             $report->forceFill(['number' => sprintf('LKP-%06d', $report->id)])->save();
 

@@ -985,3 +985,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR3-serah-terima-pengantaran
 - **Cakupan:** KR-02. Migrasi `handover_records` (juga mencatat upaya ditolak), `LocationCheck` bersama di `app/Domain/Shared`, `Handovers::checkScan/confirmDelivery` (idempoten per `client_token`, kunci baris perangkat), layar `/kurir/tugas/{id}/serah-terima` + API `/courier/assignments/{id}/scans|deliveries`.
 - **Test:** 11 tes baru (KurirHandoverTest).
+
+### TKR4 — Laporan kendala Kurir (2026-12-16)
+- **Branch:** feat/TKR4-laporan-kendala
+- **Cakupan:** KR-04. Memakai ulang `DeviceIssues::report` (AD-33), ditambah kolom `client_token`, `client_created_at`, `distribution_assignment_unit_id`; API `GET/POST /api/v1/courier/device-issues`; halaman `/kurir/laporan-kendala`; antrean luring IndexedDB.
+- **Test:** 9 tes baru (KurirIssueReportTest).

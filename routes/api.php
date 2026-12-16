@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\CourierAssignmentController;
 use App\Http\Controllers\Api\V1\CourierHandoverController;
+use App\Http\Controllers\Api\V1\CourierIssueController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceIssueReportController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
@@ -95,6 +96,9 @@ Route::middleware(['auth:sanctum', 'role:kurir'])->name('api.v1.courier.')->pref
     // Serah terima pengantaran (KR-02).
     Route::post('/assignments/{distributionAssignment}/scans', [CourierHandoverController::class, 'scan'])->whereNumber('distributionAssignment')->name('assignments.scans');
     Route::post('/assignments/{distributionAssignment}/deliveries', [CourierHandoverController::class, 'deliver'])->whereNumber('distributionAssignment')->name('assignments.deliveries');
+    // Laporan kendala perangkat oleh Kurir (KR-04).
+    Route::get('/device-issues', [CourierIssueController::class, 'index'])->name('device-issues.index');
+    Route::post('/device-issues', [CourierIssueController::class, 'store'])->name('device-issues.store');
 });
 
 Route::middleware(['auth:sanctum', 'role:tentor', 'tutor.scope'])->name('api.v1.tentor.')->prefix('tentor')->group(function () {

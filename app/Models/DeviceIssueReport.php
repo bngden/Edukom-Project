@@ -23,6 +23,7 @@ class DeviceIssueReport extends Model
             'previous_device_status' => DeviceStatus::class,
             'reported_at' => 'immutable_datetime',
             'verified_at' => 'immutable_datetime',
+            'client_created_at' => 'immutable_datetime',
         ];
     }
 

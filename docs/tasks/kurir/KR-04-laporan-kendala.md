@@ -6,7 +6,7 @@
 | Peran | Kurir |
 | Menu | `/kurir/laporan-kendala` |
 | Task | TKR4 |
-| Status | ⬜ |
+| Status | 🟡 (sisa: bagian penjemputan di TKR5) |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § KR-04, § 5.4.6, Lampiran B (Laporan Kendala) |
 | Diperbarui | 2026-12-11 |
 
@@ -30,10 +30,10 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-KR-04.1 | Laporan dapat dibuat dari menu pelaporan kendala atau langsung dari layar penjemputan dengan data perangkat dan sekolah terisi otomatis. | ⬜ |  |
-| AC-KR-04.2 | Kategori kendala, uraian, dan foto perangkat wajib diisi. | ⬜ |  |
-| AC-KR-04.3 | Laporan kerusakan langsung mengubah status perangkat menjadi Rusak. Pada penjemputan, perangkat tetap dihitung sudah dijemput dan berpindah lokasi ke kantor. | ⬜ |  |
-| AC-KR-04.4 | Laporan diteruskan kepada Admin. Bila sambungan internet terputus, laporan dikirim saat sambungan kembali. | ⬜ |  |
+| AC-KR-04.1 | Laporan dapat dibuat dari menu pelaporan kendala atau langsung dari layar penjemputan dengan data perangkat dan sekolah terisi otomatis. | ✅ | Menu `/kurir/laporan-kendala` + `/baru` (kode/QR → profil singkat → formulir); perangkat, pelapor, sekolah, waktu server otomatis. Dari penjemputan: parameter `unit` sudah menautkan laporan ke unit (tombol di layar penjemputan menyusul di TKR5). |
+| AC-KR-04.2 | Kategori kendala, uraian, dan foto perangkat wajib diisi. | ✅ | Kategori aktif, uraian, foto kamera (JPG/PNG maks. 5 MB) wajib; 422 per kolom. |
+| AC-KR-04.3 | Laporan kerusakan langsung mengubah status perangkat menjadi Rusak. Pada penjemputan, perangkat tetap dihitung sudah dijemput dan berpindah lokasi ke kantor. | 🟡 | Kategori `is_damage` → Rusak + `previous_device_status` ✅. Bagian "tetap dihitung dijemput, pindah ke kantor" menunggu serah terima penjemputan (TKR5). |
+| AC-KR-04.4 | Laporan diteruskan kepada Admin. Bila sambungan internet terputus, laporan dikirim saat sambungan kembali. | ✅ | Notifikasi `device_issue.reported` ke Admin; antrean IndexedDB (foto dikompres) + kirim otomatis saat `online`; `client_token` unik → tanpa laporan ganda. Daftar "Laporan saya" memuat status. |
 
 ## 4. Kondisi kode saat ini
 
@@ -102,4 +102,5 @@ Foto: tabel berkas/lampiran AD-38 (relasi polymorphic), disk privat.
 
 | Tanggal | Perubahan |
 |---|---|
+| 2026-12-16 | TKR4: status implementasi diperbarui (Laporan kendala Kurir) |
 | 2026-12-11 | Dibuat dari SRS revisi dosen 2026-12-07 § KR-04 |

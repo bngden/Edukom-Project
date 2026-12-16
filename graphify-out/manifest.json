@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "routes/web.php": {
-    "mtime": 1797390898.1878486,
-    "seen": 1797391299.9781623,
-    "ast_hash": "a03a97f19e0d290308c7c0d1a91b1d25",
+    "mtime": 1797391890.539666,
+    "seen": 1797392198.9482353,
+    "ast_hash": "c98c5ed67376e5b1ad641e4335cc42cc",
     "semantic_hash": ""
   },
   "tests/TestCase.php": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "routes/api.php": {
-    "mtime": 1797390898.1878486,
-    "seen": 1797391299.9781597,
-    "ast_hash": "046896ca414a44aed1d160b703321024",
+    "mtime": 1797391924.1140175,
+    "seen": 1797392198.948233,
+    "ast_hash": "1eaac4e7a4b3d04c36186bdfcbb81cd8",
     "semantic_hash": ""
   },
   "tests/Feature/Api/V1/Auth/LoginTest.php": {
@@ -414,15 +414,15 @@
     "semantic_hash": ""
   },
   "docs/DECISIONS.md": {
-    "mtime": 1797391076.1954048,
-    "seen": 1797391299.9783027,
-    "ast_hash": "92fdd7210f3c8b32eea9e1a98d79974d",
+    "mtime": 1797391976.7770007,
+    "seen": 1797392198.9483783,
+    "ast_hash": "215244b7970e0692d63b630c87e435d1",
     "semantic_hash": ""
   },
   "docs/PROGRESS.md": {
-    "mtime": 1797391015.915571,
-    "seen": 1797391299.978304,
-    "ast_hash": "7ca708d71afcdc7670cbcceca4c60b13",
+    "mtime": 1797391976.7760005,
+    "seen": 1797392198.9483798,
+    "ast_hash": "99307d5932c534c689848c2b097a3cb9",
     "semantic_hash": ""
   },
   "docs/graphify/GRAPHIFY.md": {
@@ -4716,9 +4716,9 @@
     "semantic_hash": ""
   },
   "app/Domain/Inventory/DeviceIssues.php": {
-    "mtime": 1797179987.0818894,
-    "seen": 1797180208.599246,
-    "ast_hash": "69bdc36acfc614d4fe775f9683ae8006",
+    "mtime": 1797391958.0903614,
+    "seen": 1797392198.94704,
+    "ast_hash": "f2281b81dbc6d94485d32c8862a0c2c0",
     "semantic_hash": ""
   },
   "app/Enums/IssueReportStatus.php": {
@@ -4776,9 +4776,9 @@
     "semantic_hash": ""
   },
   "app/Models/DeviceIssueReport.php": {
-    "mtime": 1797097964.197055,
-    "seen": 1797098320.8506372,
-    "ast_hash": "147fb6e328d22e7847b0c9affe8c0418",
+    "mtime": 1797391866.9671211,
+    "seen": 1797392198.9477682,
+    "ast_hash": "ea7d69470957717978d23dcd578d9dc5",
     "semantic_hash": ""
   },
   "app/Models/DeviceIssueReportEvent.php": {
@@ -7800,9 +7800,9 @@
     "semantic_hash": ""
   },
   "resources/views/lapangan/beranda.blade.php": {
-    "mtime": 1797347197.6020072,
-    "seen": 1797391299.9780977,
-    "ast_hash": "f159d2e656cc58162ec262bee7b58508",
+    "mtime": 1797391924.1140175,
+    "seen": 1797392198.9481695,
+    "ast_hash": "fe25e58ae1cad723392af78bf1c7e13e",
     "semantic_hash": ""
   },
   "resources/views/lapangan/notifikasi.blade.php": {
@@ -7974,9 +7974,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/kurir/KR-04-laporan-kendala.md": {
-    "mtime": 1797345220.8241508,
-    "seen": 1797391299.978519,
-    "ast_hash": "abdfaa47b3a17ed0c526aa217739f52e",
+    "mtime": 1797391976.7760005,
+    "seen": 1797392198.9485595,
+    "ast_hash": "1a01ab4feb9a0171ef26329b1c4341ac",
     "semantic_hash": ""
   },
   "docs/tasks/kurir/KR-05-profil-perangkat-qr.md": {
@@ -7992,9 +7992,9 @@
     "semantic_hash": ""
   },
   "docs/tasks/kurir/README.md": {
-    "mtime": 1797391018.442522,
-    "seen": 1797391299.9785223,
-    "ast_hash": "5ab79428a0466b07b0854c8ea95e614c",
+    "mtime": 1797391976.7760005,
+    "seen": 1797392198.9485638,
+    "ast_hash": "7577dc2a7dad21620a410648e52119aa",
     "semantic_hash": ""
   },
   "docs/tasks/kurir/REKONSILIASI-2026-12-15.md": {
@@ -8223,6 +8223,60 @@
     "mtime": 1797390388.7977083,
     "seen": 1797391299.9787843,
     "ast_hash": "d36050889eb5f0b25da435e0968fe127",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Api/V1/CourierIssueController.php": {
+    "mtime": 1797391884.572781,
+    "seen": 1797392198.9472427,
+    "ast_hash": "0a1f97951dda96ddd662d670a005c814",
+    "semantic_hash": ""
+  },
+  "app/Http/Controllers/Web/Kurir/LaporanKendalaController.php": {
+    "mtime": 1797391890.538666,
+    "seen": 1797392198.9473605,
+    "ast_hash": "26695149af37ec3ee4323c80c58c2cf3",
+    "semantic_hash": ""
+  },
+  "app/Http/Requests/Courier/StoreIssueRequest.php": {
+    "mtime": 1797391884.572781,
+    "seen": 1797392198.9476376,
+    "ast_hash": "36b1196e45644e674bd6ca847612fae4",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_16_000002_add_courier_fields_to_device_issue_reports.php": {
+    "mtime": 1797391866.9661212,
+    "seen": 1797392198.9479544,
+    "ast_hash": "c6dee9adbba6964c82adbe7e39a81384",
+    "semantic_hash": ""
+  },
+  "resources/views/kurir/laporan-baru.blade.php": {
+    "mtime": 1797391924.1140175,
+    "seen": 1797392198.9481564,
+    "ast_hash": "078c8cf74931b254009643c845fdbf09",
+    "semantic_hash": ""
+  },
+  "resources/views/kurir/laporan-kendala.blade.php": {
+    "mtime": 1797391924.1140175,
+    "seen": 1797392198.948158,
+    "ast_hash": "a9eb4d79d38f6e007c2c6113aa1c0361",
+    "semantic_hash": ""
+  },
+  "resources/views/kurir/partials/antrean-laporan.blade.php": {
+    "mtime": 1797391924.1140175,
+    "seen": 1797392198.948159,
+    "ast_hash": "0fe122d7077a9f973c67fcb35b88fe30",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Kurir/KurirIssueReportTest.php": {
+    "mtime": 1797391949.262532,
+    "seen": 1797392198.9483042,
+    "ast_hash": "deb7020811045521366e3b115cb15386",
+    "semantic_hash": ""
+  },
+  "docs/graphify/log/2026-12-16-tkr4-laporan-kendala.md": {
+    "mtime": 1797391976.7760005,
+    "seen": 1797392198.9485016,
+    "ast_hash": "a792ce8348d075b1a5b3572cc464afc6",
     "semantic_hash": ""
   }
 }

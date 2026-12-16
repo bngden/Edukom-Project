@@ -1,7 +1,7 @@
 <x-layouts.lapangan title="Beranda" active="beranda" :eyebrow="$user->role->label().' · '.$user->name">
     @php
         $menu = $p === 'kurir'
-            ? [['kurir.tugas', 'Tugas distribusi', 'Antar dan jemput perangkat di sekolah', 'local_shipping'], ['kurir.pindai', 'Pindai QR perangkat', 'Lihat profil dan riwayat perangkat', 'qr_code_scanner']]
+            ? [['kurir.tugas', 'Tugas distribusi', 'Antar dan jemput perangkat di sekolah', 'local_shipping'], ['kurir.pindai', 'Pindai QR perangkat', 'Lihat profil dan riwayat perangkat', 'qr_code_scanner'], ['kurir.laporan', 'Laporkan kendala', 'Kerusakan atau masalah perangkat', 'build']]
             : [['teknisi.tiket', 'Tiket perbaikan', 'Perangkat yang perlu ditangani', 'build'], ['teknisi.pindai', 'Pindai QR perangkat', 'Lihat profil dan riwayat perangkat', 'qr_code_scanner']];
     @endphp
     <section class="flex flex-col gap-3">
