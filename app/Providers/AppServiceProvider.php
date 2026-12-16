@@ -62,6 +62,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Di balik proxy HTTPS (APP_URL https) seluruh tautan, aset, dan form memakai https agar tidak terjadi mixed content.
+        // Dilewati pada lingkungan testing supaya tes tetap memakai http.
+        if (! $this->app->environment('testing') && str_starts_with((string) config('app.url'), 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(
             (int) config('edukom.auth.login_rate_per_minute'),
         )->by('login|'.$request->ip()));

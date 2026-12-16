@@ -41,6 +41,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RequestId::class);
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->statefulApi();
         $middleware->alias(['role' => EnsureUserHasRole::class, 'tutor.scope' => EnsureTutorScope::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
