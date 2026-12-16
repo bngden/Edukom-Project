@@ -15,7 +15,7 @@ beforeEach(function () {
 });
 
 it('mengarahkan tamu ke halaman masuk', function () {
-    $this->get('/')->assertRedirect('/beranda');
+    $this->get('/')->assertOk()->assertSee('Portal Tentor &amp; Admin', false)->assertSee(route('login'), false);
     $this->get('/beranda')->assertRedirect('/login');
 
     $this->get('/login')
