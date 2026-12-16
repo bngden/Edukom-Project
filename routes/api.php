@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\CourierAssignmentController;
 use App\Http\Controllers\Api\V1\CourierHandoverController;
 use App\Http\Controllers\Api\V1\CourierIssueController;
+use App\Http\Controllers\Api\V1\CourierPickupController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\DeviceIssueReportController;
 use App\Http\Controllers\Api\V1\DeviceReferenceController;
@@ -96,6 +97,10 @@ Route::middleware(['auth:sanctum', 'role:kurir'])->name('api.v1.courier.')->pref
     // Serah terima pengantaran (KR-02).
     Route::post('/assignments/{distributionAssignment}/scans', [CourierHandoverController::class, 'scan'])->whereNumber('distributionAssignment')->name('assignments.scans');
     Route::post('/assignments/{distributionAssignment}/deliveries', [CourierHandoverController::class, 'deliver'])->whereNumber('distributionAssignment')->name('assignments.deliveries');
+    // Serah terima penjemputan (KR-03).
+    Route::post('/assignments/{distributionAssignment}/pickups', [CourierPickupController::class, 'pickup'])->whereNumber('distributionAssignment')->name('assignments.pickups');
+    Route::post('/assignments/{distributionAssignment}/items/{item}/not-found', [CourierPickupController::class, 'notFound'])->whereNumber(['distributionAssignment', 'item'])->name('assignments.not-found');
+    Route::post('/assignments/{distributionAssignment}/finish', [CourierPickupController::class, 'finish'])->whereNumber('distributionAssignment')->name('assignments.finish');
     // Laporan kendala perangkat oleh Kurir (KR-04).
     Route::get('/device-issues', [CourierIssueController::class, 'index'])->name('device-issues.index');
     Route::post('/device-issues', [CourierIssueController::class, 'store'])->name('device-issues.store');

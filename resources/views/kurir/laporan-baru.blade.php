@@ -22,7 +22,7 @@
             @if (! $reportable)
                 <p role="alert" class="rounded-control bg-warning-bg px-3.5 py-3 text-body font-medium text-warning">Perangkat berstatus {{ $device->status->label() }} sehingga tidak dapat dilaporkan lagi.</p>
             @else
-                <form data-issue-form class="flex flex-col gap-3 rounded-card border border-line bg-white p-4" novalidate data-device="{{ $device->id }}" data-label="{{ $device->asset_code }}" data-unit="{{ $unitId }}" data-list-url="{{ route('kurir.laporan') }}" data-send-url="{{ route('kurir.laporan.kirim') }}">
+                <form data-issue-form class="flex flex-col gap-3 rounded-card border border-line bg-white p-4" novalidate data-device="{{ $device->id }}" data-label="{{ $device->asset_code }}" data-unit="{{ $unitId }}" data-list-url="{{ $backUrl }}" data-send-url="{{ route('kurir.laporan.kirim') }}">
                     <h2 class="text-[14px] leading-5 font-extrabold">2. Isi laporan</h2>
                     <p class="text-caption text-muted">Perangkat, pelapor, sekolah, dan waktu terisi otomatis.</p>
                     <label class="flex flex-col gap-1.5"><span class="font-medium">Kategori kendala</span>

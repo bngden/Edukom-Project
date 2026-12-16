@@ -348,8 +348,11 @@ class DistributionAssignments
             $device = Device::query()->lockForUpdate()->findOrFail($deviceId);
             $device->forceFill($assignment->kind->isDelivery()
                 ? ['status' => DeviceStatus::Distributed, 'school_id' => $assignment->school_id]
-                // Unit rusak yang dijemput dari laporan kendala tetap Perbaikan (ditangani Teknisi).
-                : ['status' => $assignment->source_issue_id ? $device->status : DeviceStatus::Available, 'school_id' => null])->save();
+                // Unit Rusak/Perbaikan (termasuk dari laporan kendala) tetap pada statusnya dan hanya pindah ke kantor (AC-KR-03.4);
+                // waktu tiba dicatat untuk Teknisi.
+                : ['status' => $assignment->source_issue_id || in_array($device->status, [DeviceStatus::Damaged, DeviceStatus::Repair], true) ? $device->status : DeviceStatus::Available,
+                    'school_id' => null,
+                    'arrived_at_office_at' => in_array($device->status, [DeviceStatus::Damaged, DeviceStatus::Repair], true) ? now() : null])->save();
             Audit::record('distribution.unit_scanned', $assignment, null, ['Unit' => $device->asset_code, 'status' => $device->status->value]);
 
             return $unit;

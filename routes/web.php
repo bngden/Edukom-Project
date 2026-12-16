@@ -75,6 +75,11 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->grou
     Route::get('/tugas/{distributionAssignment}/serah-terima', [Kurir\SerahTerimaController::class, 'show'])->whereNumber('distributionAssignment')->name('serah-terima');
     Route::post('/tugas/{distributionAssignment}/serah-terima/pindai', [Kurir\SerahTerimaController::class, 'scan'])->whereNumber('distributionAssignment')->name('serah-terima.pindai');
     Route::post('/tugas/{distributionAssignment}/serah-terima', [Kurir\SerahTerimaController::class, 'deliver'])->whereNumber('distributionAssignment')->name('serah-terima.kirim');
+    Route::get('/tugas/{distributionAssignment}/penjemputan', [Kurir\PenjemputanController::class, 'show'])->whereNumber('distributionAssignment')->name('penjemputan');
+    Route::post('/tugas/{distributionAssignment}/penjemputan/pindai', [Kurir\PenjemputanController::class, 'scan'])->whereNumber('distributionAssignment')->name('penjemputan.pindai');
+    Route::post('/tugas/{distributionAssignment}/penjemputan', [Kurir\PenjemputanController::class, 'pickup'])->whereNumber('distributionAssignment')->name('penjemputan.kirim');
+    Route::post('/tugas/{distributionAssignment}/penjemputan/unit/{unit}/tidak-ditemukan', [Kurir\PenjemputanController::class, 'notFound'])->whereNumber(['distributionAssignment', 'unit'])->scopeBindings()->name('penjemputan.tidak-ditemukan');
+    Route::post('/tugas/{distributionAssignment}/penjemputan/selesai', [Kurir\PenjemputanController::class, 'finish'])->whereNumber('distributionAssignment')->name('penjemputan.selesai');
     Route::get('/laporan-kendala', [Kurir\LaporanKendalaController::class, 'index'])->name('laporan');
     Route::get('/laporan-kendala/baru', [Kurir\LaporanKendalaController::class, 'create'])->name('laporan.baru');
     Route::post('/laporan-kendala', [Kurir\LaporanKendalaController::class, 'store'])->name('laporan.kirim');

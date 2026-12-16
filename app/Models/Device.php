@@ -21,6 +21,7 @@ class Device extends Model
             'condition' => DeviceCondition::class,
             'status' => DeviceStatus::class,
             'deactivated_at' => 'immutable_datetime',
+            'arrived_at_office_at' => 'immutable_datetime',
         ];
     }
 

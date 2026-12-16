@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Courier\StoreIssueRequest;
 use App\Models\DeviceIssueReport;
 use App\Models\DeviceReferenceItem;
+use App\Models\DistributionAssignmentUnit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,6 +40,8 @@ class LaporanKendalaController extends Controller
             'reportable' => $device && in_array($device->status, [DeviceStatus::Available, DeviceStatus::Distributed], true),
             'categories' => DeviceReferenceItem::query()->where('kind', DeviceReferenceKind::IssueCategory)->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'is_damage']),
             'unitId' => $request->integer('unit') ?: null,
+            'backUrl' => ($unit = $request->integer('unit') ? DistributionAssignmentUnit::query()->whereHas('assignment', fn ($q) => $q->where('courier_id', $request->user()->id))->find($request->integer('unit')) : null)
+                ? route('kurir.penjemputan', $unit->distribution_assignment_id) : route('kurir.laporan'),
         ]);
     }
 

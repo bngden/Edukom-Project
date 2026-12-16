@@ -203,7 +203,8 @@ it('matriks akses: peran lain 403, tamu 401, tugas penjemputan ditolak', functio
     $pickup = tkr3Make(kind: 'pickup');
     tkr3As();
     $this->withHeaders(TKR3_H)->get("/kurir/tugas/{$pickup->id}/serah-terima")->assertNotFound();
-    $this->postJson("/api/v1/courier/assignments/{$pickup->id}/scans", ['code' => tkr3Codes($pickup)[0]])->assertStatus(422);
+    // Pemindaian dipakai bersama; pengiriman bukti pengantaran tetap menolak tugas penjemputan (penjemputan: KurirPickupTest).
+    tkr3Post($pickup, tkr3Body([tkr3Codes($pickup)[0]]))->assertStatus(422);
 });
 
 it('Kurir lain tidak dapat mengirim serah terima tugas orang lain', function () {

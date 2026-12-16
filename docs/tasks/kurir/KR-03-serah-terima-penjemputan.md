@@ -6,7 +6,7 @@
 | Peran | Kurir |
 | Menu | `/kurir/tugas/{id}/penjemputan` |
 | Task | TKR5 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § KR-03, Lampiran B (Aset) |
 | Diperbarui | 2026-12-11 |
 
@@ -30,13 +30,13 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-KR-03.1 | Kurir memindai label QR setiap unit satu per satu, hanya pada tugas penjemputan miliknya. | ⬜ |  |
-| AC-KR-03.2 | Sistem mencocokkan unit yang dipindai dengan daftar tugas dan menampilkan peringatan bila masih ada unit yang belum dipindai. | ⬜ |  |
-| AC-KR-03.3 | Kurir mengunggah foto kondisi perangkat di sekolah sebelum perangkat dikemas. | ⬜ |  |
-| AC-KR-03.4 | Unit yang berhasil dijemput kembali berstatus Tersedia dengan lokasi kantor Edukom. Unit yang rusak atau sedang dalam perbaikan tetap pada statusnya dan hanya berpindah lokasi ke kantor. | ⬜ |  |
-| AC-KR-03.5 | Bila unit bermasalah, Kurir dapat langsung melaporkan kendala dari layar penjemputan (KR-04). | ⬜ |  |
-| AC-KR-03.6 | Bila unit tidak ditemukan, Kurir menandainya Tidak Ditemukan dengan alasan, sehingga tugas dapat diselesaikan dan Admin menerima pemberitahuan untuk menindaklanjuti. | ⬜ |  |
-| AC-KR-03.7 | Tugas penjemputan menjadi Selesai setelah setiap unit berhasil dijemput atau ditandai Tidak Ditemukan. | ⬜ |  |
+| AC-KR-03.1 | Kurir memindai label QR setiap unit satu per satu, hanya pada tugas penjemputan miliknya. | ✅ | `/kurir/tugas/{id}/penjemputan`; pemindaian memakai `Handovers::checkScan` bersama (cabang penjemputan). |
+| AC-KR-03.2 | Sistem mencocokkan unit yang dipindai dengan daftar tugas dan menampilkan peringatan bila masih ada unit yang belum dipindai. | ✅ | Unit di luar daftar / sudah dijemput / bukan di sekolah tujuan ditolak (`NOT_IN_ASSIGNMENT`, `ALREADY_SCANNED`, `NOT_AT_SCHOOL`); tombol Selesaikan → 409 `UNITS_PENDING` + daftar kode. |
+| AC-KR-03.3 | Kurir mengunggah foto kondisi perangkat di sekolah sebelum perangkat dikemas. | ✅ | Foto kamera wajib + lokasi dicek `LocationCheck` (sama dengan KR-02); satu foto per kiriman. |
+| AC-KR-03.4 | Unit yang berhasil dijemput kembali berstatus Tersedia dengan lokasi kantor Edukom. Unit yang rusak atau sedang dalam perbaikan tetap pada statusnya dan hanya berpindah lokasi ke kantor. | ✅ | `DistributionAssignments::scan`: Terdistribusi → Tersedia, lokasi kantor; Rusak/Perbaikan tetap + `devices.arrived_at_office_at`. |
+| AC-KR-03.5 | Bila unit bermasalah, Kurir dapat langsung melaporkan kendala dari layar penjemputan (KR-04). | ✅ | Tombol Laporkan kendala per unit → formulir KR-04 (`unit`), kembali ke layar penjemputan. |
+| AC-KR-03.6 | Bila unit tidak ditemukan, Kurir menandainya Tidak Ditemukan dengan alasan, sehingga tugas dapat diselesaikan dan Admin menerima pemberitahuan untuk menindaklanjuti. | ✅ | `POST …/items/{item}/not-found` alasan wajib; status perangkat tak berubah; notifikasi `distribution.unit_not_found` ke Admin. |
+| AC-KR-03.7 | Tugas penjemputan menjadi Selesai setelah setiap unit berhasil dijemput atau ditandai Tidak Ditemukan. | ✅ | Selesai otomatis setelah unit terakhir dijemput/ditandai; notifikasi `distribution.completed`. |
 
 ## 4. Kondisi kode saat ini
 

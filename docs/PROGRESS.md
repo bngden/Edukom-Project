@@ -990,3 +990,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR4-laporan-kendala
 - **Cakupan:** KR-04. Memakai ulang `DeviceIssues::report` (AD-33), ditambah kolom `client_token`, `client_created_at`, `distribution_assignment_unit_id`; API `GET/POST /api/v1/courier/device-issues`; halaman `/kurir/laporan-kendala`; antrean luring IndexedDB.
 - **Test:** 9 tes baru (KurirIssueReportTest).
+
+### TKR5 — Serah terima penjemputan Kurir (2026-12-16)
+- **Branch:** feat/TKR5-serah-terima-penjemputan
+- **Cakupan:** KR-03. `Handovers::checkScan` (cabang penjemputan), `confirmPickup`, `markNotFound`, `finishPickup`; kolom `devices.arrived_at_office_at`; layar `/kurir/tugas/{id}/penjemputan`; API `/courier/assignments/{id}/pickups|items/{item}/not-found|finish`; tombol Laporkan kendala per unit (menutup AC-KR-04.3).
+- **Test:** 9 tes baru (KurirPickupTest); satu tes KR-02 disesuaikan (pemindaian dipakai bersama).

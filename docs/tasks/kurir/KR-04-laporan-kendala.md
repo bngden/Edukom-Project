@@ -32,7 +32,7 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 |---|---|---|---|
 | AC-KR-04.1 | Laporan dapat dibuat dari menu pelaporan kendala atau langsung dari layar penjemputan dengan data perangkat dan sekolah terisi otomatis. | ✅ | Menu `/kurir/laporan-kendala` + `/baru` (kode/QR → profil singkat → formulir); perangkat, pelapor, sekolah, waktu server otomatis. Dari penjemputan: parameter `unit` sudah menautkan laporan ke unit (tombol di layar penjemputan menyusul di TKR5). |
 | AC-KR-04.2 | Kategori kendala, uraian, dan foto perangkat wajib diisi. | ✅ | Kategori aktif, uraian, foto kamera (JPG/PNG maks. 5 MB) wajib; 422 per kolom. |
-| AC-KR-04.3 | Laporan kerusakan langsung mengubah status perangkat menjadi Rusak. Pada penjemputan, perangkat tetap dihitung sudah dijemput dan berpindah lokasi ke kantor. | 🟡 | Kategori `is_damage` → Rusak + `previous_device_status` ✅. Bagian "tetap dihitung dijemput, pindah ke kantor" menunggu serah terima penjemputan (TKR5). |
+| AC-KR-04.3 | Laporan kerusakan langsung mengubah status perangkat menjadi Rusak. Pada penjemputan, perangkat tetap dihitung sudah dijemput dan berpindah lokasi ke kantor. | ✅ | Kategori `is_damage` → Rusak ✅; dari layar penjemputan unit tetap Pending, dipindai, lalu pindah ke kantor dengan status Rusak (TKR5). |
 | AC-KR-04.4 | Laporan diteruskan kepada Admin. Bila sambungan internet terputus, laporan dikirim saat sambungan kembali. | ✅ | Notifikasi `device_issue.reported` ke Admin; antrean IndexedDB (foto dikompres) + kirim otomatis saat `online`; `client_token` unik → tanpa laporan ganda. Daftar "Laporan saya" memuat status. |
 
 ## 4. Kondisi kode saat ini

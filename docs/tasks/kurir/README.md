@@ -66,7 +66,7 @@ Urutan mengikuti ketergantungan: akun dan layout dulu, lalu komponen pemindai QR
 | TKR2 | Daftar dan rincian tugas, status, informasi perubahan jadwal, riwayat tugas selesai | KR-01, KR-06.2 | [KR-01](KR-01-tugas-distribusi.md) | TKR0; AD-31 (sudah ada) | ✅ |
 | TKR3 | Serah terima pengantaran: pindai per unit, foto kamera + pemeriksaan lokasi, penerima, selesai otomatis | KR-02 | [KR-02](KR-02-serah-terima-pengantaran.md) | TKR1, TKR2 | ✅ |
 | TKR4 | Laporan kendala perangkat (menu + dari penjemputan), simpan sementara saat luring, token idempoten | KR-04 | [KR-04](KR-04-laporan-kendala.md) | TKR1; ❌ AD-34 | ✅ |
-| TKR5 | Serah terima penjemputan: pindai, peringatan unit belum dipindai, foto kondisi, unit Tidak Ditemukan | KR-03 | [KR-03](KR-03-serah-terima-penjemputan.md) | TKR3, TKR4 | ⬜ |
+| TKR5 | Serah terima penjemputan: pindai, peringatan unit belum dipindai, foto kondisi, unit Tidak Ditemukan | KR-03 | [KR-03](KR-03-serah-terima-penjemputan.md) | TKR3, TKR4 | ✅ |
 | TKR6 | Konsolidasi: matriks akses peran × endpoint Kurir, uji lapangan (kamera, lokasi, sinyal lemah), data demo | semua | semua | TKR0–TKR5 | ⬜ |
 
 ## 5. Status per kebutuhan (ringkas, 2026-12-11)
