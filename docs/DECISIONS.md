@@ -38,3 +38,4 @@ Status: ⏳ Menunggu konfirmasi (default dipakai) · ✅ Dikonfirmasi · ✏️ 
 | D10 | 2026-12-07 | Penetapan program (program_assignments) dihapus; program dipilih pada baris kesepakatan | AD-03/AD-06 revisi | TA-R4 |
 | D11 | 2026-12-07 | Dokumen dipusatkan di `docs/tasks/<peran>/`; Admin memakai satu PRD per kode AD | Arahan user | semua |
 | D12 | 2026-12-13 | Irisan Tentor memakai `docs/tasks/tentor/` (satu PRD per TN, task TT*), dibangun di atas domain Admin yang sudah ada; data tentor lain dijawab 404 | Arahan user | TT0.1–TT5.3 |
+| D13 | 2026-12-16 | TKR3 membuat tabel `handover_records` (kolom minimum: unit, perangkat, Kurir, arah, hasil, alasan, foto, lokasi, jarak, penerima, metode pindai, `client_token`) mendahului task Admin AD-32; upaya ditolak juga dicatat | PRD KR-02; aturan kolom minimum | TKR3, TKR5, AD-32 |

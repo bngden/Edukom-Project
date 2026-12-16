@@ -64,7 +64,7 @@ Urutan mengikuti ketergantungan: akun dan layout dulu, lalu komponen pemindai QR
 | TKR0 | Layout `/kurir` (mobile), aktivasi akun dari undangan, profil + kata sandi, panel notifikasi | KR-06.1, KR-06.3 | [KR-06](KR-06-akun-profil-notifikasi.md) | T0.1, T0.4, AD-05; ❌ AD-36 (akun dibuat lewat seeder/command sementara) | ✅ |
 | TKR1 | Komponen pemindai QR + input kode aset manual, profil singkat perangkat `/p/{qr_token}` | KR-05 | [KR-05](KR-05-profil-perangkat-qr.md) | ❌ AD-30 | ✅ |
 | TKR2 | Daftar dan rincian tugas, status, informasi perubahan jadwal, riwayat tugas selesai | KR-01, KR-06.2 | [KR-01](KR-01-tugas-distribusi.md) | TKR0; AD-31 (sudah ada) | ✅ |
-| TKR3 | Serah terima pengantaran: pindai per unit, foto kamera + pemeriksaan lokasi, penerima, selesai otomatis | KR-02 | [KR-02](KR-02-serah-terima-pengantaran.md) | TKR1, TKR2 | ⬜ |
+| TKR3 | Serah terima pengantaran: pindai per unit, foto kamera + pemeriksaan lokasi, penerima, selesai otomatis | KR-02 | [KR-02](KR-02-serah-terima-pengantaran.md) | TKR1, TKR2 | ✅ |
 | TKR4 | Laporan kendala perangkat (menu + dari penjemputan), simpan sementara saat luring, token idempoten | KR-04 | [KR-04](KR-04-laporan-kendala.md) | TKR1; ❌ AD-34 | ⬜ |
 | TKR5 | Serah terima penjemputan: pindai, peringatan unit belum dipindai, foto kondisi, unit Tidak Ditemukan | KR-03 | [KR-03](KR-03-serah-terima-penjemputan.md) | TKR3, TKR4 | ⬜ |
 | TKR6 | Konsolidasi: matriks akses peran × endpoint Kurir, uji lapangan (kamera, lokasi, sinyal lemah), data demo | semua | semua | TKR0–TKR5 | ⬜ |
@@ -74,7 +74,7 @@ Urutan mengikuti ketergantungan: akun dan layout dulu, lalu komponen pemindai QR
 | Kode | Status | Catatan |
 |---|---|---|
 | KR-01 | ⬜ | Menunggu tabel penugasan AD-31 |
-| KR-02 | ⬜ | Pemeriksaan lokasi dibangun di sini dan dipakai ulang TN-14 |
+| KR-02 | ✅ | Pemeriksaan lokasi dibangun di sini dan dipakai ulang TN-14 |
 | KR-03 | ⬜ | Konfirmasi Hilang tetap di Admin (AD-32.3) |
 | KR-04 | ⬜ | Satu alur laporan dipakai bersama TN-18 dan AD-33.2 |
 | KR-05 | ⬜ | Halaman profil QR dipakai bersama Tentor (TN-18) dan Teknisi (TK-04.2) |
@@ -112,7 +112,7 @@ data/API/halaman, hal yang ditunda, test wajib, dan pertanyaan terbuka.
 | Kode | PRD | Task | Status |
 |---|---|---|---|
 | KR-01 | [Melihat Tugas Distribusi](KR-01-tugas-distribusi.md) | TKR2 | ✅ |
-| KR-02 | [Serah Terima Pengantaran Perangkat](KR-02-serah-terima-pengantaran.md) | TKR3 | ⬜ |
+| KR-02 | [Serah Terima Pengantaran Perangkat](KR-02-serah-terima-pengantaran.md) | TKR3 | ✅ |
 | KR-03 | [Serah Terima Penjemputan Perangkat](KR-03-serah-terima-penjemputan.md) | TKR5 | ⬜ |
 | KR-04 | [Pelaporan Kendala Perangkat](KR-04-laporan-kendala.md) | TKR4 | ⬜ |
 | KR-05 | [Melihat Profil Perangkat melalui Label QR](KR-05-profil-perangkat-qr.md) | TKR1 | ⬜ |

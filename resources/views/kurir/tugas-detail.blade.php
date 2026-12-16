@@ -59,6 +59,10 @@
             @endif
         </section>
 
+        @if (\App\Domain\Distribution\Handovers::canHandOver($a))
+            <a href="{{ route('kurir.serah-terima', $a) }}" class="btn btn-primary min-h-12 w-full justify-center"><x-icon name="qr_code_scanner" class="size-5" />Mulai serah terima</a>
+        @endif
+
         <section aria-labelledby="unit">
             <h2 id="unit" class="flex items-center gap-2 text-[16px] leading-6 font-extrabold tracking-tight"><span class="size-2 rounded-[2px] bg-royal" aria-hidden="true"></span>Unit ({{ $a->units->count() }})</h2>
             @if ($a->units->isEmpty())

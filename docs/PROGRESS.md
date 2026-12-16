@@ -980,3 +980,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TKR2-tugas-kurir
 - **Cakupan:** KR-01, KR-06.2. Tanpa migrasi. Domain `CourierTasks` (baca), `DistributionAssignmentPolicy`, halaman `/kurir/tugas` (tab status), `/kurir/tugas/{id}` (banner jadwal berubah, unit, peta, kontak Admin), `/kurir/riwayat`; `GET /api/v1/courier/assignments[/{id}]`; Kurir kini diberi notifikasi saat jadwal Pertemuan berubah; tautan notifikasi `distribution.*` membuka rincian tugas.
 - **Test:** 11 tes baru (`tests/Feature/Kurir/KurirTaskTest.php`); suite 1380 lulus; Pint bersih.
+
+### TKR3 — Serah terima pengantaran (2026-12-16)
+- **Branch:** feat/TKR3-serah-terima-pengantaran
+- **Cakupan:** KR-02. Migrasi `handover_records` (juga mencatat upaya ditolak), `LocationCheck` bersama di `app/Domain/Shared`, `Handovers::checkScan/confirmDelivery` (idempoten per `client_token`, kunci baris perangkat), layar `/kurir/tugas/{id}/serah-terima` + API `/courier/assignments/{id}/scans|deliveries`.
+- **Test:** 11 tes baru (KurirHandoverTest).

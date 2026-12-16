@@ -44,6 +44,16 @@ class ApiException extends RuntimeException
     }
 
     /**
+     * Penolakan bisnis 422 dengan kode alasan khusus (mis. NOT_IN_ASSIGNMENT).
+     *
+     * @param  array<string, list<string>>  $errors
+     */
+    public static function rejected(string $message, string $code, array $errors = []): self
+    {
+        return new self($message, $code, 422, $errors);
+    }
+
+    /**
      * @param  array<string, list<string>>  $errors
      */
     public static function validation(string $message, array $errors = []): self

@@ -6,7 +6,7 @@
 | Peran | Kurir |
 | Menu | `/kurir/tugas/{id}/serah-terima` |
 | Task | TKR3 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § KR-02, § 5.4.2, § 5.4.3 |
 | Diperbarui | 2026-12-11 |
 
@@ -32,13 +32,13 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-KR-02.1 | Kurir memindai label QR setiap unit satu per satu, hanya pada tugas pengantaran miliknya. | ⬜ |  |
-| AC-KR-02.2 | Unit yang tidak ada dalam daftar tugas atau statusnya sudah tidak tersedia ditolak beserta alasannya, dan Admin menerima pemberitahuan. | ⬜ |  |
-| AC-KR-02.3 | Kurir mengunggah foto hasil pemasangan yang diambil langsung dari kamera. Foto yang diambil di luar area sekolah ditolak sebagai bukti. | ⬜ |  |
-| AC-KR-02.4 | Unit yang berhasil dipindai dan didukung foto yang sah berubah status menjadi Terdistribusi dengan lokasi sekolah tujuan. | ⬜ |  |
-| AC-KR-02.5 | Tugas pengantaran menjadi Selesai setelah seluruh unit dalam daftar berhasil diserahkan. | ⬜ |  |
-| AC-KR-02.6 | Bila label QR rusak, Kurir dapat mengetik kode aset secara manual, dan pencatatan tersebut ditandai sebagai pemindaian manual. | ⬜ |  |
-| AC-KR-02.7 | Lokasi dibaca hanya saat foto bukti diambil dan hanya diterima bila ketelitiannya memenuhi batas yang ditetapkan Owner. Kurir wajib mengizinkan akses lokasi dan kamera; bila ditolak, sistem menampilkan petunjuk untuk mengaktifkannya. | ⬜ |  |
+| AC-KR-02.1 | Kurir memindai label QR setiap unit satu per satu, hanya pada tugas pengantaran miliknya. | ✅ | `Handovers::checkScan`; layar `/kurir/tugas/{id}/serah-terima`; API `POST /courier/assignments/{id}/scans`. Test: `KurirHandoverTest`. |
+| AC-KR-02.2 | Unit yang tidak ada dalam daftar tugas atau statusnya sudah tidak tersedia ditolak beserta alasannya, dan Admin menerima pemberitahuan. | ✅ | Alasan `NOT_IN_ASSIGNMENT`/`ALREADY_SCANNED`/`DEVICE_NOT_AVAILABLE`; dicatat di `handover_records`; notifikasi `handover.scan_rejected` ke Admin. |
+| AC-KR-02.3 | Kurir mengunggah foto hasil pemasangan yang diambil langsung dari kamera. Foto yang diambil di luar area sekolah ditolak sebagai bukti. | ✅ | Foto dari input kamera (`capture=environment`); lokasi dibaca saat kirim lalu diperiksa `LocationCheck` (batas area sekolah). Server tidak dapat memastikan foto bukan dari galeri — pengamanan ada di lokasi + waktu server. |
+| AC-KR-02.4 | Unit yang berhasil dipindai dan didukung foto yang sah berubah status menjadi Terdistribusi dengan lokasi sekolah tujuan. | ✅ | `Handovers::confirmDelivery` memanggil `DistributionAssignments::scan` → Terdistribusi di sekolah tujuan; bukti per unit di `handover_records`. |
+| AC-KR-02.5 | Tugas pengantaran menjadi Selesai setelah seluruh unit dalam daftar berhasil diserahkan. | ✅ | Selesai otomatis saat tidak ada unit Pending; notifikasi `distribution.completed` ke Admin. |
+| AC-KR-02.6 | Bila label QR rusak, Kurir dapat mengetik kode aset secara manual, dan pencatatan tersebut ditandai sebagai pemindaian manual. | ✅ | `scan_method = manual` untuk kode ketikan. |
+| AC-KR-02.7 | Lokasi dibaca hanya saat foto bukti diambil dan hanya diterima bila ketelitiannya memenuhi batas yang ditetapkan Owner. Kurir wajib mengizinkan akses lokasi dan kamera; bila ditolak, sistem menampilkan petunjuk untuk mengaktifkannya. | ✅ | `max_location_accuracy_meters` dipakai `LocationCheck`; panduan izin Chrome Android dan Safari iOS tanpa jalur lewati. |
 
 ## 4. Kondisi kode saat ini
 
@@ -115,4 +115,5 @@ agar Admin dapat melihatnya di AD-32.
 
 | Tanggal | Perubahan |
 |---|---|
+| 2026-12-16 | TKR3: status implementasi diperbarui (Serah terima pengantaran) |
 | 2026-12-11 | Dibuat dari SRS revisi dosen 2026-12-07 § KR-02 |
