@@ -1015,3 +1015,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TTK2-penanganan-perbaikan
 - **Cakupan:** TK-02. Mulai dikerjakan (Dibuka → Dikerjakan, ditolak `DEVICE_NOT_AT_OFFICE` bila perangkat di sekolah), tindakan perbaikan bertanggal, suku cadang, tanggal mulai/selesai, biaya (rupiah bulat); `arrived_at_office_at` otomatis (saat tiket dibentuk atau saat Kurir menjemput) dan lama penanganan dihitung; satu tiket aktif per perangkat (`active_device_id` unik); audit `repair_ticket.started|updated`; notifikasi `repair_ticket.in_progress` ke Admin. Halaman `/teknisi/tiket/{id}` + API `/api/v1/technician/tickets/{id}/start|actions|parts` dan `PUT`.
 - **Test:** 16 tes baru (TeknisiHandlingTest). Suite penuh 1446 lulus, 1 gagal acak di CalendarTest (tabrakan data factory, lulus bila dijalankan sendiri).
+
+### TTK3 — Penyelesaian perbaikan oleh Teknisi (2026-12-19)
+- **Branch:** feat/TTK3-penyelesaian-perbaikan
+- **Cakupan:** TK-03. Selesaikan perbaikan (perangkat → Tersedia, laporan → Ditutup, notifikasi Admin dan pelapor, lama penanganan disimpan, ditolak bila perangkat di sekolah atau tindakan/tanggal selesai belum ada); ajukan Tidak Dapat Diperbaiki dengan alasan (menunggu konfirmasi Admin); tiket tutup terkunci. Dialog konfirmasi di `/teknisi/tiket/{id}`; API `POST /api/v1/technician/tickets/{id}/complete|unrepairable`. Migrasi `closed_at`, `handling_days`.
+- **Test:** 11 tes baru (TeknisiCompletionTest). Suite penuh 1458 lulus (10989 assertions).

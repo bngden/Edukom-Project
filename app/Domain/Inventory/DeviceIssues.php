@@ -211,6 +211,19 @@ class DeviceIssues
     }
 
     /**
+     * Perbaikan selesai: laporan kendala ditutup dan pelapor diberi tahu (AC-TK-03.1). Dipanggil `RepairTickets::complete` di dalam transaksinya.
+     */
+    public static function closeAfterRepair(RepairTicket $ticket): void
+    {
+        $report = DeviceIssueReport::query()->lockForUpdate()->findOrFail($ticket->device_issue_report_id);
+        $before = $report->status;
+        $report->forceFill(['status' => IssueReportStatus::Closed])->save();
+        self::event($report, 'closed', DeviceStatus::Available, 'Perbaikan selesai.');
+        Audit::record('device_issue.closed', $report, ['status' => $before->value], ['status' => IssueReportStatus::Closed->value], 'Perbaikan selesai');
+        self::notifyReporter($report, 'Laporan selesai ditangani', "Laporan {$report->number} selesai ditangani. Perangkat {$ticket->device->asset_code} sudah diperbaiki.");
+    }
+
+    /**
      * Detail dengan keterkaitan penugasan, tiket, dan riwayat status (AC-AD-33.6).
      */
     public static function detail(DeviceIssueReport $report): DeviceIssueReport

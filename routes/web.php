@@ -88,7 +88,7 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->grou
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });
 
-// Irisan Teknisi: layout, akun, notifikasi, pindai (TK-04), daftar dan rincian tiket (TK-01). Penanganan menyusul di TTK2-TTK3.
+// Irisan Teknisi: layout, akun, notifikasi, pindai (TK-04), daftar dan rincian tiket (TK-01). Penanganan (TK-02) dan penyelesaian (TK-03).
 Route::middleware(['auth', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')->group(function () {
     Route::get('/', Lapangan\BerandaController::class)->name('beranda');
     Route::get('/akun', [Lapangan\AkunController::class, 'show'])->name('akun');
@@ -102,6 +102,8 @@ Route::middleware(['auth', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')
     Route::delete('/tiket/{repairTicket}/tindakan/{action}', [Teknisi\TiketController::class, 'removeAction'])->whereNumber(['repairTicket', 'action'])->name('tiket.tindakan.hapus');
     Route::post('/tiket/{repairTicket}/suku-cadang', [Teknisi\TiketController::class, 'addPart'])->whereNumber('repairTicket')->name('tiket.suku');
     Route::delete('/tiket/{repairTicket}/suku-cadang/{part}', [Teknisi\TiketController::class, 'removePart'])->whereNumber(['repairTicket', 'part'])->name('tiket.suku.hapus');
+    Route::post('/tiket/{repairTicket}/selesai', [Teknisi\TiketController::class, 'complete'])->whereNumber('repairTicket')->name('tiket.selesai');
+    Route::post('/tiket/{repairTicket}/tidak-dapat-diperbaiki', [Teknisi\TiketController::class, 'unrepairable'])->whereNumber('repairTicket')->name('tiket.tidak');
     Route::get('/tiket/{repairTicket}/foto', [Teknisi\TiketController::class, 'photo'])->whereNumber('repairTicket')->name('tiket.foto');
     Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');

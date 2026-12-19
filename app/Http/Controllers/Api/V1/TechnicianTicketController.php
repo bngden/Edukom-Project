@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Technician\StartTicketRequest;
 use App\Http\Requests\Technician\StoreActionRequest;
 use App\Http\Requests\Technician\StorePartRequest;
+use App\Http\Requests\Technician\UnrepairableRequest;
 use App\Http\Requests\Technician\UpdateTicketRequest;
 use App\Http\Resources\V1\TechnicianTicketResource;
 use App\Models\RepairTicket;
@@ -57,6 +58,29 @@ class TechnicianTicketController extends Controller
     public function show(RepairTicket $repairTicket): TechnicianTicketResource
     {
         return new TechnicianTicketResource(TechnicianTickets::detail($repairTicket));
+    }
+
+    /**
+     * Selesaikan perbaikan
+     *
+     * Dikerjakan → Selesai Diperbaiki; perangkat menjadi Tersedia, laporan kendala ditutup, Admin dan pelapor diberi tahu. Tiket yang selesai terkunci (tidak ada buka kembali).
+     * Ditolak 422 `DEVICE_NOT_AT_OFFICE` bila perangkat di sekolah, 422 bila belum ada tindakan atau tanggal selesai, 409 `TICKET_NOT_IN_PROGRESS` bila bukan Dikerjakan.
+     */
+    public function complete(RepairTicket $repairTicket): TechnicianTicketResource
+    {
+        return $this->resource(RepairTickets::complete($repairTicket));
+    }
+
+    /**
+     * Ajukan Tidak Dapat Diperbaiki
+     *
+     * Dikerjakan → Diajukan Tidak Dapat Diperbaiki; Admin memutuskan. Perangkat tetap Perbaikan sampai Admin mengonfirmasi.
+     *
+     * @bodyParam reason string required Alasan (5–1000 karakter). Example: Papan induk korslet, biaya melebihi nilai perangkat.
+     */
+    public function unrepairable(UnrepairableRequest $request, RepairTicket $repairTicket): TechnicianTicketResource
+    {
+        return $this->resource(RepairTickets::requestUnrepairable($repairTicket, $request->validated('reason')));
     }
 
     /**

@@ -3,8 +3,10 @@
 namespace App\Domain\Repair;
 
 use App\Domain\Audit\Audit;
+use App\Domain\Inventory\DeviceIssues;
 use App\Domain\Notification\Notifier;
 use App\Domain\Notification\Recipients;
+use App\Enums\DeviceStatus;
 use App\Enums\RepairTicketStatus;
 use App\Exceptions\ApiException;
 use App\Models\Device;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Penanganan perbaikan oleh Teknisi (TK-02). Setiap perubahan mengunci baris tiket (REL-03) dan dicatat pada audit.
- * Penyelesaian dan pengajuan Tidak Dapat Diperbaiki (TK-03) memakai `DeviceIssues`/TTK3.
+ * Penyelesaian dan pengajuan Tidak Dapat Diperbaiki (TK-03) ada di sini juga; keputusan Admin ada di `DeviceIssues::confirmUnrepairable`.
  */
 class RepairTickets
 {
@@ -128,10 +130,64 @@ class RepairTickets
     }
 
     /**
+     * Selesaikan perbaikan: tiket → Selesai Diperbaiki, perangkat → Tersedia, laporan kendala → Ditutup (AC-TK-03.1, 03.2).
+     * Syarat: tiket Dikerjakan, perangkat di kantor, minimal satu tindakan, tanggal selesai terisi.
+     */
+    public static function complete(RepairTicket $ticket): RepairTicket
+    {
+        return DB::transaction(function () use ($ticket) {
+            $ticket = self::lockedInProgress($ticket);
+            $device = Device::query()->lockForUpdate()->findOrFail($ticket->device_id);
+            if ($device->school_id !== null) {
+                throw ApiException::rejected('Perangkat tidak berada di kantor, perbaikan belum dapat diselesaikan.', 'DEVICE_NOT_AT_OFFICE');
+            }
+            if (! $ticket->actions()->exists()) {
+                throw ApiException::validation('Catat minimal satu tindakan perbaikan sebelum menyelesaikan tiket.', ['actions' => ['Catat minimal satu tindakan perbaikan sebelum menyelesaikan tiket.']]);
+            }
+            if ($ticket->finished_at === null) {
+                throw ApiException::validation('Isi tanggal selesai sebelum menyelesaikan tiket.', ['finished_at' => ['Isi tanggal selesai sebelum menyelesaikan tiket.']]);
+            }
+
+            $ticket->forceFill(['status' => RepairTicketStatus::Repaired, 'closed_at' => now(), 'handling_days' => self::handlingDays($ticket)])->save();
+            $ticket->recordChange(RepairTicketStatus::InProgress, RepairTicketStatus::Repaired);
+            Audit::record('repair_ticket.completed', $ticket, ['status' => 'in_progress'], ['status' => 'repaired', 'handling_days' => $ticket->handling_days, 'cost' => $ticket->cost]);
+
+            $from = $device->status;
+            $device->forceFill(['status' => DeviceStatus::Available])->save();
+            Audit::record('device.status_changed', $device, ['status' => $from->value], ['status' => DeviceStatus::Available->value], 'Perbaikan selesai');
+
+            DeviceIssues::closeAfterRepair($ticket);
+            Notifier::send(Recipients::admins(), new EdukomNotification('repair_ticket.completed', 'Perangkat siap dipakai', "{$ticket->number}: {$device->asset_code} selesai diperbaiki dan berstatus Tersedia.", 'repair_ticket', $ticket->id, '/admin/laporan-kendala'));
+
+            return $ticket;
+        });
+    }
+
+    /**
+     * Ajukan Tidak Dapat Diperbaiki dengan alasan; menunggu konfirmasi Admin (AC-TK-03.3).
+     */
+    public static function requestUnrepairable(RepairTicket $ticket, string $reason): RepairTicket
+    {
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw ApiException::validation('Alasan wajib diisi.', ['reason' => ['Tulis alasan perangkat tidak dapat diperbaiki.']]);
+        }
+
+        return DB::transaction(function () use ($ticket, $reason) {
+            self::lockedInProgress($ticket);
+
+            return DeviceIssues::proposeUnrepairable($ticket, $reason);
+        });
+    }
+
+    /**
      * Lama penanganan dalam hari kalender: tanggal selesai − tanggal perangkat tiba di kantor (AC-TK-02.3). Dihitung, bukan diketik.
      */
     public static function handlingDays(RepairTicket $ticket): ?int
     {
+        if ($ticket->handling_days !== null) {
+            return $ticket->handling_days;
+        }
         if ($ticket->finished_at === null || $ticket->arrived_at_office_at === null) {
             return null;
         }

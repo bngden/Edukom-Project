@@ -6,7 +6,7 @@
 | Peran | Teknisi |
 | Menu | `/teknisi/tiket/{id}` |
 | Task | TTK3 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TK-03, Lampiran B, REL-08 |
 | Diperbarui | 2026-12-11 |
 
@@ -28,15 +28,15 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TK-03.1 | Tiket yang diselesaikan mengubah status perangkat menjadi Tersedia, menutup laporan kendala terkait, dan memberi tahu Admin bahwa perangkat siap dipakai. | ⬜ |  |
-| AC-TK-03.2 | Penyelesaian ditolak bila perangkat tidak berada di kantor. | ⬜ |  |
-| AC-TK-03.3 | Teknisi dapat mengajukan perangkat sebagai Tidak Dapat Diperbaiki dengan alasan. Setelah dikonfirmasi Admin, perangkat menjadi Nonaktif. | ⬜ |  |
-| AC-TK-03.4 | Tiket yang sudah selesai tidak dapat dibuka kembali. Kerusakan baru pada perangkat yang sama dilaporkan sebagai laporan kendala baru. | ⬜ |  |
-| AC-TK-03.5 | Riwayat perbaikan tersimpan permanen pada profil perangkat dan tetap dapat ditelusuri walaupun Teknisi berganti. | ⬜ |  |
+| AC-TK-03.1 | Tiket yang diselesaikan mengubah status perangkat menjadi Tersedia, menutup laporan kendala terkait, dan memberi tahu Admin bahwa perangkat siap dipakai. | ✅ | `RepairTickets::complete`: tiket Selesai Diperbaiki, perangkat Tersedia, laporan Ditutup, notifikasi `repair_ticket.completed` ke Admin dan pelapor; lama penanganan disimpan; wajib ≥1 tindakan dan tanggal selesai. |
+| AC-TK-03.2 | Penyelesaian ditolak bila perangkat tidak berada di kantor. | ✅ | Ditolak `DEVICE_NOT_AT_OFFICE` bila `devices.school_id` terisi. |
+| AC-TK-03.3 | Teknisi dapat mengajukan perangkat sebagai Tidak Dapat Diperbaiki dengan alasan. Setelah dikonfirmasi Admin, perangkat menjadi Nonaktif. | ✅ | `RepairTickets::requestUnrepairable` (alasan wajib, hanya dari Dikerjakan) memakai `DeviceIssues::proposeUnrepairable`; konfirmasi Admin (`confirmUnrepairable`) menonaktifkan perangkat. |
+| AC-TK-03.4 | Tiket yang sudah selesai tidak dapat dibuka kembali. Kerusakan baru pada perangkat yang sama dilaporkan sebagai laporan kendala baru. | ✅ | Tiket tutup terkunci (409), tidak ada rute buka kembali; kerusakan baru = laporan baru = tiket baru. |
+| AC-TK-03.5 | Riwayat perbaikan tersimpan permanen pada profil perangkat dan tetap dapat ditelusuri walaupun Teknisi berganti. | ✅ | Tanpa `deleted_at`, FK `restrictOnDelete`; nama Teknisi tetap tampil saat akun nonaktif. |
 
 ## 4. Kondisi kode saat ini
 
-Belum ada kode untuk kebutuhan ini.
+Selesai di TTK2/TTK3 (2026-12-19): lihat tabel di atas. Alasan pengajuan disimpan di `technician_note` (kolom `unrepairable_reason` pada usulan tidak dibuat); `closed_at` dan `handling_days` ditambah di migrasi `2026_12_19_000003`.
 
 ## 5. Pekerjaan
 

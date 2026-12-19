@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Technician\StartTicketRequest;
 use App\Http\Requests\Technician\StoreActionRequest;
 use App\Http\Requests\Technician\StorePartRequest;
+use App\Http\Requests\Technician\UnrepairableRequest;
 use App\Http\Requests\Technician\UpdateTicketRequest;
 use App\Models\RepairTicket;
 use App\Models\RepairTicketAction;
@@ -20,7 +21,7 @@ use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Daftar dan rincian tiket perbaikan untuk Teknisi (TK-01). Penanganan (TK-02) memakai domain `RepairTickets` yang sama dengan API; penyelesaian menyusul di TTK3.
+ * Daftar dan rincian tiket perbaikan untuk Teknisi (TK-01). Penanganan (TK-02) memakai domain `RepairTickets` yang sama dengan API; penyelesaian dan pengajuan Tidak Dapat Diperbaiki (TK-03) juga lewat `RepairTickets`.
  */
 class TiketController extends Controller
 {
@@ -102,6 +103,20 @@ class TiketController extends Controller
         RepairTickets::removePart($repairTicket, $part);
 
         return $this->back($repairTicket, 'Suku cadang dihapus.');
+    }
+
+    public function complete(RepairTicket $repairTicket): RedirectResponse
+    {
+        RepairTickets::complete($repairTicket);
+
+        return $this->back($repairTicket, 'Perbaikan selesai. Perangkat kembali Tersedia dan Admin diberi tahu.');
+    }
+
+    public function unrepairable(UnrepairableRequest $request, RepairTicket $repairTicket): RedirectResponse
+    {
+        RepairTickets::requestUnrepairable($repairTicket, $request->validated('reason'));
+
+        return $this->back($repairTicket, 'Pengajuan dikirim. Menunggu konfirmasi Admin.');
     }
 
     private function back(RepairTicket $ticket, string $message): RedirectResponse

@@ -148,6 +148,21 @@
                     </form>
                 @endif
             </div>
+
+            @if ($working)
+                <div class="flex flex-col gap-3 border-t border-line pt-4">
+                    <h3 class="text-[14px] font-extrabold">Hasil perbaikan</h3>
+                    @if ($awaitingPickup)
+                        <p class="rounded-[8px] bg-warning-bg px-3 py-2 text-caption font-medium text-warning">Perangkat tidak berada di kantor, jadi perbaikan belum dapat diselesaikan.</p>
+                    @endif
+                    <button type="button" class="btn btn-primary min-h-12 w-full justify-center" data-dialog-open="selesai" commandfor="selesai" command="show-modal">Selesaikan perbaikan</button>
+                    <button type="button" class="btn btn-secondary min-h-12 w-full justify-center" data-dialog-open="tidak" commandfor="tidak" command="show-modal">Ajukan Tidak Dapat Diperbaiki</button>
+                </div>
+            @elseif ($t->status === \App\Enums\RepairTicketStatus::UnrepairableProposed)
+                <p role="status" class="rounded-[8px] bg-warning-bg px-3 py-2 text-caption font-medium text-warning">Pengajuan Tidak Dapat Diperbaiki menunggu konfirmasi Admin.</p>
+            @elseif (in_array($t->status, [\App\Enums\RepairTicketStatus::Repaired, \App\Enums\RepairTicketStatus::Unrepairable], true))
+                <p class="rounded-[8px] bg-surface px-3 py-2 text-caption text-muted">Tiket ini sudah ditutup dan tidak dapat diubah. Bila perangkat rusak lagi, Admin atau pelapor membuat laporan kendala baru.</p>
+            @endif
         </section>
 
         <section aria-labelledby="riwayat" class="rounded-card border border-line bg-white p-4">
@@ -179,4 +194,38 @@
             </ul>
         </section>
     </div>
+    @if ($working)
+        <dialog id="selesai" aria-labelledby="judul-selesai" @if ($errors->selesai->any()) data-open-on-load @endif class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+            <form method="POST" action="{{ route('teknisi.tiket.selesai', $t) }}" class="flex flex-col gap-4 p-6" novalidate>
+                @csrf
+                <input type="hidden" name="_bag" value="selesai">
+                <h2 id="judul-selesai" class="text-[18px] leading-[26px] font-semibold">Selesaikan perbaikan?</h2>
+                <p class="text-muted">Perangkat menjadi Tersedia, laporan kendala ditutup, dan tiket terkunci. Tiket yang selesai tidak dapat dibuka kembali.</p>
+                <ul class="list-disc pl-5 text-[14px]">
+                    <li>Minimal satu tindakan dicatat: {{ $t->actions->isNotEmpty() ? 'sudah' : 'belum' }}</li>
+                    <li>Tanggal selesai terisi: {{ $t->finished_at ? 'sudah' : 'belum' }}</li>
+                </ul>
+                @foreach ($errors->selesai->all() as $m)<p role="alert" class="text-caption text-danger">{{ $m }}</p>@endforeach
+                <div class="flex justify-end gap-3">
+                    <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+                    <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Selesaikan</button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="tidak" aria-labelledby="judul-tidak" @if ($errors->tidak->any()) data-open-on-load @endif class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+            <form method="POST" action="{{ route('teknisi.tiket.tidak', $t) }}" class="flex flex-col gap-4 p-6" novalidate>
+                @csrf
+                <input type="hidden" name="_bag" value="tidak">
+                <h2 id="judul-tidak" class="text-[18px] leading-[26px] font-semibold">Ajukan Tidak Dapat Diperbaiki</h2>
+                <p class="text-muted">Admin akan memutuskan. Perangkat baru dinonaktifkan setelah Admin mengonfirmasi.</p>
+                <label class="flex flex-col gap-1.5"><span class="font-medium">Alasan</span>
+                    <textarea name="reason" required rows="4" maxlength="1000" class="field">{{ old('reason') }}</textarea></label>
+                @foreach ($errors->tidak->all() as $m)<p role="alert" class="text-caption text-danger">{{ $m }}</p>@endforeach
+                <div class="flex justify-end gap-3">
+                    <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
+                    <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Ajukan</button>
+                </div>
+            </form>
+        </dialog>
+    @endif
 </x-layouts.lapangan>

@@ -22,7 +22,7 @@ class RepairTicket extends Model
     protected function casts(): array
     {
         return ['status' => RepairTicketStatus::class, 'proposed_at' => 'immutable_datetime', 'decided_at' => 'immutable_datetime',
-            'arrived_at_office_at' => 'immutable_datetime', 'started_at' => 'immutable_date', 'finished_at' => 'immutable_date', 'cost' => 'integer'];
+            'arrived_at_office_at' => 'immutable_datetime', 'started_at' => 'immutable_date', 'finished_at' => 'immutable_date', 'cost' => 'integer', 'closed_at' => 'immutable_datetime', 'handling_days' => 'integer'];
     }
 
     /**
