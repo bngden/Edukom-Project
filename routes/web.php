@@ -96,6 +96,12 @@ Route::middleware(['auth', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')
     Route::get('/notifikasi', [Lapangan\AkunController::class, 'notifications'])->name('notifikasi');
     Route::get('/tiket', [Teknisi\TiketController::class, 'index'])->name('tiket');
     Route::get('/tiket/{repairTicket}', [Teknisi\TiketController::class, 'show'])->whereNumber('repairTicket')->name('tiket.show');
+    Route::post('/tiket/{repairTicket}/mulai', [Teknisi\TiketController::class, 'start'])->whereNumber('repairTicket')->name('tiket.mulai');
+    Route::put('/tiket/{repairTicket}', [Teknisi\TiketController::class, 'update'])->whereNumber('repairTicket')->name('tiket.update');
+    Route::post('/tiket/{repairTicket}/tindakan', [Teknisi\TiketController::class, 'addAction'])->whereNumber('repairTicket')->name('tiket.tindakan');
+    Route::delete('/tiket/{repairTicket}/tindakan/{action}', [Teknisi\TiketController::class, 'removeAction'])->whereNumber(['repairTicket', 'action'])->name('tiket.tindakan.hapus');
+    Route::post('/tiket/{repairTicket}/suku-cadang', [Teknisi\TiketController::class, 'addPart'])->whereNumber('repairTicket')->name('tiket.suku');
+    Route::delete('/tiket/{repairTicket}/suku-cadang/{part}', [Teknisi\TiketController::class, 'removePart'])->whereNumber(['repairTicket', 'part'])->name('tiket.suku.hapus');
     Route::get('/tiket/{repairTicket}/foto', [Teknisi\TiketController::class, 'photo'])->whereNumber('repairTicket')->name('tiket.foto');
     Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');

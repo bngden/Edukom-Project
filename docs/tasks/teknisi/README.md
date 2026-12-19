@@ -56,7 +56,7 @@ Bila TTK dikerjakan sebelum TA3.5, buat migration `repair_tickets` dengan kolom 
 |---|---|---|---|---|---|
 | TTK0 | Layout `/teknisi`, aktivasi akun, profil + kata sandi, notifikasi, profil perangkat + riwayat perbaikan lewat QR | TK-04 | [TK-04](TK-04-akun-profil-notifikasi.md) | TKR0, TKR1 (pakai ulang); ❌ AD-36, AD-30 | ✅ |
 | TTK1 | Daftar tiket + penyaring, rincian tiket (laporan, foto, pelapor, lokasi, riwayat), keterangan Menunggu Unit Dijemput | TK-01 | [TK-01](TK-01-tiket-riwayat-perangkat.md) | TTK0; ❌ AD-33 | ✅ |
-| TTK2 | Mulai proses (Dibuka → Diproses), catatan tindakan, suku cadang, biaya, tanggal; tanggal tiba & lama penanganan otomatis | TK-02 | [TK-02](TK-02-penanganan-perbaikan.md) | TTK1; KR-03 | ⬜ |
+| TTK2 | Mulai proses (Dibuka → Diproses), catatan tindakan, suku cadang, biaya, tanggal; tanggal tiba & lama penanganan otomatis | TK-02 | [TK-02](TK-02-penanganan-perbaikan.md) | TTK1; KR-03 | ✅ |
 | TTK3 | Penyelesaian: Selesai → perangkat Tersedia; ajukan Tidak Dapat Diperbaiki; tiket terkunci; riwayat permanen | TK-03 | [TK-03](TK-03-penyelesaian-perbaikan.md) | TTK2; ❌ AD-33.5 | ⬜ |
 | TTK4 | Konsolidasi: matriks akses peran × endpoint Teknisi, uji mesin status tiket (INT-10), data demo | semua | semua | TTK0–TTK3 | ⬜ |
 
@@ -65,7 +65,7 @@ Bila TTK dikerjakan sebelum TA3.5, buat migration `repair_tickets` dengan kolom 
 | Kode | Status | Catatan |
 |---|---|---|
 | TK-01 | ✅ | TTK1: daftar, rincian, riwayat status (tabel `repair_ticket_status_changes`) |
-| TK-02 | ⬜ | Tanggal tiba di kantor bergantung pada penjemputan KR-03 |
+| TK-02 | ✅ | TTK2: mulai, tindakan, suku cadang, biaya, tanggal; tiba di kantor dan lama penanganan otomatis |
 | TK-03 | ⬜ | Konfirmasi Tidak Dapat Diperbaiki ada di Admin (AD-33.5) |
 | TK-04 | ⬜ | Memakai ulang akun, notifikasi, dan pemindai dari irisan Kurir |
 
@@ -106,7 +106,7 @@ Semua transisi lewat kelas tindakan Domain `RepairTickets` dalam satu transaksi;
 | Kode | PRD | Task | Status |
 |---|---|---|---|
 | TK-01 | [Melihat Tiket Perbaikan dan Riwayat Perangkat](TK-01-tiket-riwayat-perangkat.md) | TTK1 | ✅ |
-| TK-02 | [Pencatatan Penanganan Perbaikan](TK-02-penanganan-perbaikan.md) | TTK2 | ⬜ |
+| TK-02 | [Pencatatan Penanganan Perbaikan](TK-02-penanganan-perbaikan.md) | TTK2 | ✅ |
 | TK-03 | [Penyelesaian Perbaikan](TK-03-penyelesaian-perbaikan.md) | TTK3 | ⬜ |
 | TK-04 | [Akun, Profil, dan Notifikasi Teknisi](TK-04-akun-profil-notifikasi.md) | TTK0 | ✅ |
 

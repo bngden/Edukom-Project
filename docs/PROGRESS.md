@@ -1010,3 +1010,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TTK1-tiket-teknisi
 - **Cakupan:** TK-01. `/teknisi/tiket` (filter status/tanggal/perangkat, bawaan tiket aktif) dan `/teknisi/tiket/{id}` (perangkat, laporan, foto, pelapor, lokasi, riwayat status, perbaikan sebelumnya, keterangan menunggu dijemput Kurir); API `GET /api/v1/technician/tickets`, `/{id}`, `/{id}/photo`; tabel `repair_ticket_status_changes` (diisi saat tiket dibuka, diajukan, disetujui; tiket lama di-backfill). Hanya baca.
 - **Test:** 11 tes baru (TeknisiTicketTest). Suite penuh 1432 lulus.
+
+### TTK2 — Penanganan perbaikan oleh Teknisi (2026-12-19)
+- **Branch:** feat/TTK2-penanganan-perbaikan
+- **Cakupan:** TK-02. Mulai dikerjakan (Dibuka → Dikerjakan, ditolak `DEVICE_NOT_AT_OFFICE` bila perangkat di sekolah), tindakan perbaikan bertanggal, suku cadang, tanggal mulai/selesai, biaya (rupiah bulat); `arrived_at_office_at` otomatis (saat tiket dibentuk atau saat Kurir menjemput) dan lama penanganan dihitung; satu tiket aktif per perangkat (`active_device_id` unik); audit `repair_ticket.started|updated`; notifikasi `repair_ticket.in_progress` ke Admin. Halaman `/teknisi/tiket/{id}` + API `/api/v1/technician/tickets/{id}/start|actions|parts` dan `PUT`.
+- **Test:** 16 tes baru (TeknisiHandlingTest). Suite penuh 1446 lulus, 1 gagal acak di CalendarTest (tabrakan data factory, lulus bila dijalankan sendiri).

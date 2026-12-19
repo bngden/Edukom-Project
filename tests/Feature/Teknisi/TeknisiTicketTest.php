@@ -143,15 +143,6 @@ it('peran selain Teknisi ditolak dan dicatat; tamu diarahkan masuk', function ()
     $this->getJson('/api/v1/technician/tickets')->assertUnauthorized();
 });
 
-it('halaman Teknisi hanya baca: tidak ada rute ubah status', function () {
-    $t = ttk1Ticket();
-    actingAsRole(Role::Teknisi);
-
-    $this->withHeaders(TTK1_H)->post('/teknisi/tiket/'.$t->id)->assertStatus(405);
-    $this->withHeaders(TTK1_H)->put('/teknisi/tiket/'.$t->id, ['status' => 'repaired'])->assertStatus(405);
-    expect($t->fresh()->status)->toBe(RepairTicketStatus::Open);
-});
-
 it('notifikasi tiket baru Teknisi menautkan ke rincian tiket', function () {
     $t = ttk1Ticket();
     $tech = User::factory()->role(Role::Teknisi)->create();

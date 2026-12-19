@@ -57,6 +57,7 @@ class TechnicianTickets
         return $ticket->load([
             'device.type:id,name', 'device.school:id,name,address',
             'report.category:id,name,is_damage', 'report.reporter:id,name,role', 'report.school:id,name', 'report.events.user:id,name,role',
+            'actions.technician:id,name', 'parts.technician:id,name', 'handler:id,name',
         ]);
     }
 

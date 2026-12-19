@@ -95,6 +95,12 @@ Route::middleware('auth:sanctum')->prefix('notifications')->name('api.v1.notific
 Route::middleware(['auth:sanctum', 'role:teknisi'])->name('api.v1.technician.')->prefix('technician')->group(function () {
     Route::get('/tickets', [TechnicianTicketController::class, 'index'])->name('tickets.index');
     Route::get('/tickets/{repairTicket}', [TechnicianTicketController::class, 'show'])->whereNumber('repairTicket')->name('tickets.show');
+    Route::post('/tickets/{repairTicket}/start', [TechnicianTicketController::class, 'start'])->whereNumber('repairTicket')->name('tickets.start');
+    Route::put('/tickets/{repairTicket}', [TechnicianTicketController::class, 'update'])->whereNumber('repairTicket')->name('tickets.update');
+    Route::post('/tickets/{repairTicket}/actions', [TechnicianTicketController::class, 'addAction'])->whereNumber('repairTicket')->name('tickets.actions.store');
+    Route::delete('/tickets/{repairTicket}/actions/{action}', [TechnicianTicketController::class, 'removeAction'])->whereNumber(['repairTicket', 'action'])->name('tickets.actions.destroy');
+    Route::post('/tickets/{repairTicket}/parts', [TechnicianTicketController::class, 'addPart'])->whereNumber('repairTicket')->name('tickets.parts.store');
+    Route::delete('/tickets/{repairTicket}/parts/{part}', [TechnicianTicketController::class, 'removePart'])->whereNumber(['repairTicket', 'part'])->name('tickets.parts.destroy');
     Route::get('/tickets/{repairTicket}/photo', [TechnicianTicketController::class, 'photo'])->whereNumber('repairTicket')->name('tickets.photo');
 });
 

@@ -143,8 +143,14 @@ class DeviceIssues
             $report->forceFill(['status' => IssueReportStatus::Confirmed, 'verified_by' => auth()->id(), 'verified_at' => now(), 'decision_note' => $note])->save();
             $device->forceFill(['status' => DeviceStatus::Repair])->save();
 
+            // Satu tiket aktif per perangkat (AC-TK-02.4); indeks unik `active_device_id` menjadi pengaman terakhir.
+            if (RepairTicket::query()->where('device_id', $device->id)->whereNotNull('active_device_id')->exists()) {
+                throw ApiException::conflict('Perangkat ini masih memiliki tiket perbaikan yang aktif.', [], 'ACTIVE_TICKET_EXISTS');
+            }
             $ticket = new RepairTicket;
-            $ticket->forceFill(['number' => 'TMP-'.bin2hex(random_bytes(6)), 'device_issue_report_id' => $report->id, 'device_id' => $device->id, 'status' => RepairTicketStatus::Open])->save();
+            // Perangkat yang sudah di kantor dianggap tiba saat tiket dibentuk; yang masih di sekolah diisi saat dijemput Kurir (TK-02.3).
+            $ticket->forceFill(['number' => 'TMP-'.bin2hex(random_bytes(6)), 'device_issue_report_id' => $report->id, 'device_id' => $device->id, 'status' => RepairTicketStatus::Open,
+                'arrived_at_office_at' => $device->school_id === null ? now() : null])->save();
             $ticket->forceFill(['number' => sprintf('RPR-%06d', $ticket->id)])->save();
             $ticket->recordChange(null, RepairTicketStatus::Open);
 

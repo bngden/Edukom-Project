@@ -6,7 +6,7 @@
 | Peran | Teknisi |
 | Menu | `/teknisi/tiket/{id}` |
 | Task | TTK2 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TK-02, Lampiran B (Tiket Servis) |
 | Diperbarui | 2026-12-11 |
 
@@ -28,10 +28,10 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TK-02.1 | Teknisi mengubah status tiket dari Dibuka menjadi Diproses saat mulai menangani perangkat. Tiket tidak dapat diproses selama perangkat belum berada di kantor. | ⬜ |  |
-| AC-TK-02.2 | Teknisi mencatat tindakan perbaikan, suku cadang, dan biaya pada tiket. | ⬜ |  |
-| AC-TK-02.3 | Sistem mencatat tanggal perangkat diterima di kantor dan lama penanganan secara otomatis. | ⬜ |  |
-| AC-TK-02.4 | Satu perangkat hanya memiliki satu tiket aktif pada satu waktu, dan setiap perubahan tiket tercatat pada riwayat perubahan data (OW-14). | ⬜ |  |
+| AC-TK-02.1 | Teknisi mengubah status tiket dari Dibuka menjadi Diproses saat mulai menangani perangkat. Tiket tidak dapat diproses selama perangkat belum berada di kantor. | ✅ | Mulai dari Terbuka saja; `DEVICE_NOT_AT_OFFICE` bila `devices.school_id` bukan kantor; tombol nonaktif di UI. |
+| AC-TK-02.2 | Teknisi mencatat tindakan perbaikan, suku cadang, dan biaya pada tiket. | ✅ | Tindakan bertanggal (banyak entri), suku cadang (nama, jumlah ≥ 1, catatan), biaya rupiah bulat ≥ 0, tanggal mulai/selesai. |
+| AC-TK-02.3 | Sistem mencatat tanggal perangkat diterima di kantor dan lama penanganan secara otomatis. | ✅ | `repair_tickets.arrived_at_office_at`: diisi saat tiket dibentuk bila perangkat di kantor, atau saat pemindaian penjemputan KR-03. Lama penanganan dihitung (hari kalender). |
+| AC-TK-02.4 | Satu perangkat hanya memiliki satu tiket aktif pada satu waktu, dan setiap perubahan tiket tercatat pada riwayat perubahan data (OW-14). | ✅ | `active_device_id` unik (diisi otomatis dari status) + pemeriksaan di `confirmDamage`; audit `repair_ticket.started|updated` dengan nilai sebelum/sesudah. |
 
 ## 4. Kondisi kode saat ini
 

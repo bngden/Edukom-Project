@@ -359,6 +359,7 @@ class DistributionAssignments
             if ($device->arrived_at_office_at !== null) {
                 $ticket = RepairTicket::query()->where('device_id', $device->id)->whereIn('status', [RepairTicketStatus::Open, RepairTicketStatus::InProgress])->latest('id')->first();
                 if ($ticket) {
+                    $ticket->forceFill(['arrived_at_office_at' => $ticket->arrived_at_office_at ?? now()])->save();
                     Notifier::send(Recipients::technicians(), new EdukomNotification('repair_ticket.device_arrived', 'Perangkat sudah tiba di kantor', "{$ticket->number}: {$device->asset_code} sudah dijemput dan siap diperbaiki.", 'repair_ticket', $ticket->id));
                 }
             }

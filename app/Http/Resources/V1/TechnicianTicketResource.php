@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Domain\Repair\RepairTickets;
 use App\Domain\Repair\TechnicianTickets;
 use App\Models\RepairTicket;
 use Illuminate\Http\Request;
@@ -43,6 +44,14 @@ class TechnicianTicketResource extends JsonResource
                 'has_photo' => $this->report->photo_path !== null,
                 'photo_url' => $this->report->photo_path !== null ? route('api.v1.technician.tickets.photo', $this->id) : null,
             ]),
+            'arrived_at_office_at' => $this->arrived_at_office_at?->toIso8601String(),
+            'started_at' => $this->started_at?->toDateString(),
+            'finished_at' => $this->finished_at?->toDateString(),
+            'handling_days' => RepairTickets::handlingDays($this->resource),
+            'cost' => $this->cost,
+            'handled_by' => $this->handler?->name,
+            'actions' => $this->when($detail, fn () => $this->actions->map(fn ($a) => ['id' => $a->id, 'performed_on' => $a->performed_on->toDateString(), 'description' => $a->description, 'technician' => $a->technician?->name])->all()),
+            'parts' => $this->when($detail, fn () => $this->parts->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'quantity' => $p->quantity, 'note' => $p->note])->all()),
             'technician_note' => $this->when($detail, $this->technician_note),
             'timeline' => $this->when($detail, fn () => TechnicianTickets::timeline($this->resource)->map(fn ($r) => ['at' => $r['at']?->toIso8601String(), 'title' => $r['title'], 'note' => $r['note'], 'by' => $r['by']])->all()),
             'previous_repairs' => $this->when($detail, fn () => TechnicianTickets::previousRepairs($this->resource)->map(fn (RepairTicket $p) => [
