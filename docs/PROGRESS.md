@@ -1020,3 +1020,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TTK3-penyelesaian-perbaikan
 - **Cakupan:** TK-03. Selesaikan perbaikan (perangkat → Tersedia, laporan → Ditutup, notifikasi Admin dan pelapor, lama penanganan disimpan, ditolak bila perangkat di sekolah atau tindakan/tanggal selesai belum ada); ajukan Tidak Dapat Diperbaiki dengan alasan (menunggu konfirmasi Admin); tiket tutup terkunci. Dialog konfirmasi di `/teknisi/tiket/{id}`; API `POST /api/v1/technician/tickets/{id}/complete|unrepairable`. Migrasi `closed_at`, `handling_days`.
 - **Test:** 11 tes baru (TeknisiCompletionTest). Suite penuh 1458 lulus (10989 assertions).
+
+### TTK4 — Konsolidasi irisan Teknisi (2026-12-19)
+- **Branch:** feat/TTK4-konsolidasi-teknisi
+- **Cakupan:** matriks akses seluruh rute Teknisi diambil dari daftar rute (17 web + 11 API; tamu 401/login, peran lain 403, token Sanctum peran lain 403, tiket tidak berubah); uji mesin status tiket (INT-10, REL-08): 5 status × 7 aksi, jalur Selesai dan Tidak Dapat Diperbaiki, invarian `active_device_id` dan status perangkat, penyelesaian ganda dari salinan basi; `TeknisiDemoSeeder` (lima tiket) dan `docs/tasks/teknisi/UJI-LAPANGAN.md`.
+- **Test:** 48 tes baru (TeknisiAccessMatrixTest 7, TeknisiTicketStateMachineTest 40, TeknisiDemoSeederTest 1). Irisan Teknisi TTK0–TTK4 selesai.

@@ -58,7 +58,7 @@ Bila TTK dikerjakan sebelum TA3.5, buat migration `repair_tickets` dengan kolom 
 | TTK1 | Daftar tiket + penyaring, rincian tiket (laporan, foto, pelapor, lokasi, riwayat), keterangan Menunggu Unit Dijemput | TK-01 | [TK-01](TK-01-tiket-riwayat-perangkat.md) | TTK0; ❌ AD-33 | ✅ |
 | TTK2 | Mulai proses (Dibuka → Diproses), catatan tindakan, suku cadang, biaya, tanggal; tanggal tiba & lama penanganan otomatis | TK-02 | [TK-02](TK-02-penanganan-perbaikan.md) | TTK1; KR-03 | ✅ |
 | TTK3 | Penyelesaian: Selesai → perangkat Tersedia; ajukan Tidak Dapat Diperbaiki; tiket terkunci; riwayat permanen | TK-03 | [TK-03](TK-03-penyelesaian-perbaikan.md) | TTK2; ❌ AD-33.5 | ✅ |
-| TTK4 | Konsolidasi: matriks akses peran × endpoint Teknisi, uji mesin status tiket (INT-10), data demo | semua | semua | TTK0–TTK3 | ⬜ |
+| TTK4 | Konsolidasi: matriks akses peran × endpoint Teknisi, uji mesin status tiket (INT-10), data demo | semua | semua | TTK0–TTK3 | ✅ |
 
 ## 5. Status per kebutuhan (ringkas, 2026-12-11)
 
@@ -67,7 +67,7 @@ Bila TTK dikerjakan sebelum TA3.5, buat migration `repair_tickets` dengan kolom 
 | TK-01 | ✅ | TTK1: daftar, rincian, riwayat status (tabel `repair_ticket_status_changes`) |
 | TK-02 | ✅ | TTK2: mulai, tindakan, suku cadang, biaya, tanggal; tiba di kantor dan lama penanganan otomatis |
 | TK-03 | ✅ | Konfirmasi Tidak Dapat Diperbaiki ada di Admin (AD-33.5) |
-| TK-04 | ⬜ | Memakai ulang akun, notifikasi, dan pemindai dari irisan Kurir |
+| TK-04 | ✅ | Memakai ulang akun, notifikasi, dan pemindai dari irisan Kurir |
 
 ## 6. Cara kerja
 
