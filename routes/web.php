@@ -11,6 +11,7 @@ use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\Owner;
 use App\Http\Controllers\Web\PasswordController;
 use App\Http\Controllers\Web\PerangkatController;
+use App\Http\Controllers\Web\Teknisi;
 use App\Http\Controllers\Web\Tentor;
 use Illuminate\Support\Facades\Route;
 
@@ -87,12 +88,15 @@ Route::middleware(['auth', 'role:kurir'])->prefix('kurir')->name('kurir.')->grou
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });
 
-// Irisan Teknisi (TTK0): layout, akun, notifikasi, pindai (TK-04). Tiket dan penanganan menyusul di TTK1-TTK3.
+// Irisan Teknisi: layout, akun, notifikasi, pindai (TK-04), daftar dan rincian tiket (TK-01). Penanganan menyusul di TTK2-TTK3.
 Route::middleware(['auth', 'role:teknisi'])->prefix('teknisi')->name('teknisi.')->group(function () {
     Route::get('/', Lapangan\BerandaController::class)->name('beranda');
     Route::get('/akun', [Lapangan\AkunController::class, 'show'])->name('akun');
     Route::put('/akun', [Lapangan\AkunController::class, 'update'])->name('akun.update');
     Route::get('/notifikasi', [Lapangan\AkunController::class, 'notifications'])->name('notifikasi');
+    Route::get('/tiket', [Teknisi\TiketController::class, 'index'])->name('tiket');
+    Route::get('/tiket/{repairTicket}', [Teknisi\TiketController::class, 'show'])->whereNumber('repairTicket')->name('tiket.show');
+    Route::get('/tiket/{repairTicket}/foto', [Teknisi\TiketController::class, 'photo'])->whereNumber('repairTicket')->name('tiket.foto');
     Route::get('/pindai', [Lapangan\PindaiController::class, 'show'])->name('pindai');
     Route::post('/pindai', [Lapangan\PindaiController::class, 'find'])->name('pindai.cari');
 });

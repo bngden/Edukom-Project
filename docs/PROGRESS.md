@@ -1005,3 +1005,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TTK0-layout-akun-teknisi
 - **Cakupan:** TK-04. Rute `/teknisi` (beranda, akun, notifikasi, pindai) memakai ulang controller dan layout Lapangan; `Recipients::technicians()`; notifikasi `repair_ticket.created|device_arrived|unrepairable_decided`; tautan notifikasi Teknisi; perbaikan galat 500 pada profil perangkat (relasi `DeviceIssueReportEvent::user()` tidak ada) yang menimpa semua peran bila perangkat punya riwayat laporan.
 - **Test:** 7 tes baru (TeknisiAccountTest).
+
+### TTK1 — Daftar dan rincian tiket perbaikan Teknisi (2026-12-19)
+- **Branch:** feat/TTK1-tiket-teknisi
+- **Cakupan:** TK-01. `/teknisi/tiket` (filter status/tanggal/perangkat, bawaan tiket aktif) dan `/teknisi/tiket/{id}` (perangkat, laporan, foto, pelapor, lokasi, riwayat status, perbaikan sebelumnya, keterangan menunggu dijemput Kurir); API `GET /api/v1/technician/tickets`, `/{id}`, `/{id}/photo`; tabel `repair_ticket_status_changes` (diisi saat tiket dibuka, diajukan, disetujui; tiket lama di-backfill). Hanya baca.
+- **Test:** 11 tes baru (TeknisiTicketTest). Suite penuh 1432 lulus.

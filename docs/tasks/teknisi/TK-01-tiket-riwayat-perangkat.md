@@ -6,7 +6,7 @@
 | Peran | Teknisi |
 | Menu | `/teknisi/tiket` |
 | Task | TTK1 |
-| Status | ⬜ |
+| Status | ✅ |
 | Sumber | `docs/srs/SRS_Edukom_Revisi.md` § TK-01, Lampiran B (Tiket Servis) |
 | Diperbarui | 2026-12-11 |
 
@@ -28,9 +28,9 @@ Status: ✅ terpenuhi · 🟡 sebagian / perlu disesuaikan · ⬜ belum · ⏸ d
 
 | Kode | Kriteria | Status | Catatan implementasi |
 |---|---|---|---|
-| AC-TK-01.1 | Teknisi melihat daftar tiket dengan penyaring status, tanggal, dan perangkat. | ⬜ |  |
-| AC-TK-01.2 | Setiap tiket menampilkan perangkat, laporan kendala, foto, pelapor, lokasi perangkat, dan riwayat perbaikan sebelumnya. | ⬜ |  |
-| AC-TK-01.3 | Tiket untuk perangkat yang masih berada di sekolah diberi keterangan Menunggu Unit Dijemput. | ⬜ |  |
+| AC-TK-01.1 | Teknisi melihat daftar tiket dengan penyaring status, tanggal, dan perangkat. | ✅ |  |
+| AC-TK-01.2 | Setiap tiket menampilkan perangkat, laporan kendala, foto, pelapor, lokasi perangkat, dan riwayat perbaikan sebelumnya. | ✅ |  |
+| AC-TK-01.3 | Tiket untuk perangkat yang masih berada di sekolah diberi keterangan Menunggu Unit Dijemput. | ✅ |  |
 
 ## 4. Kondisi kode saat ini
 

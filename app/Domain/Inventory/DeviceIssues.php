@@ -146,6 +146,7 @@ class DeviceIssues
             $ticket = new RepairTicket;
             $ticket->forceFill(['number' => 'TMP-'.bin2hex(random_bytes(6)), 'device_issue_report_id' => $report->id, 'device_id' => $device->id, 'status' => RepairTicketStatus::Open])->save();
             $ticket->forceFill(['number' => sprintf('RPR-%06d', $ticket->id)])->save();
+            $ticket->recordChange(null, RepairTicketStatus::Open);
 
             self::event($report, 'confirmed', DeviceStatus::Repair, $note);
             Audit::record('device_issue.confirmed', $report, ['status' => 'submitted'], ['status' => 'confirmed', 'Tiket' => $ticket->number], $note);
@@ -170,7 +171,9 @@ class DeviceIssues
                 throw ApiException::conflict('Tiket tidak dapat diajukan lagi.', [], 'TICKET_NOT_OPEN');
             }
 
+            $from = $ticket->status;
             $ticket->forceFill(['status' => RepairTicketStatus::UnrepairableProposed, 'technician_note' => $note, 'proposed_at' => now()])->save();
+            $ticket->recordChange($from, RepairTicketStatus::UnrepairableProposed, $note);
             Audit::record('repair_ticket.unrepairable_proposed', $ticket, null, ['status' => $ticket->status->value], $note);
             Notifier::send(Recipients::admins(), new EdukomNotification('repair_ticket.unrepairable_proposed', 'Tiket diajukan Tidak Dapat Diperbaiki', "{$ticket->number}: {$note}", 'repair_ticket', $ticket->id, '/admin/laporan-kendala'));
 
@@ -190,6 +193,7 @@ class DeviceIssues
             }
 
             $ticket->forceFill(['status' => RepairTicketStatus::Unrepairable, 'decided_at' => now()])->save();
+            $ticket->recordChange(RepairTicketStatus::UnrepairableProposed, RepairTicketStatus::Unrepairable);
             Devices::deactivate($ticket->device);
             $report = $ticket->report;
             Notifier::send(Recipients::technicians(), new EdukomNotification('repair_ticket.unrepairable_decided', 'Pengajuan Tidak Dapat Diperbaiki disetujui', "{$ticket->number}: perangkat {$ticket->device->asset_code} dinonaktifkan oleh Admin.", 'repair_ticket', $ticket->id));

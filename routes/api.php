@@ -45,6 +45,7 @@ use App\Http\Controllers\Api\V1\RetentionController;
 use App\Http\Controllers\Api\V1\ScheduleController;
 use App\Http\Controllers\Api\V1\SchoolController;
 use App\Http\Controllers\Api\V1\SchoolCooperationController;
+use App\Http\Controllers\Api\V1\TechnicianTicketController;
 use App\Http\Controllers\Api\V1\TentorAssessmentController;
 use App\Http\Controllers\Api\V1\TentorBerandaController;
 use App\Http\Controllers\Api\V1\TentorCorrectionController;
@@ -88,6 +89,13 @@ Route::middleware('auth:sanctum')->prefix('notifications')->name('api.v1.notific
     Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
     Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
     Route::post('/{id}/read', [NotificationController::class, 'markRead'])->name('read');
+});
+
+// Tiket perbaikan untuk Teknisi (TK-01), hanya baca.
+Route::middleware(['auth:sanctum', 'role:teknisi'])->name('api.v1.technician.')->prefix('technician')->group(function () {
+    Route::get('/tickets', [TechnicianTicketController::class, 'index'])->name('tickets.index');
+    Route::get('/tickets/{repairTicket}', [TechnicianTicketController::class, 'show'])->whereNumber('repairTicket')->name('tickets.show');
+    Route::get('/tickets/{repairTicket}/photo', [TechnicianTicketController::class, 'photo'])->whereNumber('repairTicket')->name('tickets.photo');
 });
 
 // Tugas distribusi milik Kurir (KR-01), hanya baca.
