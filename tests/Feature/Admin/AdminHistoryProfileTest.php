@@ -67,7 +67,7 @@ it('notifikasi memuat jenis kejadian, data terkait, waktu, dan tautan tindakan (
     $this->admin->notify(new EdukomNotification('follow_up.created', 'Tindak lanjut baru', 'Ada hal yang perlu ditinjau.', 'follow_up', 7, '/admin/tindak-lanjut'));
     $d = $this->getJson('/api/v1/notifications')->assertOk()->json('data.0');
     expect($d['data']['event'] ?? $d['event'] ?? null)->toBe('follow_up.created');
-    $this->withHeaders($this->html)->get('/admin/notifikasi')->assertOk()->assertSee('Tindak lanjut baru')->assertSee('follow_up.created')->assertSee('Buka');
+    $this->withHeaders($this->html)->get('/admin/notifikasi')->assertOk()->assertSee('Tindak lanjut baru')->assertDontSee('follow_up.created')->assertSee('Buka');
 });
 
 it('setiap notifikasi berstatus Belum atau Sudah Dibaca dan dapat ditandai semuanya (AC-AD-40.3)', function () {

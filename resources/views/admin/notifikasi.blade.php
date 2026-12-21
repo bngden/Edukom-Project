@@ -18,7 +18,7 @@
                     <span class="min-w-60 flex-1">
                         <span class="block font-medium">{{ $n->data['title'] ?? 'Notifikasi' }}</span>
                         <span class="block text-muted">{{ $n->data['message'] ?? '' }}</span>
-                        <span class="block text-caption text-muted">{{ $n->data['event'] ?? '' }} · {{ $n->created_at->translatedFormat('d M Y H:i') }}</span>
+                        <span class="block text-caption text-muted">{{ \App\Domain\Audit\AuditLabels::event($n->data['event'] ?? null) }} · {{ $n->created_at->translatedFormat('d M Y H:i') }}</span>
                     </span>
                     <x-chip :tone="$n->read_at ? 'neutral' : 'info'">{{ $n->read_at ? 'Sudah Dibaca' : 'Belum Dibaca' }}</x-chip>
                     <form method="POST" action="{{ route('notifikasi.baca', $n->id) }}">@csrf<button type="submit" class="btn btn-secondary">{{ ($n->data['action_url'] ?? null) ? 'Buka' : 'Tandai dibaca' }}</button></form>

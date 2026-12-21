@@ -298,6 +298,8 @@
                                 </td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap">
                                     {{-- Perubahan keikutsertaan (AC-ADM-02.13, 02.17). --}}
+                                    <button type="button" data-dialog-open="ubah-siswa-{{ $enrollment->id }}" commandfor="ubah-siswa-{{ $enrollment->id }}" command="show-modal"
+                                            class="btn h-9 px-3 text-caption text-muted hover:bg-quiet hover:text-ink">Ubah</button>
                                     @if ($enrollment->status === EnrollmentStatus::Withdrawn)
                                         <button type="button" data-dialog-open="aktifkan-{{ $enrollment->id }}" commandfor="aktifkan-{{ $enrollment->id }}" command="show-modal"
                                                 class="btn h-9 px-3 text-caption text-royal hover:bg-royal-50">Aktifkan kembali</button>
@@ -330,6 +332,41 @@
                 Dialog perubahan keikutsertaan per siswa. Tanggal berlaku boleh mundur dan sumber
                 konfirmasi sekolah wajib diisi (AC-ADM-02.13, 02.17).
             --}}
+            @php $editBag = $errors->getBag('editStudent'); @endphp
+            @foreach ($students as $enrollment)
+                @php $isEditing = $editBag->any() && (int) old('_enrollment') === $enrollment->id; @endphp
+                <dialog id="ubah-siswa-{{ $enrollment->id }}" aria-labelledby="judul-ubah-siswa-{{ $enrollment->id }}" @if ($isEditing) data-open-on-load @endif
+                        class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+                    <form method="POST" action="{{ route('admin.peserta-kelas.enrollments.update-student', $enrollment) }}" class="flex flex-col gap-4 p-6" novalidate>
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="_enrollment" value="{{ $enrollment->id }}">
+                        <h2 id="judul-ubah-siswa-{{ $enrollment->id }}" class="text-[18px] leading-[26px] font-semibold">Ubah data siswa</h2>
+                        <label class="flex flex-col gap-1.5">
+                            <span class="font-medium">Nama siswa</span>
+                            <input name="name" required maxlength="150" value="{{ $isEditing ? old('name') : $enrollment->student->name }}" class="field">
+                            @if ($isEditing && $editBag->has('name'))<span class="text-caption text-danger">{{ $editBag->first('name') }}</span>@endif
+                        </label>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <label class="flex flex-col gap-1.5">
+                                <span class="font-medium">NIS</span>
+                                <input name="nis" maxlength="30" value="{{ $isEditing ? old('nis') : ($enrollment->nis ?? $enrollment->student->nis) }}" class="field">
+                                @if ($isEditing && $editBag->has('nis'))<span class="text-caption text-danger">{{ $editBag->first('nis') }}</span>@endif
+                            </label>
+                            <label class="flex flex-col gap-1.5">
+                                <span class="font-medium">NISN</span>
+                                <input name="nisn" maxlength="30" value="{{ $isEditing ? old('nisn') : $enrollment->student->nisn }}" class="field">
+                                @if ($isEditing && $editBag->has('nisn'))<span class="text-caption text-danger">{{ $editBag->first('nisn') }}</span>@endif
+                            </label>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                        </div>
+                    </form>
+                </dialog>
+            @endforeach
+
             @foreach ($students as $enrollment)
                 @if ($enrollment->status === EnrollmentStatus::Withdrawn)
                     <dialog id="aktifkan-{{ $enrollment->id }}" aria-labelledby="judul-aktifkan-{{ $enrollment->id }}"
@@ -596,7 +633,8 @@
                         <span class="font-medium">Kelas</span>
                         {{-- Kelas menentukan URL kiriman, jadi form diarahkan ulang saat pilihan berubah. --}}
                         <select name="school_class_id" class="field" required
-                                onchange="document.getElementById('form-siswa').action = '{{ route('admin.peserta-kelas', ['sekolah' => $school->id]) }}/siswa/' + this.value">
+                                data-action-template="{{ route('admin.peserta-kelas.students.store', [$school, '__CLASS__']) }}"
+                                onchange="document.getElementById('form-siswa').action = this.dataset.actionTemplate.replace('__CLASS__', this.value)">
                             @foreach ($classes as $class)
                                 <option value="{{ $class->id }}" @selected($studentBag->any() && (int) old('school_class_id') === $class->id)>{{ $class->name }}</option>
                             @endforeach

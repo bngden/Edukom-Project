@@ -28,4 +28,12 @@ class RecordNotHeldRequest extends FormRequest
     {
         return ['meeting_id' => 'Pertemuan', 'tutor_id' => 'tentor', 'category' => 'kategori', 'reason' => 'alasan'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['category.required' => 'Pilih kategori penyebab.', 'category.enum' => 'Pilih kategori penyebab.'];
+    }
 }

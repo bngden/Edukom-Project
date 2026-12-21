@@ -144,11 +144,14 @@ class AssessmentActivities
     /**
      * Kegiatan wajib yang belum lengkap diisi pada Pertemuan; dipakai pengiriman laporan Pertemuan (AC-AD-13.3, TN-07).
      *
+     * Siswa yang tidak hadir (izin/sakit/alpa) tidak wajib dinilai: berikan id mereka lewat $excludeStudentIds.
+     *
+     * @param  list<int>  $excludeStudentIds
      * @return list<array{activity_id: int, name: string, missing_students: int}>
      */
-    public static function missingRequired(Meeting $meeting, ?int $tutorId = null): array
+    public static function missingRequired(Meeting $meeting, ?int $tutorId = null, array $excludeStudentIds = []): array
     {
-        $targets = self::targetStudents($meeting)->pluck('id');
+        $targets = self::targetStudents($meeting)->pluck('id')->reject(fn ($id) => in_array((int) $id, $excludeStudentIds, true))->values();
         $out = [];
 
         $activities = AssessmentActivity::query()->where('is_required', true)->where('is_active', true)

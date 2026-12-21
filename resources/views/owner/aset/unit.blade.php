@@ -2,7 +2,7 @@
 <x-layouts.owner :title="'Unit '.$device->asset_code">
     <a href="{{ route('owner.aset') }}" class="inline-flex items-center gap-1 text-muted hover:text-ink"><x-icon name="chevron_left" class="size-4" /> Kembali ke daftar</a>
     <div class="mt-4 flex flex-wrap items-start gap-6">
-        <div class="size-[120px] shrink-0 rounded-card border border-line p-2" aria-label="Label QR {{ $device->asset_code }}">{!! $qr !!}</div>
+        <div class="size-[120px] shrink-0 overflow-hidden [&>svg]:block [&>svg]:size-full rounded-card border border-line p-2" aria-label="Label QR {{ $device->asset_code }}">{!! $qr !!}</div>
         <div>
             <div class="flex flex-wrap items-center gap-3"><h2 class="text-[20px] leading-7 font-semibold">{{ $device->asset_code }}</h2><x-chip :tone="$device->status->tone()">{{ $device->status->label() }}</x-chip></div>
             <p class="text-muted">{{ $device->type?->name }} · {{ collect([$device->brand, $device->model_name])->filter()->implode(' ') }}</p>

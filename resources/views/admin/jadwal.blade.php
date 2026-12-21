@@ -191,13 +191,13 @@
 
                 <section aria-labelledby="tentor-aktif" class="rounded-card border border-line p-5">
                     <h2 id="tentor-aktif" class="font-semibold">Tentor aktif</h2>
-                    <p class="text-caption text-muted">Ketersediaan diisi tentor; sampai fitur itu ada, semua Belum Mengisi dan wajib dasar koordinasi.</p>
+                    <p class="text-caption text-muted">Ketersediaan diisi sendiri oleh tentor. Tentor yang Belum Mengisi tetap dapat dijadwalkan dengan dasar koordinasi.</p>
                     <ul class="mt-3 flex max-h-[420px] flex-col gap-3 overflow-y-auto">
                         @forelse ($tutors as $tutor)
                             <li>
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-medium">{{ $tutor['name'] }}</span>
-                                    <x-chip tone="warning">{{ $tutor['availability'] }}</x-chip>
+                                    <x-chip :tone="$tutor['availability'] === 'Sudah Mengisi' ? 'success' : 'danger'">{{ $tutor['availability'] }}</x-chip>
                                 </div>
                                 @foreach ($tutor['other_schools'] as $slot)
                                     <p class="text-caption text-muted">{{ $slot['weekday'] }} {{ $slot['time'] }}, {{ $slot['school'] }}</p>

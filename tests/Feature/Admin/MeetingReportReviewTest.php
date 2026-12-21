@@ -140,3 +140,22 @@ it('menampilkan halaman dan menyimpan keputusan dari halaman', function () {
     $this->withHeaders($h)->post("/admin/verifikasi-laporan/{$r->id}/keputusan", ['met' => $met])->assertRedirect();
     expect($r->fresh()->status)->toBe(ReportStatus::Verified);
 });
+
+it('REV-4 halaman verifikasi menampilkan isi laporan: kehadiran, materi, jurnal, nilai, portofolio', function () {
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html']);
+    $siswa = \App\Models\Student::query()->create(['name' => 'Budi Santoso', 'normalized_name' => 'budi santoso']);
+    $act = \App\Models\AssessmentActivity::query()->create(['name' => 'Proyek Scratch', 'school_id' => $this->meeting->school_id, 'program_id' => $this->meeting->program_id, 'kind' => 'both']);
+    \App\Models\AssessmentEntry::query()->create(['assessment_activity_id' => $act->id, 'meeting_id' => $this->meeting->id, 'student_id' => $siswa->id, 'tutor_id' => $this->mt->tutor_id, 'score' => 88, 'portfolio_name' => 'proyek-budi.pdf']);
+    MeetingReportReviews::submit($this->meeting, $this->mt->tutor, ['result' => 'held', 'attendance' => [(string) $siswa->id => 'present'], 'material' => 'Pengenalan blok Scratch', 'journal' => 'Siswa antusias']);
+
+    $this->get('/admin/verifikasi-laporan')->assertOk()
+        ->assertSee('Isi laporan tentor')->assertSee('Terlaksana')->assertSee('Budi Santoso — Hadir')
+        ->assertSee('Pengenalan blok Scratch')->assertSee('Siswa antusias')->assertSee('Proyek Scratch')->assertSee('nilai 88')->assertSee('proyek-budi.pdf');
+});
+
+it('REV-5 pilihan kategori tidak terlaksana kosong dulu dan wajib dipilih', function () {
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html']);
+    $this->travelTo('2026-12-30 10:00:00');
+    $this->get('/admin/verifikasi-laporan')->assertOk()->assertSee('Pilih kategori…')->assertDontSee('value="tutor_absent" selected', false);
+    $this->post('/admin/verifikasi-laporan/tidak-terlaksana', ['meeting_id' => $this->meeting->id, 'tutor_id' => $this->mt->tutor_id, 'reason' => 'x'])->assertSessionHasErrors('category');
+});

@@ -219,3 +219,14 @@ it('tamu menerima 401 pada Inventaris', function () {
     $this->postJson('/api/v1/devices', [])->assertUnauthorized();
     $this->getJson('/api/v1/devices/labels')->assertUnauthorized();
 });
+
+it('REV-3 jenis bawaan Laptop, Charger, Mouse tersedia dan perangkat Charger/Mouse dapat didaftarkan', function () {
+    $this->seed(\Database\Seeders\DeviceTypeSeeder::class);
+    $this->seed(\Database\Seeders\DeviceTypeSeeder::class); // idempoten
+    $opts = DeviceReferences::options(DeviceReferenceKind::DeviceType);
+    expect($opts->pluck('name')->all())->toBe(['Laptop', 'Charger', 'Mouse']);
+    actingAsRole(Role::Admin);
+    foreach (['Charger', 'Mouse'] as $i => $name) {
+        $this->postJson('/api/v1/devices', ['device_type_id' => $opts->firstWhere('name', $name)->id, 'brand' => 'Logi', 'model_name' => 'X', 'serial_number' => "REV3-$i"])->assertCreated();
+    }
+});

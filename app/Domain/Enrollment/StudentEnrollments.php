@@ -113,6 +113,38 @@ class StudentEnrollments
     }
 
     /**
+     * Ubah identitas siswa (nama, NIS, NISN). NIS juga disalin ke keikutsertaan karena dipakai pencocokan per sekolah.
+     *
+     * @param  array{name: string, nis?: string|null, nisn?: string|null}  $data
+     */
+    public static function updateIdentity(StudentEnrollment $enrollment, array $data): Student
+    {
+        return DB::transaction(function () use ($enrollment, $data) {
+            $student = $enrollment->student;
+            $before = $student->only(['name', 'nis', 'nisn']);
+            $before['nis'] = $enrollment->nis;
+
+            $student->forceFill([
+                'name' => trim($data['name']),
+                'normalized_name' => NameNormalizer::normalize($data['name']),
+                'nis' => NameNormalizer::blankToNull($data['nis'] ?? null),
+                'nisn' => NameNormalizer::blankToNull($data['nisn'] ?? null),
+            ])->save();
+
+            $enrollment->forceFill(['nis' => $student->nis])->save();
+
+            Audit::record(
+                'student.updated',
+                self::subject($enrollment->school, $student),
+                $before,
+                ['name' => $student->name, 'nis' => $student->nis, 'nisn' => $student->nisn],
+            );
+
+            return $student;
+        });
+    }
+
+    /**
      * Siswa yang aktif mengikuti pembelajaran pada tanggal tertentu (AC-AD-02.7, AC-ADM-02.15).
      * Dipakai daftar hadir, penilaian, dan rekap agar siswa semester 1 tidak terhitung di semester 2.
      *

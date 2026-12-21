@@ -32,6 +32,10 @@ class Schools
      */
     public static function create(array $data, ?string $duplicateOverrideReason = null): School
     {
+        if (isset($data['regency'])) {
+            $data['regency'] = Regencies::normalize($data['regency']);
+        }
+
         return DB::transaction(function () use ($data, $duplicateOverrideReason) {
             SchoolDuplicates::assertResolved($data['name'], $data['regency'] ?? null, $duplicateOverrideReason);
 
@@ -58,6 +62,10 @@ class Schools
      */
     public static function update(School $school, array $data): School
     {
+        if (isset($data['regency'])) {
+            $data['regency'] = Regencies::normalize($data['regency']);
+        }
+
         return DB::transaction(function () use ($school, $data) {
             $before = $school->only(array_keys($data));
             $school->update($data);

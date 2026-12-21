@@ -147,5 +147,46 @@ it('menyaring daftar dan menampilkan halaman', function () {
     AssessmentActivities::setActive($a, false);
     $this->getJson('/api/v1/assessment-activities?status=active')->assertOk()->assertJsonCount(0, 'data');
     $this->getJson('/api/v1/assessment-activities?status=inactive')->assertOk()->assertJsonCount(1, 'data');
+    $this->withoutVite();
     $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])->get('/admin/kegiatan-penilaian')->assertOk()->assertSee('Proyek Akhir')->assertSee('Nonaktif');
+});
+
+it('halaman Kegiatan Penilaian: pesan sukses sekali dengan gaya sukses, Pertemuan lengkap dan terdaftar bersaring', function () {
+    $this->withoutVite();
+    publishedMeetings($this->world);
+    $html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
+    $meeting = Meeting::query()->with('group')->orderBy('date')->first();
+
+    $response = $this->withHeaders($html)->post('/admin/kegiatan-penilaian', [
+        'name' => 'Proyek Web', 'school_id' => $this->world['school']->id, 'program_id' => $this->world['program']->id,
+        'kind' => 'both', 'is_required' => 1, 'meeting_ids' => [$meeting->id],
+    ]);
+    $response->assertRedirect()->assertSessionHas('status');
+
+    $flash = $this->withHeaders($html)->from('/admin/kegiatan-penilaian')->followingRedirects()->post('/admin/kegiatan-penilaian', [
+        'name' => 'Proyek Dua', 'school_id' => $this->world['school']->id, 'program_id' => $this->world['program']->id,
+        'kind' => 'score', 'is_required' => 0, 'meeting_ids' => [$meeting->id],
+    ])->assertOk();
+    expect(substr_count($flash->getContent(), 'Kegiatan Proyek Dua dibuat.'))->toBe(1)
+        ->and($flash->getContent())->toContain('bg-success-bg')
+        ->and($flash->getContent())->not->toContain('bg-danger-bg text-danger');
+
+    // Pertemuan berupa kotak centang dengan jam dan kelompok, memuat atribut penyaring sekolah/program.
+    $flash->assertSee('type="checkbox" name="meeting_ids[]"', false)
+        ->assertSee('data-school="'.$meeting->school_id.'"', false)
+        ->assertSee(substr($meeting->starts_at, 0, 5).'–'.substr($meeting->ends_at, 0, 5), false)
+        ->assertSee('data-edit-toggle', false);
+});
+
+it('daftar kegiatan menampilkan isi catatan lewat disclosure', function () {
+    $this->withoutVite();
+    publishedMeetings($this->world);
+    $html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
+    $meeting = Meeting::query()->orderBy('date')->first();
+    $activity = AssessmentActivities::create(activityBody($this->world, ['meeting_ids' => [$meeting->id]]));
+    $student = Student::factory()->create(['name' => 'Siti Aminah']);
+    AssessmentEntry::query()->create(['assessment_activity_id' => $activity->id, 'meeting_id' => $meeting->id, 'student_id' => $student->id, 'score' => 88]);
+
+    $this->withHeaders($html)->get('/admin/kegiatan-penilaian')->assertOk()
+        ->assertSee('1 catatan')->assertSee('Siti Aminah')->assertSee('Nilai 88');
 });

@@ -18,6 +18,7 @@ use App\Http\Requests\Web\Admin\StoreEnrollmentFormFormRequest;
 use App\Http\Requests\Web\Admin\StoreStudentFormRequest;
 use App\Http\Requests\Web\Admin\TransferClassFormRequest;
 use App\Http\Requests\Web\Admin\UpdateClassFormRequest;
+use App\Http\Requests\Web\Admin\UpdateStudentFormRequest;
 use App\Http\Requests\Web\Admin\WithdrawStudentFormRequest;
 use App\Models\EnrollmentForm;
 use App\Models\School;
@@ -199,6 +200,13 @@ class PesertaKelasController extends Controller
         );
 
         return back()->with('status', "Siswa dipindahkan ke kelas {$toClass->name}.");
+    }
+
+    public function updateStudent(UpdateStudentFormRequest $request, StudentEnrollment $enrollment): RedirectResponse
+    {
+        StudentEnrollments::updateIdentity($enrollment, $request->validated());
+
+        return back()->with('status', 'Data siswa disimpan.');
     }
 
     public function withdrawStudent(WithdrawStudentFormRequest $request, StudentEnrollment $enrollment): RedirectResponse

@@ -39,6 +39,45 @@
                     @if (! empty($r->snapshot['summary']))
                         <p class="mt-1">{{ $r->snapshot['summary'] }}</p>
                     @endif
+                    @php $c = $r->content; @endphp
+                    <details class="mt-3 rounded-card border border-line p-4" open>
+                        <summary class="cursor-pointer font-medium">Isi laporan tentor</summary>
+                        <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+                            <dt class="text-muted">Hasil pelaksanaan</dt><dd>{{ $c['result'] }}</dd>
+                            @if (! $c['is_held'])
+                                <dt class="text-muted">Penyebab</dt><dd>{{ $c['not_held_category'] ?? '—' }}</dd>
+                                <dt class="text-muted">Uraian</dt><dd class="whitespace-pre-line">{{ $c['not_held_reason'] ?? '—' }}</dd>
+                            @else
+                                <dt class="text-muted">Kehadiran siswa</dt>
+                                <dd>
+                                    @if (count($c['attendance']) === 0)
+                                        —
+                                    @else
+                                        <p>@foreach ($c['attendance_summary'] as $label => $n){{ $label }} {{ $n }}{{ ! $loop->last ? ' · ' : '' }}@endforeach</p>
+                                        <ul class="mt-1 columns-1 sm:columns-2">
+                                            @foreach ($c['attendance'] as $a)
+                                                <li>{{ $a['name'] }} — {{ $a['status'] }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </dd>
+                                <dt class="text-muted">Materi</dt><dd class="whitespace-pre-line">{{ $c['material'] ?: '—' }}</dd>
+                                <dt class="text-muted">Jurnal</dt><dd class="whitespace-pre-line">{{ $c['journal'] ?: '—' }}</dd>
+                                <dt class="text-muted">Nilai dan portofolio</dt>
+                                <dd>
+                                    @if (count($c['assessments']) === 0)
+                                        Belum ada isian.
+                                    @else
+                                        <ul>
+                                            @foreach ($c['assessments'] as $e)
+                                                <li>{{ $e['activity'] }} · {{ $e['student'] }}: nilai {{ $e['score'] ?? '—' }}@if ($e['portfolio']) · portofolio: {{ $e['portfolio'] }}@endif @if ($e['note']) · {{ $e['note'] }}@endif</li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </dd>
+                            @endif
+                        </dl>
+                    </details>
                     @foreach ($r->differences as $d)
                         <p class="mt-1 text-muted">Info: {{ $d }}</p>
                     @endforeach
@@ -77,7 +116,7 @@
                         @csrf
                         <input type="hidden" name="meeting_id" value="{{ $o['meeting_id'] }}">
                         <input type="hidden" name="tutor_id" value="{{ $o['tutor_id'] }}">
-                        <select name="category" class="field" aria-label="Kategori">@foreach ($categories as $c)<option value="{{ $c->value }}">{{ $c->label() }}</option>@endforeach</select>
+                        <select name="category" class="field" aria-label="Kategori" required><option value="">Pilih kategori…</option>@foreach ($categories as $c)<option value="{{ $c->value }}">{{ $c->label() }}</option>@endforeach</select>
                         <input type="text" name="reason" class="field" placeholder="Alasan" required maxlength="1000">
                         <button type="submit" class="btn btn-secondary">Catat Tidak Terlaksana</button>
                     </form>

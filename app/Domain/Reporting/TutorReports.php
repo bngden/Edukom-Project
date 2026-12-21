@@ -25,6 +25,17 @@ class TutorReports
 {
     public const ATTENDANCE = ['present' => 'Hadir', 'permit' => 'Izin', 'sick' => 'Sakit', 'absent' => 'Alpa'];
 
+    /**
+     * Id siswa yang tidak hadir (izin/sakit/alpa) menurut isian kehadiran; siswa tanpa status dianggap belum diputuskan.
+     *
+     * @param  array<string, mixed>|null  $content
+     * @return list<int>
+     */
+    public static function absentStudentIds(?array $content): array
+    {
+        return collect($content['attendance'] ?? [])->filter(fn ($v) => in_array($v, ['permit', 'sick', 'absent'], true))->keys()->map(fn ($k) => (int) $k)->values()->all();
+    }
+
     public static function latest(Meeting $m, Tutor $tutor): ?MeetingReport
     {
         return MeetingReport::query()->where('meeting_id', $m->id)->where('tutor_id', $tutor->id)->orderByDesc('version')->first();
@@ -74,7 +85,8 @@ class TutorReports
             'latest' => $latest === null ? null : self::summary($latest) + ['note' => $latest->status === ReportStatus::NeedsRevision ? ($latest->review?->note ?? $latest->reopen_reason) : null, 'snapshot' => $latest->snapshot],
             'history' => MeetingReport::query()->with('review')->where('meeting_id', $m->id)->where('tutor_id', $tutor->id)->orderByDesc('version')->get()
                 ->map(fn ($r) => self::summary($r) + ['note' => $r->review?->note ?? $r->reopen_reason])->all(),
-            'missing_required' => AssessmentActivities::missingRequired($m, $tutor->id),
+            'absent_student_ids' => $absent = self::absentStudentIds($draft?->content ?? $latest?->snapshot),
+            'missing_required' => AssessmentActivities::missingRequired($m, $tutor->id, $absent),
             'peers' => MeetingReport::query()->with('tutor:id,name')->where('meeting_id', $m->id)->where('tutor_id', '!=', $tutor->id)->orderByDesc('version')->get()->unique('tutor_id')
                 ->map(fn ($r) => ['tutor' => $r->tutor->name] + self::summary($r) + ['material' => $r->snapshot['material'] ?? null, 'journal' => $r->snapshot['journal'] ?? null])->values()->all(),
         ];
@@ -148,7 +160,7 @@ class TutorReports
                     $missing[$k] = $msg;
                 }
             }
-            $required = AssessmentActivities::missingRequired($m, $tutor->id);
+            $required = AssessmentActivities::missingRequired($m, $tutor->id, self::absentStudentIds($c));
             if ($required !== []) {
                 $missing['assessment'] = collect($required)->map(fn ($a) => $a['name'].' ('.$a['missing_students'].' siswa belum dinilai)')->join('; ');
             }

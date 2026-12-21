@@ -3,7 +3,9 @@
 namespace App\Domain\Reporting;
 
 use App\Domain\Policy\PolicyParameters;
+use App\Enums\EnrollmentStatus;
 use App\Enums\MeetingStatus;
+use App\Enums\ReportStatus;
 use App\Models\DocumentObligation;
 use App\Models\GroupMembership;
 use App\Models\LearningGroup;
@@ -29,6 +31,26 @@ class ReportCatalog
         'documents' => 'Laporan Kelengkapan Dokumen Tentor',
     ];
 
+    private const DOCUMENT_STATUSES = ['missing' => 'Belum diunggah', 'submitted' => 'Menunggu pemeriksaan', 'verified' => 'Terverifikasi', 'rejected' => 'Ditolak', 'needs_revision' => 'Perlu revisi'];
+
+    private const RESULTS = ['held' => 'Terlaksana', 'not_held' => 'Tidak terlaksana'];
+
+    /**
+     * Pilihan penyaring Status per jenis laporan: kode => label Indonesia.
+     *
+     * @return array<string, string>
+     */
+    public static function statusOptions(string $type): array
+    {
+        return match ($type) {
+            'participants' => collect(EnrollmentStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
+            'schedule' => collect(MeetingStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
+            'realization' => ['none' => 'Belum dikirim'] + collect(ReportStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
+            'documents' => self::DOCUMENT_STATUSES,
+            default => [],
+        };
+    }
+
     /**
      * @param  array<string, mixed>  $f  from, to, school_id, class_id, group_id, tutor_id, status, academic_year
      * @return array{headers: list<string>, rows: list<list<string|int>>}
@@ -52,7 +74,7 @@ class ReportCatalog
             'group_id' => fn ($v) => ['Kelompok', LearningGroup::query()->find($v)?->name ?? (string) $v],
             'tutor_id' => fn ($v) => ['Tentor', Tutor::query()->find($v)?->name ?? (string) $v],
             'academic_year' => fn ($v) => ['Tahun ajaran', (string) $v],
-            'status' => fn ($v) => ['Status', (string) $v],
+            'status' => fn ($v) => ['Status', (string) $v],  // diganti label di bawah
         ];
         $out = [['Periode', ($f['from'] ?? null ?: 'awal').' s.d. '.($f['to'] ?? null ?: 'akhir')]];
 
@@ -60,6 +82,10 @@ class ReportCatalog
             if (filled($f[$key] ?? null)) {
                 $out[] = $fn($f[$key]);
             }
+        }
+        if (filled($f['status'] ?? null)) {
+            $all = collect(array_keys(self::TYPES))->flatMap(fn ($t) => self::statusOptions($t))->all();
+            $out = collect($out)->map(fn ($l) => $l[0] === 'Status' ? ['Status', $all[$f['status']] ?? (string) $f['status']] : $l)->all();
         }
 
         return $out;
@@ -137,10 +163,10 @@ class ReportCatalog
                 $late = $report && $report->submitted_at->gt($deadline) ? 'Terlambat '.(int) ceil($deadline->diffInHours($report->submitted_at)).' jam' : '';
 
                 $out[] = [
-                    $m->school->name, $m->group->name, $m->date->toDateString().' '.$m->timeLabel(), (string) $mt->tutor?->name,
-                    isset($notHeld[$key]) ? 'Tidak terlaksana: '.$notHeld[$key]->category->label() : (string) ($snap['result'] ?? $snap['outcome'] ?? ($report ? 'Terlaksana' : '')),
+                    $m->school->name, $m->group->name, $m->date->translatedFormat('d M Y').' '.$m->timeLabel(), (string) $mt->tutor?->name,
+                    isset($notHeld[$key]) ? 'Tidak terlaksana: '.$notHeld[$key]->category->label() : self::resultLabel($snap, (bool) $report),
                     $report ? $report->status->label() : 'Belum dikirim', $late, (string) ($report?->review?->reviewer?->name ?? ''),
-                    $report ? (int) ($snap['attendance']['hadir'] ?? 0) : '',
+                    $report ? self::presentCount($snap['attendance'] ?? []) : '',
                 ];
             }
         }
@@ -175,13 +201,37 @@ class ReportCatalog
                 : (today()->gt($o->due_date) ? 'Belum diunggah, lewat tenggat' : '');
 
             $out[] = [
-                $o->tutor->name, $o->type->name, $o->academic_year.($o->semester ? ' '.$o->semester->value : ''), $o->program?->name ?? $o->school->name,
-                $o->due_date->toDateString(), ['missing' => 'Belum diunggah', 'submitted' => 'Menunggu pemeriksaan', 'verified' => 'Terverifikasi', 'rejected' => 'Ditolak', 'needs_revision' => 'Perlu revisi'][$status] ?? $status,
-                $first?->submitted_at->format('Y-m-d H:i') ?? '', $note,
+                $o->tutor->name, $o->type->name, $o->academic_year.($o->semester ? ' '.$o->semester->label() : ''), $o->school->name.($o->program ? ' — '.$o->program->name : ''),
+                $o->due_date->translatedFormat('d F Y'), self::DOCUMENT_STATUSES[$status] ?? $status,
+                $first?->submitted_at->translatedFormat('d M Y H:i') ?? '', $note,
             ];
         }
 
         return ['headers' => ['Tentor', 'Jenis dokumen', 'Periode', 'Cakupan', 'Tenggat', 'Status', 'Unggah pertama', 'Keterangan keterlambatan'], 'rows' => $out];
+    }
+
+    /**
+     * @param  array<string, mixed>  $snap
+     */
+    private static function resultLabel(array $snap, bool $hasReport): string
+    {
+        $raw = (string) ($snap['result'] ?? $snap['outcome'] ?? ($hasReport ? 'held' : ''));
+
+        return self::RESULTS[$raw] ?? $raw;
+    }
+
+    /**
+     * Jumlah siswa berstatus hadir; format lama {"hadir": n} tetap dibaca.
+     *
+     * @param  array<int|string, mixed>  $attendance
+     */
+    private static function presentCount(array $attendance): int
+    {
+        if (isset($attendance['hadir']) && is_numeric($attendance['hadir'])) {
+            return (int) $attendance['hadir'];
+        }
+
+        return collect($attendance)->filter(fn ($v) => $v === 'present')->count();
     }
 
     private static function label(mixed $v): string

@@ -24,7 +24,7 @@ class VerifikasiLaporanController extends Controller
     {
         $filters = $request->validated();
         $items = MeetingReportReviews::queue($filters)->paginate(15)->withQueryString();
-        $items->getCollection()->each(fn (MeetingReport $r) => $r->setAttribute('differences', MeetingReportReviews::differences($r)));
+        $items->getCollection()->each(fn (MeetingReport $r) => $r->setAttribute('differences', MeetingReportReviews::differences($r))->setAttribute('content', MeetingReportReviews::content($r)));
 
         return view('admin.verifikasi-laporan', [
             'items' => $items, 'criteria' => MeetingReportReviews::CRITERIA, 'overdue' => MeetingReportReviews::overdue(),

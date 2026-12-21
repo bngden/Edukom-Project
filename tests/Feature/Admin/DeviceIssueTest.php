@@ -207,3 +207,12 @@ it('tamu menerima 401', function () {
 
     $this->getJson('/api/v1/device-issues')->assertUnauthorized();
 });
+
+it('REV-2 kirim laporan dari form admin lalu halaman detail tampil tanpa error', function () {
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html']);
+    $d = issueDeviceUnit('IS-REV2');
+    $this->post('/admin/laporan-kendala', deviceIssuePayload($d, ['photo' => UploadedFile::fake()->create('a.jpg', 10, 'image/jpeg')]))->assertRedirect();
+    $r = DeviceIssueReport::query()->latest('id')->firstOrFail();
+    $this->get('/admin/laporan-kendala/'.$r->id)->assertOk()->assertSee($r->number);
+    $this->get('/admin/laporan-kendala')->assertOk();
+});

@@ -9,6 +9,7 @@ use App\Domain\Tutor\TutorAvailabilities;
 use App\Enums\AvailabilityStatus;
 use App\Enums\DeviceSource;
 use App\Enums\MeetingStatus;
+use App\Enums\Weekday;
 use App\Enums\ScheduleCheckResult as R;
 use App\Enums\TutorStatus;
 use App\Models\LearningGroup;
@@ -341,6 +342,11 @@ class ScheduleChecks
      */
     private static function schoolHours(Meeting $meeting, Collection $hours): array
     {
+        // Hari kerja Senin–Sabtu (AC-AD-06.3); Minggu tidak pernah menjadi hari Pertemuan.
+        if ($meeting->date->dayOfWeekIso === Weekday::Sunday->value) {
+            return self::fail(['Hari Minggu bukan hari kerja; jadwalkan pada Senin sampai Sabtu.']);
+        }
+
         $result = SchoolCalendar::checkSessionWithinHours(
             $hours, $meeting->date->dayOfWeekIso, $meeting->startMinutes(), $meeting->endMinutes() - $meeting->startMinutes(),
         );

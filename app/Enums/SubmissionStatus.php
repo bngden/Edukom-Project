@@ -14,7 +14,7 @@ enum SubmissionStatus: string
         return match ($this) {
             self::Submitted => 'Menunggu Verifikasi',
             self::Verified => 'Terverifikasi',
-            self::Rejected => 'Ditolak',
+            self::Rejected => 'Perlu Perbaikan',
             self::Superseded => 'Digantikan versi baru',
         };
     }

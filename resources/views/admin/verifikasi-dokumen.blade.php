@@ -42,15 +42,17 @@
                     @if ($s->status->value === 'submitted')
                         <form method="POST" action="{{ route('admin.verifikasi-dokumen.decide', $s) }}" class="mt-3 flex flex-col gap-2">
                             @csrf
+                            <input type="hidden" name="_submission" value="{{ $s->id }}">
+                            @php $restore = (int) old('_submission') === $s->id; @endphp
                             @foreach ($o->type->criteria as $i => $c)
                                 <fieldset class="flex flex-wrap items-center gap-4">
                                     <legend class="sr-only">{{ $c }}</legend>
                                     <span class="min-w-0 flex-1">{{ $c }}</span>
-                                    <label class="flex items-center gap-2"><input type="radio" name="met[{{ $i }}]" value="1" required> Terpenuhi</label>
-                                    <label class="flex items-center gap-2"><input type="radio" name="met[{{ $i }}]" value="0"> Tidak Terpenuhi</label>
+                                    <label class="flex items-center gap-2"><input type="radio" name="met[{{ $i }}]" value="1" required @checked($restore && old("met.{$i}") === '1')> Terpenuhi</label>
+                                    <label class="flex items-center gap-2"><input type="radio" name="met[{{ $i }}]" value="0" @checked($restore && old("met.{$i}") === '0')> Tidak Terpenuhi</label>
                                 </fieldset>
                             @endforeach
-                            <textarea name="note" rows="2" class="field" placeholder="Catatan untuk tentor (wajib bila ada yang tidak terpenuhi)" maxlength="2000"></textarea>
+                            <textarea name="note" rows="2" class="field" placeholder="Catatan untuk tentor (wajib bila ada yang tidak terpenuhi)" maxlength="2000">{{ $restore ? old('note') : '' }}</textarea>
                             <div><button type="submit" class="btn btn-primary">Simpan keputusan</button></div>
                         </form>
                     @elseif ($s->review)

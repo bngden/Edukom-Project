@@ -32,7 +32,8 @@ class LaporanEksporController extends Controller
             'types' => ReportCatalog::TYPES, 'type' => $type, 'filters' => $filters + array_fill_keys(ReportExports::FILTERS, null),
             'report' => ReportExports::preview($type, $filters), 'limit' => ReportExports::limit(),
             'schools' => School::query()->orderBy('name')->get(['id', 'name']), 'classes' => SchoolClass::query()->orderBy('name')->get(['id', 'name', 'academic_year']),
-            'groups' => LearningGroup::query()->orderBy('name')->get(['id', 'name']), 'tutors' => Tutor::query()->orderBy('name')->get(['id', 'name']),
+            'groups' => LearningGroup::query()->with('division.school:id,name')->orderBy('name')->get(['id', 'name', 'group_division_id'])->map(fn ($g) => (object) ['id' => $g->id, 'label' => trim(($g->division?->school?->name ? $g->division->school->name.' — ' : '').$g->name)])->sortBy('label')->values(),
+            'statusOptions' => ReportCatalog::statusOptions($type), 'tutors' => Tutor::query()->orderBy('name')->get(['id', 'name']),
             'exports' => ReportExport::query()->where('user_id', $request->user()->id)->latest('id')->limit(10)->get(),
         ]);
     }

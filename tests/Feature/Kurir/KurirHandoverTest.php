@@ -215,3 +215,18 @@ it('Kurir lain tidak dapat mengirim serah terima tugas orang lain', function () 
     tkr3Post($a, tkr3Body([$c1]))->assertForbidden();
     $this->withHeaders(TKR3_H)->get("/kurir/tugas/{$a->id}/serah-terima")->assertForbidden();
 });
+
+it('REV-9: tombol Periksa memberi pesan hasil — cocok, tidak ditemukan, dan unit salah — lewat rute web', function () {
+    $this->withoutVite();
+    $a = tkr3Make();
+    $stranger = Devices::create(['device_type_id' => $this->type->id, 'brand' => 'Asus', 'model_name' => 'X', 'serial_number' => 'SN-R9', 'acquired_on' => '2026-01-01', 'condition' => 'good']);
+    [$c1] = tkr3Codes($a);
+    tkr3As();
+    $url = "/kurir/tugas/{$a->id}/serah-terima/pindai";
+
+    $this->postJson($url, ['code' => $c1, 'method' => 'manual'])->assertOk()->assertJsonPath('data.code', $c1);
+    $this->postJson($url, ['code' => 'TIDAK-ADA', 'method' => 'manual'])->assertStatus(422)->assertJsonPath('code', 'NOT_IN_ASSIGNMENT')->assertJsonPath('message', 'Unit ini tidak ada dalam daftar tugas. Jangan diserahkan.');
+    $this->postJson($url, ['code' => $stranger->asset_code, 'method' => 'manual'])->assertStatus(422)->assertJsonPath('code', 'NOT_IN_ASSIGNMENT');
+
+    $this->withHeaders(TKR3_H)->get("/kurir/tugas/{$a->id}/serah-terima")->assertOk()->assertSee('data-msg', false)->assertSee('Memeriksa…')->assertSee('tidak dapat diserahkan', false);
+});

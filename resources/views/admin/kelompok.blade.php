@@ -319,8 +319,8 @@
                     @if ($planBag->has('general'))<x-alert>{{ $planBag->first('general') }}</x-alert>@endif
                     <label class="flex flex-col gap-1.5">
                         <span class="font-medium">Tentor tersedia per hari</span>
-                        <input type="number" min="0" name="tutors_per_day" required value="{{ $planBag->any() ? old('tutors_per_day') : ($inputs['tutors_per_day'] ?? '') }}" class="field">
-                        <span class="text-caption text-muted">Isian manual sampai ketersediaan tentor (ADM-06) aktif.</span>
+                        <input type="number" min="0" name="tutors_per_day" readonly value="{{ $autoTutors }}" class="field bg-quiet" aria-describedby="hint-tentor">
+                        <span id="hint-tentor" class="text-caption text-muted">Terisi otomatis dari ketersediaan tentor aktif (angka terkecil di hari sekolah). Ubah lewat menu Tentor.</span>
                         @if ($planBag->has('tutors_per_day'))<span class="text-caption text-danger">{{ $planBag->first('tutors_per_day') }}</span>@endif
                     </label>
                     <fieldset class="flex flex-col gap-1.5">
@@ -334,8 +334,8 @@
                     @unless ($schoolComputers)
                         <label class="flex flex-col gap-1.5">
                             <span class="font-medium">Laptop Edukom layak pakai</span>
-                            <input type="number" min="0" name="laptops_available" value="{{ $planBag->any() ? old('laptops_available') : ($inputs['laptops_available'] ?? '') }}" class="field">
-                            <span class="text-caption text-muted">Isian manual sampai modul Aset (AD-29) aktif.</span>
+                            <input type="number" min="0" name="laptops_available" readonly value="{{ $autoLaptops }}" class="field bg-quiet" aria-describedby="hint-laptop">
+                            <span id="hint-laptop" class="text-caption text-muted">Terisi otomatis dari inventaris: laptop berstatus Tersedia/Terdistribusi dengan kondisi Baik/Cukup. Ubah lewat menu Inventaris.</span>
                             @if ($planBag->has('laptops_available'))<span class="text-caption text-danger">{{ $planBag->first('laptops_available') }}</span>@endif
                         </label>
                     @else
@@ -357,7 +357,7 @@
                             <li class="rounded-card border border-line px-5 py-4">
                                 <span class="text-caption text-muted">Usulan sesi</span>
                                 <span class="mt-1 block text-[28px] leading-9 font-semibold tabular-nums">{{ $result['sessions'] ?? '—' }}</span>
-                                <span class="text-caption text-muted">sesi per pekan@if ($result['max_sessions_per_day']) · maks {{ $result['max_sessions_per_day'] }}/hari@endif</span>
+                                <span class="text-caption text-muted">sesi per pekan {{ $result['max_sessions_per_day'] ? '· maks '.$result['max_sessions_per_day'].'/hari' : '' }}</span>
                             </li>
                             <li class="rounded-card border border-line px-5 py-4">
                                 <span class="text-caption text-muted">Hari pelaksanaan per pekan</span>

@@ -36,6 +36,7 @@ class AdminMenu
             ],
             'Administrasi' => [
                 self::item('kewajiban-dokumen', 'Kewajiban Dokumen', 'description', 'AD-11', 'Kewajiban Dokumen dan Status Kelengkapan Administrasi', 'data tentor (AD-05) dan program (AD-03)'),
+                self::item('kelengkapan-administrasi', 'Kelengkapan Administrasi', 'fact_check', 'AD-11', 'Rekap Kelengkapan Administrasi Tentor', 'kewajiban dokumen (AD-11) dan verifikasi dokumen (AD-12)'),
                 self::item('verifikasi-dokumen', 'Verifikasi Dokumen', 'check_circle', 'AD-12', 'Verifikasi Dokumen Administrasi Tentor', 'unggahan dokumen tentor (TN) dan kewajiban dokumen (AD-11)'),
                 self::item('kegiatan-penilaian', 'Kegiatan Penilaian', 'edit_note', 'AD-13', 'Pengelolaan Kegiatan Penilaian', 'program (AD-03) dan kelompok (AD-04)'),
                 self::item('verifikasi-laporan', 'Verifikasi Laporan', 'content_paste', 'AD-14', 'Verifikasi Laporan Pertemuan', 'laporan pertemuan dari tentor (TN-07)'),
@@ -138,7 +139,7 @@ class AdminMenu
      *
      * @var list<string>
      */
-    public const IMPLEMENTED = ['beranda', 'sekolah-mitra', 'peserta-kelas', 'program', 'kelompok', 'tentor', 'kesepakatan-kalender', 'jadwal', 'tindak-lanjut', 'kesiapan-operasional', 'pengaturan', 'inventaris', 'pengadaan', 'distribusi', 'laporan-kendala', 'kewajiban-dokumen', 'kegiatan-penilaian', 'verifikasi-dokumen', 'verifikasi-laporan', 'pengesahan-pengganti', 'tanpa-pengganti', 'rekap-izin', 'presensi', 'koreksi-presensi', 'periode-rekap', 'honorarium', 'sanggahan', 'pembayaran', 'laporan-ekspor'];
+    public const IMPLEMENTED = ['beranda', 'sekolah-mitra', 'peserta-kelas', 'program', 'kelompok', 'tentor', 'kesepakatan-kalender', 'jadwal', 'tindak-lanjut', 'kesiapan-operasional', 'pengaturan', 'inventaris', 'pengadaan', 'distribusi', 'laporan-kendala', 'kewajiban-dokumen', 'kelengkapan-administrasi', 'kegiatan-penilaian', 'verifikasi-dokumen', 'verifikasi-laporan', 'pengesahan-pengganti', 'tanpa-pengganti', 'rekap-izin', 'presensi', 'koreksi-presensi', 'periode-rekap', 'honorarium', 'sanggahan', 'pembayaran', 'laporan-ekspor'];
 
     /**
      * Slug yang halamannya masih berupa kerangka.

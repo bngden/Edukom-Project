@@ -42,7 +42,7 @@
 
         <div role="tablist" aria-label="Bagian laporan" class="grid grid-cols-3 gap-1 rounded-card border border-line bg-white p-1 lg:hidden">
             <button type="button" role="tab" id="tab-laporan" aria-selected="true" class="ktab rounded-[12px] px-1 py-2 text-center text-[12px] leading-4 font-medium">Laporan &amp; Absensi</button>
-            <button type="button" role="tab" id="tab-nilai" aria-selected="false" class="ktab inline-flex items-center justify-center gap-1 rounded-[12px] px-1 py-2 text-[12px] leading-4 font-medium">Nilai @if ($missingTotal > 0)<span class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-jingga px-1 text-[11px] text-white tabular-nums">{{ $missingTotal }}</span>@endif</button>
+            <button type="button" role="tab" id="tab-nilai" aria-selected="false" class="ktab inline-flex items-center justify-center gap-1 rounded-[12px] px-1 py-2 text-[12px] leading-4 font-medium">Nilai <span id="nilai-badge" class="@if ($missingTotal <= 0) hidden @endif inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-jingga px-1 text-[11px] text-white tabular-nums">{{ $missingTotal }}</span></button>
             <button type="button" role="tab" id="tab-riwayat" aria-selected="false" class="ktab rounded-[12px] px-1 py-2 text-center text-[12px] leading-4 font-medium">Riwayat</button>
         </div>
 
@@ -83,12 +83,11 @@
                                 <div class="flex flex-col gap-1"><label for="journal" class="text-[14px] leading-5 font-semibold">Jurnal Kegiatan</label>
                                     <textarea id="journal" rows="3" maxlength="5000" class="field block text-base"></textarea></div>
                             </div>
-                            @if ($f['missing_required'])
-                                <div class="flex items-start gap-2 rounded-[12px] bg-jingga-50 px-3 py-2 text-[12px] leading-4"><x-icon name="info" class="mt-0.5 size-[18px] shrink-0 text-jingga" />
-                                    <div><p class="font-semibold">Penilaian wajib belum lengkap ({{ $missingTotal }} siswa belum dinilai).</p>
-                                        @foreach ($f['missing_required'] as $a)<p>{{ $a['name'] }}: {{ $a['missing_students'] }} siswa belum dinilai</p>@endforeach
-                                        <button type="button" class="goto-nilai mt-1 font-semibold text-royal underline lg:hidden">Isi nilai →</button></div></div>
-                            @endif
+                            <div id="missing-box" class="@if (! $f['missing_required']) hidden @endif flex items-start gap-2 rounded-[12px] bg-jingga-50 px-3 py-2 text-[12px] leading-4"><x-icon name="info" class="mt-0.5 size-[18px] shrink-0 text-jingga" />
+                                <div><p id="missing-total" class="font-semibold">Penilaian wajib belum lengkap ({{ $missingTotal }} siswa hadir belum dinilai).</p>
+                                    <div id="missing-list">@foreach ($f['missing_required'] as $a)<p>{{ $a['name'] }}: {{ $a['missing_students'] }} siswa belum dinilai</p>@endforeach</div>
+                                    <p class="text-muted">Siswa izin, sakit, atau alpa tidak perlu dinilai.</p>
+                                    <button type="button" class="goto-nilai mt-1 font-semibold text-royal underline lg:hidden">Isi nilai →</button></div></div>
                         </div>
 
                         <div id="notheld" class="hidden flex-col gap-5">
@@ -128,7 +127,7 @@
                         <h2 class="sr-only">Nilai dan portofolio</h2>
                         @if ($as['locked'])<p class="rounded-card border border-line bg-surface p-3">Laporan sudah terverifikasi. Nilai hanya dapat diubah setelah Owner membuka kembali laporan.</p>@endif
                         @foreach ($as['activities'] as $a)
-                            <article class="flex flex-col gap-3 rounded-card border border-line bg-white p-4 md:p-5" data-activity="{{ $a['id'] }}">
+                            <article class="flex flex-col gap-3 rounded-card border border-line bg-white p-4 md:p-5" data-activity="{{ $a['id'] }}" data-required="{{ $a['is_required'] ? 1 : 0 }}" data-name="{{ $a['name'] }}">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="flex items-center gap-2"><h3 class="text-[16px] leading-[22px] font-semibold">{{ $a['name'] }}</h3>@if ($a['is_required'])<span class="rounded-[2px] bg-jingga px-2 py-0.5 text-[11px] leading-[14px] font-medium text-white">Wajib</span>@endif</span>
                                     <span class="text-[11px] font-medium text-muted">Nilai bulat {{ $as['range']['min'] }}–{{ $as['range']['max'] }}</span>
@@ -136,14 +135,15 @@
                                 <p class="-mt-1 text-[11px] leading-[14px] text-muted">Kosong berarti belum dinilai; 0 adalah nilai.</p>
                                 <ul class="divide-y divide-line rounded-[12px] border border-line">
                                     @foreach ($a['students'] as $s)
-                                        <li class="flex items-center justify-between gap-3 p-3" data-student="{{ $s['student_id'] }}">
+                                        <li class="score-row flex items-center justify-between gap-3 p-3" data-student="{{ $s['student_id'] }}" data-has-portfolio="{{ $s['has_portfolio'] ? 1 : 0 }}">
                                             <div class="flex min-w-0 flex-col items-start gap-1.5">
                                                 <span class="text-[14px] leading-5 font-semibold">{{ $s['name'] }}</span>
                                                 @if ($s['portfolio_name'])<span class="inline-flex max-w-full items-center gap-1 rounded-full bg-royal-50 px-2.5 py-0.5 text-[11px] leading-[14px] font-medium text-royal"><x-icon name="attach_file" class="size-3.5 shrink-0" /><span class="truncate">{{ $s['portfolio_name'] }}</span></span>@endif
                                                 <label class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-line bg-surface px-2.5 py-0.5 text-[11px] leading-[14px] font-medium transition-all duration-150 hover:border-royal/40 active:scale-[0.97]"><x-icon name="upload_file" class="size-3.5" /><span class="file-label">{{ $s['portfolio_name'] ? 'Ganti Portofolio' : 'Unggah Portofolio' }}</span>
                                                     <input type="file" class="file sr-only" @disabled($as['locked'])></label>
                                             </div>
-                                            <input type="number" inputmode="numeric" min="{{ $as['range']['min'] }}" max="{{ $as['range']['max'] }}" step="1" value="{{ $s['score'] }}" placeholder="Belum dinilai" aria-label="Nilai {{ $s['name'] }}" class="score h-12 w-[84px] shrink-0 rounded-[12px] border {{ ($as['activities'] && $a['is_required'] && $s['score'] === null) ? 'border-2 border-jingga' : 'border-line' }} bg-surface px-1 text-center text-[14px] font-semibold tabular-nums placeholder:text-[10px] placeholder:font-medium lg:w-24 lg:text-[18px]" @disabled($as['locked'])>
+                                            <div class="flex shrink-0 flex-col items-end gap-1"><input type="number" inputmode="numeric" min="{{ $as['range']['min'] }}" max="{{ $as['range']['max'] }}" step="1" value="{{ $s['score'] }}" data-saved="{{ $s['score'] }}" placeholder="Belum dinilai" aria-label="Nilai {{ $s['name'] }}" class="score h-12 w-[84px] shrink-0 rounded-[12px] border {{ ($as['activities'] && $a['is_required'] && $s['score'] === null) ? 'border-2 border-jingga' : 'border-line' }} bg-surface px-1 text-center text-[14px] font-semibold tabular-nums placeholder:text-[10px] placeholder:font-medium lg:w-24 lg:text-[18px]" @disabled($as['locked'])>
+                                            <p class="score-err hidden max-w-[140px] text-right text-[11px] leading-[14px] font-medium text-danger" role="alert"></p></div>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -204,6 +204,24 @@
         let local = null; try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
         // Salinan di HP yang lebih baru dari server dipakai bila ada (hasil simpan saat offline).
         fill(local && local.pending ? local.data : server); toggle();
+        const rows = () => [...document.querySelectorAll('#assess .score-row')];
+        const absentIds = () => new Set([...form.querySelectorAll('input[data-student]:checked')].filter(i => i.value !== 'present').map(i => i.dataset.student));
+        // Siswa tidak hadir tidak dinilai: baris disembunyikan dan isian dinonaktifkan; hitungan hanya untuk siswa hadir.
+        const recount = () => {
+            const abs = absentIds(); let total = 0; const lines = [];
+            rows().forEach(r => { const off = abs.has(r.dataset.student); r.classList.toggle('hidden', off); r.querySelector('.score').toggleAttribute('data-absent', off); });
+            document.querySelectorAll('#assess [data-activity][data-required="1"]').forEach(a => {
+                const n = [...a.querySelectorAll('.score-row')].filter(r => !abs.has(r.dataset.student) && r.querySelector('.score').dataset.saved === '' && r.dataset.hasPortfolio !== '1').length;
+                a.querySelectorAll('.score-row').forEach(r => { const sc = r.querySelector('.score'); const need = !abs.has(r.dataset.student) && sc.dataset.saved === '' && r.dataset.hasPortfolio !== '1'; sc.classList.toggle('border-jingga', need); sc.classList.toggle('border-line', !need); });
+                if (n > 0) { total += n; lines.push(a.dataset.name + ': ' + n + ' siswa belum dinilai'); }
+            });
+            $('missing-box').classList.toggle('hidden', total === 0);
+            $('missing-total').textContent = 'Penilaian wajib belum lengkap (' + total + ' siswa hadir belum dinilai).';
+            const list = $('missing-list'); list.innerHTML = ''; lines.forEach(t => { const p = document.createElement('p'); p.textContent = t; list.append(p); });
+            $('nilai-badge').textContent = total; $('nilai-badge').classList.toggle('hidden', total === 0);
+        };
+        window.edukomRecount = recount; recount();
+        form.addEventListener('change', recount);
 
         const tabs = { laporan: ['tab-laporan', ['panel-laporan']], nilai: ['tab-nilai', ['panel-nilai']], riwayat: ['tab-riwayat', ['panel-riwayat']] };
         const pick = (k) => Object.entries(tabs).forEach(([n, [tid, pids]]) => { $(tid).setAttribute('aria-selected', n === k); pids.forEach(id => $(id).classList.toggle('max-lg:hidden', n !== k)); });
@@ -251,21 +269,31 @@
     document.querySelectorAll('.save-assess').forEach((btn) => btn.addEventListener('click', async () => {
         const box = btn.closest('[data-activity]'), msg = box.querySelector('.assess-msg'), base = document.getElementById('report').dataset.base, csrf = document.getElementById('report').dataset.csrf;
         const reason = (box.querySelector('.reason') || {}).value || null;
-        const entries = [...box.querySelectorAll('[data-student]')].map(r => { const v = r.querySelector('.score').value; return { student_id: +r.dataset.student, score: v === '' ? null : parseInt(v, 10) }; });
+        const rowEls = [...box.querySelectorAll('.score-row')].filter(r => !r.querySelector('.score').hasAttribute('data-absent'));
+        const clearErr = () => box.querySelectorAll('.score-row').forEach(r => { const sc = r.querySelector('.score'); sc.classList.remove('border-danger', 'border-2'); sc.removeAttribute('aria-invalid'); const e = r.querySelector('.score-err'); e.textContent = ''; e.classList.add('hidden'); });
+        clearErr();
+        const entries = rowEls.map(r => { const v = r.querySelector('.score').value.trim(); return { student_id: +r.dataset.student, score: v === '' ? null : (/^-?\d+$/.test(v) ? parseInt(v, 10) : v) }; });
+        if (!entries.length) { msg.textContent = 'Tidak ada siswa hadir yang perlu dinilai.'; return; }
         const h = { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' };
         msg.textContent = 'Menyimpan…';
         const wait = box.querySelector('.assess-wait'), restore = window.edukomBusy(btn, 'Menyimpan…'); wait.classList.remove('hidden');
         try {
             const r = await fetch(base + '/assessments', { method: 'PUT', credentials: 'same-origin', headers: { ...h, 'Content-Type': 'application/json' }, body: JSON.stringify({ activity_id: +box.dataset.activity, entries, reason }) });
             const j = await r.json().catch(() => ({}));
-            if (!r.ok) { msg.textContent = (Object.values(j.errors || {}).flat()[0]) || j.message || 'Nilai belum dapat disimpan.'; return; }
+            if (!r.ok) {
+                let marked = 0;
+                Object.entries(j.errors || {}).forEach(([k, v]) => { const m = k.match(/^entries\.(\d+)\.(score|student_id)$/); if (!m || !rowEls[+m[1]]) return; const row = rowEls[+m[1]], sc = row.querySelector('.score'), e = row.querySelector('.score-err'); sc.classList.remove('border-line', 'border-jingga'); sc.classList.add('border-2', 'border-danger'); sc.setAttribute('aria-invalid', 'true'); e.textContent = [].concat(v)[0]; e.classList.remove('hidden'); if (!marked++) sc.focus(); });
+                msg.textContent = marked ? 'Nilai belum disimpan: periksa ' + marked + ' isian yang ditandai merah. Isian lain tetap tidak berubah.' : ((Object.values(j.errors || {}).flat()[0]) || j.message || 'Nilai belum dapat disimpan.');
+                return;
+            }
             for (const row of box.querySelectorAll('[data-student]')) {
                 const f = row.querySelector('.file').files[0]; if (!f) continue;
                 const fd = new FormData(); fd.append('file', f); if (reason) fd.append('reason', reason);
                 const u = await fetch(base + '/assessments/' + box.dataset.activity + '/students/' + row.dataset.student + '/portfolio', { method: 'POST', credentials: 'same-origin', headers: h, body: fd });
                 if (!u.ok) { const uj = await u.json().catch(() => ({})); msg.textContent = (Object.values(uj.errors || {}).flat()[0]) || 'Portofolio belum dapat diunggah.'; return; }
             }
-            msg.textContent = 'Nilai tersimpan.';
+            rowEls.forEach(row => { const sc = row.querySelector('.score'); sc.dataset.saved = sc.value.trim(); if (row.querySelector('.file').files[0]) row.dataset.hasPortfolio = '1'; });
+            window.edukomRecount(); msg.textContent = 'Nilai tersimpan.';
         } catch (e) { msg.textContent = 'Tidak ada sinyal. Coba lagi saat tersambung.'; } finally { restore(); wait.classList.add('hidden'); }
     }));
     </script>

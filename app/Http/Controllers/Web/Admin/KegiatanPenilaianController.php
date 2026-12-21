@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ListAssessmentActivitiesRequest;
 use App\Http\Requests\Api\V1\StoreAssessmentActivityRequest;
 use App\Models\AssessmentActivity;
+use App\Models\AssessmentEntry;
 use App\Models\Meeting;
 use App\Models\Program;
 use App\Models\School;
@@ -26,14 +27,26 @@ class KegiatanPenilaianController extends Controller
         $school = request('sekolah', $filters['school_id'] ?? null);
         $filters['school_id'] = $school;
 
+        $activities = AssessmentActivities::query($filters)->paginate(20)->withQueryString();
+        // Catatan nilai/portofolio per kegiatan untuk disclosure "N catatan" (maks. 100 terbaru per kegiatan).
+        $entries = AssessmentEntry::query()->whereIn('assessment_activity_id', $activities->pluck('id'))
+            ->join('students', 'students.id', '=', 'assessment_entries.student_id')
+            ->join('meetings', 'meetings.id', '=', 'assessment_entries.meeting_id')
+            ->leftJoin('tutors', 'tutors.id', '=', 'assessment_entries.tutor_id')
+            ->orderByDesc('meetings.date')->orderBy('students.name')
+            ->get(['assessment_entries.assessment_activity_id', 'assessment_entries.score', 'assessment_entries.portfolio_name', 'assessment_entries.note',
+                'students.name as student_name', 'tutors.name as tutor_name', 'meetings.date as meeting_date'])
+            ->groupBy('assessment_activity_id')->map(fn ($g) => $g->take(100));
+
         return view('admin.kegiatan-penilaian', [
-            'activities' => AssessmentActivities::query($filters)->paginate(20)->withQueryString(),
+            'entries' => $entries,
+            'activities' => $activities,
             'filters' => $filters + ['school_id' => null, 'program_id' => null, 'status' => null],
             'schools' => School::query()->orderBy('name')->get(['id', 'name']),
             'programs' => Program::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'kinds' => AssessmentKind::cases(),
-            'meetings' => Meeting::query()->with('program:id,name', 'school:id,name')->where('status', '!=', MeetingStatus::Cancelled)->whereDate('date', '>=', today()->subMonths(1))
-                ->when($school, fn ($q) => $q->where('school_id', $school))->orderBy('date')->limit(300)->get(),
+            'meetings' => Meeting::query()->with('program:id,name', 'school:id,name', 'group:id,name')->where('status', '!=', MeetingStatus::Cancelled)->whereDate('date', '>=', today()->subMonths(1))
+                ->orderBy('date')->orderBy('starts_at')->orderBy('learning_group_id')->limit(1500)->get(),
         ]);
     }
 

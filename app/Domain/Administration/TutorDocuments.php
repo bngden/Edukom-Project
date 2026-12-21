@@ -37,12 +37,12 @@ class TutorDocuments
         $latest = $o->submissions->first();
         $status = $latest?->status;
 
-        return ['id' => $o->id, 'type' => $o->type->name, 'type_code' => $o->type->code, 'academic_year' => $o->academic_year, 'semester' => $o->semester?->value,
+        return ['id' => $o->id, 'type' => $o->type->name, 'type_code' => $o->type->code, 'academic_year' => $o->academic_year, 'semester' => $o->semester?->value, 'semester_label' => $o->semester?->label(),
             'school' => $o->school?->name, 'program' => $o->program?->name, 'due_date' => $o->due_date->toDateString(),
             'overdue' => $o->due_date->endOfDay()->isPast() && $status !== SubmissionStatus::Verified && $status !== SubmissionStatus::Submitted,
             'accepted_extensions' => self::extensions($o), 'max_size_mb' => FileRules::evidence()['max_size_mb'],
             'status' => $status?->value ?? 'none', 'status_label' => $status?->label() ?? 'Belum diunggah', 'note' => $status === SubmissionStatus::Rejected ? $latest->review_note : null,
-            'can_submit' => $status !== SubmissionStatus::Verified, 'latest_version' => $latest?->version,
+            'can_submit' => $status !== SubmissionStatus::Verified, 'is_done' => $status === SubmissionStatus::Submitted || $status === SubmissionStatus::Verified, 'latest_version' => $latest?->version,
             'versions' => $o->submissions->map(fn ($s) => ['version' => $s->version, 'file_name' => $s->original_name, 'status' => $s->status->value, 'status_label' => $s->status->label(),
                 'submitted_at' => $s->submitted_at->toIso8601String(), 'note' => $s->review_note])->values()->all()];
     }

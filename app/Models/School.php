@@ -94,6 +94,15 @@ class School extends Model implements TracksUsage
             ->orWhere('name', 'like', $like));
     }
 
+    /**
+     * Sembunyikan data uji (nama diawali "UJI ", misal "UJI Katalon") dari daftar bawaan.
+     * Data tidak dihapus; Admin dapat menampilkannya lewat saklar "tampilkan data uji".
+     */
+    public function scopeWithoutTestData(Builder $query): void
+    {
+        $query->where('name', 'not like', 'UJI %');
+    }
+
     public function isUsed(): bool
     {
         return $this->usageCount() > 0;

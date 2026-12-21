@@ -394,3 +394,17 @@ it('menolak pengguna yang belum login', function () {
     $this->postJson(meetingUrl($w, $id, $meeting, 'reschedule'), ['date' => '2026-12-09', 'starts_at' => '07.30'])->assertUnauthorized()->assertJsonPath('code', 'UNAUTHENTICATED');
     $this->postJson(meetingUrl($w, $id, $meeting, 'cancel'), cancelPayload())->assertUnauthorized();
 });
+
+it('menolak menjadwalkan ulang Pertemuan ke hari Minggu (bukan hari kerja)', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    $id = publishedForChanges($w);
+    $meeting = meetingOn('2026-12-07');
+
+    // 13 Des 2026 adalah Minggu.
+    $this->postJson(meetingUrl($w, $id, $meeting, 'reschedule'), ['date' => '2026-12-13', 'starts_at' => '07.30'])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.date.0', 'Hari Minggu bukan hari kerja; pilih tanggal Senin sampai Sabtu.');
+
+    expect($meeting->fresh()->date->toDateString())->toBe('2026-12-07');
+});

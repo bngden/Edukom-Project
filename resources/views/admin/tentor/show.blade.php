@@ -167,7 +167,7 @@
     <section aria-labelledby="jarak" class="mt-10 border-t border-line pt-8">
         <h3 id="jarak" class="text-[16px] leading-6 font-semibold">Jarak ke sekolah</h3>
         <p class="mt-1 text-caption text-muted">
-            Dipakai sebagai acuan uang transportasi. Perkiraan garis lurus hanya bantuan pengisian, bukan jarak tempuh jalan.
+            Dipakai sebagai acuan uang transportasi. Perkiraan garis lurus terisi otomatis sebagai bantuan; jarak tempuh jalan tidak boleh lebih kecil dari garis lurus, dan alasan pengisian manual wajib diisi.
         </p>
 
         @if ($distanceBag->any())
@@ -209,14 +209,21 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3">
-                                <form method="POST" action="{{ route('admin.tentor.distances.store', $tutor) }}" class="flex items-end gap-2">
+                                <form method="POST" action="{{ route('admin.tentor.distances.store', $tutor) }}" class="flex flex-wrap items-end gap-2">
                                     @csrf
                                     <input type="hidden" name="_bag" value="distance">
                                     <input type="hidden" name="school_id" value="{{ $row['school']->id }}">
                                     <label class="flex flex-col gap-1">
                                         <span class="sr-only">Jarak ke {{ $row['school']->name }} dalam km</span>
                                         <input name="km" inputmode="decimal" required class="field h-10 w-24"
-                                               placeholder="{{ $row['estimate_km'] !== null ? \App\Support\Format::km($row['estimate_km']) : 'km' }}">
+                                               value="{{ old('_bag') === 'distance' && (int) old('school_id') === $row['school']->id ? old('km') : ($row['estimate_km'] !== null ? \App\Support\Format::km($row['estimate_km']) : '') }}"
+                                               placeholder="km">
+                                    </label>
+                                    <label class="flex flex-col gap-1">
+                                        <span class="sr-only">Alasan pengisian jarak ke {{ $row['school']->name }}</span>
+                                        <input name="note" required maxlength="255" class="field h-10 w-44"
+                                               value="{{ old('_bag') === 'distance' && (int) old('school_id') === $row['school']->id ? old('note') : '' }}"
+                                               placeholder="Alasan (mis. via jalan raya)">
                                     </label>
                                     <button type="submit" class="btn btn-secondary h-10 px-3 text-caption">Simpan</button>
                                 </form>

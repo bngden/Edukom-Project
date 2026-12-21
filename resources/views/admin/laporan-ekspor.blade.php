@@ -26,13 +26,13 @@
         @endif
         @if ($type !== 'documents')
             <label class="flex flex-col gap-1.5"><span class="font-medium">Kelompok</span>
-                <select name="group_id" class="field"><option value="">Semua</option>@foreach ($groups as $g)<option value="{{ $g->id }}" @selected((string) $filters['group_id'] === (string) $g->id)>{{ $g->name }}</option>@endforeach</select></label>
+                <select name="group_id" class="field"><option value="">Semua</option>@foreach ($groups as $g)<option value="{{ $g->id }}" @selected((string) $filters['group_id'] === (string) $g->id)>{{ $g->label }}</option>@endforeach</select></label>
         @endif
         @if ($type !== 'participants')
             <label class="flex flex-col gap-1.5"><span class="font-medium">Tentor</span>
                 <select name="tutor_id" class="field"><option value="">Semua</option>@foreach ($tutors as $t)<option value="{{ $t->id }}" @selected((string) $filters['tutor_id'] === (string) $t->id)>{{ $t->name }}</option>@endforeach</select></label>
         @endif
-        <label class="flex flex-col gap-1.5"><span class="font-medium">Status</span><input type="text" name="status" value="{{ $filters['status'] }}" class="field" placeholder="mis. verified"></label>
+        <label class="flex flex-col gap-1.5"><span class="font-medium">Status</span><select name="status" class="field"><option value="">Semua</option>@foreach ($statusOptions as $code => $label)<option value="{{ $code }}" @selected((string) $filters['status'] === (string) $code)>{{ $label }}</option>@endforeach</select></label>
         <div class="flex items-end"><button type="submit" class="btn btn-primary">Terapkan</button></div>
     </form>
 

@@ -5,6 +5,19 @@
     // Empat menu paling sering dipakai Admin, urutan mengikuti kartu Akses Cepat di desain Stitch.
     $items = AdminMenu::items();
     $quickAccess = array_map(fn ($slug) => $items[$slug], ['tindak-lanjut', 'verifikasi-laporan', 'pengesahan-pengganti', 'koreksi-presensi']);
+    $quickNotes = [
+        'tindak-lanjut' => 'Hal yang perlu ditinjau dari jadwal, presensi, dan aset',
+        'verifikasi-laporan' => 'Periksa laporan Pertemuan dari tentor',
+        'pengesahan-pengganti' => 'Tinjau izin tentor dan sahkan pengganti',
+        'koreksi-presensi' => 'Putuskan pengajuan koreksi presensi',
+    ];
+    // Pintasan ke pekerjaan harian lain.
+    $shortcuts = [
+        ['label' => 'Jadwal', 'route' => 'admin.jadwal', 'icon' => 'event_available', 'note' => 'Susun dan terbitkan jadwal'],
+        ['label' => 'Kesiapan Operasional', 'route' => 'admin.kesiapan-operasional', 'icon' => 'pin_drop', 'note' => 'Kesiapan perangkat dan lokasi Pertemuan'],
+        ['label' => 'Verifikasi Dokumen', 'route' => 'admin.verifikasi-dokumen', 'icon' => 'description', 'note' => 'Antrean dokumen tentor yang menunggu diperiksa'],
+        ['label' => 'Presensi', 'route' => 'admin.presensi', 'icon' => 'event_available', 'note' => 'Presensi tentor hari ini'],
+    ];
 
     // Ringkasan Data Induk (TA0.1): hanya data yang sudah ada; tiap kartu menautkan ke menunya.
     $summary = [
@@ -58,7 +71,7 @@
                                 <x-icon :name="$item['icon']" class="mt-0.5 size-5 text-muted" />
                                 <span class="min-w-0">
                                     <span class="block font-medium">{{ $item['label'] }}</span>
-                                    <span class="block text-caption text-muted">Kebutuhan {{ $item['srs'] }}</span>
+                                    <span class="block text-caption text-muted">{{ $quickNotes[$item['slug']] ?? '' }}</span>
                                 </span>
                             </a>
                         </li>
@@ -66,9 +79,23 @@
                 </ul>
             </section>
 
-            <p class="border-t border-line pt-6 text-muted">
-                Pertemuan hari ini, kesiapan perangkat, dan antrean pemeriksaan akan tampil di sini setelah modulnya aktif.
-            </p>
+            <section aria-labelledby="pintasan" class="border-t border-line pt-6">
+                <h2 id="pintasan" class="text-[16px] leading-6 font-semibold">Pintasan lain</h2>
+                <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    @foreach ($shortcuts as $shortcut)
+                        <li>
+                            <a href="{{ route($shortcut['route']) }}"
+                               class="flex items-start gap-3 rounded-card border border-line px-5 py-4 transition-colors hover:border-royal hover:bg-royal-50">
+                                <x-icon :name="$shortcut['icon']" class="mt-0.5 size-5 text-muted" />
+                                <span class="min-w-0">
+                                    <span class="block font-medium">{{ $shortcut['label'] }}</span>
+                                    <span class="block text-caption text-muted">{{ $shortcut['note'] }}</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
         </div>
 
         <div class="flex flex-col gap-8">

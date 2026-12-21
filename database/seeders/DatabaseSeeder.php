@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([PolicyParameterSeeder::class, HonorComponentSeeder::class]);
+        $this->call([PolicyParameterSeeder::class, HonorComponentSeeder::class, DeviceTypeSeeder::class]);
 
         if (! app()->environment('local')) {
             $this->command?->warn('DatabaseSeeder dilewati: hanya berjalan di APP_ENV=local.');

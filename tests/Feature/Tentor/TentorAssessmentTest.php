@@ -3,6 +3,7 @@
 use App\Domain\Administration\AssessmentActivities;
 use App\Enums\ReportStatus;
 use App\Enums\Role;
+use App\Models\AssessmentActivity;
 use App\Models\AssessmentEntry;
 use App\Models\AssessmentEntryChange;
 use App\Models\GroupMembership;
@@ -141,4 +142,39 @@ it('tamu ditolak', function () {
 it('halaman laporan memuat bagian nilai', function () {
     tt24As($this->user);
     $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])->get('/tentor/jadwal/'.$this->meeting->id.'/laporan')->assertOk()->assertSee('Nilai dan portofolio')->assertSee('Proyek')->assertSee('Belum dinilai');
+});
+
+it('siswa izin/sakit/alpa tidak wajib dinilai pada pengiriman laporan', function () {
+    AssessmentActivities::create(['name' => 'Wajib', 'school_id' => $this->world['school']->id, 'program_id' => $this->world['program']->id, 'kind' => 'score', 'is_required' => true, 'meeting_ids' => [$this->meeting->id]]);
+    $present = ($this->sid)(0);
+    $absent = ($this->sid)(1);
+    $n = $this->students->count();
+    expect(AssessmentActivities::missingRequired($this->meeting, $this->world['tutor']->id)[0]['missing_students'])->toBe($n)
+        ->and(AssessmentActivities::missingRequired($this->meeting, $this->world['tutor']->id, [$absent])[0]['missing_students'])->toBe($n - 1);
+    tt24As($this->user);
+    $this->travelTo($this->meeting->date->toDateString().' '.substr((string) $this->meeting->ends_at, 0, 5).':01');
+    $others = $this->students->pluck('id')->reject(fn ($id) => $id === $absent)->values();
+    $attendance = $others->mapWithKeys(fn ($id) => [(string) $id => 'present'])->all() + [(string) $absent => 'sick'];
+    $payload = ['result' => 'held', 'attendance' => $attendance, 'material' => 'M', 'journal' => 'J'];
+    $this->postJson('/api/v1/tentor/meetings/'.$this->meeting->id.'/report', $payload)->assertStatus(422)->assertJsonPath('errors.assessment.0', 'Wajib ('.$others->count().' siswa belum dinilai)');
+    $this->putJson(($this->url)(), ['activity_id' => AssessmentActivity::query()->where('name', 'Wajib')->value('id'), 'entries' => $others->map(fn ($id) => ['student_id' => $id, 'score' => 90])->all()])->assertOk();
+    $this->postJson('/api/v1/tentor/meetings/'.$this->meeting->id.'/report', $payload)->assertCreated();
+});
+
+it('nilai di luar rentang ditandai per baris dan tidak ada yang tersimpan', function () {
+    tt24As($this->user);
+    $r = $this->putJson(($this->url)(), ($this->body)([['student_id' => ($this->sid)(0), 'score' => 80], ['student_id' => ($this->sid)(1), 'score' => 105]]))->assertStatus(422);
+    expect($r->json('errors'))->toHaveKey('entries.1.score')->not->toHaveKey('entries.0.score')
+        ->and($r->json('errors')['entries.1.score'][0])->toContain('0–100')
+        ->and(AssessmentEntry::query()->count())->toBe(0);
+});
+
+it('halaman laporan memuat peringatan nilai hanya untuk siswa hadir dan tanpa siswa tidak hadir', function () {
+    $this->withoutVite();
+    AssessmentActivities::create(['name' => 'Wajib', 'school_id' => $this->world['school']->id, 'program_id' => $this->world['program']->id, 'kind' => 'score', 'is_required' => true, 'meeting_ids' => [$this->meeting->id]]);
+    $n = $this->students->count();
+    \App\Models\MeetingReportDraft::query()->create(['meeting_id' => $this->meeting->id, 'tutor_id' => $this->world['tutor']->id, 'content' => ['attendance' => [(string) ($this->sid)(1) => 'absent']], 'saved_at' => now()]);
+    tt24As($this->user);
+    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])->get('/tentor/jadwal/'.$this->meeting->id.'/laporan')->assertOk()
+        ->assertSee(($n - 1).' siswa hadir belum dinilai', false)->assertSee('id="missing-box"', false)->assertSee('score-err', false);
 });

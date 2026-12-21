@@ -13,6 +13,7 @@ use Illuminate\Testing\TestResponse;
  * Unggah berkas CSV siswa sesuai templat (AC-AD-02.5).
  */
 beforeEach(function () {
+    $this->withoutVite();
     $this->withHeaders(spaHeaders());
     $this->school = School::factory()->create();
     $this->c4a = SchoolClass::factory()->for($this->school)->create(['name' => '4A', 'academic_year' => '2026/2027']);

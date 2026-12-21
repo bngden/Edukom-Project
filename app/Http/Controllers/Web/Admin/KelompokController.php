@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Domain\Grouping\GroupDivisions;
 use App\Domain\Grouping\GroupMemberships;
+use App\Domain\Grouping\SessionPlanSources;
 use App\Domain\Grouping\SessionPlans;
 use App\Enums\DeviceSource;
 use App\Enums\EnrollmentStatus;
@@ -53,6 +54,8 @@ class KelompokController extends Controller
             'division' => null,
             'freeClasses' => collect(),
             'plan' => null,
+            'autoTutors' => null,
+            'autoLaptops' => null,
             'schoolComputers' => $school?->deviceSourceFor($year) === DeviceSource::SchoolComputer,
         ];
 
@@ -73,6 +76,8 @@ class KelompokController extends Controller
             ->orderBy('grade')->orderBy('name')->get(['id', 'name', 'grade']);
 
         $data['plan'] = SessionPlans::latest($school, $year, $semester);
+        $data['autoTutors'] = SessionPlanSources::tutorsPerDay($school, $year, $semester);
+        $data['autoLaptops'] = SessionPlanSources::laptopsAvailable();
 
         $division = $data['divisions']->firstWhere('id', $request->integer('pembagian')) ?? $data['divisions']->first();
 
@@ -149,7 +154,14 @@ class KelompokController extends Controller
 
     public function calculatePlan(SessionPlanFormRequest $request, School $school): RedirectResponse
     {
-        $plan = SessionPlans::calculate($school, $request->validated());
+        $data = $request->validated();
+        $semester = Semester::from($data['semester']);
+
+        // Tentor tersedia dan laptop diisi otomatis dari ketersediaan tentor dan inventaris, bukan ketikan Admin.
+        $data['tutors_per_day'] = SessionPlanSources::tutorsPerDay($school, $data['academic_year'], $semester);
+        $data['laptops_available'] = SessionPlanSources::laptopsAvailable();
+
+        $plan = SessionPlans::calculate($school, $data);
 
         return to_route('admin.kelompok', ['sekolah' => $school->id, 'tahun' => $plan->academic_year, 'semester' => $plan->semester->value])
             ->withFragment('rencana-sesi')

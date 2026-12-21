@@ -147,6 +147,124 @@ class AuditLabels
         'audit.purged' => 'Menghapus riwayat lama',
         'access.denied' => 'Akses ditolak',
         'auth.account_locked' => 'Akun terkunci',
+        'school.created' => 'Menambah sekolah mitra',
+        'school.updated' => 'Mengubah profil sekolah',
+        'school.deleted' => 'Menghapus sekolah',
+        'school.activated' => 'Mengaktifkan sekolah',
+        'school.deactivated' => 'Menonaktifkan sekolah',
+        'school.location_changed' => 'Mengubah titik lokasi atau radius sekolah',
+        'school_cooperation.created' => 'Menambah kerja sama sekolah',
+        'school_cooperation.updated' => 'Mengubah kerja sama sekolah',
+        'school_cooperation.mou_uploaded' => 'Mengunggah MoU',
+        'school_hours.replaced' => 'Mengganti jam sekolah',
+        'school_class.created' => 'Menambah kelas',
+        'school_class.updated' => 'Mengubah kelas',
+        'school_class.deleted' => 'Menghapus kelas',
+        'schedule_agreement.created' => 'Membuat kesepakatan jadwal',
+        'schedule_agreement.updated' => 'Mengubah kesepakatan jadwal',
+        'schedule_agreement.revised' => 'Merevisi kesepakatan jadwal',
+        'schedule.created' => 'Membuat draf jadwal',
+        'schedule.published' => 'Menerbitkan jadwal',
+        'schedule.publish_failed' => 'Penerbitan jadwal gagal',
+        'schedule.returned_to_draft' => 'Mengembalikan jadwal ke draf',
+        'schedule.completed' => 'Jadwal selesai',
+        'schedule.row_assigned' => 'Menetapkan tentor pada baris jadwal',
+        'schedule.row_cleared' => 'Mengosongkan baris jadwal',
+        'schedule.laptop_check_confirmed' => 'Mengonfirmasi pemeriksaan laptop',
+        'schedule.agreement_revised' => 'Kesepakatan jadwal direvisi',
+        'calendar.verified' => 'Kalender Akademik terverifikasi',
+        'meeting.cancelled' => 'Membatalkan Pertemuan',
+        'meeting.rescheduled' => 'Menjadwalkan ulang Pertemuan',
+        'meeting.readiness_corrected' => 'Mengoreksi kesiapan Pertemuan',
+        'national_holiday.created' => 'Menambah hari libur nasional',
+        'national_holiday.updated' => 'Mengubah hari libur nasional',
+        'national_holiday.deleted' => 'Menghapus hari libur nasional',
+        'non_effective_date.created' => 'Menambah hari tidak efektif',
+        'non_effective_date.updated' => 'Mengubah hari tidak efektif',
+        'non_effective_date.deleted' => 'Menghapus hari tidak efektif',
+        'non_device_issue.created' => 'Mencatat kendala non-perangkat',
+        'non_device_issue.updated' => 'Mengubah kendala non-perangkat',
+        'program.created' => 'Menambah program',
+        'program.updated' => 'Mengubah program',
+        'program.deleted' => 'Menghapus program',
+        'program.activated' => 'Mengaktifkan program',
+        'program.deactivated' => 'Menonaktifkan program',
+        'enrollment_form.created' => 'Membuat formulir pendaftaran',
+        'enrollment_form.corrected' => 'Mengoreksi formulir pendaftaran',
+        'student.updated' => 'Mengubah data siswa',
+        'student_enrollment.created' => 'Mendaftarkan siswa',
+        'student_enrollment.class_transferred' => 'Memindahkan siswa ke kelas lain',
+        'student_enrollment.withdrawn' => 'Siswa keluar dari program',
+        'student_enrollment.reactivated' => 'Mengaktifkan kembali keikutsertaan siswa',
+        'student_import.completed' => 'Mengimpor data siswa',
+        'group_division.created' => 'Membuat pembagian kelompok',
+        'group_division.draft_saved' => 'Menyimpan draf pembagian kelompok',
+        'group_division.finalized' => 'Mengesahkan pembagian kelompok',
+        'group_division.reproposed' => 'Mengusulkan ulang pembagian kelompok',
+        'group_division.updated' => 'Mengubah pembagian kelompok',
+        'group_membership.changed' => 'Mengubah anggota kelompok',
+        'learning_group.renamed' => 'Mengubah nama kelompok',
+        'session_plan.calculated' => 'Menghitung rencana sesi',
+        'follow_up.resolved' => 'Menyelesaikan tindak lanjut',
+        'handover.photo_rejected_location' => 'Foto serah terima ditolak (lokasi tidak sesuai)',
+        'handover.scan_rejected' => 'Pindai serah terima ditolak',
+        'handover.unit_delivered' => 'Unit diserahterimakan',
+        'handover.unit_not_found' => 'Unit tidak ditemukan saat serah terima',
+        'handover.unit_picked_up' => 'Unit diambil Kurir',
+        'payroll.tutor_approved' => 'Menyetujui honorarium per tentor',
+        'payroll.tutor_revoked' => 'Membatalkan persetujuan honorarium tentor',
+        'payroll.slip_issued' => 'Menerbitkan slip honorarium',
+        'payroll.slip_withdrawn' => 'Menarik slip honorarium',
+        'payroll.paid' => 'Honorarium dibayarkan',
+        'payroll.reminder' => 'Pengingat honorarium',
+        'payroll.adjustment_proposed' => 'Mengusulkan penyesuaian honorarium',
+        'payroll.objection_info' => 'Meminta informasi tambahan sanggahan',
+        'payroll.objection_owner_decided' => 'Owner memutuskan sanggahan honorarium',
+        'payroll.objection_responded' => 'Admin menanggapi sanggahan honorarium',
+        'payroll.objection_submitted' => 'Tentor mengajukan sanggahan honorarium',
+        'payroll.objection_withdrawn' => 'Tentor menarik sanggahan honorarium',
+        'procurement_request.reminder' => 'Pengingat pengajuan pengadaan',
+        'repair_ticket.completed' => 'Perbaikan perangkat selesai',
+        'repair_ticket.created' => 'Membuat tiket perbaikan',
+        'repair_ticket.device_arrived' => 'Perangkat tiba untuk diperbaiki',
+        'repair_ticket.in_progress' => 'Perbaikan sedang dikerjakan',
+        'repair_ticket.started' => 'Perbaikan dimulai',
+        'repair_ticket.unrepairable_decided' => 'Memutuskan perangkat tidak dapat diperbaiki',
+        'repair_ticket.updated' => 'Mengubah tiket perbaikan',
+        'device_issue.decided' => 'Memutuskan laporan kendala perangkat',
+        'distribution.assigned' => 'Penugasan distribusi diberikan',
+        'distribution.unassigned' => 'Penugasan distribusi dicabut',
+        'document.reviewed' => 'Dokumen telah diverifikasi',
+        'attendance.checkout_reminder' => 'Pengingat presensi pulang',
+        'attendance.clarification_needed' => 'Perlu klarifikasi presensi',
+        'attendance_correction.submitted' => 'Mengajukan koreksi presensi',
+        'attendance_correction.info_provided' => 'Melengkapi informasi koreksi presensi',
+        'leave.urgent_submitted' => 'Mengajukan izin mendesak',
+        'lesson_plan.missing' => 'Materi rencana belum diisi',
+        'replacement.assigned' => 'Ditugaskan sebagai pengganti',
+        'replacement.attendance_changed' => 'Presensi pengganti berubah',
+        'replacement.candidate_accepted' => 'Calon pengganti bersedia',
+        'replacement.candidate_declined' => 'Calon pengganti tidak bersedia',
+        'replacement.deadline_near' => 'Batas waktu penggantian mendekat',
+        'replacement.escalated_notice' => 'Izin tanpa pengganti diteruskan ke Owner',
+        'replacement.leave_rejected_candidate' => 'Izin ditolak (pemberitahuan ke calon pengganti)',
+        'replacement.no_substitute' => 'Tentor menandai tanpa pengganti',
+        'replacement.outcome' => 'Hasil penggantian',
+        'replacement.owner_processed' => 'Owner memproses izin tanpa pengganti',
+        'replacement.request_expired' => 'Permintaan kesediaan kedaluwarsa',
+        'report.export_failed' => 'Ekspor laporan gagal',
+        'report.export_ready' => 'Berkas ekspor laporan siap',
+        'substitute_request.received' => 'Menerima permintaan kesediaan menggantikan',
+        'substitute_request.withdrawn_by_candidate' => 'Calon pengganti membatalkan',
+        'tutor.created' => 'Menambah tentor',
+        'tutor.updated' => 'Mengubah profil tentor',
+        'tutor.deleted' => 'Menghapus tentor',
+        'tutor.status_changed' => 'Mengubah status tentor',
+        'tutor.bank_account_changed' => 'Mengubah rekening tentor',
+        'tutor.distance_set' => 'Mengisi jarak tentor ke sekolah',
+        'tutor.account_created' => 'Membuat akun tentor',
+        'tutor.account_activated' => 'Tentor mengaktifkan akun',
+        'tutor.invitation_sent' => 'Mengirim undangan aktivasi tentor',
     ];
 
     public const SUBJECT_TYPES = [
@@ -178,11 +296,142 @@ class AuditLabels
         'effective_from' => 'Berlaku mulai', 'tiers' => 'Tingkatan', 'sort_order' => 'Urutan', 'is_active' => 'Aktif',
         'deactivated_from' => 'Nonaktif mulai', 'cancelled_at' => 'Dibatalkan', 'basis' => 'Dasar perhitungan',
         'counts' => 'Jumlah', 'kind' => 'Jenis daftar', 'asset_code' => 'Kode aset', 'number' => 'Nomor pengajuan', 'items' => 'Kebutuhan', 'attachments' => 'Lampiran', 'device_type_id' => 'Jenis perangkat', 'brand' => 'Merek', 'model_name' => 'Tipe', 'serial_number' => 'Nomor seri', 'acquired_on' => 'Tanggal perolehan', 'condition' => 'Kondisi', 'school_id' => 'Lokasi', 'notes' => 'Catatan', 'note' => 'Catatan', 'codes' => 'Kode aset', 'file' => 'Berkas', 'saved' => 'Tersimpan', 'rejected' => 'Ditolak', 'status' => 'Status', 'ids' => 'Urutan',
+        'academic_year' => 'Tahun ajaran',
+        'address' => 'Alamat',
+        'agreed_on' => 'Tanggal kesepakatan',
+        'bank_account_holder' => 'Nama pemilik rekening',
+        'bank_account_number' => 'Nomor rekening',
+        'bank_name' => 'Nama bank',
+        'code' => 'Kode',
+        'confirmation_source' => 'Sumber konfirmasi',
+        'contact_phone' => 'Nomor kontak sekolah',
+        'created_by' => 'Dibuat oleh',
+        'date' => 'Tanggal',
+        'determined_on' => 'Tanggal penentuan',
+        'device_source' => 'Sumber perangkat',
+        'document_number' => 'Nomor dokumen',
+        'edukom_representative' => 'Perwakilan Edukom',
+        'email' => 'Surel',
+        'end_date' => 'Tanggal berakhir',
+        'ended_on' => 'Tanggal berakhir',
+        'ends_at' => 'Jam selesai',
+        'ends_on' => 'Tanggal berakhir',
+        'file_path' => 'Berkas',
+        'from_class_id' => 'Kelas asal',
+        'geofence_radius_m' => 'Radius area (m)',
+        'grade' => 'Tingkat kelas',
+        'group_division_id' => 'Pembagian kelompok',
+        'honor_component_id' => 'Komponen honor',
+        'is_damage' => 'Kerusakan',
+        'km' => 'Jarak (km)',
+        'latitude' => 'Lintang',
+        'learning_group_id' => 'Kelompok',
+        'longitude' => 'Bujur',
+        'max_grade' => 'Tingkat maksimum',
+        'max_km_inclusive' => 'Jarak maksimum (km)',
+        'min_grade' => 'Tingkat minimum',
+        'min_km_exclusive' => 'Jarak minimum (km)',
+        'nis' => 'NIS',
+        'nisn' => 'NISN',
+        'normalized_name' => 'Nama baku',
+        'npsn' => 'NPSN',
+        'original_name' => 'Nama berkas',
+        'phone' => 'Nomor telepon',
+        'pic_name' => 'Nama penanggung jawab',
+        'planned_meetings' => 'Rencana Pertemuan',
+        'position' => 'Urutan',
+        'program_id' => 'Program',
+        'quantity' => 'Jumlah',
+        'reason' => 'Alasan',
+        'reason_code' => 'Kode alasan',
+        'reason_note' => 'Catatan alasan',
+        'received_at' => 'Waktu diterima',
+        'reference' => 'Rujukan',
+        'regency' => 'Kabupaten/kota',
+        'requires_physical_sheet' => 'Lembar presensi fisik',
+        'return_on' => 'Tanggal kembali',
+        'school_class_id' => 'Kelas',
+        'school_cooperation_id' => 'Kerja sama',
+        'school_representative' => 'Perwakilan sekolah',
+        'semester' => 'Semester',
+        'source' => 'Sumber',
+        'start_date' => 'Tanggal mulai',
+        'started_on' => 'Tanggal mulai',
+        'starts_at' => 'Jam mulai',
+        'starts_on' => 'Tanggal mulai',
+        'student_id' => 'Siswa',
+        'supersedes_id' => 'Menggantikan versi',
+        'to_class_id' => 'Kelas tujuan',
+        'tutor_id' => 'Tentor',
+        'type' => 'Jenis',
+        'uploaded_by' => 'Diunggah oleh',
+        'version' => 'Versi',
+        'weekday' => 'Hari',
+        'school' => 'Sekolah',
+        'readiness' => 'Kesiapan',
+        'action' => 'Tindakan',
+        'decision_note' => 'Catatan keputusan',
+        'approved' => 'Disetujui',
+        'received' => 'Diterima',
+        'correction_reason' => 'Alasan koreksi',
+        'role' => 'Peran',
+        'title' => 'Judul',
+        'message' => 'Pesan',
+        'duration_minutes' => 'Durasi (menit)',
+        'day_of_week' => 'Hari',
+        'rows' => 'Baris jadwal',
+        'hours' => 'Jam sekolah',
+        'mous' => 'MoU',
+        'academic_years' => 'Tahun ajaran',
+    ];
+
+    /** Nilai mesin yang lazim muncul pada riwayat; selain ini ditampilkan apa adanya. */
+    private const VALUES = [
+        'active' => 'Aktif', 'inactive' => 'Nonaktif', 'manual' => 'Manual', 'straight_line' => 'Perkiraan garis lurus',
+        'submitted' => 'Diajukan', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'cancelled' => 'Dibatalkan',
+        'draft' => 'Draf', 'published' => 'Diterbitkan', 'true' => 'Ya', 'false' => 'Tidak',
     ];
 
     public static function action(string $code): string
     {
-        return self::ACTIONS[$code] ?? $code;
+        return self::ACTIONS[$code] ?? self::humanize($code);
+    }
+
+    /**
+     * Nama jenis kejadian notifikasi (kolom event). Tidak pernah menampilkan kode sistem mentah.
+     */
+    public static function event(?string $code): string
+    {
+        if ($code === null || $code === '') {
+            return 'Notifikasi';
+        }
+
+        return self::ACTIONS[$code] ?? self::humanize($code);
+    }
+
+    /**
+     * Cadangan untuk kode yang belum terdaftar: "objek.kata_kerja" diterjemahkan per kata supaya
+     * tidak muncul sebagai kode Inggris mentah.
+     */
+    private static function humanize(string $code): string
+    {
+        $verbs = [
+            'created' => 'dibuat', 'updated' => 'diubah', 'deleted' => 'dihapus', 'activated' => 'diaktifkan', 'deactivated' => 'dinonaktifkan',
+            'submitted' => 'diajukan', 'approved' => 'disetujui', 'rejected' => 'ditolak', 'cancelled' => 'dibatalkan', 'withdrawn' => 'ditarik',
+            'reviewed' => 'diverifikasi', 'exported' => 'diekspor', 'sent' => 'dikirim', 'completed' => 'selesai', 'changed' => 'berubah',
+            'verified' => 'terverifikasi', 'published' => 'diterbitkan', 'uploaded' => 'diunggah', 'closed' => 'ditutup', 'reported' => 'dilaporkan',
+        ];
+        $subjects = [
+            'school' => 'Sekolah', 'tutor' => 'Tentor', 'program' => 'Program', 'schedule' => 'Jadwal', 'meeting' => 'Pertemuan', 'student' => 'Siswa',
+            'payroll' => 'Honorarium', 'leave' => 'Izin', 'attendance' => 'Presensi', 'device' => 'Perangkat', 'calendar' => 'Kalender', 'document' => 'Dokumen',
+            'distribution' => 'Penugasan distribusi', 'replacement' => 'Penggantian', 'report' => 'Laporan', 'user' => 'Akun',
+        ];
+        [$subject, $verb] = array_pad(explode('.', $code, 2), 2, '');
+
+        $subjectLabel = $subjects[$subject] ?? self::SUBJECT_TYPES[$subject] ?? null;
+        $verbLabel = $verbs[$verb] ?? null;
+
+        return $subjectLabel !== null && $verbLabel !== null ? "{$subjectLabel} {$verbLabel}" : 'Pembaruan sistem';
     }
 
     public static function subjectType(?string $type): ?string
@@ -192,7 +441,8 @@ class AuditLabels
 
     public static function field(string $key): string
     {
-        return self::FIELDS[$key] ?? Str::of($key)->replace('_', ' ')->ucfirst()->toString();
+        // Kunci yang sudah berupa teks Indonesia (mis. "Tentor asal") dan kunci tak dikenal ditampilkan rapi.
+        return self::FIELDS[$key] ?? (str_contains($key, ' ') || preg_match('/[A-Z]/', $key) ? $key : Str::of($key)->replace('_', ' ')->ucfirst()->toString());
     }
 
     public static function value(mixed $value): string
@@ -201,6 +451,7 @@ class AuditLabels
             $value === null => '—',
             is_bool($value) => $value ? 'Ya' : 'Tidak',
             is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            is_string($value) && isset(self::VALUES[$value]) => self::VALUES[$value],
             default => (string) $value,
         };
     }

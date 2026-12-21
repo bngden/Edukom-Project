@@ -77,6 +77,45 @@ class MeetingReportReviews
     }
 
     /**
+     * Isi laporan untuk diperiksa Admin sebelum memutuskan: hasil, kehadiran siswa, materi, jurnal, nilai, portofolio.
+     *
+     * @return array<string, mixed>
+     */
+    public static function content(MeetingReport $report): array
+    {
+        $snap = $report->snapshot ?? [];
+        $attendance = collect($snap['attendance'] ?? []);
+        $students = \App\Models\Student::query()->whereIn('id', $attendance->keys()->map(fn ($k) => (int) $k)->all())->orderBy('name')->pluck('name', 'id');
+
+        $rows = $attendance->map(fn ($status, $id) => ['name' => $students[(int) $id] ?? 'Siswa #'.$id, 'status' => TutorReports::ATTENDANCE[$status] ?? (string) $status, 'code' => (string) $status])
+            ->sortBy('name')->values()->all();
+
+        $entries = DB::table('assessment_entries as e')
+            ->join('assessment_activities as a', 'a.id', '=', 'e.assessment_activity_id')
+            ->join('students as s', 's.id', '=', 'e.student_id')
+            ->where('e.meeting_id', $report->meeting_id)
+            ->where(fn ($q) => $q->where('e.tutor_id', $report->tutor_id)->orWhereNull('e.tutor_id'))
+            ->orderBy('a.name')->orderBy('s.name')
+            ->get(['a.name as activity', 'a.kind', 's.name as student', 'e.score', 'e.portfolio_name', 'e.portfolio_path', 'e.note'])
+            ->map(fn ($e) => ['activity' => $e->activity, 'student' => $e->student, 'score' => $e->score, 'portfolio' => $e->portfolio_name ?: ($e->portfolio_path ? basename($e->portfolio_path) : null), 'note' => $e->note])
+            ->all();
+
+        $category = NotHeldCategory::tryFrom((string) ($snap['not_held_category'] ?? ''));
+
+        return [
+            'result' => ($snap['result'] ?? null) === 'held' ? 'Terlaksana' : (($snap['result'] ?? null) === 'not_held' ? 'Tidak Terlaksana' : '—'),
+            'is_held' => ($snap['result'] ?? null) === 'held',
+            'not_held_category' => $category?->label(),
+            'not_held_reason' => $snap['not_held_reason'] ?? null,
+            'attendance' => $rows,
+            'attendance_summary' => collect($rows)->countBy('status')->all(),
+            'material' => $snap['material'] ?? null,
+            'journal' => $snap['journal'] ?? null,
+            'assessments' => $entries,
+        ];
+    }
+
+    /**
      * Perbedaan antara jadwal saat dikirim dan data Pertemuan saat ini; hanya informasi (AC-AD-14.1).
      *
      * @return list<string>

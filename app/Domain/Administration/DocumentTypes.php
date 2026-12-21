@@ -44,7 +44,7 @@ class DocumentTypes
             if ($apply) {
                 $obligations = DocumentObligation::query()->where('document_type_id', $type->id)->where('status', ObligationStatus::Active)->get();
                 foreach ($obligations as $o) {
-                    $o->forceFill(['due_date' => DocumentObligations::dueDate($type->fresh(), $o->academic_year, $o->semester)])->save();
+                    $o->forceFill(['due_date' => DocumentObligations::dueDate($type->fresh(), $o->academic_year, $o->semester, $o->assigned_on)])->save();
                 }
                 $affected = $obligations->count();
             }

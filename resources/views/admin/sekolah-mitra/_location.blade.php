@@ -7,12 +7,12 @@
     $value = fn (string $field) => $bag->any() ? old($field) : ($values[$field] ?? '');
 @endphp
 <fieldset data-location-picker class="flex flex-col gap-3 sm:col-span-2">
-    <legend class="font-medium">Lokasi dan radius area sekolah</legend>
-    <p class="text-caption text-muted -mt-2">Klik peta atau geser penanda ke titik sekolah. Radius dipakai untuk presensi tentor dan serah terima perangkat. Boleh diisi setelah diukur di lapangan.</p>
+    <legend class="mb-1 block font-medium">Lokasi dan radius area sekolah</legend>
+    <p class="mt-1 text-caption text-muted">Klik peta atau geser penanda ke titik sekolah. Radius dipakai untuk presensi tentor dan serah terima perangkat. Boleh diisi setelah diukur di lapangan.</p>
 
     <div data-location-map class="h-[260px] w-full overflow-hidden rounded-[12px] border border-line bg-quiet" role="application" aria-label="Peta lokasi sekolah"></div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="grid items-start gap-4 sm:grid-cols-3">
         <label class="flex flex-col gap-1.5">
             <span class="text-caption font-medium">Lintang</span>
             <input name="latitude" data-location-lat inputmode="decimal" value="{{ $value('latitude') }}" class="field" @if ($bag->has('latitude')) aria-invalid="true" @endif>

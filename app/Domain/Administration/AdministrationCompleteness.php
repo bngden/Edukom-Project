@@ -56,11 +56,12 @@ class AdministrationCompleteness
      *
      * @return list<array<string, mixed>>
      */
-    public static function listing(string $academicYear, Semester $semester, ?int $schoolId = null, ?string $statusFilter = null): array
+    public static function listing(string $academicYear, Semester $semester, ?int $schoolId = null, ?string $statusFilter = null, ?int $tutorId = null): array
     {
         $pairs = DocumentObligation::query()->where('academic_year', $academicYear)
             ->where(fn ($q) => $q->whereNull('semester')->orWhere('semester', $semester->value))
             ->when($schoolId, fn ($q) => $q->where('school_id', $schoolId))
+            ->when($tutorId, fn ($q) => $q->where('tutor_id', $tutorId))
             ->select('tutor_id', 'school_id')->distinct()->get();
 
         $tutors = Tutor::query()->whereIn('id', $pairs->pluck('tutor_id'))->get()->keyBy('id');

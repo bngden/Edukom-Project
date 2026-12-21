@@ -69,19 +69,33 @@ it('membentuk kewajiban dari penugasan sah tanpa menggandakan', function () {
     expect(DocumentObligation::query()->count())->toBe(6);
 });
 
-it('menghitung tenggat dari awal periode', function () {
+it('menghitung tenggat dari tanggal penugasan bila penugasan setelah awal periode', function () {
+    // Penugasan terbit 25 Nov 2026 (semester ganjil mulai Juli): tenggat 30 hari sejak penugasan, bukan sejak awal periode.
     publishForDocs($this->world);
     $o = DocumentObligation::query()->whereHas('type', fn ($q) => $q->where('code', 'prosem'))->first();
-    expect($o->due_date->toDateString())->toBe('2026-07-31');
+    expect($o->assigned_on->toDateString())->toBe('2026-11-25')
+        ->and($o->due_date->toDateString())->toBe('2026-12-25');
+});
+
+it('tenggat memakai awal periode bila penugasan terjadi sebelum periode dimulai', function () {
+    $type = DocumentType::query()->firstWhere('code', 'prosem');
+    $start = Semester::Odd->bounds('2026/2027')[0];
+
+    expect(DocumentObligations::dueDate($type, '2026/2027', Semester::Odd, $start->subMonth())->toDateString())
+        ->toBe($start->addDays($type->due_days)->toDateString())
+        ->and(DocumentObligations::dueDate($type, '2026/2027', Semester::Odd, null)->toDateString())
+        ->toBe($start->addDays($type->due_days)->toDateString())
+        ->and(DocumentObligations::dueDate($type, '2026/2027', Semester::Odd, $start->addMonths(5))->toDateString())
+        ->toBe($start->addMonths(5)->addDays($type->due_days)->toDateString());
 });
 
 it('menerapkan tenggat baru ke kewajiban yang ada hanya bila diminta', function () {
     publishForDocs($this->world);
     $type = DocumentType::query()->firstWhere('code', 'prosem');
     $this->patchJson("/api/v1/document-types/{$type->id}", ['due_days' => 45])->assertOk();
-    expect(DocumentObligation::query()->where('document_type_id', $type->id)->first()->due_date->toDateString())->toBe('2026-07-31');
+    expect(DocumentObligation::query()->where('document_type_id', $type->id)->first()->due_date->toDateString())->toBe('2026-12-25');
     $this->patchJson("/api/v1/document-types/{$type->id}", ['due_days' => 45, 'apply_to_existing' => true])->assertOk();
-    expect(DocumentObligation::query()->where('document_type_id', $type->id)->first()->due_date->toDateString())->toBe('2026-08-15');
+    expect(DocumentObligation::query()->where('document_type_id', $type->id)->first()->due_date->toDateString())->toBe('2027-01-09');
 });
 
 it('membatalkan kewajiban dengan alasan dan tidak menghapus', function () {
@@ -146,7 +160,33 @@ it('menampilkan daftar kelengkapan dan filter status', function () {
 });
 
 it('menampilkan halaman kewajiban dokumen', function () {
+    $this->withoutVite();
     publishForDocs($this->world);
     $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])->get('/admin/kewajiban-dokumen')
-        ->assertOk()->assertSee('Kalender Akademik')->assertSee('Rizky Pratama')->assertSee('Belum Lengkap');
+        ->assertOk()->assertSee('Kalender Akademik')->assertSee('Rizky Pratama')
+        ->assertSee(route('admin.kelengkapan-administrasi'), false);
+});
+
+it('rekap kelengkapan ada di halaman sendiri dengan filter dan pilihan koreksi sesuai status saat ini', function () {
+    $this->withoutVite();
+    publishForDocs($this->world);
+    $html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
+    $url = '/admin/kelengkapan-administrasi?academic_year=2026/2027&semester=odd';
+
+    // Status Belum Lengkap: opsi terpilih awal adalah Belum Lengkap, bukan Lengkap.
+    $this->withHeaders($html)->get($url)->assertOk()
+        ->assertSee('<strong>Rizky Pratama</strong>', false)->assertSee('Belum Lengkap')
+        ->assertSee('<option value="incomplete" selected>Belum Lengkap</option>', false)
+        ->assertDontSee('<option value="complete" selected>', false);
+
+    $this->withHeaders($html)->get($url.'&status=complete')->assertOk()->assertDontSee('<strong>Rizky Pratama</strong>', false);
+    $this->withHeaders($html)->get($url.'&status=incomplete')->assertOk()->assertSee('<strong>Rizky Pratama</strong>', false);
+    $this->withHeaders($html)->get($url.'&school_id='.($this->world['school']->id + 999))->assertOk()->assertDontSee('<strong>Rizky Pratama</strong>', false);
+    $this->withHeaders($html)->get($url.'&tutor_id='.$this->world['tutor']->id)->assertOk()->assertSee('<strong>Rizky Pratama</strong>', false);
+    $this->withHeaders($html)->get($url.'&tutor_id='.($this->world['tutor']->id + 999))->assertOk()->assertDontSee('<strong>Rizky Pratama</strong>', false);
+
+    // Menu samping memuat entri baru dan halaman hanya untuk Admin.
+    $this->withHeaders($html)->get($url)->assertSee('Kelengkapan Administrasi');
+    actingAsRole(Role::Tentor);
+    $this->withHeaders($html)->get($url)->assertForbidden();
 });

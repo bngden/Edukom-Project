@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Domain\Policy\PolicyParameters;
+use App\Domain\School\Regencies;
 use App\Domain\School\SchoolCooperations;
 use App\Domain\School\SchoolDuplicates;
 use App\Domain\School\Schools;
@@ -31,11 +32,16 @@ class SekolahMitraController extends Controller
     {
         $status = $request->validated('status', 'active');
         $search = $request->validated('search');
-        $regency = $request->validated('regency');
+        $regency = Regencies::normalize($request->validated('regency'));
+        $showTest = $request->boolean('show_test');
 
-        $schools = School::query()
+        // Data uji ("UJI ...") disembunyikan kecuali Admin menyalakan saklar tampilkannya.
+        $base = fn () => School::query()
+            ->when(! $showTest, fn ($q) => $q->withoutTestData())
+            ->when($status !== 'all', fn ($q) => $q->where('is_active', $status === 'active'));
+
+        $schools = $base()
             ->search($search)
-            ->when($status !== 'all', fn ($q) => $q->where('is_active', $status === 'active'))
             ->when(filled($regency), fn ($q) => $q->where('regency', $regency))
             ->with(['cooperations' => fn ($q) => $q->withCount('mous')])
             ->orderBy('name')
@@ -47,8 +53,11 @@ class SekolahMitraController extends Controller
             'status' => $status,
             'search' => $search,
             'regency' => $regency,
-            // Daftar wilayah diambil dari data yang ada, bukan daftar tetap.
-            'regencies' => School::query()->distinct()->orderBy('regency')->pluck('regency'),
+            'showTest' => $showTest,
+            // Total mengikuti status (aktif/nonaktif/semua), terpisah dari pencarian dan filter wilayah.
+            'totalSchools' => $base()->count(),
+            // Wilayah baku DIY ditambah wilayah lain yang sudah ada di data.
+            'regencies' => Regencies::options(School::query()->distinct()->pluck('regency')),
             // Kandidat sekolah mirip tampil saat Admin mencari sebelum menambah (AC-AD-01.1).
             'duplicates' => filled($search) ? SchoolDuplicates::candidatesFor($search, $regency) : collect(),
             // Tombol tambah baru aktif setelah pencarian dijalankan (AC-ADM-01.1).

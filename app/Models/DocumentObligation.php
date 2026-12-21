@@ -14,7 +14,7 @@ class DocumentObligation extends Model
 
     protected function casts(): array
     {
-        return ['status' => ObligationStatus::class, 'semester' => Semester::class, 'due_date' => 'immutable_date', 'cancelled_at' => 'immutable_datetime'];
+        return ['status' => ObligationStatus::class, 'semester' => Semester::class, 'due_date' => 'immutable_date', 'assigned_on' => 'immutable_date', 'cancelled_at' => 'immutable_datetime'];
     }
 
     /**

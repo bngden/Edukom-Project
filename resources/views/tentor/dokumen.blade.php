@@ -3,11 +3,11 @@
     <a href="{{ route('tentor.akun') }}" class="group mb-3 inline-flex items-center gap-1 text-[12px] leading-4 font-medium text-royal"><x-icon name="chevron_left" class="size-4 transition-transform duration-200 group-hover:-translate-x-1" />Kembali ke Akun</a>
     @php
         $schools = collect($items)->map(fn ($o) => $o['school'] ?? 'Semua sekolah')->unique()->values();
-        $belum = collect($items)->where('can_submit', true)->count();
+        $belum = collect($items)->where('is_done', false)->count();
         $chip = 'inline-flex shrink-0 items-center rounded-[2px] px-2 py-0.5 text-[11px] leading-[14px] font-medium';
     @endphp
     <div id="docs" data-csrf="{{ csrf_token() }}" class="flex flex-col gap-3">
-        <div id="notice" role="status" aria-live="polite" class="hidden rounded-card border border-line bg-white p-4"></div>
+        <div id="notice" role="status" aria-live="polite" class="hidden rounded-card border border-[#156e44] bg-[#e8f7f0] p-4 font-medium text-[#156e44]"></div>
         <div id="errors" role="alert" class="hidden rounded-card border border-line bg-danger-bg p-4 text-danger"></div>
 
         <section class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -27,10 +27,10 @@
             @forelse ($items as $o)
                 @php
                     $st = strtolower($o['status_label']);
-                    $tone = str_contains($st, 'tolak') ? 'bg-[#fee2e2]' : (str_contains($st, 'verifikasi') || str_contains($st, 'setuju') ? 'bg-[#e8f7f0] text-[#156e44]' : ($o['can_submit'] ? 'bg-jingga-50 text-[#b45309]' : 'bg-royal-50 text-royal'));
-                    $dot = $o['overdue'] ? 'bg-[#dc2626]' : ($o['can_submit'] ? 'bg-jingga' : 'bg-royal');
+                    $tone = str_contains($st, 'tolak') ? 'bg-[#fee2e2]' : (str_contains($st, 'verifikasi') || str_contains($st, 'setuju') ? 'bg-[#e8f7f0] text-[#156e44]' : (! $o['is_done'] ? 'bg-jingga-50 text-[#b45309]' : 'bg-royal-50 text-royal'));
+                    $dot = $o['overdue'] ? 'bg-[#dc2626]' : (! $o['is_done'] ? 'bg-jingga' : 'bg-royal');
                 @endphp
-                <li class="doc flex flex-col gap-2 rounded-card border border-line bg-white p-4" id="o{{ $o['id'] }}" data-id="{{ $o['id'] }}" data-school="{{ $o['school'] ?? 'Semua sekolah' }}" data-state="{{ $o['can_submit'] ? 'belum' : 'sudah' }}">
+                <li class="doc flex flex-col gap-2 rounded-card border border-line bg-white p-4" id="o{{ $o['id'] }}" data-id="{{ $o['id'] }}" data-school="{{ $o['school'] ?? 'Semua sekolah' }}" data-state="{{ $o['is_done'] ? 'sudah' : 'belum' }}">
                     <div class="flex items-center justify-between gap-2">
                         <span class="flex min-w-0 items-center gap-1.5"><span class="size-2 shrink-0 rounded-[2px] {{ $dot }}"></span><span class="truncate text-[11px] leading-[14px] font-medium text-muted">{{ $o['school'] ?? 'Semua sekolah' }}@if ($o['program']) · {{ $o['program'] }}@endif</span></span>
                         <strong class="{{ $chip }} {{ $tone }}">{{ $o['status_label'] }}</strong>
@@ -39,7 +39,7 @@
                         <h2 class="text-[16px] leading-[22px] font-semibold">{{ $o['type'] }}@if ($o['latest_version']) <span class="text-[11px] font-medium text-muted tabular-nums">v{{ $o['latest_version'] }}</span>@endif</h2>
                         <span class="shrink-0 text-[11px] leading-[14px] font-medium tabular-nums {{ $o['overdue'] ? 'text-[#dc2626]' : 'text-muted' }}">{{ $o['overdue'] ? 'Lewat tenggat · ' : 'Tenggat ' }}{{ \Carbon\Carbon::parse($o['due_date'])->translatedFormat('d M') }}</span>
                     </div>
-                    <p class="text-[11px] leading-[14px] text-muted">TA {{ $o['academic_year'] }}@if ($o['semester']) · {{ ucfirst($o['semester']) }}@endif</p>
+                    <p class="text-[11px] leading-[14px] text-muted">TA {{ $o['academic_year'] }}@if ($o['semester']) · {{ $o['semester_label'] }}@endif</p>
                     @if ($o['note'])<p class="flex items-start gap-1.5 text-[12px] leading-4 whitespace-pre-line text-pretty"><x-icon name="error" class="mt-0.5 size-4 shrink-0 text-[#dc2626]" /><span>Catatan Admin: {{ $o['note'] }}</span></p>@endif
                     @if ($o['can_submit'])
                         <div class="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
@@ -71,6 +71,8 @@
     (() => {
         const root = document.getElementById('docs'), $ = (i) => document.getElementById(i);
         const show = (el, m) => { el.textContent = m; el.classList.remove('hidden'); el.scrollIntoView({ block: 'center' }); };
+        const flash = sessionStorage.getItem('tentor-dokumen-flash');
+        if (flash) { sessionStorage.removeItem('tentor-dokumen-flash'); show($('notice'), flash); }
         document.querySelectorAll('.send').forEach(b => b.addEventListener('click', async () => {
             const li = b.closest('li'), f = li.querySelector('.file').files[0];
             $('errors').classList.add('hidden');
@@ -80,7 +82,7 @@
                 const r = await fetch('/api/v1/tentor/document-obligations/' + li.dataset.id + '/submissions', { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': root.dataset.csrf, 'X-Requested-With': 'XMLHttpRequest' }, body: fd });
                 const j = await r.json().catch(() => ({}));
                 if (!r.ok) { show($('errors'), Object.values(j.errors || {}).flat()[0] || j.message || 'Berkas belum dapat dikirim.'); restore(); w.classList.add('hidden'); return; }
-                show($('notice'), 'Berkas terkirim. Menunggu pemeriksaan Admin.'); setTimeout(() => location.reload(), 900);
+                const okMsg = 'Berkas berhasil dikirim. Menunggu pemeriksaan Admin.'; sessionStorage.setItem('tentor-dokumen-flash', okMsg); show($('notice'), okMsg); setTimeout(() => location.reload(), 600);
             } catch (e) { show($('errors'), 'Tidak ada sinyal. Coba lagi saat tersambung.'); restore(); w.classList.add('hidden'); }
         }));
     })();

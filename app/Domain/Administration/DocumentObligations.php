@@ -13,6 +13,7 @@ use App\Models\DocumentObligation;
 use App\Models\DocumentType;
 use App\Models\MeetingTutor;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -53,25 +54,36 @@ class DocumentObligations
             ->join('meetings', 'meetings.id', '=', 'meeting_tutors.meeting_id')
             ->join('schedules', 'schedules.id', '=', 'meetings.schedule_id')
             ->where('meetings.status', MeetingStatus::Published->value)
-            ->select('meeting_tutors.tutor_id', 'meetings.school_id', 'meetings.program_id', 'schedules.academic_year', 'schedules.semester')
-            ->distinct()->get();
+            // Tanggal penugasan = terbitnya Pertemuan pertama untuk tentor, sekolah, program, dan semester itu.
+            ->selectRaw('meeting_tutors.tutor_id, meetings.school_id, meetings.program_id, schedules.academic_year, schedules.semester, MIN(COALESCE(meetings.published_at, meeting_tutors.created_at)) as assigned_at')
+            ->groupBy('meeting_tutors.tutor_id', 'meetings.school_id', 'meetings.program_id', 'schedules.academic_year', 'schedules.semester')
+            ->orderBy('assigned_at')
+            ->get();
 
         $created = 0;
         foreach ($rows as $row) {
             foreach ($types as $type) {
-                $created += self::ensure($type, (int) $row->tutor_id, (int) $row->school_id, (int) $row->program_id, $row->academic_year, Semester::from($row->semester)) ? 1 : 0;
+                $created += self::ensure($type, (int) $row->tutor_id, (int) $row->school_id, (int) $row->program_id, $row->academic_year, Semester::from($row->semester), CarbonImmutable::parse($row->assigned_at)->startOfDay()) ? 1 : 0;
             }
         }
 
         return $created;
     }
 
-    public static function dueDate(DocumentType $type, string $academicYear, Semester|string|null $semester): CarbonImmutable
+    /**
+     * Tenggat = tanggal mulai hitung + hari tenggat. Tanggal mulai hitung adalah awal periode, atau tanggal penugasan
+     * tentor bila penugasan terjadi setelah periode berjalan, sehingga tentor yang baru ditugaskan tidak langsung terlambat.
+     */
+    public static function dueDate(DocumentType $type, string $academicYear, Semester|string|null $semester, ?CarbonInterface $assignedOn = null): CarbonImmutable
     {
         $semester = $semester instanceof Semester ? $semester : ($semester ? Semester::from($semester) : null);
         $start = $type->period === DocumentPeriod::Yearly || ! $semester
             ? Semester::Odd->bounds($academicYear)[0]
             : $semester->bounds($academicYear)[0];
+
+        if ($assignedOn !== null && $assignedOn->toDateString() > $start->toDateString()) {
+            $start = CarbonImmutable::parse($assignedOn->toDateString());
+        }
 
         return $start->addDays($type->due_days);
     }
@@ -109,7 +121,7 @@ class DocumentObligations
             : 'Kewajiban tidak dihapus; batalkan dengan alasan.', [], 'OBLIGATION_NOT_DELETABLE');
     }
 
-    private static function ensure(DocumentType $type, int $tutorId, int $schoolId, int $programId, string $year, Semester $semester): bool
+    private static function ensure(DocumentType $type, int $tutorId, int $schoolId, int $programId, string $year, Semester $semester, ?CarbonInterface $assignedOn = null): bool
     {
         $perProgram = $type->scope === DocumentScope::Program;
         $sem = $type->period === DocumentPeriod::Semester ? $semester : null;
@@ -119,7 +131,8 @@ class DocumentObligations
             'academic_year' => $year, 'semester' => $sem?->value,
         ], [
             'school_id' => $schoolId, 'program_id' => $perProgram ? $programId : null,
-            'due_date' => self::dueDate($type, $year, $sem)->toDateString(), 'status' => ObligationStatus::Active,
+            'due_date' => self::dueDate($type, $year, $sem, $assignedOn)->toDateString(),
+            'assigned_on' => $assignedOn?->toDateString(), 'status' => ObligationStatus::Active,
         ]);
 
         return $obligation->wasRecentlyCreated;

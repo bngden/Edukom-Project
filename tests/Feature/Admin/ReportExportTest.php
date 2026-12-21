@@ -53,7 +53,7 @@ it('laporan kelengkapan dokumen memuat tentor, jenis, periode, cakupan, tenggat,
     $this->travelTo($o->due_date->addDays(3)->setTime(9, 0));
     DocumentReviews::submit($o, 'docs/p.pdf', 'p.pdf');
     $d = $this->getJson('/api/v1/reports/documents?tutor_id='.$o->tutor_id)->assertOk()->json('data');
-    $row = collect($d['rows'])->first(fn ($r) => $r[4] === $o->due_date->toDateString() && $r[1] === $o->type->name);
+    $row = collect($d['rows'])->first(fn ($r) => $r[4] === $o->due_date->translatedFormat('d F Y') && $r[1] === $o->type->name);
     expect($d['headers'])->toBe(['Tentor', 'Jenis dokumen', 'Periode', 'Cakupan', 'Tenggat', 'Status', 'Unggah pertama', 'Keterangan keterlambatan'])
         ->and($row[5])->toBe('Menunggu pemeriksaan')->and($row[7])->toBe('Terlambat 3 hari')->and($row[6])->not->toBe('');
 });
@@ -126,4 +126,24 @@ it('halaman Laporan & Ekspor menampilkan jenis laporan, penyaring, dan berkas sa
     $this->withHeaders($this->html)->get('/admin/laporan-ekspor?jenis=schedule')->assertOk()
         ->assertSee('Laporan Jadwal')->assertSee('Ekspor lembar kerja')->assertSee('Dokumen siap cetak')->assertSee('Berkas ekspor saya')->assertSee('Unduh');
     $this->withHeaders($this->html)->get('/admin/laporan-ekspor/ekspor?jenis=schedule&format=csv')->assertOk();
+});
+
+it('REV-6 laporan realisasi: siswa hadir dihitung dari status present dan hasil berlabel Indonesia', function () {
+    MeetingReportReviews::submit($this->meeting, $this->mt->tutor, ['result' => 'held', 'attendance' => ['1' => 'present', '2' => 'present', '3' => 'absent', '4' => 'permit']]);
+    $d = $this->getJson('/api/v1/reports/realization?from='.$this->meeting->date->toDateString().'&to='.$this->meeting->date->toDateString())->assertOk()->json('data');
+    expect($d['rows'][0][4])->toBe('Terlaksana')->and($d['rows'][0][8])->toBe(2);
+});
+
+it('REV-7 filter status berupa pilihan berlabel Indonesia dan kelompok memuat nama sekolah', function () {
+    $this->withoutVite();
+    $this->withHeaders($this->html)->get('/admin/laporan-ekspor?jenis=realization')->assertOk()
+        ->assertSee('<option value="verified"', false)->assertSee('Terverifikasi')->assertSee('Belum dikirim')->assertDontSee('mis. verified')
+        ->assertSee($this->world['school']->name.' — '.$this->world['group']->name);
+});
+
+it('REV-8 laporan dokumen: cakupan memuat sekolah, semester dan tanggal berbahasa Indonesia', function () {
+    $o = DocumentObligation::query()->whereHas('type', fn ($q) => $q->where('code', 'prosem'))->firstOrFail();
+    $d = $this->getJson('/api/v1/reports/documents?tutor_id='.$o->tutor_id)->assertOk()->json('data');
+    $row = collect($d['rows'])->first(fn ($r) => $r[1] === $o->type->name);
+    expect($row[3])->toContain($o->school->name)->and($row[4])->toBe($o->due_date->translatedFormat('d F Y'))->and($row[2])->not->toContain('odd')->not->toContain('even');
 });

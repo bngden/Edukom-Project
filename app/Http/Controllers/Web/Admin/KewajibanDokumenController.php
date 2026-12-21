@@ -16,6 +16,8 @@ use App\Models\DocumentType;
 use App\Models\School;
 use App\Models\Tutor;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -34,8 +36,35 @@ class KewajibanDokumenController extends Controller
             'obligations' => DocumentObligations::query($filters)->paginate(20)->withQueryString(),
             'filters' => $filters + ['tutor_id' => null, 'school_id' => null, 'document_type_id' => null, 'status' => null, 'academic_year' => null],
             'year' => $year, 'semester' => $semester,
-            'completeness' => AdministrationCompleteness::listing($year, $semester),
             'schools' => School::query()->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
+    /**
+     * Rekap kelengkapan administrasi tentor per sekolah dan semester, dengan filter sekolah, tentor, dan status.
+     */
+    public function completeness(Request $request): View
+    {
+        $filters = $request->validate([
+            'academic_year' => ['nullable', 'regex:/^\d{4}\/\d{4}$/'],
+            'semester' => ['nullable', Rule::in(['odd', 'even'])],
+            'school_id' => ['nullable', 'integer'],
+            'tutor_id' => ['nullable', 'integer'],
+            'status' => ['nullable', Rule::in(['complete', 'incomplete'])],
+        ]);
+
+        $year = $filters['academic_year'] ?? $this->currentYear();
+        $semester = Semester::tryFrom((string) ($filters['semester'] ?? '')) ?? (now()->month >= 7 ? Semester::Odd : Semester::Even);
+        $schoolId = filled($filters['school_id'] ?? null) ? (int) $filters['school_id'] : null;
+        $tutorId = filled($filters['tutor_id'] ?? null) ? (int) $filters['tutor_id'] : null;
+        $status = $filters['status'] ?? null;
+
+        return view('admin.kelengkapan-administrasi', [
+            'year' => $year, 'semester' => $semester,
+            'schoolId' => $schoolId, 'tutorId' => $tutorId, 'status' => $status,
+            'completeness' => AdministrationCompleteness::listing($year, $semester, $schoolId, $status, $tutorId),
+            'schools' => School::query()->orderBy('name')->get(['id', 'name']),
+            'tutors' => Tutor::query()->whereIn('id', DocumentObligation::query()->select('tutor_id'))->orderBy('name')->get(['id', 'name']),
         ]);
     }
 

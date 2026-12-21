@@ -48,6 +48,10 @@ class MeetingChanges
                 throw ApiException::conflict('Durasi sesi belum dikonfigurasi Owner, jadi jam selesai belum dapat dihitung.', [], 'SESSION_DURATION_NOT_CONFIGURED');
             }
 
+            if ($newDate->dayOfWeekIso === 7) {
+                throw ApiException::validation('Hari Minggu bukan hari kerja; pilih tanggal Senin sampai Sabtu.', ['date' => ['Hari Minggu bukan hari kerja; pilih tanggal Senin sampai Sabtu.']]);
+            }
+
             $newStart = ClockTime::toStorage($startsAt);
             $newEnd = ClockTime::toStorage(ClockTime::format(ClockTime::toMinutes($newStart) + $duration));
 

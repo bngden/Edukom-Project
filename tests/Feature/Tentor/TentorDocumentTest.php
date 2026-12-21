@@ -120,3 +120,12 @@ it('matriks akses: tentor lain 404, peran lain 403, tamu 401; halaman', function
     $this->postJson($this->url, ['file' => tt41Pdf()])->assertUnauthorized();
     $this->getJson('/api/v1/tentor/document-obligations')->assertUnauthorized();
 });
+
+it('halaman dokumen: semester berbahasa Indonesia dan hitungan Belum/Sudah berubah setelah unggah', function () {
+    $this->withoutVite();
+    $html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
+    $total = DocumentObligation::query()->where('tutor_id', $this->tutor->id)->count();
+    $page = $this->withHeaders($html)->get('/tentor/dokumen')->assertOk()->assertDontSee('· Odd')->assertDontSee('· Even')->assertSee("Belum ({$total})", false)->assertSee('Sudah (0)', false);
+    $this->postJson($this->url, ['file' => tt41Pdf()])->assertCreated();
+    $this->withHeaders($html)->get('/tentor/dokumen')->assertOk()->assertSee('Belum ('.($total - 1).')', false)->assertSee('Sudah (1)', false)->assertSee('Berkas berhasil dikirim', false);
+});

@@ -240,6 +240,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::delete('/{school}/kelas/{class}', 'destroyClass')->name('.classes.destroy');
 
         // Perubahan keikutsertaan siswa (AC-ADM-02.13, 02.17).
+        Route::patch('/keikutsertaan/{enrollment}/siswa', 'updateStudent')->name('.enrollments.update-student');
         Route::post('/keikutsertaan/{enrollment}/pindah', 'transferClass')->name('.enrollments.transfer');
         Route::post('/keikutsertaan/{enrollment}/keluar', 'withdrawStudent')->name('.enrollments.withdraw');
         Route::post('/keikutsertaan/{enrollment}/aktifkan', 'reactivateStudent')->name('.enrollments.reactivate');
@@ -416,6 +417,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/koreksi', 'correct')->name('.correct');
         Route::patch('/jenis/{documentType}', 'updateType')->name('.type');
         Route::post('/{documentObligation}/batalkan', 'cancel')->name('.cancel');
+    });
+
+    // Rekap kelengkapan administrasi tentor (AD-11), halaman sendiri terpisah dari Kewajiban Dokumen.
+    Route::prefix('kelengkapan-administrasi')->name('kelengkapan-administrasi')->controller(Admin\KewajibanDokumenController::class)->group(function () {
+        Route::get('/', 'completeness')->name('');
     });
 
     // Laporan kendala perangkat (AD-33).

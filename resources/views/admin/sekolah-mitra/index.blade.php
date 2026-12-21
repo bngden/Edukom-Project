@@ -3,11 +3,21 @@
 @endphp
 <x-layouts.admin title="Sekolah Mitra">
     <div class="flex flex-wrap items-start justify-between gap-4">
-        <p class="text-muted">
-            {{ $schools->total() }} sekolah
-            @if ($status === 'active') aktif @elseif ($status === 'inactive') nonaktif @endif
-            terdaftar.
-        </p>
+        <div>
+            {{-- Total terdaftar tidak ikut berubah oleh pencarian; jumlah hasil ditampilkan terpisah. --}}
+            <p class="text-muted">
+                {{ $totalSchools }} sekolah{{ $status === 'active' ? ' aktif' : ($status === 'inactive' ? ' nonaktif' : '') }} terdaftar.
+            </p>
+            @if (filled($search) || filled($regency))
+                <p class="text-caption text-muted">
+                    @if ($schools->total() > 0)
+                        {{ $schools->total() }} sekolah cocok dengan pencarian.
+                    @else
+                        Tidak ada sekolah yang cocok dengan pencarian.
+                    @endif
+                </p>
+            @endif
+        </div>
 
         {{--
             AC-ADM-01.1: tombol baru aktif setelah Admin menjalankan pencarian, agar profil ganda
@@ -51,8 +61,17 @@
             </select>
         </label>
 
+        <label class="flex h-11 items-center gap-2 text-caption">
+            <input type="checkbox" name="show_test" value="1" @checked($showTest)
+                   class="size-4 rounded border-line text-royal focus:ring-royal">
+            Tampilkan data uji
+        </label>
+
         <button type="submit" class="btn btn-secondary">Terapkan</button>
     </form>
+    @unless ($showTest)
+        <p class="mt-2 text-caption text-muted">Data uji (nama diawali "UJI ") disembunyikan dari daftar.</p>
+    @endunless
 
     @if ($duplicates->isNotEmpty())
         <x-alert type="warning" class="mt-5">
@@ -112,7 +131,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-5 py-10 text-center text-muted">
-                            {{ filled($search) || $status !== 'all' ? 'Tidak ada sekolah yang cocok.' : 'Belum ada sekolah mitra.' }}
+                            {{ filled($search) || filled($regency) ? 'Tidak ada sekolah yang cocok dengan pencarian.' : ($status !== 'all' ? 'Tidak ada sekolah dengan status ini.' : 'Belum ada sekolah mitra.') }}
                         </td>
                     </tr>
                 @endforelse
@@ -126,18 +145,19 @@
 
     {{-- Dialog tambah sekolah. Alasan wajib diisi hanya bila Admin melanjutkan walau ada sekolah mirip. --}}
     <dialog id="tambah-sekolah" aria-labelledby="judul-tambah-sekolah" @if ($createErrors->any()) data-open-on-load @endif
-            class="m-auto w-[min(720px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-        <form method="POST" action="{{ route('admin.sekolah-mitra.store') }}" class="flex flex-col gap-4 p-6" novalidate>
+            class="m-auto w-[min(720px,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] overflow-hidden rounded-[20px] p-0 backdrop:bg-ink/40">
+        {{-- Judul dan tombol Simpan tetap terlihat; hanya isi form yang digulir. --}}
+        <form method="POST" action="{{ route('admin.sekolah-mitra.store') }}" class="flex max-h-[calc(100vh-2rem)] flex-col" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="create">
-            <div class="flex items-start justify-between gap-4">
+            <div class="sticky top-0 z-10 flex shrink-0 items-start justify-between gap-4 border-b border-line bg-white px-6 py-4">
                 <h2 id="judul-tambah-sekolah" class="text-[18px] leading-[26px] font-semibold">Tambah Sekolah Mitra</h2>
                 <button type="button" data-dialog-close aria-label="Tutup" class="text-muted hover:text-ink">
                     <x-icon name="close" class="size-5" />
                 </button>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid min-h-0 flex-1 items-start gap-x-4 gap-y-5 overflow-y-auto px-6 py-5 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                 <label class="flex flex-col gap-1.5">
                     <span class="font-medium">Nama sekolah</span>
@@ -147,13 +167,18 @@
                 </div>
                 <label class="flex flex-col gap-1.5">
                     <span class="font-medium">NPSN</span>
-                    <span class="text-caption text-muted">8 angka</span>
-                    <input name="npsn" required maxlength="8" inputmode="numeric" value="{{ $createErrors->any() ? old('npsn') : '' }}" class="field" @if ($createErrors->has('npsn')) aria-invalid="true" @endif>
+                    <input name="npsn" required maxlength="8" inputmode="numeric" placeholder="8 angka" value="{{ $createErrors->any() ? old('npsn') : '' }}" class="field" @if ($createErrors->has('npsn')) aria-invalid="true" @endif>
                     @if ($createErrors->has('npsn'))<span class="text-caption text-danger">{{ $createErrors->first('npsn') }}</span>@endif
                 </label>
                 <label class="flex flex-col gap-1.5">
                     <span class="font-medium">Kabupaten/kota</span>
-                    <input name="regency" required maxlength="100" value="{{ $createErrors->any() ? old('regency') : $regency }}" class="field" @if ($createErrors->has('regency')) aria-invalid="true" @endif>
+                    <input name="regency" required maxlength="100" list="daftar-kabupaten" autocomplete="off" placeholder="Pilih atau ketik"
+                           value="{{ $createErrors->any() ? old('regency') : $regency }}" class="field" @if ($createErrors->has('regency')) aria-invalid="true" @endif>
+                    <datalist id="daftar-kabupaten">
+                        @foreach ($regencies as $option)
+                            <option value="{{ $option }}"></option>
+                        @endforeach
+                    </datalist>
                     @if ($createErrors->has('regency'))<span class="text-caption text-danger">{{ $createErrors->first('regency') }}</span>@endif
                 </label>
                 <div class="sm:col-span-2">
@@ -193,7 +218,7 @@
                 @endif
             </div>
 
-            <div class="flex justify-end gap-2">
+            <div class="sticky bottom-0 z-10 flex shrink-0 justify-end gap-2 border-t border-line bg-white px-6 py-4">
                 <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
                 <button type="submit" class="btn btn-primary">Simpan</button>
             </div>

@@ -37,7 +37,7 @@
                     <input data-code type="text" maxlength="300" autocomplete="off" autocapitalize="characters" placeholder="Kode aset bila label rusak" class="field min-h-12 min-w-0 flex-1 text-base" aria-label="Kode aset">
                     <button type="button" data-add class="btn btn-primary min-h-12 shrink-0">Periksa</button>
                 </div>
-                <p data-msg role="status" class="hidden rounded-control px-3.5 py-3 text-body font-medium"></p>
+                <p data-msg role="status" aria-live="polite" class="hidden rounded-control px-3.5 py-3 text-body font-medium"></p>
             </section>
 
             <form data-form class="flex flex-col gap-3 rounded-card border border-line bg-white p-4" novalidate>
@@ -100,17 +100,38 @@
                 var p = $('[data-progress]'); p.textContent = (parseInt(p.dataset.base, 10) + 0) + ' dari ' + p.dataset.total;
             }
             async function check(code, method) {
-                var res = await fetch(root.dataset.scanUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ code: code, method: method }), credentials: 'same-origin' });
-                var j = await res.json().catch(function () { return {}; });
-                if (!res.ok) { say(msg, j.message || 'Pemeriksaan gagal.', false); return; }
-                if (staged.some(function (s) { return s.label === j.data.code; })) { say(msg, 'Unit ' + j.data.code + ' sudah terpindai.', false); return; }
-                staged.push({ code: code, label: j.data.code, method: method });
-                say(msg, 'Unit ' + j.data.code + ' cocok dengan daftar tugas.', true); render();
+                var btn = $('[data-add]');
+                if (btn) { btn.disabled = true; btn.textContent = 'Memeriksa…'; }
+                say(msg, 'Memeriksa kode ' + code + '…', true);
+                var okResult = false;
+                try {
+                    var res = await fetch(root.dataset.scanUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ code: code, method: method }), credentials: 'same-origin' });
+                    var j = await res.json().catch(function () { return {}; });
+                    if (res.status === 419 || res.status === 401) { say(msg, 'Sesi berakhir. Muat ulang halaman lalu masuk kembali.', false); }
+                    else if (!res.ok) {
+                        var reason = j.message || (j.errors && j.errors.code && j.errors.code[0]) || 'Pemeriksaan gagal.';
+                        say(msg, 'Kode ' + code + ' tidak dapat diserahkan: ' + reason, false);
+                    }
+                    else if (!j.data || !j.data.code) { say(msg, 'Jawaban server tidak dikenali. Muat ulang halaman lalu coba lagi.', false); }
+                    else if (staged.some(function (s) { return s.label === j.data.code; })) { say(msg, 'Unit ' + j.data.code + ' sudah terpindai.', false); }
+                    else {
+                        staged.push({ code: code, label: j.data.code, method: method });
+                        say(msg, 'Berhasil: unit ' + j.data.code + ' cocok dengan daftar tugas.', true); render();
+                        okResult = true;
+                    }
+                } catch (e) {
+                    say(msg, 'Tidak ada sambungan. Periksa sinyal lalu coba lagi.', false);
+                }
+                if (btn) { btn.disabled = false; btn.textContent = 'Periksa'; }
+                if (msg.scrollIntoView) { msg.scrollIntoView({ block: 'nearest' }); }
+                return okResult;
             }
             $('[data-add]').addEventListener('click', function () {
-                var v = $('[data-code]').value.trim(); if (!v) { say(msg, 'Isi kode aset terlebih dahulu.', false); return; }
-                check(v, 'manual').then(function () { $('[data-code]').value = ''; });
+                var input = $('[data-code]'), v = input.value.trim();
+                if (!v) { say(msg, 'Isi kode aset terlebih dahulu.', false); input.focus(); return; }
+                check(v, 'manual').then(function (ok) { if (ok) { input.value = ''; } });
             });
+            $('[data-code]').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); $('[data-add]').click(); } });
 
             // Kamera pemindai (hanya bila peramban mendukung; selain itu cukup ketik kode).
             var note = $('[data-camera-note]'), start = $('[data-camera-start]'), box = $('[data-camera-box]'), video = $('[data-video]');
