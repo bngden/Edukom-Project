@@ -7,13 +7,13 @@ use App\Models\DeviceReferenceItem;
 use Illuminate\Database\Seeder;
 
 /**
- * Jenis perangkat bawaan (idempoten): Laptop, Charger, Mouse. Jenis lain tetap dikelola Admin di AD-34.
+ * Jenis perangkat bawaan (idempoten): Laptop, Charger, Mouse, Keyboard Eksternal. Jenis lain tetap dikelola Admin di AD-34.
  */
 class DeviceTypeSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (['Laptop', 'Charger', 'Mouse'] as $name) {
+        foreach (['Laptop', 'Charger', 'Mouse', 'Keyboard Eksternal'] as $name) {
             if (DeviceReferenceItem::query()->where('kind', DeviceReferenceKind::DeviceType)->where('name', $name)->exists()) {
                 continue;
             }

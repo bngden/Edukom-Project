@@ -1025,3 +1025,10 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Branch:** feat/TTK4-konsolidasi-teknisi
 - **Cakupan:** matriks akses seluruh rute Teknisi diambil dari daftar rute (17 web + 11 API; tamu 401/login, peran lain 403, token Sanctum peran lain 403, tiket tidak berubah); uji mesin status tiket (INT-10, REL-08): 5 status × 7 aksi, jalur Selesai dan Tidak Dapat Diperbaiki, invarian `active_device_id` dan status perangkat, penyelesaian ganda dari salinan basi; `TeknisiDemoSeeder` (lima tiket) dan `docs/tasks/teknisi/UJI-LAPANGAN.md`.
 - **Test:** 48 tes baru (TeknisiAccessMatrixTest 7, TeknisiTicketStateMachineTest 40, TeknisiDemoSeederTest 1). Irisan Teknisi TTK0–TTK4 selesai.
+
+### REV-3 — Tambah Keyboard Eksternal ke jenis perangkat bawaan (2026-12-26)
+- **Branch:** fix/revisi-hasil-uji
+- **Cakupan:** Tambah 'Keyboard Eksternal' ke daftar jenis perangkat bawaan di `DeviceTypeSeeder` (setelah Mouse). Seeder tetap idempoten dan tidak menduplikasi jenis yang sudah ada.
+- **Test:** REV-3 di `DeviceInventoryTest`: keempat jenis (Laptop, Charger, Mouse, Keyboard Eksternal) tersedia di dropdown, dan perangkat dari ketiga jenis tambahan bisa didaftarkan.
+- **File diubah:** `database/seeders/DeviceTypeSeeder.php` (tambah 'Keyboard Eksternal'), `tests/Feature/Admin/DeviceInventoryTest.php` (update test REV-3).
+- **Hasil:** Test 17 lulus, Pint OK. Seeder dijalankan di `db_edukom_demo` (4 jenis aktif: Laptop, Charger, Mouse, Keyboard Eksternal).
