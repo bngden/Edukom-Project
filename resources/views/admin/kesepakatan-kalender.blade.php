@@ -215,7 +215,7 @@
             </p>
 
             @if ($error = $fieldError($hoursBag, 'ranges') ?: $hoursBag->first('general'))
-                <x-alert>{{ $error }}</x-alert>
+                <x-admin.alert>{{ $error }}</x-admin.alert>
             @endif
 
             <div class="overflow-hidden rounded-card border border-line">
@@ -394,7 +394,7 @@
                     <p class="text-caption text-muted">{{ $school->name }}</p>
                 </div>
 
-                @if ($nonEffectiveBag->has('general'))<x-alert>{{ $nonEffectiveBag->first('general') }}</x-alert>@endif
+                @if ($nonEffectiveBag->has('general'))<x-admin.alert>{{ $nonEffectiveBag->first('general') }}</x-admin.alert>@endif
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <label class="flex flex-col gap-1.5">

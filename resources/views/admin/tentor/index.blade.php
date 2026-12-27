@@ -8,7 +8,7 @@
     </div>
 
     @if ($tutorBag->any())
-        <x-alert type="danger" class="mt-4">{{ $tutorBag->first() }}</x-alert>
+        <x-admin.alert type="danger" class="mt-4">{{ $tutorBag->first() }}</x-admin.alert>
     @endif
 
     <form method="GET" class="mt-5 flex flex-wrap items-end gap-3">

@@ -40,7 +40,7 @@
     </form>
 
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     @if (filled($filters['subject_id'] ?? null) && $logs->isNotEmpty())

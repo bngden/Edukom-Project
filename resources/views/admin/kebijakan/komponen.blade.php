@@ -8,7 +8,7 @@
 @endphp
 <x-layouts.admin title="Komponen Honorarium">
     @include('admin.partials.settings-nav')
-    <x-alert tone="info" class="mb-5">Halaman ini hanya untuk dilihat. Komponen honorarium dan parameter kebijakan hanya dapat diubah oleh Owner.</x-alert>
+    <x-admin.alert tone="info" class="mb-5">Halaman ini hanya untuk dilihat. Komponen honorarium dan parameter kebijakan hanya dapat diubah oleh Owner.</x-admin.alert>
     <ul class="divide-y divide-line rounded-card border border-line">
         @foreach ($components as $honor)
             @php

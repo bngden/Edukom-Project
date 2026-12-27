@@ -1,6 +1,6 @@
 <x-layouts.admin title="Buat penugasan distribusi">
     @if ($errors->any())
-        <x-alert class="mb-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mb-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <form method="GET" action="{{ route('admin.distribusi.create') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -44,7 +44,7 @@
     </div>
 
     @if ($deactivate->any())
-        <x-alert type="danger" class="mt-4">{{ $deactivate->first() }}</x-alert>
+        <x-admin.alert type="danger" class="mt-4">{{ $deactivate->first() }}</x-admin.alert>
     @endif
 
     <section aria-labelledby="profil" class="mt-8">
@@ -138,7 +138,7 @@
         </div>
 
         @if ($coop->any() || $editCoop->any())
-            <x-alert type="danger" class="mt-4">{{ $coop->any() ? $coop->first() : $editCoop->first() }}</x-alert>
+            <x-admin.alert type="danger" class="mt-4">{{ $coop->any() ? $coop->first() : $editCoop->first() }}</x-admin.alert>
         @endif
 
         <div class="mt-4 flex flex-col gap-3">

@@ -1,13 +1,13 @@
 @php
     $programBag = $errors->getBag('program');
 @endphp
-<x-layouts.admin title="Program">
-    <p class="text-muted">Katalog program Edukom. Program dipilih dari katalog saat mencatat baris kesepakatan jadwal, tidak diketik ulang.</p>
+<x-layouts.admin title="Modul Siswa">
+    <p class="text-muted">Katalog Modul Siswa Edukom. Modul dipilih dari katalog saat mencatat baris kesepakatan jadwal, tidak diketik ulang.</p>
 
     <section aria-labelledby="katalog" class="mt-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 id="katalog" class="text-[16px] leading-6 font-semibold">Katalog program</h2>
+                <h2 id="katalog" class="text-[16px] leading-6 font-semibold">Katalog Modul Siswa</h2>
                 <p class="mt-1 text-caption text-muted">Program yang sudah dipilih pada kesepakatan hanya dapat dinonaktifkan.</p>
             </div>
 
@@ -27,7 +27,7 @@
         </div>
 
         @if ($programBag->any())
-            <x-alert type="danger" class="mt-4">{{ $programBag->first() }}</x-alert>
+            <x-admin.alert type="danger" class="mt-4">{{ $programBag->first() }}</x-admin.alert>
         @endif
 
         <div class="mt-4 overflow-hidden rounded-card border border-line">

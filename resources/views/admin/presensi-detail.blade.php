@@ -12,7 +12,7 @@
     @if ($a->status_note)<p class="mt-2">Catatan status: {{ $a->status_note }}</p>@endif
     <p class="mt-2">Laporan Pertemuan: {{ $report ? $report['status'].' (dikirim '.$report['submitted_at'].')' : 'belum ada' }}</p>
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     <form method="POST" action="{{ route('admin.presensi.decide', $a) }}" class="mt-4 grid max-w-xl gap-3">
         @csrf

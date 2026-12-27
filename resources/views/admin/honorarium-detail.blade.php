@@ -2,10 +2,10 @@
     <a class="underline" href="{{ route('admin.honorarium', ['month' => $month]) }}">← Kembali ke ringkasan</a>
     <h2 class="mt-3 text-xl font-semibold">{{ $tutor->name }} · {{ $period->starts_on->translatedFormat('F Y') }}</h2>
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     <p class="mt-2">Total: <strong>Rp{{ number_format($detail['total'], 0, ',', '.') }}</strong></p>
     <div class="mt-4 overflow-x-auto rounded-card border border-line">

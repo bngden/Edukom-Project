@@ -63,7 +63,7 @@
         @endif
     </form>
 
-    @if ($resolveBag->has('general'))<x-alert class="mt-4">{{ $resolveBag->first('general') }}</x-alert>@endif
+    @if ($resolveBag->has('general'))<x-admin.alert class="mt-4">{{ $resolveBag->first('general') }}</x-admin.alert>@endif
 
     @if ($items->isEmpty())
         <p class="mt-6 rounded-card border border-line px-5 py-8 text-center text-muted">

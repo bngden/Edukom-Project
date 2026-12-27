@@ -74,7 +74,7 @@ it('penetapan program per sekolah sudah dihapus; program dipilih pada kesepakata
     $this->postJson("/api/v1/schools/{$school->id}/program-assignments", ['program_id' => 1])->assertNotFound();
 
     $this->withoutVite();
-    $this->get('/admin/program')->assertOk()->assertSee('Katalog program')->assertDontSee('Tetapkan program');
+    $this->get('/admin/program')->assertOk()->assertSee('Katalog Modul Siswa')->assertDontSee('Tetapkan program');
 });
 
 it('owner melihat program tetapi tidak mengubahnya', function () {

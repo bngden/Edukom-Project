@@ -56,7 +56,7 @@
     </div>
 
     @if ($statusBag->any())
-        <x-alert type="danger" class="mt-4">{{ $statusBag->first() }}</x-alert>
+        <x-admin.alert type="danger" class="mt-4">{{ $statusBag->first() }}</x-admin.alert>
     @endif
 
     <section aria-labelledby="profil" class="mt-8">
@@ -171,7 +171,7 @@
         </p>
 
         @if ($distanceBag->any())
-            <x-alert type="danger" class="mt-4">{{ $distanceBag->first() }}</x-alert>
+            <x-admin.alert type="danger" class="mt-4">{{ $distanceBag->first() }}</x-admin.alert>
         @endif
 
         <div class="mt-4 overflow-hidden rounded-card border border-line">

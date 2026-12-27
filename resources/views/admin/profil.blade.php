@@ -1,6 +1,6 @@
 <x-layouts.admin title="Profil">
     <p class="max-w-[72ch] text-muted">Anda masuk dengan akun pribadi. Surel dan peran hanya dapat diubah Owner.</p>
-    @if (session('status'))<x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>@endif
+    @if (session('status'))<x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>@endif
     <form method="POST" action="{{ route('admin.profil.update') }}" class="mt-5 flex max-w-[480px] flex-col gap-4" novalidate>
         @csrf
         @method('PUT')

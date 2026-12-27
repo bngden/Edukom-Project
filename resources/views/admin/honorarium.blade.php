@@ -1,10 +1,10 @@
 <x-layouts.admin title="Honorarium">
     <p class="max-w-[72ch] text-muted">Perhitungan honorarium dari sesi berstatus Sah pada periode yang sudah ditutup. Besaran memakai tarif pada tanggal sesi.</p>
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     <form method="GET" action="{{ route('admin.honorarium') }}" class="mt-4 flex flex-wrap items-end gap-3">
         <label class="flex flex-col gap-1.5"><span class="font-medium">Bulan</span><input type="month" name="month" value="{{ $month }}" class="field"></label>
@@ -18,7 +18,7 @@
         @endif
     </div>
     @if ($rejection)
-        <x-alert class="mt-4">Ditolak Owner: {{ $rejection }}. Perbaiki lalu ajukan kembali.</x-alert>
+        <x-admin.alert class="mt-4">Ditolak Owner: {{ $rejection }}. Perbaiki lalu ajukan kembali.</x-admin.alert>
     @endif
     @if ($period->status->value === 'awaiting_approval')
         <form method="POST" action="{{ route('admin.honorarium.withdraw') }}" class="mt-3">@csrf<input type="hidden" name="month" value="{{ $month }}"><button type="submit" class="btn btn-secondary">Tarik pengajuan</button></form>
@@ -39,7 +39,7 @@
         <p class="mt-3 text-muted">Tutup periode di halaman Periode &amp; Rekap sebelum menghitung honorarium.</p>
     @endif
     @if ($summary['missing_distance'] > 0)
-        <x-alert class="mt-4">{{ $summary['missing_distance'] }} baris uang transportasi belum memiliki jarak. Isi jarak pada rincian tentor sebelum diajukan.</x-alert>
+        <x-admin.alert class="mt-4">{{ $summary['missing_distance'] }} baris uang transportasi belum memiliki jarak. Isi jarak pada rincian tentor sebelum diajukan.</x-admin.alert>
     @endif
     @if ($summary['rows']->isEmpty())
         <p class="mt-4 rounded-card border border-line px-6 py-10 text-center text-muted">Belum ada hasil perhitungan.</p>

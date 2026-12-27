@@ -25,7 +25,7 @@
     </div>
 
     @if ($publishBag->any())
-        <x-alert class="mx-5 mt-5">{{ $publishBag->first('general') }}</x-alert>
+        <x-admin.alert class="mx-5 mt-5">{{ $publishBag->first('general') }}</x-admin.alert>
     @endif
 
     <form id="form-terbitkan" method="POST" action="{{ route('admin.jadwal.publish', [$school, $schedule]) }}">

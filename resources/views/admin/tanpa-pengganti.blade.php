@@ -5,10 +5,10 @@
     </p>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <nav class="mt-4 flex gap-2" aria-label="Saring status">

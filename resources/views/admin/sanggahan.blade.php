@@ -1,7 +1,7 @@
 <x-layouts.admin title="Sanggahan Honorarium">
     <p class="max-w-[72ch] text-muted">Tanggapi sanggahan honorarium dari tentor sebelum batas waktu. Sanggahan yang diterima menjadi usulan penyesuaian kepada Owner.</p>
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     <nav class="mt-4 flex flex-wrap gap-2" aria-label="Saring status">
         <a class="btn {{ $status === 'open' ? 'btn-primary' : 'btn-secondary' }}" href="{{ route('admin.sanggahan') }}">Perlu Tindakan</a>

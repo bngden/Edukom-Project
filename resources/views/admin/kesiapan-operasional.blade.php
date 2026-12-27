@@ -22,9 +22,9 @@
         @endforeach
     </nav>
 
-    @if ($correctBag->has('general'))<x-alert class="mt-4">{{ $correctBag->first('general') }}</x-alert>@endif
-    @if ($progressBag->has('general'))<x-alert class="mt-4">{{ $progressBag->first('general') }}</x-alert>@endif
-    @if ($issueBag->has('general'))<x-alert class="mt-4">{{ $issueBag->first('general') }}</x-alert>@endif
+    @if ($correctBag->has('general'))<x-admin.alert class="mt-4">{{ $correctBag->first('general') }}</x-admin.alert>@endif
+    @if ($progressBag->has('general'))<x-admin.alert class="mt-4">{{ $progressBag->first('general') }}</x-admin.alert>@endif
+    @if ($issueBag->has('general'))<x-admin.alert class="mt-4">{{ $issueBag->first('general') }}</x-admin.alert>@endif
 
     @if ($tab === 'kesiapan')
         <p class="mt-4 rounded-control bg-quiet px-3.5 py-2.5 text-caption">

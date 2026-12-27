@@ -4,20 +4,20 @@
     </p>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     @if (session('failed'))
-        <x-alert class="mt-4">
+        <x-admin.alert class="mt-4">
             <p class="font-medium">Sebagian kasus belum dapat disahkan dan tetap menunggu:</p>
             <ul class="mt-1 list-disc pl-5">
                 @foreach (session('failed') as $f)
                     <li>Kasus #{{ $f['case_id'] }}: {{ implode(' ', $f['reasons']) }}</li>
                 @endforeach
             </ul>
-        </x-alert>
+        </x-admin.alert>
     @endif
 
     <form method="GET" action="{{ route('admin.pengesahan-pengganti') }}" class="mt-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">

@@ -6,8 +6,9 @@ namespace App\Domain\Admin;
  * Satu-satunya sumber menu Admin: dipakai sidebar layout, pendaftaran rute, dan halaman kerangka,
  * agar urutan menu dan daftar halaman tidak dapat berbeda.
  *
- * Urutan grup dan butir mengikuti design.md bagian 8 (menu terkunci: tidak ditambah, dihapus, atau
- * diurutkan ulang) dan urutan data-path pada ekspor Stitch. Kolom `srs` memuat kode kebutuhan Admin
+ * Urutan grup dan butir mengikuti design.md bagian 8 dan ekspor Stitch v2 (menu tidak ditambah atau
+ * dihapus; revisi desain v2 memindahkan Kelompok dari Data Induk ke Penjadwalan dan menamai butir
+ * `program` sebagai "Modul Siswa", slug dan rute tidak berubah). Kolom `srs` memuat kode kebutuhan Admin
  * dari docs/srs/SRS_Edukom_Revisi.md; `waiting` menyebut modul yang harus aktif lebih dulu.
  */
 class AdminMenu
@@ -25,11 +26,11 @@ class AdminMenu
             'Data Induk' => [
                 self::item('sekolah-mitra', 'Sekolah Mitra', 'domain', 'AD-01', 'Data Sekolah Mitra dan Kerja Sama', 'modul Administrasi Pembelajaran'),
                 self::item('peserta-kelas', 'Peserta & Kelas', 'description', 'AD-02', 'Formulir, Kelas, dan Peserta', 'modul Administrasi Pembelajaran'),
-                self::item('program', 'Program', 'co_present', 'AD-03', 'Katalog Program dan Pemantauan Target', 'modul Administrasi Pembelajaran'),
-                self::item('kelompok', 'Kelompok', 'swap_horiz', 'AD-04', 'Pembagian Kelompok dan Perencanaan Sesi', 'data peserta (AD-02) dan program (AD-03)'),
+                self::item('program', 'Modul Siswa', 'co_present', 'AD-03', 'Katalog Program dan Pemantauan Target', 'modul Administrasi Pembelajaran'),
                 self::item('tentor', 'Tentor', 'person', 'AD-05', 'Data dan Status Keaktifan Tentor', 'modul Administrasi Pembelajaran'),
             ],
             'Penjadwalan' => [
+                self::item('kelompok', 'Kelompok', 'swap_horiz', 'AD-04', 'Pembagian Kelompok dan Perencanaan Sesi', 'data peserta (AD-02) dan program (AD-03)'),
                 self::item('kesepakatan-kalender', 'Kesepakatan & Kalender', 'event_available', 'AD-06', 'Kesepakatan Jadwal, Jam Sekolah, dan Tanggal Tidak Efektif', 'data sekolah mitra (AD-01)'),
                 self::item('jadwal', 'Jadwal', 'event_available', 'AD-07, AD-08, AD-09', 'Penyusunan, Penerbitan, dan Penjadwalan Ulang Jadwal', 'kelompok (AD-04), tentor (AD-05), dan kesepakatan jadwal (AD-06)'),
                 self::item('kesiapan-operasional', 'Kesiapan Operasional', 'pin_drop', 'AD-10', 'Pemantauan Kesiapan Operasional', 'jadwal terbit (AD-08) dan inventaris perangkat (AD-30)'),

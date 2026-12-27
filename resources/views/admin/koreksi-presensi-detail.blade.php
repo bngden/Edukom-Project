@@ -1,7 +1,7 @@
 <x-layouts.admin title="Tinjau Koreksi Presensi">
     <p><a class="underline" href="{{ route('admin.koreksi-presensi') }}">← Kembali</a></p>
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     <h2 class="mt-3 font-semibold">{{ $c->tutor->name }} · {{ $c->kind->label() }}</h2>
     <p class="text-muted">{{ $c->meeting->school->name }} · {{ $c->meeting->date->translatedFormat('l, j F Y') }} · {{ $c->meeting->timeLabel() }} · {{ $c->meeting->program->name }} · {{ $c->meeting->group->name }}</p>

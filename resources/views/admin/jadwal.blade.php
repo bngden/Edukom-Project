@@ -45,7 +45,7 @@
         {{-- Belum ada jadwal: pilih kesepakatan --}}
         <section aria-labelledby="pilih-kesepakatan" class="mt-6">
             <h2 id="pilih-kesepakatan" class="font-semibold">Kesepakatan {{ $year }} semester {{ $semester->label() }}</h2>
-            @if ($scheduleBag->any())<x-alert class="mt-3">{{ $scheduleBag->first() }}</x-alert>@endif
+            @if ($scheduleBag->any())<x-admin.alert class="mt-3">{{ $scheduleBag->first() }}</x-admin.alert>@endif
 
             @forelse ($agreements as $agreement)
                 @php $missing = $agreement->missingFields(); @endphp
@@ -132,9 +132,9 @@
                 @endif
             </div>
         @endif
-        @if ($publishBag->any() && ! $preview && $failedMeetings->isEmpty())<x-alert class="mt-3">{{ $publishBag->first('general') }}</x-alert>@endif
-        @if ($completeBag->any())<x-alert class="mt-3">{{ $completeBag->first('general') }}</x-alert>@endif
-        @if ($assignBag->any())<x-alert class="mt-3">{{ $assignBag->first() }}</x-alert>@endif
+        @if ($publishBag->any() && ! $preview && $failedMeetings->isEmpty())<x-admin.alert class="mt-3">{{ $publishBag->first('general') }}</x-admin.alert>@endif
+        @if ($completeBag->any())<x-admin.alert class="mt-3">{{ $completeBag->first('general') }}</x-admin.alert>@endif
+        @if ($assignBag->any())<x-admin.alert class="mt-3">{{ $assignBag->first() }}</x-admin.alert>@endif
 
         <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
             {{-- Kalender mingguan --}}
@@ -218,7 +218,7 @@
         {{-- Pertemuan Tidak Lolos --}}
         <section id="tidak-lolos" aria-labelledby="judul-tidak-lolos" class="mt-8 scroll-mt-6">
             <h2 id="judul-tidak-lolos" class="font-semibold">Pertemuan Tidak Lolos</h2>
-            @if ($publishBag->any() && ! $preview && $failedMeetings->isNotEmpty())<x-alert class="mt-3">{{ $publishBag->first('general') }}</x-alert>@endif
+            @if ($publishBag->any() && ! $preview && $failedMeetings->isNotEmpty())<x-admin.alert class="mt-3">{{ $publishBag->first('general') }}</x-admin.alert>@endif
             @if ($failedMeetings->isEmpty())
                 <p class="mt-2 text-caption text-muted">
                     Tidak ada. @if ($summary['unchecked'] > 0) {{ $summary['unchecked'] }} pemeriksaan jumlah laptop Belum Diperiksa karena data laptop belum dicatat; dikonfirmasi saat penerbitan. @endif

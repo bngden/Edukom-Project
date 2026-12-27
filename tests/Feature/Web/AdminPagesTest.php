@@ -21,7 +21,7 @@ it('admin membuka Beranda Admin dengan sidebar sesuai menu referensi', function 
     $this->get('/admin')
         ->assertOk()
         // assertSeeInOrder meng-escape teksnya sendiri, jadi "&" ditulis apa adanya.
-        ->assertSeeInOrder(['Utama', 'Beranda', 'Tindak Lanjut', 'Data Induk', 'Sekolah Mitra', 'Penjadwalan', 'Jadwal', 'Administrasi', 'Verifikasi Laporan', 'Izin & Pengganti', 'Pengesahan Pengganti', 'Presensi & Honor', 'Honorarium', 'Aset', 'Inventaris', 'Lainnya', 'Pengaturan'])
+        ->assertSeeInOrder(['Utama', 'Beranda', 'Tindak Lanjut', 'Data Induk', 'Sekolah Mitra', 'Modul Siswa', 'Penjadwalan', 'Kelompok', 'Jadwal', 'Administrasi', 'Verifikasi Laporan', 'Izin & Pengganti', 'Pengesahan Pengganti', 'Presensi & Honor', 'Honorarium', 'Aset', 'Inventaris', 'Lainnya', 'Pengaturan'])
         ->assertSee('aria-current="page"', false)
         ->assertSee('Akses cepat');
 });

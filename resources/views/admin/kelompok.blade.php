@@ -143,8 +143,8 @@
                     @if ($problems !== [])
                         <p role="status" class="mt-3 rounded-control bg-warning-bg px-3.5 py-2.5 text-caption font-medium text-warning">{{ implode(' ', $problems) }}</p>
                     @endif
-                    @if ($finalizeBag->any())<div class="mt-3"><x-alert>{{ $finalizeBag->first('status') ?: $finalizeBag->first('general') ?: $finalizeBag->first('effective_from') }}</x-alert></div>@endif
-                    @if ($draftBag->any())<div class="mt-3"><x-alert>{{ $draftBag->first('placements') ?: $draftBag->first('general') }}</x-alert></div>@endif
+                    @if ($finalizeBag->any())<div class="mt-3"><x-admin.alert>{{ $finalizeBag->first('status') ?: $finalizeBag->first('general') ?: $finalizeBag->first('effective_from') }}</x-admin.alert></div>@endif
+                    @if ($draftBag->any())<div class="mt-3"><x-admin.alert>{{ $draftBag->first('placements') ?: $draftBag->first('general') }}</x-admin.alert></div>@endif
 
                     @if ($students->isEmpty())
                         <p class="mt-4 rounded-card border border-line px-5 py-6 text-muted">Belum ada siswa tervalidasi pada kelas dalam cakupan.</p>
@@ -242,7 +242,7 @@
                         @csrf
                         <input type="hidden" name="_bag" value="membership">
                         <h2 id="judul-anggota" class="text-[18px] leading-[26px] font-semibold">Ubah keanggotaan</h2>
-                        @if ($membershipBag->has('general'))<x-alert>{{ $membershipBag->first('general') }}</x-alert>@endif
+                        @if ($membershipBag->has('general'))<x-admin.alert>{{ $membershipBag->first('general') }}</x-admin.alert>@endif
                         <label class="flex flex-col gap-1.5">
                             <span class="font-medium">Siswa</span>
                             <select name="student_id" class="field" required>
@@ -316,7 +316,7 @@
                     <input type="hidden" name="_bag" value="plan">
                     <input type="hidden" name="academic_year" value="{{ $year }}">
                     <input type="hidden" name="semester" value="{{ $semester->value }}">
-                    @if ($planBag->has('general'))<x-alert>{{ $planBag->first('general') }}</x-alert>@endif
+                    @if ($planBag->has('general'))<x-admin.alert>{{ $planBag->first('general') }}</x-admin.alert>@endif
                     <label class="flex flex-col gap-1.5">
                         <span class="font-medium">Tentor tersedia per hari</span>
                         <input type="number" min="0" name="tutors_per_day" readonly value="{{ $autoTutors }}" class="field bg-quiet" aria-describedby="hint-tentor">
@@ -385,7 +385,7 @@
                 <input type="hidden" name="_bag" value="division">
                 <input type="hidden" name="academic_year" value="{{ $year }}">
                 <h2 id="judul-pembagian" class="text-[18px] leading-[26px] font-semibold">Bagi kelompok</h2>
-                @if ($divisionBag->has('general'))<x-alert>{{ $divisionBag->first('general') }}</x-alert>@endif
+                @if ($divisionBag->has('general'))<x-admin.alert>{{ $divisionBag->first('general') }}</x-admin.alert>@endif
                 <fieldset class="flex flex-col gap-2">
                     <legend class="mb-1 font-medium">Cakupan</legend>
                     <p class="text-caption text-muted">Satu kelas, atau gabungan beberapa kelas bertingkat sama.</p>

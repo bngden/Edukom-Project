@@ -16,7 +16,7 @@
         </div>
     </form>
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     @if ($threshold === null)
         <p class="mt-3 text-muted">Ambang frekuensi izin belum dikonfigurasi Owner, sehingga penanda tidak ditampilkan.</p>

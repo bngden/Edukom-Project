@@ -7,13 +7,13 @@
     </p>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @foreach (session('warnings', []) as $warning)
-        <x-alert tone="warning" class="mt-3">{{ $warning }}</x-alert>
+        <x-admin.alert tone="warning" class="mt-3">{{ $warning }}</x-admin.alert>
     @endforeach
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <form method="GET" action="{{ route('admin.pengadaan') }}" class="mt-5 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">

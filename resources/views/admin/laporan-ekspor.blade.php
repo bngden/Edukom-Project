@@ -4,8 +4,8 @@
 <x-layouts.admin title="Laporan & Ekspor">
     <p class="max-w-[72ch] text-muted">Cari dan saring laporan rinci, lalu ekspor ke lembar kerja (CSV) atau dokumen siap cetak. Setiap ekspor mencatat judul, penyaring, nama pengekspor, dan waktu ekspor.</p>
 
-    @if (session('status'))<x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>@endif
-    @if ($errors->any())<x-alert class="mt-4">{{ $errors->first() }}</x-alert>@endif
+    @if (session('status'))<x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>@endif
+    @if ($errors->any())<x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>@endif
 
     <nav aria-label="Jenis laporan" class="mt-5 flex flex-wrap gap-1 border-b border-line">
         @foreach ($types as $key => $label)

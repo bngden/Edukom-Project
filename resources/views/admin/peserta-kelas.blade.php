@@ -325,7 +325,7 @@
             @endif
 
             @if ($changeBag->any())
-                <x-alert type="danger" class="mt-4">{{ $changeBag->first() }}</x-alert>
+                <x-admin.alert type="danger" class="mt-4">{{ $changeBag->first() }}</x-admin.alert>
             @endif
 
             {{--

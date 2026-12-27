@@ -1,10 +1,10 @@
 <x-layouts.admin title="Periode & Rekap">
     <p class="max-w-[72ch] text-muted">Rekap presensi per tentor dan penutupan periode penggajian. Setelah ditutup, presensi periode terkunci.</p>
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     <form method="GET" action="{{ route('admin.periode-rekap') }}" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label class="flex flex-col gap-1.5"><span class="font-medium">Bulan</span><input type="month" name="month" value="{{ $month }}" class="field"></label>

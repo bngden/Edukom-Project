@@ -19,7 +19,7 @@
     <p class="mt-3 text-[18px] font-semibold">
         @if ($current){{ $display($current) }} <span class="text-caption font-normal text-muted">berlaku sejak {{ Format::date($current->effective_from, short: true) }}</span>@else<x-chip tone="warning">Belum ada besaran</x-chip>@endif
     </p>
-    @if ($scheduled)<x-alert tone="info" class="mt-3">Akan berubah menjadi {{ $display($scheduled) }} mulai {{ Format::date($scheduled->effective_from, short: true) }}.</x-alert>@endif
+    @if ($scheduled)<x-admin.alert tone="info" class="mt-3">Akan berubah menjadi {{ $display($scheduled) }} mulai {{ Format::date($scheduled->effective_from, short: true) }}.</x-admin.alert>@endif
     <h3 class="mt-8 text-[16px] font-semibold">Riwayat perubahan</h3>
     @include('owner._version-history', ['versions' => $versions, 'display' => $display, 'empty' => 'Belum ada besaran yang ditetapkan.'])
 </x-layouts.admin>

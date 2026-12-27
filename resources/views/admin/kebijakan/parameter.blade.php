@@ -5,7 +5,7 @@
 @endphp
 <x-layouts.admin title="Parameter Kebijakan">
     @include('admin.partials.settings-nav')
-    <x-alert tone="info" class="mb-5">Halaman ini hanya untuk dilihat. Komponen honorarium dan parameter kebijakan hanya dapat diubah oleh Owner.</x-alert>
+    <x-admin.alert tone="info" class="mb-5">Halaman ini hanya untuk dilihat. Komponen honorarium dan parameter kebijakan hanya dapat diubah oleh Owner.</x-admin.alert>
     <div class="flex flex-col gap-8">
         @foreach ($groups as $group => $parameters)
             <section aria-labelledby="g-{{ \Illuminate\Support\Str::slug($group) }}">

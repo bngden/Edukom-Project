@@ -8,8 +8,8 @@
         dan akun Admin dikelola Owner.
     </p>
 
-    @if (session('status'))<x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>@endif
-    @if ($errors->any() && ! $create->any())<x-alert class="mt-4">{{ $errors->first() }}</x-alert>@endif
+    @if (session('status'))<x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>@endif
+    @if ($errors->any() && ! $create->any())<x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>@endif
 
     <form method="GET" action="{{ route('admin.pengaturan.akun') }}" class="mt-5 flex flex-wrap items-end gap-3">
         <label class="flex flex-col gap-1.5"><span class="font-medium">Peran</span>

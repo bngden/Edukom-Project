@@ -205,7 +205,7 @@
             {{-- Ruang bawah disisakan di HP agar isi terakhir tidak tertutup navigasi bawah. --}}
             <main class="px-5 py-6 max-md:pb-24 sm:px-8 sm:py-8">
                 @if (session('status'))
-                    <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
+                    <x-admin.alert type="success" class="mb-6">{{ session('status') }}</x-admin.alert>
                 @endif
                 {{ $slot }}
             </main>

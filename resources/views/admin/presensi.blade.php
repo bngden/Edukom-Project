@@ -15,7 +15,7 @@
         <div class="flex items-end"><button type="submit" class="btn btn-primary">Terapkan</button></div>
     </form>
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     <form method="POST" action="{{ route('admin.presensi.auto-validate') }}" class="mt-3">
         @csrf
@@ -23,7 +23,7 @@
         <button type="submit" class="btn btn-secondary">Sahkan otomatis presensi yang memenuhi syarat</button>
     </form>
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     @if ($rows->isEmpty())

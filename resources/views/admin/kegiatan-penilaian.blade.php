@@ -5,7 +5,7 @@
 
     {{-- Pesan sukses ditampilkan sekali oleh layout admin; di sini hanya galat validasi. --}}
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <h2 class="mt-8 text-lg font-semibold">Kegiatan baru</h2>

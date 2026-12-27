@@ -4,10 +4,10 @@
 @endphp
 <x-layouts.admin :title="$a->number">
     @if (session('status'))
-        <x-alert tone="success" class="mb-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mb-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mb-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mb-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <div class="flex flex-wrap items-center gap-3">
@@ -20,13 +20,13 @@
     @endif
 
     @if ($a->schedule_changed_at)
-        <x-alert tone="warning" class="mt-4">
+        <x-admin.alert tone="warning" class="mt-4">
             {{ $a->schedule_change_note }} Sesuaikan penugasan (ubah waktu atau Kurir) atau tandai sudah ditinjau.
             <form method="POST" action="{{ route('admin.distribusi.schedule', $a) }}" class="mt-2">
                 @csrf
                 <button type="submit" class="btn btn-secondary h-9 px-3">Tandai sudah ditinjau</button>
             </form>
-        </x-alert>
+        </x-admin.alert>
     @endif
 
     <h3 class="mt-6 font-medium">Pertemuan</h3>

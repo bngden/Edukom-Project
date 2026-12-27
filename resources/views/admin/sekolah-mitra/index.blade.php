@@ -74,7 +74,7 @@
     @endunless
 
     @if ($duplicates->isNotEmpty())
-        <x-alert type="warning" class="mt-5">
+        <x-admin.alert type="warning" class="mt-5">
             <p class="font-semibold">Ditemukan sekolah yang berpotensi sama:</p>
             <ul class="mt-1 flex flex-col gap-1">
                 @foreach ($duplicates as $candidate)
@@ -87,7 +87,7 @@
                 @endforeach
             </ul>
             <p class="mt-2 text-caption">Pakai data lama bila sekolahnya sama. Bila memang sekolah berbeda, isi alasan saat menambah.</p>
-        </x-alert>
+        </x-admin.alert>
     @endif
 
     <div class="mt-6 overflow-hidden rounded-card border border-line">

@@ -1,7 +1,7 @@
 <x-layouts.admin title="Koreksi Presensi">
     <p class="max-w-[72ch] text-muted">Tinjau pengajuan koreksi presensi dari tentor. Lembar presensi fisik hanya bukti pendukung, bukan syarat sesi sah.</p>
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     <nav class="mt-4 flex flex-wrap gap-2" aria-label="Saring status">
         <a class="btn {{ $status === 'open' ? 'btn-primary' : 'btn-secondary' }}" href="{{ route('admin.koreksi-presensi') }}">Perlu Tindakan</a>

@@ -40,10 +40,10 @@
     </div>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-5">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-5">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any() && ! $create->any() && ! $edit->any())
-        <x-alert class="mt-5">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-5">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     @if ($items->isEmpty())

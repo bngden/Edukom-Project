@@ -38,7 +38,7 @@
             <p class="text-caption text-muted">{{ $school->name }} · {{ $year }} {{ $semester->label() }}{{ $subtitle ?? '' }}</p>
         </div>
 
-        @if ($openOnLoad && ($general = $bag->first('general') ?: $bag->first('academic_year')))<x-alert>{{ $general }}</x-alert>@endif
+        @if ($openOnLoad && ($general = $bag->first('general') ?: $bag->first('academic_year')))<x-admin.alert>{{ $general }}</x-admin.alert>@endif
 
         <div class="grid gap-4 sm:grid-cols-3">
             <label class="flex flex-col gap-1.5">

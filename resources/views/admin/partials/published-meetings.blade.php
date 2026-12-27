@@ -92,7 +92,7 @@
                 <h2 id="judul-ulang-{{ $m->id }}" class="text-[18px] leading-[26px] font-semibold">Jadwalkan ulang Pertemuan</h2>
                 <p class="text-muted">{{ $label }}</p>
             </div>
-            @if ($mineR && $rescheduleBag->has('general'))<x-alert>{{ $rescheduleBag->first('general') }}</x-alert>@endif
+            @if ($mineR && $rescheduleBag->has('general'))<x-admin.alert>{{ $rescheduleBag->first('general') }}</x-admin.alert>@endif
             <p class="text-caption text-muted">Tanggal dan jam baru diperiksa dengan sepuluh pemeriksaan yang sama seperti penyusunan jadwal. Bila tidak lolos, tidak ada yang berubah.</p>
             <div class="grid gap-4 sm:grid-cols-2">
                 <label class="flex flex-col gap-1.5">
@@ -126,7 +126,7 @@
                 <h2 id="judul-batal-{{ $m->id }}" class="text-[18px] leading-[26px] font-semibold">Batalkan Pertemuan</h2>
                 <p class="text-muted">{{ $label }}</p>
             </div>
-            @if ($mineC && $cancelBag->has('general'))<x-alert>{{ $cancelBag->first('general') }}</x-alert>@endif
+            @if ($mineC && $cancelBag->has('general'))<x-admin.alert>{{ $cancelBag->first('general') }}</x-admin.alert>@endif
             <p class="text-caption text-muted">Pertemuan yang dibatalkan tidak dihitung terhadap target dan tidak dapat diterbitkan kembali. Tentor yang ditugaskan menerima pemberitahuan.</p>
             <label class="flex flex-col gap-1.5">
                 <span class="font-medium">Kategori</span>
