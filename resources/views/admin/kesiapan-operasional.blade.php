@@ -7,18 +7,14 @@
     $progressBag = $errors->getBag('progress');
     $failedMeeting = (int) old('meeting_id');
     $failedIssue = (int) old('issue_id');
+    $tone = fn ($s) => match ($s->value) { 'ready' => 'neutral', 'partial' => 'warning', 'not_ready' => 'danger', default => 'neutral' };
 @endphp
 <x-layouts.admin title="Kesiapan Operasional">
-    <p class="max-w-[72ch] text-muted">
-        Kesiapan perangkat setiap Pertemuan Terbit dan kendala nonperangkat. Halaman ini tidak mengubah jadwal: bila perlu,
-        sesuaikan lewat penjadwalan ulang atau pembatalan di halaman Jadwal.
-    </p>
-
-    <nav aria-label="Bagian" class="mt-5 flex gap-1 border-b border-line">
+    <nav aria-label="Bagian" class="flex gap-1 overflow-x-auto border-b border-line">
         @foreach (['kesiapan' => 'Kesiapan Pertemuan', 'kendala' => 'Kendala Nonperangkat'] as $key => $label)
             <a href="{{ route('admin.kesiapan-operasional', array_filter(['tab' => $key === 'kendala' ? 'kendala' : null, 'sekolah' => $schoolId])) }}"
                @if ($tab === $key) aria-current="page" @endif
-               @class(['-mb-px border-b-2 px-3 py-2 font-medium', 'border-royal text-royal' => $tab === $key, 'border-transparent text-muted hover:text-ink' => $tab !== $key])>{{ $label }}</a>
+               @class(['-mb-px inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-4 text-[14px] font-medium', 'border-royal text-royal' => $tab === $key, 'border-transparent text-muted hover:text-ink' => $tab !== $key])>{{ $label }}</a>
         @endforeach
     </nav>
 
@@ -27,162 +23,145 @@
     @if ($issueBag->has('general'))<x-admin.alert class="mt-4">{{ $issueBag->first('general') }}</x-admin.alert>@endif
 
     @if ($tab === 'kesiapan')
-        <p class="mt-4 rounded-control bg-quiet px-3.5 py-2.5 text-caption">
-            @if ($windowDays === null)
-                Jendela peringatan kesiapan: <strong>Belum Dikonfigurasi</strong>. Owner menetapkannya di Parameter Kebijakan; sebelum itu Pertemuan yang belum siap belum masuk Daftar Tindak Lanjut.
-            @else
-                Pertemuan yang Belum atau Sebagian Siap dalam {{ $windowDays }} hari ke depan masuk Daftar Tindak Lanjut.
-            @endif
-        </p>
-
-        <form method="GET" class="mt-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
-            <label class="col-span-2 flex flex-col gap-1.5">
-                <span class="font-medium">Sekolah</span>
-                <select name="sekolah" class="field sm:min-w-[200px]">
+        <form method="GET" class="mt-5 grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
+            <x-admin.field label="Sekolah" class="col-span-2">
+                <select name="sekolah" class="admin-control md:min-w-[200px]">
                     <option value="">Semua sekolah</option>
                     @foreach ($schools as $school)
                         <option value="{{ $school->id }}" @selected($schoolId === $school->id)>{{ $school->name }}</option>
                     @endforeach
                 </select>
-            </label>
-            <label class="col-span-2 flex flex-col gap-1.5">
-                <span class="font-medium">Status</span>
-                <select name="status" class="field">
+            </x-admin.field>
+            <x-admin.field label="Status" class="col-span-2">
+                <select name="status" class="admin-control">
                     <option value="">Semua status</option>
                     @foreach ($statuses as $s)
                         <option value="{{ $s->value }}" @selected($status === $s)>{{ $s->label() }}</option>
                     @endforeach
                 </select>
-            </label>
-            <label class="flex flex-col gap-1.5"><span class="font-medium">Pertemuan dari</span><input type="date" name="dari" value="{{ $dateFrom }}" class="field min-w-0"></label>
-            <label class="flex flex-col gap-1.5"><span class="font-medium">sampai</span><input type="date" name="sampai" value="{{ $dateTo }}" class="field min-w-0"></label>
-            <button type="submit" class="btn btn-secondary max-sm:col-span-2">Saring</button>
+            </x-admin.field>
+            <x-admin.field label="Dari"><input type="date" name="dari" value="{{ $dateFrom }}" class="admin-control min-w-0 tabular-nums"></x-admin.field>
+            <x-admin.field label="Sampai"><input type="date" name="sampai" value="{{ $dateTo }}" class="admin-control min-w-0 tabular-nums"></x-admin.field>
+            <x-admin.button type="submit" class="max-md:col-span-2">Terapkan</x-admin.button>
         </form>
 
+        <p class="mt-3 text-[13px] text-muted tabular-nums">
+            @if ($windowDays === null)
+                Jendela peringatan kesiapan: Belum Dikonfigurasi. Owner menetapkannya di Parameter Kebijakan.
+            @else
+                Pertemuan yang Belum atau Sebagian Siap dalam {{ $windowDays }} hari ke depan masuk Daftar Tindak Lanjut.
+            @endif
+        </p>
+
         @if ($rows === [])
-            <p class="mt-6 rounded-card border border-line px-5 py-8 text-center text-muted">Tidak ada Pertemuan Terbit mendatang yang cocok dengan saringan ini.</p>
+            <p class="mt-6 rounded-card border border-line bg-white px-5 py-8 text-center text-muted">Tidak ada Pertemuan Terbit mendatang yang cocok dengan saringan ini.</p>
         @else
-            <ol class="mt-6 overflow-hidden rounded-card border border-line">
+            <x-admin.table :heads="['Tanggal', 'Jam', 'Kelompok', 'Laptop', 'Status', '']" class="mt-4">
                 @foreach ($rows as $row)
-                    @php $m = $row['meeting']; $c = $row['correction']; @endphp
-                    <li @class(['grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto]', 'border-t border-line' => ! $loop->first])>
-                        <div class="whitespace-nowrap">
-                            <p class="font-medium">{{ $m->date->locale('id')->translatedFormat('D, j M Y') }}</p>
-                            <p class="text-caption text-muted">{{ $m->timeLabel() }}</p>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="font-medium">{{ collect([$m->group?->name, $m->school?->name])->filter()->join(', ') }}</p>
-                            <p class="text-caption text-muted">{{ $m->program?->name }}</p>
-                            <p class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <span class="text-caption text-muted">Otomatis:</span>
-                                <x-chip :tone="$row['automatic']->tone()">{{ $row['automatic']->label() }}</x-chip>
-                                @if ($c)
-                                    <span class="text-caption text-muted">Koreksi Admin:</span>
-                                    <x-chip :tone="$c->status->tone()">{{ $c->status->label() }}</x-chip>
-                                @endif
-                            </p>
-                            @if ($row['automatic']->value !== 'school_device')
-                                <p class="mt-1 text-caption text-muted">
-                                    Kebutuhan {{ $row['need'] }} laptop{{ $row['allocated'] !== null ? ', dialokasikan '.$row['allocated'].', terdistribusi '.$row['distributed'] : '; data pengantaran perangkat belum tersedia' }}.
-                                </p>
+                    @php $m = $row['meeting']; $c = $row['correction']; $school = $row['automatic']->value === 'school_device'; @endphp
+                    <tr class="align-top">
+                        <x-admin.td label="Tanggal" class="whitespace-nowrap tabular-nums">{{ $m->date->locale('id')->translatedFormat('D, j M Y') }}</x-admin.td>
+                        <x-admin.td label="Jam" class="whitespace-nowrap tabular-nums">{{ $m->timeLabel() }}</x-admin.td>
+                        <x-admin.td label="Kelompok" strong>
+                            {{ $m->group?->name }}
+                            <span class="block text-[13px] font-normal text-muted">{{ $m->school?->name }}, {{ $m->program?->name }}</span>
+                        </x-admin.td>
+                        <x-admin.td label="Laptop" class="tabular-nums">
+                            @if ($school)
+                                —
+                            @else
+                                {{ $row['allocated'] !== null ? $row['allocated'].' dari '.$row['need'] : '— dari '.$row['need'] }}
+                                @if ($row['allocated'] !== null)<span class="block text-[13px] text-muted">terdistribusi {{ $row['distributed'] }}</span>@endif
                             @endif
+                        </x-admin.td>
+                        <x-admin.td label="Status">
+                            <x-admin.status :tone="$tone($row['automatic'])">{{ $row['automatic']->label() }}</x-admin.status>
                             @if ($c)
-                                <p class="mt-2 rounded-control bg-quiet px-3 py-2 text-caption">
-                                    Dikoreksi {{ Format::dateTime($c->created_at) }} oleh {{ $c->author?->name ?? 'pengguna' }}: {{ $c->reason }}
-                                </p>
+                                <span class="block text-[13px] text-muted">Koreksi Admin: {{ $c->status->label() }}</span>
+                                <span class="mt-1 block text-[13px] font-normal text-muted tabular-nums">Dikoreksi {{ Format::dateTime($c->created_at) }} oleh {{ $c->author?->name ?? 'pengguna' }}: {{ $c->reason }}</span>
                             @endif
-                        </div>
-                        <div class="sm:text-right">
-                            @if ($row['automatic']->value !== 'school_device')
-                                <button type="button" class="btn btn-secondary" data-dialog-open="koreksi-{{ $m->id }}" commandfor="koreksi-{{ $m->id }}" command="show-modal">Koreksi status</button>
-                            @endif
-                        </div>
-                    </li>
+                        </x-admin.td>
+                        <x-admin.td label="" :actions="true" class="whitespace-nowrap">
+                            @unless ($school)
+                                <x-admin.button variant="link" class="min-h-[44px]" data-dialog-open="koreksi-{{ $m->id }}" commandfor="koreksi-{{ $m->id }}" command="show-modal">Koreksi status</x-admin.button>
+                            @endunless
+                        </x-admin.td>
+                    </tr>
                 @endforeach
-            </ol>
+            </x-admin.table>
 
             @foreach ($rows as $row)
                 @php $m = $row['meeting']; $mine = $failedMeeting === $m->id && ($correctBag->has('status') || $correctBag->has('reason') || $correctBag->has('general')); @endphp
                 @continue($row['automatic']->value === 'school_device')
-                <dialog id="koreksi-{{ $m->id }}" aria-labelledby="judul-koreksi-{{ $m->id }}" @if ($mine) data-open-on-load @endif
-                        class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                    <form method="POST" action="{{ route('admin.kesiapan-operasional.correct', $m) }}" class="flex flex-col gap-5 p-6" novalidate>
+                <x-admin.dialog :id="'koreksi-'.$m->id" title="Koreksi status kesiapan" :open-on-load="$mine">
+                    <form method="POST" action="{{ route('admin.kesiapan-operasional.correct', $m) }}" class="flex flex-col gap-5" novalidate>
                         @csrf
                         <input type="hidden" name="meeting_id" value="{{ $m->id }}">
-                        <div>
-                            <h2 id="judul-koreksi-{{ $m->id }}" class="text-[18px] leading-[26px] font-semibold">Koreksi status kesiapan</h2>
-                            <p class="text-muted">{{ $m->group?->name }}, {{ $m->school?->name }}, {{ Format::date($m->date, true) }}</p>
-                            <p class="mt-1 text-caption text-muted">Status otomatis ({{ $row['automatic']->label() }}) tidak diubah; koreksi tampil berdampingan.</p>
+                        <div class="-mt-3">
+                            <p class="text-muted tabular-nums">{{ $m->group?->name }}, {{ $m->school?->name }}, {{ Format::date($m->date, true) }}</p>
+                            <p class="mt-1 text-[13px] text-muted">Status otomatis ({{ $row['automatic']->label() }}) tidak diubah; koreksi tampil berdampingan.</p>
                         </div>
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Status menurut lapangan</span>
-                            <select name="status" required class="field">
+                        <x-admin.field label="Status menurut lapangan" :error="$mine && $correctBag->has('status') ? $correctBag->first('status') : null">
+                            <select name="status" required class="admin-control">
                                 @foreach ($correctable as $s)
                                     <option value="{{ $s->value }}" @selected($mine && old('status') === $s->value)>{{ $s->label() }}</option>
                                 @endforeach
                             </select>
-                            @if ($mine && $correctBag->has('status'))<span class="text-caption text-danger">{{ $correctBag->first('status') }}</span>@endif
-                        </label>
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Alasan</span>
-                            <textarea name="reason" rows="3" maxlength="1000" required class="field h-auto py-2.5" placeholder="Misalnya: laptop sudah diantar, belum dicatat di sistem">{{ $mine ? old('reason') : '' }}</textarea>
-                            @if ($mine && $correctBag->has('reason'))<span class="text-caption text-danger">{{ $correctBag->first('reason') }}</span>@endif
-                        </label>
-                        <div class="flex justify-end gap-3">
-                            <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                            <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Simpan koreksi</button>
+                        </x-admin.field>
+                        <x-admin.field label="Alasan" :error="$mine && $correctBag->has('reason') ? $correctBag->first('reason') : null">
+                            <textarea name="reason" rows="3" maxlength="1000" required class="admin-control h-auto py-2.5" placeholder="Misalnya: laptop sudah diantar, belum dicatat di sistem">{{ $mine ? old('reason') : '' }}</textarea>
+                        </x-admin.field>
+                        <div class="flex justify-end gap-3 max-md:flex-col-reverse">
+                            <x-admin.button data-dialog-close>Batal</x-admin.button>
+                            <x-admin.button type="submit" variant="primary" data-pending-label="Menyimpan…">Simpan koreksi</x-admin.button>
                         </div>
                     </form>
-                </dialog>
+                </x-admin.dialog>
             @endforeach
         @endif
     @else
-        <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
-            <form method="GET" class="flex flex-wrap items-end gap-3">
+        <div class="mt-5 flex flex-wrap items-end justify-between gap-3 max-md:flex-col max-md:items-stretch">
+            <form method="GET" class="flex flex-wrap items-end gap-3 max-md:flex-col max-md:items-stretch">
                 <input type="hidden" name="tab" value="kendala">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Sekolah</span>
-                    <select name="sekolah" class="field sm:min-w-[200px]">
+                <x-admin.field label="Sekolah">
+                    <select name="sekolah" class="admin-control md:min-w-[200px]">
                         <option value="">Semua sekolah</option>
                         @foreach ($schools as $school)
                             <option value="{{ $school->id }}" @selected($schoolId === $school->id)>{{ $school->name }}</option>
                         @endforeach
                     </select>
-                </label>
-                <button type="submit" class="btn btn-secondary">Saring</button>
+                </x-admin.field>
+                <x-admin.button type="submit">Terapkan</x-admin.button>
             </form>
             @if ($schoolId)
-                <button type="button" class="btn btn-primary" data-dialog-open="catat-kendala" commandfor="catat-kendala" command="show-modal">Catat kendala</button>
+                <x-admin.button variant="primary" data-dialog-open="catat-kendala" commandfor="catat-kendala" command="show-modal">Catat kendala</x-admin.button>
             @else
-                <p class="text-caption text-muted">Pilih sekolah untuk mencatat kendala baru.</p>
+                <p class="text-[13px] text-muted">Pilih sekolah untuk mencatat kendala baru.</p>
             @endif
         </div>
 
-        <nav aria-label="Status kendala" class="mt-4 flex gap-1 border-b border-line">
+        <nav aria-label="Status kendala" class="mt-4 flex gap-1 overflow-x-auto border-b border-line">
             @foreach ($issueTabs as $key => $label)
                 <a href="{{ route('admin.kesiapan-operasional', $query(['tab' => 'kendala', 'status' => $key])) }}"
                    @if ($issueTab === $key) aria-current="page" @endif
-                   @class(['-mb-px border-b-2 px-3 py-2 font-medium', 'border-royal text-royal' => $issueTab === $key, 'border-transparent text-muted hover:text-ink' => $issueTab !== $key])>{{ $label }}</a>
+                   @class(['-mb-px inline-flex min-h-[44px] items-center whitespace-nowrap border-b-2 px-4 text-[14px] font-medium', 'border-royal text-royal' => $issueTab === $key, 'border-transparent text-muted hover:text-ink' => $issueTab !== $key])>{{ $label }}</a>
             @endforeach
         </nav>
 
         @if ($issues->isEmpty())
-            <p class="mt-6 rounded-card border border-line px-5 py-8 text-center text-muted">Belum ada kendala nonperangkat pada tampilan ini.</p>
+            <p class="mt-6 rounded-card border border-line bg-white px-5 py-8 text-center text-muted">Belum ada kendala nonperangkat pada tampilan ini.</p>
         @else
-            <ol class="mt-6 overflow-hidden rounded-card border border-line">
+            <x-admin.table :heads="['Sekolah', 'Kategori', 'Uraian', 'Status', '']" class="mt-4">
                 @foreach ($issues as $issue)
-                    <li @class(['grid gap-x-6 gap-y-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto]', 'border-t border-line' => ! $loop->first])>
-                        <div class="min-w-0">
-                            <p class="flex flex-wrap items-center gap-2 font-medium">
-                                {{ $issue->school?->name }}
-                                <x-chip :tone="$issue->status->tone()">{{ $issue->status->label() }}</x-chip>
-                                <span class="text-caption font-normal text-muted">{{ $issue->category->label() }}</span>
-                            </p>
-                            <p class="mt-0.5">{{ $issue->description }}</p>
-                            <p class="mt-1 text-caption text-muted">Pihak terkait: {{ $issue->party }}.@if ($issue->action) Tindakan: {{ $issue->action }}@endif</p>
-                            @if ($issue->final_action)<p class="mt-1 text-caption">Tindakan akhir: {{ $issue->final_action }}</p>@endif
-                            <p class="mt-1.5 text-caption text-muted">Pertemuan terdampak:</p>
-                            <ul class="text-caption">
+                    <tr class="align-top">
+                        <x-admin.td label="Sekolah" strong>{{ $issue->school?->name }}</x-admin.td>
+                        <x-admin.td label="Kategori">{{ $issue->category->label() }}</x-admin.td>
+                        <x-admin.td label="Uraian" class="max-w-[420px]">
+                            <p>{{ $issue->description }}</p>
+                            <p class="mt-1 text-[13px] text-muted">Pihak terkait: {{ $issue->party }}.@if ($issue->action) Tindakan: {{ $issue->action }}@endif</p>
+                            @if ($issue->final_action)<p class="mt-1 text-[13px]">Tindakan akhir: {{ $issue->final_action }}</p>@endif
+                            <p class="mt-2 text-[13px] text-muted">Pertemuan terdampak:</p>
+                            <ul class="text-[13px] tabular-nums">
                                 @foreach ($issue->meetings as $m)
                                     <li>
                                         {{ Format::date($m->date, true) }} {{ $m->timeLabel() }}, {{ $m->group?->name }}{{ $m->isCancelled() ? ' (Dibatalkan)' : '' }}
@@ -192,116 +171,98 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            <details class="mt-2 text-caption">
-                                <summary class="cursor-pointer text-muted">Riwayat perkembangan ({{ $issue->updates->count() }})</summary>
-                                <ul class="mt-1 space-y-1">
+                            <details class="mt-2 text-[13px]">
+                                <summary class="min-h-[44px] cursor-pointer py-3 text-muted">Riwayat perkembangan ({{ $issue->updates->count() }})</summary>
+                                <ul class="space-y-1 tabular-nums">
                                     @foreach ($issue->updates as $u)
                                         <li>{{ Format::dateTime($u->created_at) }}, {{ $u->status->label() }}{{ $u->author ? ' oleh '.$u->author->name : '' }}{{ $u->note ? ' — '.$u->note : '' }}</li>
                                     @endforeach
                                 </ul>
                             </details>
-                        </div>
-                        <div class="sm:text-right">
+                        </x-admin.td>
+                        <x-admin.td label="Status"><x-admin.status :tone="$issue->isResolved() ? 'success' : 'warning'">{{ $issue->status->label() }}</x-admin.status></x-admin.td>
+                        <x-admin.td label="" :actions="true" class="whitespace-nowrap">
                             @unless ($issue->isResolved())
-                                <button type="button" class="btn btn-secondary" data-dialog-open="progres-{{ $issue->id }}" commandfor="progres-{{ $issue->id }}" command="show-modal">Catat perkembangan</button>
+                                <x-admin.button variant="link" class="min-h-[44px]" data-dialog-open="progres-{{ $issue->id }}" commandfor="progres-{{ $issue->id }}" command="show-modal">Catat perkembangan</x-admin.button>
                             @endunless
-                        </div>
-                    </li>
+                        </x-admin.td>
+                    </tr>
                 @endforeach
-            </ol>
+            </x-admin.table>
             <div class="mt-4">{{ $issues->links() }}</div>
 
             @foreach ($issues->getCollection()->reject->isResolved() as $issue)
                 @php $mine = $failedIssue === $issue->id && $progressBag->isNotEmpty(); @endphp
-                <dialog id="progres-{{ $issue->id }}" aria-labelledby="judul-progres-{{ $issue->id }}" @if ($mine) data-open-on-load @endif
-                        class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                    <form method="POST" action="{{ route('admin.kesiapan-operasional.issues.update', $issue) }}" class="flex flex-col gap-5 p-6" novalidate>
+                <x-admin.dialog :id="'progres-'.$issue->id" title="Catat perkembangan" :open-on-load="$mine">
+                    <form method="POST" action="{{ route('admin.kesiapan-operasional.issues.update', $issue) }}" class="flex flex-col gap-5" novalidate>
                         @csrf
                         <input type="hidden" name="issue_id" value="{{ $issue->id }}">
-                        <div>
-                            <h2 id="judul-progres-{{ $issue->id }}" class="text-[18px] leading-[26px] font-semibold">Catat perkembangan</h2>
-                            <p class="text-muted">{{ $issue->school?->name }}, {{ $issue->category->label() }}</p>
-                        </div>
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Status</span>
-                            <select name="status" required class="field">
+                        <p class="-mt-3 text-muted">{{ $issue->school?->name }}, {{ $issue->category->label() }}</p>
+                        <x-admin.field label="Status" :error="$mine && $progressBag->has('status') ? $progressBag->first('status') : null">
+                            <select name="status" required class="admin-control">
                                 @foreach ($progressStatuses as $s)
                                     <option value="{{ $s->value }}" @selected($mine && old('status') === $s->value)>{{ $s->label() }}</option>
                                 @endforeach
                             </select>
-                            @if ($mine && $progressBag->has('status'))<span class="text-caption text-danger">{{ $progressBag->first('status') }}</span>@endif
-                        </label>
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Tindakan yang sedang dilakukan <span class="font-normal text-muted">(opsional)</span></span>
-                            <textarea name="action" rows="2" maxlength="2000" class="field h-auto py-2.5">{{ $mine ? old('action') : $issue->action }}</textarea>
-                        </label>
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Tindakan akhir <span class="font-normal text-muted">(wajib bila Selesai)</span></span>
-                            <textarea name="final_action" rows="2" maxlength="2000" class="field h-auto py-2.5">{{ $mine ? old('final_action') : '' }}</textarea>
-                            @if ($mine && $progressBag->has('final_action'))<span class="text-caption text-danger">{{ $progressBag->first('final_action') }}</span>@endif
-                        </label>
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Catatan <span class="font-normal text-muted">(opsional)</span></span>
-                            <textarea name="note" rows="2" maxlength="2000" class="field h-auto py-2.5">{{ $mine ? old('note') : '' }}</textarea>
-                        </label>
-                        <div class="flex justify-end gap-3">
-                            <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                            <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Simpan</button>
+                        </x-admin.field>
+                        <x-admin.field label="Tindakan yang sedang dilakukan (opsional)">
+                            <textarea name="action" rows="2" maxlength="2000" class="admin-control h-auto py-2.5">{{ $mine ? old('action') : $issue->action }}</textarea>
+                        </x-admin.field>
+                        <x-admin.field label="Tindakan akhir (wajib bila Selesai)" :error="$mine && $progressBag->has('final_action') ? $progressBag->first('final_action') : null">
+                            <textarea name="final_action" rows="2" maxlength="2000" class="admin-control h-auto py-2.5">{{ $mine ? old('final_action') : '' }}</textarea>
+                        </x-admin.field>
+                        <x-admin.field label="Catatan (opsional)">
+                            <textarea name="note" rows="2" maxlength="2000" class="admin-control h-auto py-2.5">{{ $mine ? old('note') : '' }}</textarea>
+                        </x-admin.field>
+                        <div class="flex justify-end gap-3 max-md:flex-col-reverse">
+                            <x-admin.button data-dialog-close>Batal</x-admin.button>
+                            <x-admin.button type="submit" variant="primary" data-pending-label="Menyimpan…">Simpan</x-admin.button>
                         </div>
                     </form>
-                </dialog>
+                </x-admin.dialog>
             @endforeach
         @endif
 
         @if ($schoolId)
             @php $mineNew = $issueBag->isNotEmpty() && (int) old('school_id') === $schoolId; @endphp
-            <dialog id="catat-kendala" aria-labelledby="judul-catat-kendala" @if ($mineNew) data-open-on-load @endif
-                    class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                <form method="POST" action="{{ route('admin.kesiapan-operasional.issues.store') }}" class="flex max-h-[90vh] flex-col gap-5 overflow-y-auto p-6" novalidate>
+            <x-admin.dialog id="catat-kendala" title="Catat kendala nonperangkat" :open-on-load="$mineNew">
+                <form method="POST" action="{{ route('admin.kesiapan-operasional.issues.store') }}" class="flex flex-col gap-5" novalidate>
                     @csrf
                     <input type="hidden" name="school_id" value="{{ $schoolId }}">
-                    <h2 id="judul-catat-kendala" class="text-[18px] leading-[26px] font-semibold">Catat kendala nonperangkat</h2>
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Kategori</span>
-                        <select name="category" required class="field">
+                    <x-admin.field label="Kategori" :error="$issueBag->has('category') ? $issueBag->first('category') : null">
+                        <select name="category" required class="admin-control">
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat->value }}" @selected(old('category') === $cat->value)>{{ $cat->label() }}</option>
                             @endforeach
                         </select>
-                        @if ($issueBag->has('category'))<span class="text-caption text-danger">{{ $issueBag->first('category') }}</span>@endif
-                    </label>
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Uraian</span>
-                        <textarea name="description" rows="3" maxlength="2000" required class="field h-auto py-2.5">{{ old('description') }}</textarea>
-                        @if ($issueBag->has('description'))<span class="text-caption text-danger">{{ $issueBag->first('description') }}</span>@endif
-                    </label>
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Pihak terkait</span>
-                        <input type="text" name="party" maxlength="255" required value="{{ old('party') }}" class="field" placeholder="Misalnya: Kepala sekolah, PLN">
-                        @if ($issueBag->has('party'))<span class="text-caption text-danger">{{ $issueBag->first('party') }}</span>@endif
-                    </label>
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Tindakan <span class="font-normal text-muted">(opsional)</span></span>
-                        <textarea name="action" rows="2" maxlength="2000" class="field h-auto py-2.5">{{ old('action') }}</textarea>
-                    </label>
-                    <fieldset class="flex flex-col gap-1.5">
-                        <legend class="font-medium">Pertemuan terdampak</legend>
+                    </x-admin.field>
+                    <x-admin.field label="Uraian" :error="$issueBag->has('description') ? $issueBag->first('description') : null">
+                        <textarea name="description" rows="3" maxlength="2000" required class="admin-control h-auto py-2.5">{{ old('description') }}</textarea>
+                    </x-admin.field>
+                    <x-admin.field label="Pihak terkait" :error="$issueBag->has('party') ? $issueBag->first('party') : null">
+                        <input type="text" name="party" maxlength="255" required value="{{ old('party') }}" class="admin-control" placeholder="Misalnya: Kepala sekolah, PLN">
+                    </x-admin.field>
+                    <x-admin.field label="Tindakan (opsional)">
+                        <textarea name="action" rows="2" maxlength="2000" class="admin-control h-auto py-2.5">{{ old('action') }}</textarea>
+                    </x-admin.field>
+                    <fieldset class="flex flex-col gap-1">
+                        <legend class="mb-1.5 text-[13px] font-medium">Pertemuan terdampak</legend>
                         @forelse ($meetingChoices as $m)
-                            <label class="flex items-center gap-2">
-                                <input type="checkbox" name="meeting_ids[]" value="{{ $m->id }}" @checked(in_array($m->id, (array) old('meeting_ids'), true))>
+                            <label class="flex min-h-[44px] items-center gap-2.5 tabular-nums">
+                                <input type="checkbox" name="meeting_ids[]" value="{{ $m->id }}" class="size-4 accent-royal" @checked(in_array($m->id, (array) old('meeting_ids'), true))>
                                 <span>{{ Format::date($m->date, true) }} {{ $m->timeLabel() }}, {{ $m->group?->name }}</span>
                             </label>
                         @empty
                             <p class="text-muted">Sekolah ini belum punya Pertemuan Terbit.</p>
                         @endforelse
-                        @if ($issueBag->has('meeting_ids'))<span class="text-caption text-danger">{{ $issueBag->first('meeting_ids') }}</span>@endif
+                        @if ($issueBag->has('meeting_ids'))<span class="text-[13px] text-danger">{{ $issueBag->first('meeting_ids') }}</span>@endif
                     </fieldset>
-                    <div class="flex justify-end gap-3">
-                        <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                        <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Catat kendala</button>
+                    <div class="flex justify-end gap-3 max-md:flex-col-reverse">
+                        <x-admin.button data-dialog-close>Batal</x-admin.button>
+                        <x-admin.button type="submit" variant="primary" data-pending-label="Menyimpan…">Catat kendala</x-admin.button>
                     </div>
                 </form>
-            </dialog>
+            </x-admin.dialog>
         @endif
     @endif
 </x-layouts.admin>
