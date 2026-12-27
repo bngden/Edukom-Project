@@ -403,3 +403,40 @@
     }
     #topbar.is-running { opacity: 1; animation: topbarRun 8s cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
 }
+
+/*
+ * Komponen Admin (desain v2). Hanya dipakai lewat <x-admin.*>; Owner, Tentor, Kurir, dan Teknisi tidak memakainya.
+ */
+@layer components {
+    .admin-control {
+        @apply min-h-[44px] w-full rounded-[8px] border border-line bg-white px-3.5 py-2 text-[14px] text-ink transition-colors focus:border-royal focus:ring-2 focus:ring-royal/20 focus:outline-none aria-invalid:border-danger;
+    }
+
+    /* Tabel Admin: di HP tiap baris menjadi kartu, semua kolom tetap tampil dengan labelnya. */
+    @media (max-width: 767px) {
+        .admin-table { border: 0; background: transparent; overflow: visible; border-radius: 0; }
+        .admin-table table, .admin-table tbody { display: block; }
+        .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .admin-table tbody { display: flex; flex-direction: column; gap: 12px; }
+        .admin-table tr {
+            display: flex; flex-direction: column; gap: 6px; padding: 16px;
+            border: 1px solid var(--color-line); border-radius: 16px; background: #fff;
+        }
+        .admin-table td {
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            padding: 0 !important; text-align: right; font-size: 14px;
+        }
+        .admin-table td::before { content: attr(data-label); color: var(--color-muted); font-size: 13px; font-weight: 400; text-align: left; }
+        .admin-table td:first-child { justify-content: flex-start; font-size: 15px; font-weight: 600; }
+        .admin-table td:first-child::before, .admin-table td[data-label='']::before { content: none; }
+        .admin-table td.admin-actions { flex-wrap: wrap; justify-content: flex-start; gap: 0 16px; padding-top: 2px !important; }
+        .admin-table td[colspan] { justify-content: center; text-align: center; font-size: 14px; font-weight: 400; color: var(--color-muted); }
+    }
+
+    .admin-table td.admin-actions { white-space: nowrap; }
+    .admin-table td.admin-actions > * { vertical-align: middle; }
+    .admin-table td.admin-actions form { display: inline; }
+    .admin-table td.admin-actions a, .admin-table td.admin-actions button { min-height: 44px; }
+    .admin-table td.admin-actions > * + * { margin-left: 16px; }
+    @media (max-width: 767px) { .admin-table td.admin-actions > * + * { margin-left: 0; } }
+}

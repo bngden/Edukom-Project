@@ -2,319 +2,234 @@
     $programBag = $errors->getBag('program');
 @endphp
 <x-layouts.admin title="Modul Siswa">
-    <p class="text-muted">Katalog Modul Siswa Edukom. Modul dipilih dari katalog saat mencatat baris kesepakatan jadwal, tidak diketik ulang.</p>
+    <div class="flex flex-col gap-6">
+        <x-admin.tabs label="Kategori Modul Siswa" :tabs="['daftar-modul' => 'Daftar modul', 'pemantauan-target' => 'Pemantauan target']" />
 
-    <section aria-labelledby="katalog" class="mt-8">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h2 id="katalog" class="text-[16px] leading-6 font-semibold">Katalog Modul Siswa</h2>
-                <p class="mt-1 text-caption text-muted">Program yang sudah dipilih pada kesepakatan hanya dapat dinonaktifkan.</p>
-            </div>
+        {{-- Daftar modul --}}
+        <section id="daftar-modul" data-tab-panel="daftar-modul" aria-label="Daftar modul" class="flex flex-col gap-6">
+            @if ($programBag->any())
+                <x-admin.alert type="danger">{{ $programBag->first() }}</x-admin.alert>
+            @endif
 
-            <div class="flex flex-wrap items-end gap-2">
-                <form method="GET">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="text-caption font-medium">Status</span>
-                        <select name="status" class="field" onchange="this.form.submit()">
+            <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                <form method="GET" action="#daftar-modul" class="flex flex-col gap-3 md:flex-row md:items-end">
+                    <x-admin.field label="Status" class="md:w-[240px]">
+                        <select name="status" class="admin-control">
                             @foreach (['all' => 'Semua', 'active' => 'Aktif', 'inactive' => 'Nonaktif'] as $value => $label)
                                 <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
                             @endforeach
                         </select>
-                    </label>
+                    </x-admin.field>
+                    <x-admin.button type="submit">Terapkan</x-admin.button>
                 </form>
-                <button type="button" data-dialog-open="tambah-program" commandfor="tambah-program" command="show-modal" class="btn btn-primary">Tambah program</button>
+                <x-admin.button variant="primary" data-dialog-open="tambah-program" commandfor="tambah-program" command="show-modal">Tambah modul</x-admin.button>
             </div>
-        </div>
 
-        @if ($programBag->any())
-            <x-admin.alert type="danger" class="mt-4">{{ $programBag->first() }}</x-admin.alert>
-        @endif
+            <x-admin.table :heads="['Kode', 'Nama modul', 'Kelas', 'Pertemuan per semester', 'Dipakai', 'Status', '']">
+                @forelse ($programs as $program)
+                    <tr>
+                        <x-admin.td label="Kode" strong class="tabular-nums whitespace-nowrap">{{ $program->code }}</x-admin.td>
+                        <x-admin.td label="Nama modul">{{ $program->name }}</x-admin.td>
+                        <x-admin.td label="Kelas" class="whitespace-nowrap">{{ $program->gradeLabel() }}</x-admin.td>
+                        <x-admin.td label="Pertemuan per semester" class="tabular-nums">{{ $program->planned_meetings }}</x-admin.td>
+                        <x-admin.td label="Dipakai" class="tabular-nums">{{ $program->usage_count }}×</x-admin.td>
+                        <x-admin.td label="Status">
+                            <x-admin.status :tone="$program->is_active ? 'success' : 'neutral'">{{ $program->is_active ? 'Aktif' : 'Nonaktif' }}</x-admin.status>
+                        </x-admin.td>
+                        <x-admin.td label="Aksi" actions>
+                            <x-admin.button variant="link" data-dialog-open="ubah-program-{{ $program->id }}" commandfor="ubah-program-{{ $program->id }}" command="show-modal">Ubah</x-admin.button>
 
-        <div class="mt-4 overflow-hidden rounded-card border border-line">
-            <table class="w-full text-left">
-                <thead class="border-b border-line bg-quiet/40">
-                    <tr class="text-caption text-muted">
-                        <th class="px-5 py-3 font-medium">Kode</th>
-                        <th class="px-5 py-3 font-medium">Nama program</th>
-                        <th class="px-5 py-3 font-medium max-sm:hidden">Tingkat sasaran</th>
-                        <th class="px-5 py-3 font-medium max-md:hidden">Pertemuan/semester</th>
-                        <th class="px-5 py-3 font-medium max-lg:hidden">Dipakai</th>
-                        <th class="px-5 py-3 font-medium">Status</th>
-                        <th class="px-5 py-3"></th>
+                            @if ($program->is_active)
+                                <form method="POST" action="{{ route('admin.program.deactivate', $program) }}">
+                                    @csrf
+                                    <x-admin.button type="submit" variant="link-danger">Nonaktifkan</x-admin.button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('admin.program.activate', $program) }}">
+                                    @csrf
+                                    <x-admin.button type="submit" variant="link">Aktifkan</x-admin.button>
+                                </form>
+                            @endif
+
+                            {{-- Modul yang sudah dipakai hanya dapat dinonaktifkan (AC-AD-03.2). --}}
+                            @if ($program->usage_count === 0)
+                                <x-admin.button variant="link-danger" data-dialog-open="hapus-program-{{ $program->id }}" commandfor="hapus-program-{{ $program->id }}" command="show-modal">Hapus</x-admin.button>
+                            @endif
+                        </x-admin.td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse ($programs as $program)
-                        <tr class="border-b border-line last:border-0 transition-colors hover:bg-royal-50">
-                            <td class="px-5 py-3 font-medium">{{ $program->code }}</td>
-                            <td class="px-5 py-3">{{ $program->name }}</td>
-                            <td class="px-5 py-3 max-sm:hidden">{{ $program->gradeLabel() }}</td>
-                            <td class="px-5 py-3 tabular-nums max-md:hidden">{{ $program->planned_meetings }}</td>
-                            <td class="px-5 py-3 tabular-nums text-muted max-lg:hidden">{{ $program->usage_count }}×</td>
-                            <td class="px-5 py-3">
-                                <x-chip :tone="$program->is_active ? 'success' : 'neutral'">{{ $program->is_active ? 'Aktif' : 'Nonaktif' }}</x-chip>
-                            </td>
-                            <td class="px-5 py-3 text-right whitespace-nowrap">
-                                <button type="button" data-dialog-open="ubah-program-{{ $program->id }}" commandfor="ubah-program-{{ $program->id }}" command="show-modal"
-                                        class="btn h-9 px-3 text-caption text-muted hover:bg-quiet hover:text-ink">Ubah</button>
+                @empty
+                    <tr><x-admin.td colspan="7" class="py-10 text-center text-muted">Belum ada modul.</x-admin.td></tr>
+                @endforelse
+            </x-admin.table>
+        </section>
 
-                                @if ($program->is_active)
-                                    <form method="POST" action="{{ route('admin.program.deactivate', $program) }}" class="inline">
-                                        @csrf
-                                        <button type="submit" class="btn h-9 px-3 text-caption text-muted hover:bg-quiet hover:text-ink">Nonaktifkan</button>
-                                    </form>
-                                @else
-                                    <form method="POST" action="{{ route('admin.program.activate', $program) }}" class="inline">
-                                        @csrf
-                                        <button type="submit" class="btn h-9 px-3 text-caption text-royal hover:bg-royal-50">Aktifkan</button>
-                                    </form>
-                                @endif
-
-                                {{-- Program yang sudah dipakai hanya dapat dinonaktifkan (AC-AD-03.2). --}}
-                                @if ($program->usage_count === 0)
-                                    <button type="button" data-dialog-open="hapus-program-{{ $program->id }}" commandfor="hapus-program-{{ $program->id }}" command="show-modal"
-                                            class="btn h-9 px-3 text-caption text-danger hover:bg-danger-bg">Hapus</button>
-                                @else
-                                    <button type="button" disabled title="Program sudah dipakai pada kesepakatan atau jadwal"
-                                            class="btn h-9 px-3 text-caption text-muted/50">Hapus</button>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="7" class="px-5 py-10 text-center text-muted">Belum ada program di katalog.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    {{-- Pemantauan target per kelompok × program (AC-AD-03.4, 03.5). --}}
-    <section aria-labelledby="pemantauan-target" class="mt-12">
-        <div>
-            <h2 id="pemantauan-target" class="text-[16px] leading-6 font-semibold">Pemantauan Target</h2>
-            <p class="mt-1 text-caption text-muted">Target dibanding Pertemuan berstatus Terbit untuk setiap kelompok dan program pada kesepakatan terbaru. Pertemuan Dibatalkan tidak dihitung.</p>
-        </div>
-
-        <form method="GET" action="#pemantauan-target" class="mt-4 flex flex-wrap items-end gap-3">
-            <input type="hidden" name="status" value="{{ $status }}">
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Sekolah</span>
-                <select name="sekolah" class="field min-w-[220px]" onchange="this.form.submit()" @disabled($schools->isEmpty())>
-                    @forelse ($schools as $option)
-                        <option value="{{ $option->id }}" @selected($school?->id === $option->id)>{{ $option->name }}</option>
-                    @empty
-                        <option value="">Belum ada sekolah aktif</option>
-                    @endforelse
-                </select>
-            </label>
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Tahun ajaran</span>
-                <input name="tahun" value="{{ $year }}" placeholder="2026/2027" class="field w-32" onchange="this.form.submit()">
-            </label>
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Semester</span>
-                <select name="semester" class="field" onchange="this.form.submit()">
-                    @foreach ($semesters as $option)
-                        <option value="{{ $option->value }}" @selected($semester === $option)>{{ $option->label() }}</option>
-                    @endforeach
-                </select>
-            </label>
-            <noscript><button type="submit" class="btn btn-secondary">Tampilkan</button></noscript>
-        </form>
-
-        @if ($school === null)
-            <p class="mt-4 rounded-card border border-line px-5 py-8 text-center text-muted">Belum ada sekolah aktif.</p>
-        @elseif ($targets['agreement'] === null)
-            <p class="mt-4 rounded-card border border-line px-5 py-8 text-center text-muted">
-                Belum ada kesepakatan jadwal {{ $school->name }} untuk {{ $year }} · {{ $semester->label() }}.
-            </p>
-        @else
-            {{-- Merah hanya untuk kekurangan nyata (jadwal Terbit); sebelum terbit kuning agar tidak menyesatkan. --}}
-            @php($live = ($targets['schedule']['status'] ?? null) === 'published')
-            <div class="mt-4 flex flex-wrap items-center gap-3">
-                @if ($targets['schedule'] === null)
-                    <x-chip tone="neutral">Jadwal belum disusun</x-chip>
-                @else
-                    <x-chip :tone="$targets['schedule']['status'] === 'published' ? 'info' : 'warning'">Jadwal {{ $targets['schedule']['status_label'] }}</x-chip>
-                @endif
-                @if ($targets['unmet_count'] > 0 && $live)
-                    <x-chip tone="danger">{{ $targets['unmet_count'] }} Target Belum Terpenuhi</x-chip>
-                @elseif ($targets['unmet_count'] > 0)
-                    <x-chip tone="warning">{{ $targets['unmet_count'] }} target belum tercapai · jadwal belum terbit</x-chip>
-                @else
-                    <x-chip tone="success">Semua target terpenuhi</x-chip>
-                @endif
-                <a href="{{ route('admin.jadwal', ['sekolah' => $school->id, 'tahun' => $year, 'semester' => $semester->value]) }}" class="link text-caption">Buka halaman Jadwal</a>
-            </div>
-
-            <div class="mt-4 overflow-x-auto rounded-card border border-line">
-                <table class="w-full text-left">
-                    <thead class="border-b border-line bg-quiet/40">
-                        <tr class="text-caption text-muted">
-                            <th class="px-3 py-3 sm:px-5 font-medium">Kelompok</th>
-                            <th class="px-3 py-3 sm:px-5 font-medium max-sm:hidden">Program</th>
-                            <th class="px-3 py-3 sm:px-5 font-medium text-right">Target</th>
-                            <th class="px-3 py-3 sm:px-5 font-medium text-right">Terbit</th>
-                            <th class="px-3 py-3 sm:px-5 font-medium text-right max-sm:hidden">Terlaksana</th>
-                            <th class="px-3 py-3 sm:px-5 font-medium max-sm:hidden">Peringatan</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($targets['rows'] as $row)
-                            <tr class="border-b border-line last:border-0 transition-colors hover:bg-royal-50">
-                                <td class="px-3 py-3 sm:px-5 font-medium">
-                                    {{ $row['group'] }}
-                                    <div class="mt-0.5 text-caption font-normal text-muted sm:hidden">{{ $row['program'] }}</div>
-                                    <div class="mt-1.5 sm:hidden">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live, 'short' => true])</div>
-                                </td>
-                                <td class="px-3 py-3 sm:px-5 max-sm:hidden">{{ $row['program'] }} <span class="text-muted max-md:hidden">· {{ $row['program_name'] }}</span>
-                                    @if ($c = $curricula->get($row['program_id']))<div><a class="underline" href="{{ route('admin.program.kurikulum', $c->id) }}">Kurikulum v{{ $c->version }}</a></div>@endif</td>
-                                <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['target'] }}</td>
-                                <td class="px-3 py-3 sm:px-5 tabular-nums text-right">{{ $row['published'] }}</td>
-                                <td class="px-3 py-3 sm:px-5 tabular-nums text-right max-sm:hidden" title="Pertemuan dengan laporan Terlaksana dari tentor">{{ $row['completed'] }}</td>
-                                <td class="px-3 py-3 sm:px-5 max-sm:hidden">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live])</td>
-                            </tr>
+        {{-- Pemantauan target per kelompok × modul (AC-AD-03.4, 03.5). --}}
+        <section id="pemantauan-target" data-tab-panel="pemantauan-target" aria-label="Pemantauan target" class="flex flex-col gap-6">
+            <form method="GET" action="#pemantauan-target" class="flex flex-col gap-3 md:flex-row md:items-end">
+                <input type="hidden" name="status" value="{{ $status }}">
+                <x-admin.field label="Sekolah" class="md:min-w-0 md:flex-1">
+                    <select name="sekolah" class="admin-control" @disabled($schools->isEmpty())>
+                        @forelse ($schools as $option)
+                            <option value="{{ $option->id }}" @selected($school?->id === $option->id)>{{ $option->name }}</option>
                         @empty
-                            <tr><td colspan="6" class="px-3 sm:px-5 py-10 text-center text-muted">Kesepakatan belum memiliki baris jadwal.</td></tr>
+                            <option value="">Belum ada sekolah aktif</option>
                         @endforelse
-                    </tbody>
-                </table>
-            </div>
-            <p class="mt-3 text-caption text-muted">Terlaksana menunggu laporan Pertemuan dari tentor; tautan kurikulum menuju versi terbaru yang diunggah tentor.</p>
-        @endif
-    </section>
+                    </select>
+                </x-admin.field>
+                <div class="grid grid-cols-2 gap-3 md:contents">
+                    <x-admin.field label="Tahun ajaran" class="md:w-[200px]">
+                        <input name="tahun" value="{{ $year }}" placeholder="2026/2027" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <x-admin.field label="Semester" class="md:w-[180px]">
+                        <select name="semester" class="admin-control">
+                            @foreach ($semesters as $option)
+                                <option value="{{ $option->value }}" @selected($semester === $option)>{{ $option->label() }}</option>
+                            @endforeach
+                        </select>
+                    </x-admin.field>
+                </div>
+                <x-admin.button type="submit">Tampilkan</x-admin.button>
+            </form>
 
-    {{-- Dialog ubah dan hapus program. --}}
+            @if ($school === null)
+                <p class="rounded-card border border-line bg-white px-5 py-8 text-center text-muted">Belum ada sekolah aktif.</p>
+            @elseif ($targets['agreement'] === null)
+                <p class="rounded-card border border-line bg-white px-5 py-8 text-center text-muted">
+                    Belum ada kesepakatan jadwal {{ $school->name }} untuk {{ $year }} · {{ $semester->label() }}.
+                </p>
+            @else
+                {{-- Merah hanya untuk kekurangan nyata (jadwal Terbit); sebelum terbit kuning agar tidak menyesatkan. --}}
+                @php($live = ($targets['schedule']['status'] ?? null) === 'published')
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-[14px]">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-semibold">
+                        @if ($targets['schedule'] === null)
+                            <x-admin.status tone="neutral">Jadwal belum disusun</x-admin.status>
+                        @else
+                            <x-admin.status :tone="$live ? 'neutral' : 'warning'" class="{{ $live ? 'text-ink' : '' }}">Jadwal {{ $targets['schedule']['status_label'] }}</x-admin.status>
+                        @endif
+                        @if ($targets['unmet_count'] > 0 && $live)
+                            <x-admin.status tone="danger">{{ $targets['unmet_count'] }} Target Belum Terpenuhi</x-admin.status>
+                        @elseif ($targets['unmet_count'] > 0)
+                            <x-admin.status tone="warning">{{ $targets['unmet_count'] }} target belum tercapai · jadwal belum terbit</x-admin.status>
+                        @else
+                            <x-admin.status tone="success">Semua target terpenuhi</x-admin.status>
+                        @endif
+                    </div>
+                    <x-admin.button variant="link" :href="route('admin.jadwal', ['sekolah' => $school->id, 'tahun' => $year, 'semester' => $semester->value])" class="!text-[14px]">Buka halaman Jadwal</x-admin.button>
+                </div>
+
+                <x-admin.table :heads="['Kelompok', 'Modul siswa', 'Target', 'Terbit', 'Terlaksana', 'Peringatan']">
+                    @forelse ($targets['rows'] as $row)
+                        <tr>
+                            <x-admin.td label="Kelompok" strong class="whitespace-nowrap">{{ $row['group'] }}</x-admin.td>
+                            <x-admin.td label="Modul siswa">{{ $row['program'] }} <span class="text-muted">· {{ $row['program_name'] }}</span>
+                                @if ($c = $curricula->get($row['program_id']))<div><a class="font-medium text-royal hover:underline" href="{{ route('admin.program.kurikulum', $c->id) }}">Kurikulum v{{ $c->version }}</a></div>@endif</x-admin.td>
+                            <x-admin.td label="Target" class="tabular-nums">{{ $row['target'] }}</x-admin.td>
+                            <x-admin.td label="Terbit" class="tabular-nums">{{ $row['published'] }}</x-admin.td>
+                            <x-admin.td label="Terlaksana" class="tabular-nums" title="Pertemuan dengan laporan Terlaksana dari tentor">{{ $row['completed'] }}</x-admin.td>
+                            <x-admin.td label="Peringatan">@include('admin.partials.target-warning', ['row' => $row, 'live' => $live])</x-admin.td>
+                        </tr>
+                    @empty
+                        <tr><x-admin.td colspan="6" class="py-10 text-center text-muted">Kesepakatan belum memiliki baris jadwal.</x-admin.td></tr>
+                    @endforelse
+                </x-admin.table>
+                <p class="text-[13px] text-muted">Terlaksana menunggu laporan pertemuan dari tentor. Tautan kurikulum menuju versi terbaru yang diunggah tentor.</p>
+            @endif
+        </section>
+    </div>
+
+    {{-- Dialog ubah dan hapus modul. --}}
     @php($editProgramBag = $errors->getBag('editProgram'))
     @foreach ($programs as $program)
-        <dialog id="ubah-program-{{ $program->id }}" aria-labelledby="judul-ubah-program-{{ $program->id }}"
-                class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-            <form method="POST" action="{{ route('admin.program.update', $program) }}" class="flex flex-col gap-4 p-6" novalidate>
+        <x-admin.dialog :id="'ubah-program-'.$program->id" :title="'Ubah modul '.$program->code">
+            <form method="POST" action="{{ route('admin.program.update', $program) }}" class="flex flex-col gap-5" novalidate>
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="_bag" value="editProgram">
-                <h2 id="judul-ubah-program-{{ $program->id }}" class="text-[18px] leading-[26px] font-semibold">Ubah program {{ $program->code }}</h2>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Kode program</span>
-                        <input name="code" required maxlength="30" value="{{ $program->code }}" class="field">
-                        @if ($editProgramBag->has('code'))<span class="text-caption text-danger">{{ $editProgramBag->first('code') }}</span>@endif
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Pertemuan per semester</span>
-                        <input name="planned_meetings" required inputmode="numeric" value="{{ $program->planned_meetings }}" class="field">
-                        @if ($editProgramBag->has('planned_meetings'))<span class="text-caption text-danger">{{ $editProgramBag->first('planned_meetings') }}</span>@endif
-                    </label>
-
-                    <div class="sm:col-span-2">
-                        <label class="flex flex-col gap-1.5">
-                            <span class="font-medium">Nama program</span>
-                            <input name="name" required maxlength="150" value="{{ $program->name }}" class="field">
-                            @if ($editProgramBag->has('name'))<span class="text-caption text-danger">{{ $editProgramBag->first('name') }}</span>@endif
-                        </label>
+                <div class="flex flex-col gap-4">
+                    <x-admin.field label="Kode modul" :error="$editProgramBag->first('code')">
+                        <input name="code" required maxlength="30" value="{{ $program->code }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <x-admin.field label="Nama modul" :error="$editProgramBag->first('name')">
+                        <input name="name" required maxlength="150" value="{{ $program->name }}" class="admin-control">
+                    </x-admin.field>
+                    <x-admin.field label="Pertemuan per semester" :error="$editProgramBag->first('planned_meetings')">
+                        <input name="planned_meetings" required inputmode="numeric" value="{{ $program->planned_meetings }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <div class="grid grid-cols-2 gap-3">
+                        <x-admin.field label="Kelas minimum" :error="$editProgramBag->first('min_grade')">
+                            <select name="min_grade" class="admin-control" required>
+                                @for ($i = 1; $i <= 6; $i++)
+                                    <option value="{{ $i }}" @selected($program->min_grade === $i)>Kelas {{ $i }}</option>
+                                @endfor
+                            </select>
+                        </x-admin.field>
+                        <x-admin.field label="Kelas maksimum">
+                            <select name="max_grade" class="admin-control" required>
+                                @for ($i = 1; $i <= 6; $i++)
+                                    <option value="{{ $i }}" @selected($program->max_grade === $i)>Kelas {{ $i }}</option>
+                                @endfor
+                            </select>
+                        </x-admin.field>
                     </div>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Tingkat minimum</span>
-                        <select name="min_grade" class="field" required>
-                            @for ($i = 1; $i <= 6; $i++)
-                                <option value="{{ $i }}" @selected($program->min_grade === $i)>Kelas {{ $i }}</option>
-                            @endfor
-                        </select>
-                        @if ($editProgramBag->has('min_grade'))<span class="text-caption text-danger">{{ $editProgramBag->first('min_grade') }}</span>@endif
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Tingkat maksimum</span>
-                        <select name="max_grade" class="field" required>
-                            @for ($i = 1; $i <= 6; $i++)
-                                <option value="{{ $i }}" @selected($program->max_grade === $i)>Kelas {{ $i }}</option>
-                            @endfor
-                        </select>
-                    </label>
                 </div>
-
-                <div class="flex justify-end gap-2">
-                    <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan</button>
+                <div class="flex items-center justify-end gap-3 max-md:grid max-md:grid-cols-2">
+                    <x-admin.button data-dialog-close>Batal</x-admin.button>
+                    <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>
                 </div>
             </form>
-        </dialog>
+        </x-admin.dialog>
 
         @if ($program->usage_count === 0)
-            <dialog id="hapus-program-{{ $program->id }}" aria-labelledby="judul-hapus-program-{{ $program->id }}"
-                    class="m-auto w-[min(440px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-                <form method="POST" action="{{ route('admin.program.destroy', $program) }}" class="flex flex-col gap-5 p-6">
+            <x-admin.dialog :id="'hapus-program-'.$program->id" :title="'Hapus modul '.$program->code.'?'">
+                <form method="POST" action="{{ route('admin.program.destroy', $program) }}" class="flex flex-col gap-5">
                     @csrf
                     @method('DELETE')
-                    <h2 id="judul-hapus-program-{{ $program->id }}" class="text-[18px] leading-[26px] font-semibold">Hapus program {{ $program->code }}?</h2>
-                    <p class="text-muted">Program ini belum pernah dipakai pada kesepakatan atau jadwal, jadi dapat dihapus permanen.</p>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                        <button type="submit" class="btn btn-danger">Hapus</button>
+                    <p class="text-[14px] leading-relaxed">Modul ini belum dipakai.</p>
+                    <div class="flex items-center justify-end gap-3 max-md:grid max-md:grid-cols-2">
+                        <x-admin.button data-dialog-close>Batal</x-admin.button>
+                        <x-admin.button type="submit" variant="danger">Hapus</x-admin.button>
                     </div>
                 </form>
-            </dialog>
+            </x-admin.dialog>
         @endif
     @endforeach
 
-    <dialog id="tambah-program" aria-labelledby="judul-program" @if ($programBag->any()) data-open-on-load @endif
-            class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-        <form method="POST" action="{{ route('admin.program.store') }}" class="flex flex-col gap-4 p-6" novalidate>
+    <x-admin.dialog id="tambah-program" title="Tambah modul" :open-on-load="$programBag->any()">
+        <form method="POST" action="{{ route('admin.program.store') }}" class="flex flex-col gap-5" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="program">
-            <h2 id="judul-program" class="text-[18px] leading-[26px] font-semibold">Tambah program</h2>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Kode program</span>
-                    <input name="code" required maxlength="30" placeholder="PRG-001"
-                           value="{{ $programBag->any() ? old('code') : '' }}" class="field">
-                    @if ($programBag->has('code'))<span class="text-caption text-danger">{{ $programBag->first('code') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Pertemuan per semester</span>
-                    <input name="planned_meetings" required inputmode="numeric" placeholder="16"
-                           value="{{ $programBag->any() ? old('planned_meetings') : '' }}" class="field">
-                    @if ($programBag->has('planned_meetings'))<span class="text-caption text-danger">{{ $programBag->first('planned_meetings') }}</span>@endif
-                </label>
-
-                <div class="sm:col-span-2">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Nama program</span>
-                        <input name="name" required maxlength="150" value="{{ $programBag->any() ? old('name') : '' }}" class="field">
-                        @if ($programBag->has('name'))<span class="text-caption text-danger">{{ $programBag->first('name') }}</span>@endif
-                    </label>
+            <div class="flex flex-col gap-4">
+                <x-admin.field label="Kode modul" :error="$programBag->first('code')">
+                    <input name="code" required maxlength="30" placeholder="Contoh: MS-7" value="{{ $programBag->any() ? old('code') : '' }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <x-admin.field label="Nama modul" :error="$programBag->first('name')">
+                    <input name="name" required maxlength="150" placeholder="Contoh: Modul Siswa Kelas 6 Lanjutan" value="{{ $programBag->any() ? old('name') : '' }}" class="admin-control">
+                </x-admin.field>
+                <x-admin.field label="Pertemuan per semester" :error="$programBag->first('planned_meetings')">
+                    <input name="planned_meetings" required inputmode="numeric" placeholder="16" value="{{ $programBag->any() ? old('planned_meetings') : '' }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <div class="grid grid-cols-2 gap-3">
+                    <x-admin.field label="Kelas minimum" :error="$programBag->first('min_grade')">
+                        <select name="min_grade" class="admin-control" required>
+                            @for ($i = 1; $i <= 6; $i++)
+                                <option value="{{ $i }}" @selected($programBag->any() && (int) old('min_grade') === $i)>Kelas {{ $i }}</option>
+                            @endfor
+                        </select>
+                    </x-admin.field>
+                    <x-admin.field label="Kelas maksimum" :error="$programBag->first('max_grade')">
+                        <select name="max_grade" class="admin-control" required>
+                            @for ($i = 1; $i <= 6; $i++)
+                                <option value="{{ $i }}" @selected($programBag->any() ? (int) old('max_grade') === $i : $i === 6)>Kelas {{ $i }}</option>
+                            @endfor
+                        </select>
+                    </x-admin.field>
                 </div>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tingkat minimum</span>
-                    <select name="min_grade" class="field" required>
-                        @for ($i = 1; $i <= 6; $i++)
-                            <option value="{{ $i }}" @selected($programBag->any() && (int) old('min_grade') === $i)>Kelas {{ $i }}</option>
-                        @endfor
-                    </select>
-                    @if ($programBag->has('min_grade'))<span class="text-caption text-danger">{{ $programBag->first('min_grade') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tingkat maksimum</span>
-                    <select name="max_grade" class="field" required>
-                        @for ($i = 1; $i <= 6; $i++)
-                            <option value="{{ $i }}" @selected($programBag->any() ? (int) old('max_grade') === $i : $i === 6)>Kelas {{ $i }}</option>
-                        @endfor
-                    </select>
-                    @if ($programBag->has('max_grade'))<span class="text-caption text-danger">{{ $programBag->first('max_grade') }}</span>@endif
-                </label>
             </div>
-
-            <div class="flex justify-end gap-2">
-                <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+            <div class="flex items-center justify-end gap-3 max-md:grid max-md:grid-cols-2">
+                <x-admin.button data-dialog-close>Batal</x-admin.button>
+                <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>
             </div>
         </form>
-    </dialog>
+    </x-admin.dialog>
 </x-layouts.admin>

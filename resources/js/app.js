@@ -296,3 +296,24 @@ window.edukomBusy = (button, text) => {
         button.innerHTML = idle;
     };
 };
+
+// Tab teks Admin (<x-admin.tabs>): memilih panel [data-tab-panel] dari #fragment, tanpa rute baru.
+// Tanpa JS semua panel tetap tampil berurutan.
+document.querySelectorAll('[data-tabs]').forEach((tabs) => {
+    const links = [...tabs.querySelectorAll('[data-tab]')];
+    const panels = [...document.querySelectorAll('[data-tab-panel]')];
+    const show = (id) => {
+        if (!links.some((link) => link.dataset.tab === id)) {
+            id = tabs.dataset.default;
+        }
+        links.forEach((link) => link.setAttribute('aria-selected', String(link.dataset.tab === id)));
+        panels.forEach((panel) => { panel.hidden = panel.dataset.tabPanel !== id; });
+    };
+    links.forEach((link) => link.addEventListener('click', (event) => {
+        event.preventDefault();
+        history.replaceState(null, '', `#${link.dataset.tab}`);
+        show(link.dataset.tab);
+    }));
+    window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+    show(location.hash.slice(1));
+});

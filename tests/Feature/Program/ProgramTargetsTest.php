@@ -143,7 +143,7 @@ it('halaman Program memuat panel Pemantauan Target', function () {
     publishedSchedule($w);
 
     $this->get("/admin/program?sekolah={$w['school']->id}&tahun=2026/2027&semester=odd")->assertOk()
-        ->assertSee('Pemantauan Target')
+        ->assertSee('Pemantauan target')
         ->assertSee('Kelompok A')
         ->assertSee('Target Belum Terpenuhi')
         ->assertSee('Terlaksana')

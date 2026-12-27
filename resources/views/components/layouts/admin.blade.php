@@ -35,7 +35,7 @@
         {{-- Aksi utama peran Admin (design.md bagian 8): pil putih berisi menu buat data baru. --}}
         <div class="relative shrink-0 px-3 pb-3 lg:px-4">
             <button type="button" data-popover aria-controls="buat-baru" aria-expanded="false"
-                    class="flex h-10 w-full items-center justify-center gap-2 rounded-control bg-white font-semibold text-royal transition-colors hover:bg-white/90 md:px-0 lg:px-4">
+                    class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-control bg-jingga font-semibold text-white transition-opacity hover:opacity-95 md:px-0 lg:px-4">
                 <x-icon name="add" class="size-5 shrink-0" />
                 <span class="md:sr-only lg:not-sr-only">Buat Baru</span>
             </button>
@@ -69,7 +69,7 @@
         <nav class="flex-1 overflow-y-auto pb-6 pl-3 [scrollbar-width:none]">
             @foreach ($groups as $group => $items)
                 <details name="admin-nav" class="nav-group group/nav" @if ($openGroup === $group) open @endif>
-                    <summary class="flex h-10 cursor-pointer items-center gap-3 rounded-l-[14px] px-3 text-caption font-semibold text-white/60 transition-colors hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
+                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-l-[14px] px-3 text-caption font-semibold text-white/60 transition-colors hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
                         <x-icon :name="$groupIcons[$group]" class="size-5 shrink-0" />
                         <span class="flex-1 truncate text-left md:sr-only lg:not-sr-only">{{ $group }}</span>
                         <x-icon name="chevron_right" class="size-4 shrink-0 transition-transform group-open/nav:rotate-90 md:hidden lg:block" />
@@ -81,13 +81,13 @@
                             <li>
                                 @if (Route::has($route))
                                     <a href="{{ route($route) }}" title="{{ $item['label'] }}" @if (request()->routeIs($route)) aria-current="page" @endif
-                                       class="nav-item md:justify-center md:px-0 lg:justify-start lg:pl-8">
+                                       class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start lg:pl-8">
                                         <x-icon :name="$item['icon']" class="size-5" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </a>
                                 @else
                                     <span aria-disabled="true" title="{{ $item['label'] }} belum tersedia"
-                                          class="nav-item md:justify-center md:px-0 lg:justify-start lg:pl-8">
+                                          class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start lg:pl-8">
                                         <x-icon :name="$item['icon']" class="size-5" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </span>
@@ -111,7 +111,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" title="Keluar"
-                            class="flex w-full items-center justify-center gap-2 rounded-[10px] py-2 text-caption font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
+                            class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] py-2 text-caption font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
                         <x-icon name="logout" class="size-[18px]" />
                         <span class="md:sr-only lg:not-sr-only">Keluar</span>
                     </button>
@@ -134,7 +134,7 @@
                     <div class="relative">
                         <button type="button" data-popover aria-controls="notif-panel" aria-expanded="false"
                                 aria-label="Notifikasi{{ $unread ? ", {$unread} belum dibaca" : '' }}"
-                                class="relative flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-quiet hover:text-ink">
+                                class="relative flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-quiet hover:text-ink">
                             <x-icon name="notifications" class="size-[22px]" />
                             @if ($unread)
                                 <span class="absolute top-2 right-2 size-2 rounded-full bg-danger ring-2 ring-white"></span>
@@ -173,7 +173,7 @@
 
                     <div class="relative">
                         <button type="button" data-popover aria-controls="account-menu" aria-expanded="false" aria-label="Menu akun"
-                                class="flex items-center gap-3 rounded-full p-0.5 transition-colors hover:bg-quiet sm:pl-3">
+                                class="flex min-h-[44px] items-center gap-3 rounded-full p-0.5 transition-colors hover:bg-quiet sm:pl-3">
                             <span class="hidden text-right sm:block">
                                 <span class="block font-medium leading-tight">{{ $user->name }}</span>
                                 <span class="block text-caption text-muted">{{ $user->role->label() }}</span>
@@ -222,7 +222,7 @@
             @if (Route::has($navRoute))
                 <a href="{{ route($navRoute) }}" @if (request()->routeIs($navRoute)) aria-current="page" @endif
                    @class([
-                       'flex flex-1 flex-col items-center gap-1 py-2.5 text-caption font-medium transition-colors',
+                       'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1 py-2 text-caption font-medium transition-colors',
                        'text-royal' => request()->routeIs($navRoute),
                        'text-muted' => ! request()->routeIs($navRoute),
                    ])>
@@ -231,7 +231,7 @@
                 </a>
             @else
                 <span aria-disabled="true" title="{{ $item['label'] }} belum tersedia"
-                      class="flex flex-1 flex-col items-center gap-1 py-2.5 text-caption font-medium text-muted/50">
+                      class="flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1 py-2 text-caption font-medium text-muted/50">
                     <x-icon :name="$item['icon']" class="size-6" />
                     <span class="truncate">{{ $item['label'] }}</span>
                 </span>

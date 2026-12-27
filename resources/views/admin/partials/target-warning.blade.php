@@ -1,8 +1,8 @@
-{{-- Lencana peringatan satu baris pemantauan target (AC-AD-03.5): merah hanya bila jadwal sudah Terbit. $short: teks ringkas untuk layar HP (status dijelaskan lencana ringkasan di atas tabel). --}}
+{{-- Peringatan satu baris pemantauan target (AC-AD-03.5), teks biasa tanpa pil: merah hanya bila jadwal sudah Terbit. --}}
 @if ($row['unmet'] && $live)
-    <x-chip tone="danger">{{ ($short ?? false) ? 'Kurang' : 'Target Belum Terpenuhi · kurang' }} {{ $row['shortfall'] }}</x-chip>
+    <x-admin.status tone="danger">Target Belum Terpenuhi · kurang {{ $row['shortfall'] }}</x-admin.status>
 @elseif ($row['unmet'])
-    <x-chip tone="warning">{{ ($short ?? false) ? 'Kurang' : 'Belum terbit · kurang' }} {{ $row['shortfall'] }}</x-chip>
+    <x-admin.status tone="warning">Belum terbit · kurang {{ $row['shortfall'] }}</x-admin.status>
 @else
-    <x-chip tone="success">Terpenuhi</x-chip>
+    <x-admin.status tone="success">Terpenuhi</x-admin.status>
 @endif
