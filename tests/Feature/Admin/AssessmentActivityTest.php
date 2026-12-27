@@ -168,14 +168,14 @@ it('halaman Kegiatan Penilaian: pesan sukses sekali dengan gaya sukses, Pertemua
         'kind' => 'score', 'is_required' => 0, 'meeting_ids' => [$meeting->id],
     ])->assertOk();
     expect(substr_count($flash->getContent(), 'Kegiatan Proyek Dua dibuat.'))->toBe(1)
-        ->and($flash->getContent())->toContain('bg-success-bg')
+        ->and($flash->getContent())->toContain('text-success')
         ->and($flash->getContent())->not->toContain('bg-danger-bg text-danger');
 
     // Pertemuan berupa kotak centang dengan jam dan kelompok, memuat atribut penyaring sekolah/program.
     $flash->assertSee('type="checkbox" name="meeting_ids[]"', false)
         ->assertSee('data-school="'.$meeting->school_id.'"', false)
         ->assertSee(substr($meeting->starts_at, 0, 5).'–'.substr($meeting->ends_at, 0, 5), false)
-        ->assertSee('data-edit-toggle', false);
+        ->assertSee('ubah-kegiatan-', false);
 });
 
 it('daftar kegiatan menampilkan isi catatan lewat disclosure', function () {
