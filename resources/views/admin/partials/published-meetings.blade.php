@@ -15,63 +15,52 @@
 @endphp
 
 {{-- Pertemuan Terbit: jadwalkan ulang atau batalkan satu Pertemuan (AD-09). --}}
-<section id="pertemuan-terbit" aria-labelledby="judul-pertemuan-terbit" class="mt-8 scroll-mt-6">
-    <h2 id="judul-pertemuan-terbit" class="font-semibold">Pertemuan</h2>
-    <p class="text-caption text-muted">
+<section id="pertemuan-terbit" aria-labelledby="judul-pertemuan-terbit" class="mt-6 scroll-mt-6">
+    <h2 id="judul-pertemuan-terbit" class="text-[16px] font-semibold">Pertemuan</h2>
+    <p class="text-[13px] text-muted">
         Jadwalkan ulang bila sekolah meniadakan Pertemuan dan ada tanggal pengganti; Pertemuan tetap sama sehingga hitungan terhadap target tidak berkurang.
         Batalkan bila tidak diganti. Pertemuan yang sudah dimulai tidak diubah sampai presensi dan laporan Pertemuan tersedia.
     </p>
 
-    <div class="mt-3 overflow-x-auto rounded-card border border-line">
-        <table class="w-full text-left max-sm:block">
-            <thead class="bg-quiet text-caption text-muted max-sm:sr-only">
-                <tr>
-                    <th class="px-4 py-2.5 font-medium">Tanggal</th>
-                    <th class="px-4 py-2.5 font-medium">Jam</th>
-                    <th class="px-4 py-2.5 font-medium">Kelompok</th>
-                    <th class="px-4 py-2.5 font-medium">Status</th>
-                    <th class="px-4 py-2.5"></th>
-                </tr>
-            </thead>
-            <tbody class="max-sm:block">
-                @foreach ($shown as $m)
-                    @php
-                        $cancelled = $m->status === MeetingStatus::Cancelled;
-                        $started = $m->date->setTimeFromTimeString($m->starts_at)->lte($now);
-                        $changeable = $m->status === MeetingStatus::Published && ! $started;
-                        $last = $m->reschedules->first();
-                    @endphp
-                    <tr class="border-t border-line align-top first:border-t-0 sm:first:border-t max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-1 max-sm:px-4 max-sm:py-3 {{ $cancelled ? 'text-muted' : '' }}">
-                        <td class="whitespace-nowrap sm:px-4 sm:py-2.5 max-sm:font-medium {{ $cancelled ? 'line-through' : '' }}">{{ $m->date->translatedFormat('D, j M Y') }}</td>
-                        <td class="whitespace-nowrap sm:px-4 sm:py-2.5 max-sm:text-muted">{{ ClockTime::format($m->starts_at) }}–{{ ClockTime::format($m->ends_at) }}</td>
-                        <td class="sm:px-4 sm:py-2.5">
-                            {{ $groupNames[$m->learning_group_id] ?? '' }}
-                            <span class="text-caption text-muted">{{ $programCodes[$m->program_id] ?? '' }}</span>
-                        </td>
-                        <td class="sm:px-4 sm:py-2.5">
-                            <x-chip :tone="$m->status->tone()">{{ $m->status->label() }}</x-chip>
-                            @if ($cancelled)
-                                <p class="mt-1 text-caption">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</p>
-                                <p class="text-caption">Koordinasi: {{ $m->coordination_result }}</p>
-                            @elseif ($last)
-                                <p class="mt-1 text-caption text-muted">Semula {{ $last->old_date->translatedFormat('D, j M Y') }} {{ ClockTime::format($last->old_starts_at) }}</p>
-                            @endif
-                        </td>
-                        <td class="whitespace-nowrap sm:px-4 sm:py-2.5 sm:text-right max-sm:basis-full">
-                            @if ($changeable)
-                                <button type="button" data-dialog-open="ulang-{{ $m->id }}" commandfor="ulang-{{ $m->id }}" command="show-modal" class="btn h-9 px-3 text-caption text-royal hover:bg-royal-50">Jadwalkan ulang</button>
-                                <button type="button" data-dialog-open="batal-{{ $m->id }}" commandfor="batal-{{ $m->id }}" command="show-modal" class="btn h-9 px-3 text-caption text-danger hover:bg-danger-bg">Batalkan</button>
-                            @elseif ($m->status === MeetingStatus::Published)
-                                <span class="text-caption text-muted">Sudah dimulai</span>
-                            @endif
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+    <x-admin.table :heads="['Tanggal', 'Jam', 'Kelompok', 'Status', '']" class="mt-3">
+        @foreach ($shown as $m)
+            @php
+                $cancelled = $m->status === MeetingStatus::Cancelled;
+                $started = $m->date->setTimeFromTimeString($m->starts_at)->lte($now);
+                $changeable = $m->status === MeetingStatus::Published && ! $started;
+                $last = $m->reschedules->first();
+            @endphp
+            <tr class="align-top {{ $cancelled ? 'text-muted' : '' }}">
+                <x-admin.td label="Tanggal" class="whitespace-nowrap tabular-nums {{ $cancelled ? 'line-through' : '' }}">{{ $m->date->translatedFormat('D, j M Y') }}</x-admin.td>
+                <x-admin.td label="Jam" class="whitespace-nowrap tabular-nums">{{ ClockTime::format($m->starts_at) }}–{{ ClockTime::format($m->ends_at) }}</x-admin.td>
+                <x-admin.td label="Kelompok" strong>
+                    {{ $groupNames[$m->learning_group_id] ?? '' }}
+                    <span class="font-mono text-[13px] font-normal text-muted">{{ $programCodes[$m->program_id] ?? '' }}</span>
+                </x-admin.td>
+                <x-admin.td label="Status">
+                    <x-admin.status :tone="$cancelled ? 'danger' : ($m->status === MeetingStatus::Published ? 'success' : 'neutral')">{{ $m->status->label() }}</x-admin.status>
+                    @if ($cancelled)
+                        <p class="mt-1 text-[13px]">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</p>
+                        <p class="text-[13px]">Koordinasi: {{ $m->coordination_result }}</p>
+                    @elseif ($last)
+                        <p class="mt-1 text-[13px] text-muted tabular-nums">Semula {{ $last->old_date->translatedFormat('D, j M Y') }} {{ ClockTime::format($last->old_starts_at) }}</p>
+                    @endif
+                </x-admin.td>
+                <x-admin.td label="" :actions="true" class="whitespace-nowrap">
+                    @if ($changeable)
+                        <div class="flex flex-wrap justify-end gap-x-4 max-md:justify-start">
+                            <x-admin.button variant="link" class="min-h-[44px]" data-dialog-open="ulang-{{ $m->id }}" commandfor="ulang-{{ $m->id }}" command="show-modal">Jadwalkan ulang</x-admin.button>
+                            <x-admin.button variant="link-danger" class="min-h-[44px]" data-dialog-open="batal-{{ $m->id }}" commandfor="batal-{{ $m->id }}" command="show-modal">Batalkan</x-admin.button>
+                        </div>
+                    @elseif ($m->status === MeetingStatus::Published)
+                        <span class="text-[13px] text-muted">Sudah dimulai</span>
+                    @endif
+                </x-admin.td>
+            </tr>
+        @endforeach
+    </x-admin.table>
     @if ($items->count() > $shown->count())
-        <p class="mt-2 text-caption text-muted">Menampilkan {{ $shown->count() }} dari {{ $items->count() }} Pertemuan (diurutkan menurut tanggal).</p>
+        <p class="mt-2 text-[13px] text-muted tabular-nums">Menampilkan {{ $shown->count() }} dari {{ $items->count() }} Pertemuan (diurutkan menurut tanggal).</p>
     @endif
 </section>
 
@@ -84,73 +73,54 @@
         $label = ($groupNames[$m->learning_group_id] ?? '').', '.$m->date->translatedFormat('D, j M Y').' '.ClockTime::format($m->starts_at);
     @endphp
 
-    <dialog id="ulang-{{ $m->id }}" aria-labelledby="judul-ulang-{{ $m->id }}" @if ($mineR) data-open-on-load @endif
-            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-        <form method="POST" action="{{ route('admin.jadwal.meetings.reschedule', [$school, $schedule, $m]) }}" class="flex flex-col gap-4 p-6" novalidate>
+    <x-admin.dialog :id="'ulang-'.$m->id" title="Jadwalkan ulang Pertemuan" :open-on-load="$mineR">
+        <form method="POST" action="{{ route('admin.jadwal.meetings.reschedule', [$school, $schedule, $m]) }}" class="flex flex-col gap-4" novalidate>
             @csrf
-            <div>
-                <h2 id="judul-ulang-{{ $m->id }}" class="text-[18px] leading-[26px] font-semibold">Jadwalkan ulang Pertemuan</h2>
-                <p class="text-muted">{{ $label }}</p>
-            </div>
+            <p class="-mt-3 text-muted tabular-nums">{{ $label }}</p>
             @if ($mineR && $rescheduleBag->has('general'))<x-admin.alert>{{ $rescheduleBag->first('general') }}</x-admin.alert>@endif
-            <p class="text-caption text-muted">Tanggal dan jam baru diperiksa dengan sepuluh pemeriksaan yang sama seperti penyusunan jadwal. Bila tidak lolos, tidak ada yang berubah.</p>
+            <p class="text-[13px] text-muted">Tanggal dan jam baru diperiksa dengan sepuluh pemeriksaan yang sama seperti penyusunan jadwal. Bila tidak lolos, tidak ada yang berubah.</p>
             <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tanggal baru</span>
-                    <input type="date" name="date" required class="field" value="{{ $mineR ? old('date') : '' }}"
+                <x-admin.field label="Tanggal baru" :error="$mineR && $rescheduleBag->has('date') ? $rescheduleBag->first('date') : null">
+                    <input type="date" name="date" required class="admin-control tabular-nums" value="{{ $mineR ? old('date') : '' }}"
                            min="{{ $schedule->agreement->starts_on->toDateString() }}" max="{{ $schedule->agreement->ends_on->toDateString() }}">
-                    @if ($mineR && $rescheduleBag->has('date'))<span class="text-caption text-danger">{{ $rescheduleBag->first('date') }}</span>@endif
-                </label>
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Jam mulai baru</span>
-                    <input name="starts_at" required inputmode="numeric" placeholder="07.30" class="field" value="{{ $mineR ? old('starts_at') : ClockTime::format($m->starts_at) }}">
-                    @if ($mineR && $rescheduleBag->has('starts_at'))<span class="text-caption text-danger">{{ $rescheduleBag->first('starts_at') }}</span>@endif
-                </label>
+                </x-admin.field>
+                <x-admin.field label="Jam mulai baru" :error="$mineR && $rescheduleBag->has('starts_at') ? $rescheduleBag->first('starts_at') : null">
+                    <input name="starts_at" required inputmode="numeric" placeholder="07.30" class="admin-control tabular-nums" value="{{ $mineR ? old('starts_at') : ClockTime::format($m->starts_at) }}">
+                </x-admin.field>
             </div>
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Alasan <span class="font-normal text-muted">(boleh kosong)</span></span>
-                <textarea name="reason" rows="2" maxlength="1000" class="field h-auto py-2" placeholder="Misalnya: sekolah mengadakan ujian pada tanggal semula">{{ $mineR ? old('reason') : '' }}</textarea>
-            </label>
-            <div class="flex justify-end gap-2">
-                <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary" data-pending-label="Memeriksa…">Jadwalkan ulang</button>
+            <x-admin.field label="Alasan (boleh kosong)">
+                <textarea name="reason" rows="2" maxlength="1000" class="admin-control h-auto py-2" placeholder="Misalnya: sekolah mengadakan ujian pada tanggal semula">{{ $mineR ? old('reason') : '' }}</textarea>
+            </x-admin.field>
+            <div class="flex justify-end gap-2 max-md:flex-col-reverse">
+                <x-admin.button data-dialog-close>Batal</x-admin.button>
+                <x-admin.button type="submit" variant="primary" data-pending-label="Memeriksa…">Jadwalkan ulang</x-admin.button>
             </div>
         </form>
-    </dialog>
+    </x-admin.dialog>
 
-    <dialog id="batal-{{ $m->id }}" aria-labelledby="judul-batal-{{ $m->id }}" @if ($mineC) data-open-on-load @endif
-            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-        <form method="POST" action="{{ route('admin.jadwal.meetings.cancel', [$school, $schedule, $m]) }}" class="flex flex-col gap-4 p-6" novalidate>
+    <x-admin.dialog :id="'batal-'.$m->id" title="Batalkan Pertemuan" :open-on-load="$mineC">
+        <form method="POST" action="{{ route('admin.jadwal.meetings.cancel', [$school, $schedule, $m]) }}" class="flex flex-col gap-4" novalidate>
             @csrf
-            <div>
-                <h2 id="judul-batal-{{ $m->id }}" class="text-[18px] leading-[26px] font-semibold">Batalkan Pertemuan</h2>
-                <p class="text-muted">{{ $label }}</p>
-            </div>
+            <p class="-mt-3 text-muted tabular-nums">{{ $label }}</p>
             @if ($mineC && $cancelBag->has('general'))<x-admin.alert>{{ $cancelBag->first('general') }}</x-admin.alert>@endif
-            <p class="text-caption text-muted">Pertemuan yang dibatalkan tidak dihitung terhadap target dan tidak dapat diterbitkan kembali. Tentor yang ditugaskan menerima pemberitahuan.</p>
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Kategori</span>
-                <select name="category" required class="field">
+            <p class="text-[13px] text-muted">Pertemuan yang dibatalkan tidak dihitung terhadap target dan tidak dapat diterbitkan kembali. Tentor yang ditugaskan menerima pemberitahuan.</p>
+            <x-admin.field label="Kategori" :error="$mineC && $cancelBag->has('category') ? $cancelBag->first('category') : null">
+                <select name="category" required class="admin-control">
                     @foreach (MeetingCancelCategory::cases() as $category)
                         <option value="{{ $category->value }}" @selected($mineC && old('category') === $category->value)>{{ $category->label() }}</option>
                     @endforeach
                 </select>
-                @if ($mineC && $cancelBag->has('category'))<span class="text-caption text-danger">{{ $cancelBag->first('category') }}</span>@endif
-            </label>
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Uraian alasan</span>
-                <textarea name="reason" rows="2" required maxlength="1000" class="field h-auto py-2">{{ $mineC ? old('reason') : '' }}</textarea>
-                @if ($mineC && $cancelBag->has('reason'))<span class="text-caption text-danger">{{ $cancelBag->first('reason') }}</span>@endif
-            </label>
-            <label class="flex flex-col gap-1.5">
-                <span class="font-medium">Hasil koordinasi dengan sekolah</span>
-                <textarea name="coordination_result" rows="2" required maxlength="1000" class="field h-auto py-2" placeholder="Misalnya: Kepala sekolah menyetujui dan tidak ada tanggal pengganti">{{ $mineC ? old('coordination_result') : '' }}</textarea>
-                @if ($mineC && $cancelBag->has('coordination_result'))<span class="text-caption text-danger">{{ $cancelBag->first('coordination_result') }}</span>@endif
-            </label>
-            <div class="flex justify-end gap-2">
-                <button type="button" data-dialog-close class="btn btn-secondary">Kembali</button>
-                <button type="submit" class="btn btn-danger" data-pending-label="Membatalkan…">Batalkan Pertemuan</button>
+            </x-admin.field>
+            <x-admin.field label="Uraian alasan" :error="$mineC && $cancelBag->has('reason') ? $cancelBag->first('reason') : null">
+                <textarea name="reason" rows="2" required maxlength="1000" class="admin-control h-auto py-2">{{ $mineC ? old('reason') : '' }}</textarea>
+            </x-admin.field>
+            <x-admin.field label="Hasil koordinasi dengan sekolah" :error="$mineC && $cancelBag->has('coordination_result') ? $cancelBag->first('coordination_result') : null">
+                <textarea name="coordination_result" rows="2" required maxlength="1000" class="admin-control h-auto py-2" placeholder="Misalnya: Kepala sekolah menyetujui dan tidak ada tanggal pengganti">{{ $mineC ? old('coordination_result') : '' }}</textarea>
+            </x-admin.field>
+            <div class="flex justify-end gap-2 max-md:flex-col-reverse">
+                <x-admin.button data-dialog-close>Kembali</x-admin.button>
+                <x-admin.button type="submit" variant="danger" data-pending-label="Membatalkan…">Batalkan Pertemuan</x-admin.button>
             </div>
         </form>
-    </dialog>
+    </x-admin.dialog>
 @endforeach
