@@ -21,7 +21,7 @@ beforeEach(function () {
 it('riwayat tampil pada halaman detail sekolah dan tentor (AC-AD-39.1)', function () {
     $school = School::factory()->create(['name' => 'SD Riwayat']);
     Audit::record('school.updated', $school, ['Nama' => 'Lama'], ['Nama' => 'SD Riwayat'], 'Koreksi nama');
-    $this->withHeaders($this->html)->get("/admin/sekolah-mitra/{$school->id}")->assertOk()->assertSee('Riwayat perubahan')->assertSee('Koreksi nama')->assertSee('Lama');
+    $this->withHeaders($this->html)->get("/admin/sekolah-mitra/{$school->id}")->assertOk()->assertSee('Riwayat')->assertSee('Koreksi nama')->assertSee('Lama');
 });
 
 it('catatan memuat pelaku atau Sistem, waktu, sebelum, sesudah, dan alasan (AC-AD-39.2)', function () {

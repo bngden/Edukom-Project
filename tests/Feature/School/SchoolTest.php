@@ -301,7 +301,7 @@ it('batas area sekolah baru memakai nilai awal dari parameter kebijakan', functi
     expect(School::findOrFail($id)->geofence_radius_m)->toBe(150);
 });
 
-it('halaman Sekolah Mitra menampilkan profil, kerja sama, dan penanda MoU Belum Diunggah', function () {
+it('halaman Sekolah Mitra menampilkan profil, kerja sama, dan penanda MoU belum diunggah', function () {
     actingAsRole(Role::Admin);
     $school = School::factory()->create(['name' => 'SD Negeri 2 Depok', 'pic_name' => 'Dra. Endang Wuryani']);
     SchoolCooperation::factory()->for($school)->schoolComputer()->create(['document_number' => '014/EJA-MOU/VII/2026']);
@@ -315,7 +315,7 @@ it('halaman Sekolah Mitra menampilkan profil, kerja sama, dan penanda MoU Belum 
         ->assertSee('Dra. Endang Wuryani')
         ->assertSee('Komputer Sekolah')
         ->assertSee('014/EJA-MOU/VII/2026')
-        ->assertSee('MoU Belum Diunggah')
+        ->assertSee('MoU belum diunggah')
         ->assertSee('data-location-picker', false)
         ->assertSee('Pertemuan yang belum berlangsung (0)')
         ->assertDontSee('Batalkan kerja sama');

@@ -1,129 +1,100 @@
 @php
     $tutorBag = $errors->getBag('tutor');
+    $val = fn (string $f) => $tutorBag->any() ? old($f) : '';
 @endphp
 <x-layouts.admin title="Tentor">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <p class="text-muted">{{ $tutors->total() }} tentor terdaftar. Satu identitas tentor dipakai seluruh modul.</p>
-        <button type="button" data-dialog-open="tambah-tentor" commandfor="tambah-tentor" command="show-modal" class="btn btn-primary">Tambah tentor</button>
-    </div>
+    <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <form method="GET" class="flex flex-col gap-3 md:flex-row md:items-end">
+                <x-admin.field label="Cari tentor" class="md:w-[280px]">
+                    <input name="search" value="{{ $search }}" placeholder="Nama atau kode tentor" class="admin-control">
+                </x-admin.field>
+                <x-admin.field label="Status" class="md:w-[180px]">
+                    <select name="status" class="admin-control">
+                        <option value="">Semua</option>
+                        <option value="active" @selected($status === 'active')>Aktif</option>
+                        <option value="inactive" @selected($status === 'inactive')>Nonaktif</option>
+                    </select>
+                </x-admin.field>
+                <x-admin.button type="submit" class="max-md:w-full md:shrink-0">Terapkan</x-admin.button>
+            </form>
+            <x-admin.button variant="primary" data-dialog-open="tambah-tentor" commandfor="tambah-tentor" command="show-modal" class="max-md:w-full md:shrink-0">Tambah tentor</x-admin.button>
+        </div>
 
-    @if ($tutorBag->any())
-        <x-admin.alert type="danger" class="mt-4">{{ $tutorBag->first() }}</x-admin.alert>
-    @endif
+        @if ($tutorBag->any() && ! $tutorBag->hasAny(['code', 'name', 'phone', 'email', 'address', 'latitude', 'longitude']))
+            <x-admin.alert type="danger">{{ $tutorBag->first() }}</x-admin.alert>
+        @endif
 
-    <form method="GET" class="mt-5 flex flex-wrap items-end gap-3">
-        <label class="min-w-[220px] flex-1 flex flex-col gap-1.5">
-            <span class="font-medium">Cari tentor</span>
-            <input name="search" value="{{ $search }}" placeholder="Nama, kode, telepon, atau email" class="field">
-        </label>
+        {{-- Jumlah tentor terdaftar tetap ada untuk pembaca layar; desain tidak menampilkannya. --}}
+        <p class="sr-only">{{ $tutors->total() }} tentor terdaftar.</p>
 
-        <label class="flex flex-col gap-1.5">
-            <span class="font-medium">Status hari ini</span>
-            <select name="status" class="field">
-                <option value="">Semua</option>
-                <option value="active" @selected($status === 'active')>Aktif</option>
-                <option value="inactive" @selected($status === 'inactive')>Nonaktif</option>
-            </select>
-        </label>
-
-        <button type="submit" class="btn btn-secondary">Terapkan</button>
-    </form>
-
-    <div class="mt-6 overflow-hidden rounded-card border border-line">
-        <table class="w-full text-left">
-            <thead class="border-b border-line bg-quiet/40">
-                <tr class="text-caption text-muted">
-                    <th class="px-5 py-3 font-medium">Kode</th>
-                    <th class="px-5 py-3 font-medium">Nama</th>
-                    <th class="px-5 py-3 font-medium max-md:hidden">Kontak</th>
-                    <th class="px-5 py-3 font-medium">Status</th>
+        <x-admin.table :heads="['Kode', 'Nama', 'Kontak', 'Status', '']">
+            @forelse ($tutors as $tutor)
+                @php
+                    $tutorStatus = $tutor->statusOn();
+                    $active = $tutorStatus->value === 'active';
+                @endphp
+                <tr class="align-top">
+                    <x-admin.td label="Kode" class="tabular-nums whitespace-nowrap">{{ $tutor->code }}</x-admin.td>
+                    <x-admin.td label="Nama" strong lead>{{ $tutor->name }}</x-admin.td>
+                    <x-admin.td label="Kontak" class="tabular-nums">{{ $tutor->phone ?? $tutor->email ?? '—' }}</x-admin.td>
+                    <x-admin.td label="Status"><x-admin.status :tone="$tutorStatus->tone()">{{ $tutorStatus->label() }}</x-admin.status></x-admin.td>
+                    <x-admin.td label="Aksi" actions>
+                        <x-admin.button variant="link" :href="route('admin.tentor.show', $tutor)">Lihat</x-admin.button>
+                        {{-- Nonaktifkan / Aktifkan kembali dibuka dari halaman detail, dialognya ada di sana. --}}
+                        @if ($active)
+                            <x-admin.button variant="link-danger" :href="route('admin.tentor.show', $tutor).'#nonaktifkan'">Nonaktifkan</x-admin.button>
+                        @else
+                            <x-admin.button variant="link" :href="route('admin.tentor.show', $tutor).'#aktifkan'">Aktifkan kembali</x-admin.button>
+                        @endif
+                        @if (\App\Domain\Tutor\Tutors::canDelete($tutor))
+                            <x-admin.button variant="link-danger" :href="route('admin.tentor.show', $tutor).'#hapus-tentor'">Hapus</x-admin.button>
+                        @endif
+                    </x-admin.td>
                 </tr>
-            </thead>
-            <tbody>
-                @forelse ($tutors as $tutor)
-                    @php($tutorStatus = $tutor->statusOn())
-                    <tr class="border-b border-line last:border-0 transition-colors hover:bg-royal-50">
-                        <td class="px-5 py-3 tabular-nums text-muted">{{ $tutor->code }}</td>
-                        <td class="px-5 py-3">
-                            <a href="{{ route('admin.tentor.show', $tutor) }}" class="font-medium text-royal hover:underline">{{ $tutor->name }}</a>
-                        </td>
-                        <td class="px-5 py-3 text-muted max-md:hidden">{{ $tutor->phone ?? $tutor->email ?? '—' }}</td>
-                        <td class="px-5 py-3">
-                            <x-chip :tone="$tutorStatus->tone()">{{ $tutorStatus->label() }}</x-chip>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="4" class="px-5 py-10 text-center text-muted">
-                        {{ filled($search) || $status ? 'Tidak ada tentor yang cocok.' : 'Belum ada tentor.' }}
-                    </td></tr>
-                @endforelse
-            </tbody>
-        </table>
+            @empty
+                <tr><x-admin.td colspan="5">{{ filled($search) || $status ? 'Tidak ada tentor yang cocok.' : 'Belum ada tentor.' }}</x-admin.td></tr>
+            @endforelse
+        </x-admin.table>
+
+        @if ($tutors->total() > 0)
+            <x-admin.pager :paginator="$tutors" :count="$tutors->count()" />
+        @endif
     </div>
 
-    @if ($tutors->hasPages())
-        <div class="mt-4">{{ $tutors->links() }}</div>
-    @endif
-
-    <dialog id="tambah-tentor" aria-labelledby="judul-tentor" @if ($tutorBag->any()) data-open-on-load @endif
-            class="m-auto w-[min(560px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-        <form method="POST" action="{{ route('admin.tentor.store') }}" class="flex flex-col gap-4 p-6" novalidate>
+    <x-admin.dialog id="tambah-tentor" title="Tambah tentor" :open-on-load="$tutorBag->any()">
+        <form method="POST" action="{{ route('admin.tentor.store') }}" class="flex flex-col gap-4" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="tutor">
-            <h2 id="judul-tentor" class="text-[18px] leading-[26px] font-semibold">Tambah tentor</h2>
-            <p class="text-caption text-muted">Minimal satu kontak wajib diisi. Koordinat domisili hanya terlihat oleh Admin.</p>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Kode tentor</span>
-                    <input name="code" required maxlength="30" placeholder="TNT-001" value="{{ $tutorBag->any() ? old('code') : '' }}" class="field">
-                    @if ($tutorBag->has('code'))<span class="text-caption text-danger">{{ $tutorBag->first('code') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nama lengkap</span>
-                    <input name="name" required maxlength="150" value="{{ $tutorBag->any() ? old('name') : '' }}" class="field">
-                    @if ($tutorBag->has('name'))<span class="text-caption text-danger">{{ $tutorBag->first('name') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nomor telepon</span>
-                    <input name="phone" maxlength="30" value="{{ $tutorBag->any() ? old('phone') : '' }}" class="field">
-                    @if ($tutorBag->has('phone'))<span class="text-caption text-danger">{{ $tutorBag->first('phone') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Surel</span>
-                    <input type="email" name="email" required maxlength="150" value="{{ $tutorBag->any() ? old('email') : '' }}" class="field">
-                    <span class="text-caption text-muted">Akun tentor dibuat dan undangan aktivasi dikirim ke surel ini.</span>
-                    @if ($tutorBag->has('email'))<span class="text-caption text-danger">{{ $tutorBag->first('email') }}</span>@endif
-                </label>
-
-                <div class="sm:col-span-2">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Alamat domisili</span>
-                        <input name="address" required maxlength="255" value="{{ $tutorBag->any() ? old('address') : '' }}" class="field">
-                        @if ($tutorBag->has('address'))<span class="text-caption text-danger">{{ $tutorBag->first('address') }}</span>@endif
-                    </label>
-                </div>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Lintang domisili</span>
-                    <input name="latitude" required inputmode="decimal" value="{{ $tutorBag->any() ? old('latitude') : '' }}" class="field">
-                    @if ($tutorBag->has('latitude'))<span class="text-caption text-danger">{{ $tutorBag->first('latitude') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Bujur domisili</span>
-                    <input name="longitude" required inputmode="decimal" value="{{ $tutorBag->any() ? old('longitude') : '' }}" class="field">
-                    @if ($tutorBag->has('longitude'))<span class="text-caption text-danger">{{ $tutorBag->first('longitude') }}</span>@endif
-                </label>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <x-admin.field label="Kode tentor" :error="$tutorBag->first('code')">
+                    <input name="code" required maxlength="30" placeholder="Contoh: TNT-06" value="{{ $val('code') }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <x-admin.field label="Nama lengkap" :error="$tutorBag->first('name')">
+                    <input name="name" required maxlength="150" placeholder="Nama lengkap tentor" value="{{ $val('name') }}" class="admin-control">
+                </x-admin.field>
+                <x-admin.field label="Nomor telepon" :error="$tutorBag->first('phone')">
+                    <input name="phone" maxlength="30" placeholder="0812-xxxx-xxxx" value="{{ $val('phone') }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <x-admin.field label="Surel" :error="$tutorBag->first('email')">
+                    <input type="email" name="email" required maxlength="150" placeholder="nama@edukom.id" value="{{ $val('email') }}" class="admin-control">
+                </x-admin.field>
             </div>
-
-            <div class="flex justify-end gap-2">
-                <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+            <x-admin.field label="Alamat domisili" :error="$tutorBag->first('address')">
+                <input name="address" required maxlength="255" placeholder="Alamat lengkap domisili" value="{{ $val('address') }}" class="admin-control">
+            </x-admin.field>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <x-admin.field label="Lintang domisili" :error="$tutorBag->first('latitude')">
+                    <input name="latitude" required inputmode="decimal" placeholder="-7.741230" value="{{ $val('latitude') }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <x-admin.field label="Bujur domisili" :error="$tutorBag->first('longitude')">
+                    <input name="longitude" required inputmode="decimal" placeholder="110.391240" value="{{ $val('longitude') }}" class="admin-control tabular-nums">
+                </x-admin.field>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-1 max-md:grid max-md:grid-cols-2">
+                <x-admin.button data-dialog-close>Batal</x-admin.button>
+                <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>
             </div>
         </form>
-    </dialog>
+    </x-admin.dialog>
 </x-layouts.admin>

@@ -1,317 +1,239 @@
 @php
     use App\Enums\TutorStatus;
+    use App\Support\Format;
 
     $edit = $errors->getBag('edit');
     $statusBag = $errors->getBag('status');
     $distanceBag = $errors->getBag('distance');
+    $isActive = $status === TutorStatus::Active;
+    // Perubahan status yang sedang berlaku hari ini; dipakai untuk "Nonaktif sejak ...".
+    $current = $isActive ? null : $tutor->statusChanges->filter(fn ($c) => $c->effective_from->lte(today()))->last();
+    $statusFailed = $statusBag->any();
+    $openDeactivate = $statusFailed && old('status') === 'inactive';
+    $openActivate = $statusFailed && old('status') === 'active';
+    $err = fn (string $f) => $edit->has($f) ? $edit->first($f) : null;
+    $dist = fn (int $schoolId, string $f) => old('_bag') === 'distance' && (int) old('school_id') === $schoolId ? old($f) : '';
 @endphp
 <x-layouts.admin :title="$tutor->name">
-    <nav aria-label="Jejak halaman" class="flex items-center gap-1.5 text-caption text-muted">
-        <a href="{{ route('admin.tentor') }}" class="link">Tentor</a>
-        <x-icon name="chevron_right" class="size-4" />
-        <span class="truncate text-ink">{{ $tutor->name }}</span>
-    </nav>
-
-    <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-3">
-                <h2 class="text-[18px] leading-[26px] font-semibold">{{ $tutor->name }}</h2>
-                <x-chip :tone="$status->tone()">{{ $status->label() }}</x-chip>
-            </div>
-            <p class="mt-1 text-caption text-muted">
-                {{ $tutor->code }}
-                @if ($tutor->phone) · {{ $tutor->phone }}@endif
-                @if ($tutor->email) · {{ $tutor->email }}@endif
-            </p>
-            <p class="mt-2 flex flex-wrap items-center gap-2 text-caption text-muted">
-                <x-chip :tone="$account['tone']">{{ $account['label'] }}</x-chip>
-                @if ($tutor->activated_at)
-                    <span>Diaktifkan {{ \App\Support\Format::date($tutor->activated_at, short: true) }}</span>
-                @elseif ($tutor->invited_at)
-                    <span>Undangan terakhir dikirim {{ \App\Support\Format::date($tutor->invited_at, short: true) }}</span>
-                @endif
-            </p>
-            @unless ($status->canBeAssigned())
-                <p class="mt-2 text-caption text-warning">Tentor nonaktif hari ini, jadi tidak dapat ditugaskan pada pertemuan hari ini.</p>
-            @endunless
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-            @unless ($tutor->activated_at)
-                <form method="POST" action="{{ route('admin.tentor.invitation', $tutor) }}">
-                    @csrf
-                    <button type="submit" data-pending-label="Mengirim…" class="btn btn-secondary">Kirim ulang undangan</button>
-                </form>
-            @endunless
-            <button type="button" data-dialog-open="catat-status" commandfor="catat-status" command="show-modal" class="btn btn-secondary">Catat perubahan status</button>
-
-            {{-- Hapus hanya bila belum punya riwayat apa pun; selain itu cukup catat nonaktif. --}}
-            @if ($canDelete)
-                <button type="button" data-dialog-open="hapus-tentor" commandfor="hapus-tentor" command="show-modal" class="btn btn-secondary text-danger">Hapus</button>
-            @else
-                <button type="button" disabled title="Tentor sudah memiliki riwayat; catat status nonaktif"
-                        class="btn btn-secondary text-muted/50">Hapus</button>
-            @endif
-        </div>
-    </div>
-
-    @if ($statusBag->any())
-        <x-admin.alert type="danger" class="mt-4">{{ $statusBag->first() }}</x-admin.alert>
-    @endif
-
-    <section aria-labelledby="profil" class="mt-8">
-        <h3 id="profil" class="text-[16px] leading-6 font-semibold">Profil</h3>
-
-        <form method="POST" action="{{ route('admin.tentor.update', $tutor) }}" class="mt-3 flex flex-col gap-4" novalidate>
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="_bag" value="edit">
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Kode tentor</span>
-                    <input name="code" required maxlength="30" value="{{ old('code', $tutor->code) }}" class="field">
-                    @if ($edit->has('code'))<span class="text-caption text-danger">{{ $edit->first('code') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nama lengkap</span>
-                    <input name="name" required maxlength="150" value="{{ old('name', $tutor->name) }}" class="field">
-                    @if ($edit->has('name'))<span class="text-caption text-danger">{{ $edit->first('name') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Nomor telepon</span>
-                    <input name="phone" maxlength="30" value="{{ old('phone', $tutor->phone) }}" class="field">
-                    @if ($edit->has('phone'))<span class="text-caption text-danger">{{ $edit->first('phone') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Surel</span>
-                    <input type="email" name="email" required maxlength="150" value="{{ old('email', $tutor->email) }}" class="field">
-                    @if ($edit->has('email'))<span class="text-caption text-danger">{{ $edit->first('email') }}</span>@endif
-                </label>
-
-                <div class="sm:col-span-2">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Alamat domisili</span>
-                        <span class="text-caption text-muted">Hanya Admin yang dapat melihat alamat dan koordinat domisili.</span>
-                        <input name="address" required maxlength="255" value="{{ old('address', $tutor->address) }}" class="field">
-                        @if ($edit->has('address'))<span class="text-caption text-danger">{{ $edit->first('address') }}</span>@endif
-                    </label>
-                </div>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Lintang domisili</span>
-                    <input name="latitude" required inputmode="decimal" value="{{ old('latitude', $tutor->latitude) }}" class="field">
-                    @if ($edit->has('latitude'))<span class="text-caption text-danger">{{ $edit->first('latitude') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Bujur domisili</span>
-                    <input name="longitude" required inputmode="decimal" value="{{ old('longitude', $tutor->longitude) }}" class="field">
-                    @if ($edit->has('longitude'))<span class="text-caption text-danger">{{ $edit->first('longitude') }}</span>@endif
-                </label>
-            </div>
-
-            <div class="rounded-card border border-line p-5">
-                <h4 class="font-semibold">Rekening bank</h4>
-                <p class="mt-1 text-caption text-muted">Opsional. Hanya Admin dan Owner yang dapat melihatnya; nomor rekening tidak disimpan di riwayat perubahan.</p>
-
-                <div class="mt-4 grid gap-4 sm:grid-cols-3">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Nama bank</span>
-                        <input name="bank_name" maxlength="100" value="{{ old('bank_name', $tutor->bank_name) }}" class="field">
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Nomor rekening</span>
-                        <input name="bank_account_number" maxlength="50" value="{{ old('bank_account_number', $tutor->bank_account_number) }}" class="field">
-                    </label>
-
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Nama pemilik</span>
-                        <input name="bank_account_holder" maxlength="150" value="{{ old('bank_account_holder', $tutor->bank_account_holder) }}" class="field">
-                    </label>
+    <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <div class="flex flex-col gap-1.5">
+                <a href="{{ route('admin.tentor') }}" class="inline-flex min-h-[44px] items-center gap-1 text-[13px] font-medium text-royal hover:underline md:min-h-0"><x-icon name="chevron_left" class="size-4" />Kembali ke Tentor</a>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">
+                    @if ($isActive)
+                        <x-admin.status :tone="$status->tone()" class="font-medium">{{ $status->label() }}</x-admin.status>
+                    @else
+                        <x-admin.status :tone="$status->tone()" class="font-medium">{{ $current ? 'Nonaktif sejak '.Format::date($current->effective_from, short: true) : 'Nonaktif' }}</x-admin.status>
+                        @if ($current?->reason_code)<span class="text-muted">{{ $current->reason_code->label() }}</span>@endif
+                    @endif
+                    <span class="tabular-nums text-muted">{{ $tutor->code }}</span>
+                    <x-admin.status :tone="$account['tone']">{{ $account['label'] }}</x-admin.status>
+                    @if ($tutor->activated_at)
+                        <span class="text-[13px] text-muted">Diaktifkan {{ Format::date($tutor->activated_at, short: true) }}</span>
+                    @elseif ($tutor->invited_at)
+                        <span class="text-[13px] text-muted">Undangan terakhir dikirim {{ Format::date($tutor->invited_at, short: true) }}</span>
+                    @endif
                 </div>
             </div>
 
-            <div class="flex justify-end">
-                <button type="submit" class="btn btn-primary">Simpan profil</button>
-            </div>
-        </form>
-    </section>
-
-    <section aria-labelledby="riwayat-status" class="mt-10 border-t border-line pt-8">
-        <h3 id="riwayat-status" class="text-[16px] leading-6 font-semibold">Riwayat status</h3>
-        <p class="mt-1 text-caption text-muted">Status pada suatu tanggal diambil dari perubahan terakhir yang berlakunya sama dengan atau sebelum tanggal itu.</p>
-
-        <div class="mt-3 flex flex-col gap-2">
-            @forelse ($tutor->statusChanges->sortByDesc('effective_from') as $change)
-                <div class="flex flex-wrap items-center gap-3 rounded-card border border-line px-5 py-3">
-                    <x-chip :tone="$change->status->tone()">{{ $change->status->label() }}</x-chip>
-                    <span class="font-medium">Sejak {{ \App\Support\Format::date($change->effective_from, short: true) }}</span>
-                    <span class="text-caption text-muted">
-                        @if ($change->reason_code) {{ $change->reason_code->label() }}@endif
-                        @if ($change->return_on) · kembali {{ \App\Support\Format::date($change->return_on, short: true) }}@endif
-                        @if ($change->reason_note) · {{ $change->reason_note }}@endif
-                        @if ($change->author) · dicatat {{ $change->author->name }}@endif
-                    </span>
+            <div class="flex flex-col gap-3 md:flex-row md:items-center">
+                @unless ($tutor->activated_at)
+                    <form method="POST" action="{{ route('admin.tentor.invitation', $tutor) }}" class="contents">
+                        @csrf
+                        <x-admin.button type="submit" variant="primary" data-pending-label="Mengirim…" class="max-md:w-full">Kirim ulang undangan</x-admin.button>
+                    </form>
+                @endunless
+                <div class="flex gap-3 max-md:[&>*]:flex-1">
+                    @if ($isActive)
+                        <x-admin.button data-dialog-open="nonaktifkan" commandfor="nonaktifkan" command="show-modal">Nonaktifkan</x-admin.button>
+                    @else
+                        <x-admin.button variant="primary" data-dialog-open="aktifkan" commandfor="aktifkan" command="show-modal">Aktifkan kembali</x-admin.button>
+                    @endif
+                    {{-- Hapus hanya bila belum punya riwayat apa pun; selain itu cukup nonaktifkan. --}}
+                    @if ($canDelete)
+                        <x-admin.button variant="danger" data-dialog-open="hapus-tentor" commandfor="hapus-tentor" command="show-modal">Hapus</x-admin.button>
+                    @else
+                        <x-admin.button disabled title="Tentor sudah memiliki riwayat; nonaktifkan saja" class="text-muted/60">Hapus</x-admin.button>
+                    @endif
                 </div>
-            @empty
-                <p class="rounded-card border border-line px-5 py-6 text-center text-muted">Belum ada perubahan status. Tentor dianggap aktif.</p>
-            @endforelse
+            </div>
         </div>
-    </section>
 
-    <section aria-labelledby="jarak" class="mt-10 border-t border-line pt-8">
-        <h3 id="jarak" class="text-[16px] leading-6 font-semibold">Jarak ke sekolah</h3>
-        <p class="mt-1 text-caption text-muted">
-            Dipakai sebagai acuan uang transportasi. Perkiraan garis lurus terisi otomatis sebagai bantuan; jarak tempuh jalan tidak boleh lebih kecil dari garis lurus, dan alasan pengisian manual wajib diisi.
-        </p>
-
-        @if ($distanceBag->any())
-            <x-admin.alert type="danger" class="mt-4">{{ $distanceBag->first() }}</x-admin.alert>
+        @if ($statusBag->any() && ! $statusBag->hasAny(['effective_from', 'reason_code', 'return_on', 'reason_note']))
+            <x-admin.alert type="danger">{{ $statusBag->first() }}</x-admin.alert>
         @endif
 
-        <div class="mt-4 overflow-hidden rounded-card border border-line">
-            <table class="w-full text-left">
-                <thead class="border-b border-line bg-quiet/40">
-                    <tr class="text-caption text-muted">
-                        <th class="px-5 py-3 font-medium">Sekolah</th>
-                        <th class="px-5 py-3 font-medium">Jarak berlaku</th>
-                        <th class="px-5 py-3 font-medium max-sm:hidden">Perkiraan garis lurus</th>
-                        <th class="px-5 py-3 font-medium">Isi jarak</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($distances as $row)
-                        <tr class="border-b border-line last:border-0">
-                            <td class="px-5 py-3">
-                                {{ $row['school']->name }}
-                                <span class="block text-caption text-muted">{{ $row['school']->regency }}</span>
-                            </td>
-                            <td class="px-5 py-3">
-                                @if ($row['distance'])
-                                    <span class="font-medium tabular-nums">{{ $row['distance']->label() }}</span>
-                                    <span class="block text-caption text-muted">
-                                        {{ $row['distance']->source->label() }} · {{ \App\Support\Format::date($row['distance']->determined_on, short: true) }}
-                                    </span>
-                                @else
-                                    <span class="text-warning">Jarak Belum Tersedia</span>
-                                @endif
-                            </td>
-                            <td class="px-5 py-3 tabular-nums text-muted max-sm:hidden">
-                                @if ($row['estimate_km'] !== null)
-                                    ± {{ \App\Support\Format::km($row['estimate_km']) }} km
-                                @else
-                                    —
-                                @endif
-                            </td>
-                            <td class="px-5 py-3">
-                                <form method="POST" action="{{ route('admin.tentor.distances.store', $tutor) }}" class="flex flex-wrap items-end gap-2">
-                                    @csrf
-                                    <input type="hidden" name="_bag" value="distance">
-                                    <input type="hidden" name="school_id" value="{{ $row['school']->id }}">
-                                    <label class="flex flex-col gap-1">
-                                        <span class="sr-only">Jarak ke {{ $row['school']->name }} dalam km</span>
-                                        <input name="km" inputmode="decimal" required class="field h-10 w-24"
-                                               value="{{ old('_bag') === 'distance' && (int) old('school_id') === $row['school']->id ? old('km') : ($row['estimate_km'] !== null ? \App\Support\Format::km($row['estimate_km']) : '') }}"
-                                               placeholder="km">
-                                    </label>
-                                    <label class="flex flex-col gap-1">
-                                        <span class="sr-only">Alasan pengisian jarak ke {{ $row['school']->name }}</span>
-                                        <input name="note" required maxlength="255" class="field h-10 w-44"
-                                               value="{{ old('_bag') === 'distance' && (int) old('school_id') === $row['school']->id ? old('note') : '' }}"
-                                               placeholder="Alasan (mis. via jalan raya)">
-                                    </label>
-                                    <button type="submit" class="btn btn-secondary h-10 px-3 text-caption">Simpan</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4" class="px-5 py-10 text-center text-muted">Belum ada sekolah aktif.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        @unless ($tutor->latitude && $tutor->longitude)
-            <p class="mt-3 text-caption text-warning">Koordinat domisili belum diisi, jadi perkiraan garis lurus tidak dapat dihitung.</p>
-        @endunless
-    </section>
-
-    @if ($canDelete)
-        <dialog id="hapus-tentor" aria-labelledby="judul-hapus-tentor"
-                class="m-auto w-[min(440px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-            <form method="POST" action="{{ route('admin.tentor.destroy', $tutor) }}" class="flex flex-col gap-5 p-6">
+        <x-admin.card title="Profil" id="profil">
+            <form method="POST" action="{{ route('admin.tentor.update', $tutor) }}" class="flex flex-col gap-4" novalidate>
                 @csrf
-                @method('DELETE')
-                <h2 id="judul-hapus-tentor" class="text-[18px] leading-[26px] font-semibold">Hapus {{ $tutor->name }}?</h2>
-                <p class="text-muted">Tentor ini belum memiliki riwayat apa pun, jadi dapat dihapus permanen.</p>
-                <div class="flex justify-end gap-2">
-                    <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                    <button type="submit" class="btn btn-danger">Hapus</button>
+                @method('PATCH')
+                <input type="hidden" name="_bag" value="edit">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <x-admin.field label="Kode tentor" :error="$err('code')">
+                        <input name="code" required maxlength="30" value="{{ old('code', $tutor->code) }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <x-admin.field label="Nama lengkap" :error="$err('name')">
+                        <input name="name" required maxlength="150" value="{{ old('name', $tutor->name) }}" class="admin-control">
+                    </x-admin.field>
+                    <x-admin.field label="Nomor telepon" :error="$err('phone')">
+                        <input name="phone" maxlength="30" value="{{ old('phone', $tutor->phone) }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <x-admin.field label="Surel" :error="$err('email')">
+                        <input type="email" name="email" required maxlength="150" value="{{ old('email', $tutor->email) }}" class="admin-control">
+                    </x-admin.field>
+                </div>
+                <x-admin.field label="Alamat domisili" :error="$err('address')">
+                    <input name="address" required maxlength="255" value="{{ old('address', $tutor->address) }}" class="admin-control">
+                </x-admin.field>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <x-admin.field label="Lintang domisili" :error="$err('latitude')">
+                        <input name="latitude" required inputmode="decimal" value="{{ old('latitude', $tutor->latitude) }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <x-admin.field label="Bujur domisili" :error="$err('longitude')">
+                        <input name="longitude" required inputmode="decimal" value="{{ old('longitude', $tutor->longitude) }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                </div>
+                {{-- Rekening bank tidak ada di desain, fungsinya dipertahankan (opsional, hanya Admin dan Owner). --}}
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <x-admin.field label="Nama bank" :error="$err('bank_name')">
+                        <input name="bank_name" maxlength="100" value="{{ old('bank_name', $tutor->bank_name) }}" class="admin-control">
+                    </x-admin.field>
+                    <x-admin.field label="Nomor rekening" :error="$err('bank_account_number')">
+                        <input name="bank_account_number" maxlength="50" value="{{ old('bank_account_number', $tutor->bank_account_number) }}" class="admin-control tabular-nums">
+                    </x-admin.field>
+                    <x-admin.field label="Nama pemilik" :error="$err('bank_account_holder')">
+                        <input name="bank_account_holder" maxlength="150" value="{{ old('bank_account_holder', $tutor->bank_account_holder) }}" class="admin-control">
+                    </x-admin.field>
+                </div>
+                @unless ($tutor->latitude && $tutor->longitude)
+                    <p class="text-[13px] text-warning">Koordinat domisili belum diisi, jadi perkiraan garis lurus tidak dapat dihitung.</p>
+                @endunless
+                <div class="flex justify-end">
+                    <x-admin.button type="submit" variant="primary" class="max-md:w-full">Simpan profil</x-admin.button>
                 </div>
             </form>
-        </dialog>
+        </x-admin.card>
+
+        <x-admin.table title="Riwayat status" :heads="['Status', 'Berlaku sejak', 'Alasan', 'Dicatat oleh']">
+            @forelse ($tutor->statusChanges->sortByDesc('effective_from') as $change)
+                <tr class="align-top">
+                    <x-admin.td label="Status"><x-admin.status :tone="$change->status->tone()">{{ $change->status->label() }}</x-admin.status></x-admin.td>
+                    <x-admin.td label="Berlaku sejak" class="whitespace-nowrap tabular-nums">{{ Format::date($change->effective_from, short: true) }}</x-admin.td>
+                    <x-admin.td label="Alasan">
+                        <div class="max-md:text-right">
+                            {{ $change->reason_code?->label() ?? '-' }}
+                            @if ($change->return_on)<span class="text-muted"> · kembali {{ Format::date($change->return_on, short: true) }}</span>@endif
+                            @if ($change->reason_note)<div class="text-[13px] text-muted">{{ $change->reason_note }}</div>@endif
+                        </div>
+                    </x-admin.td>
+                    <x-admin.td label="Dicatat oleh">{{ $change->author?->name ?? '-' }}</x-admin.td>
+                </tr>
+            @empty
+                <tr><x-admin.td colspan="4">Belum ada perubahan status. Tentor dianggap aktif.</x-admin.td></tr>
+            @endforelse
+        </x-admin.table>
+
+        @if ($distanceBag->any())
+            <x-admin.alert type="danger">{{ $distanceBag->first() }}</x-admin.alert>
+        @endif
+
+        <x-admin.table title="Jarak ke sekolah" id="jarak" :heads="['Sekolah', 'Jarak berlaku', 'Perkiraan garis lurus', 'Jarak (km)', 'Alasan', '']">
+            @forelse ($distances as $row)
+                @php($sid = $row['school']->id)
+                <tr class="align-top">
+                    <x-admin.td label="Sekolah" strong lead>{{ $row['school']->name }}</x-admin.td>
+                    <x-admin.td label="Jarak berlaku" class="tabular-nums">
+                        @if ($row['distance'])
+                            <div class="max-md:text-right">
+                                <div>{{ $row['distance']->label() }}</div>
+                                <div class="text-[13px] text-muted">{{ $row['distance']->source->label() }}, {{ Format::date($row['distance']->determined_on, short: true) }}</div>
+                            </div>
+                        @else
+                            <x-admin.status tone="warning">Jarak belum tersedia</x-admin.status>
+                        @endif
+                    </x-admin.td>
+                    <x-admin.td label="Perkiraan garis lurus" class="tabular-nums">{{ $row['estimate_km'] !== null ? Format::km($row['estimate_km']).' km' : '—' }}</x-admin.td>
+                    <x-admin.td label="Jarak (km)">
+                        <input form="jarak-{{ $sid }}" name="km" inputmode="decimal" required aria-label="Jarak ke {{ $row['school']->name }} dalam km" class="admin-control w-24 tabular-nums max-md:w-32"
+                               value="{{ $dist($sid, 'km') !== '' ? $dist($sid, 'km') : ($row['estimate_km'] !== null ? Format::km($row['estimate_km']) : '') }}">
+                    </x-admin.td>
+                    <x-admin.td label="Alasan">
+                        <input form="jarak-{{ $sid }}" name="note" required maxlength="255" aria-label="Alasan jarak ke {{ $row['school']->name }}" placeholder="Isi alasan penyesuaian" class="admin-control md:min-w-[200px] max-md:w-48"
+                               value="{{ $dist($sid, 'note') }}">
+                    </x-admin.td>
+                    <x-admin.td label="Aksi" actions>
+                        <form id="jarak-{{ $sid }}" method="POST" action="{{ route('admin.tentor.distances.store', $tutor) }}">
+                            @csrf
+                            <input type="hidden" name="_bag" value="distance">
+                            <input type="hidden" name="school_id" value="{{ $sid }}">
+                            <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>
+                        </form>
+                    </x-admin.td>
+                </tr>
+            @empty
+                <tr><x-admin.td colspan="6">Belum ada sekolah aktif.</x-admin.td></tr>
+            @endforelse
+        </x-admin.table>
+
+        @include('admin.partials.history-table', ['type' => 'tutor', 'id' => $tutor->id])
+    </div>
+
+    @if ($canDelete)
+        <x-admin.dialog id="hapus-tentor" :title="'Hapus '.$tutor->name.'?'" :sheet="false">
+            <form method="POST" action="{{ route('admin.tentor.destroy', $tutor) }}" class="flex flex-col gap-5">
+                @csrf
+                @method('DELETE')
+                <p class="text-[14px] leading-relaxed">Tentor ini belum memiliki riwayat apa pun.</p>
+                <div class="flex items-center justify-end gap-3 max-md:grid max-md:grid-cols-2">
+                    <x-admin.button data-dialog-close>Batal</x-admin.button>
+                    <x-admin.button type="submit" variant="danger">Hapus</x-admin.button>
+                </div>
+            </form>
+        </x-admin.dialog>
     @endif
 
-    <dialog id="catat-status" aria-labelledby="judul-status" @if ($statusBag->any()) data-open-on-load @endif
-            class="m-auto w-[min(520px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
-        <form method="POST" action="{{ route('admin.tentor.status.store', $tutor) }}" class="flex flex-col gap-4 p-6" novalidate>
-            @csrf
-            <input type="hidden" name="_bag" value="status">
-            <h2 id="judul-status" class="text-[18px] leading-[26px] font-semibold">Catat perubahan status</h2>
-            <p class="text-caption text-muted">Tanggal berlaku boleh mundur. Alasan cuti wajib menyertakan tanggal kembali; tentor otomatis aktif kembali pada tanggal itu.</p>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Status</span>
-                    <select name="status" class="field" required>
-                        @foreach ($statuses as $case)
-                            <option value="{{ $case->value }}" @selected($statusBag->any() ? old('status') === $case->value : $case === TutorStatus::Inactive)>{{ $case->label() }}</option>
-                        @endforeach
-                    </select>
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tanggal berlaku</span>
-                    <input type="date" name="effective_from" required value="{{ $statusBag->any() ? old('effective_from') : '' }}" class="field">
-                    @if ($statusBag->has('effective_from'))<span class="text-caption text-danger">{{ $statusBag->first('effective_from') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Alasan <span class="font-normal text-muted">(wajib bila nonaktif)</span></span>
-                    <select name="reason_code" class="field">
-                        <option value="">—</option>
+    @if ($isActive)
+        <x-admin.dialog id="nonaktifkan" :title="'Nonaktifkan '.$tutor->name" :open-on-load="$openDeactivate">
+            <form method="POST" action="{{ route('admin.tentor.status.store', $tutor) }}" class="flex flex-col gap-4" novalidate>
+                @csrf
+                <input type="hidden" name="_bag" value="status">
+                <input type="hidden" name="status" value="inactive">
+                <x-admin.field label="Tanggal berlaku" :error="$openDeactivate ? $statusBag->first('effective_from') : null">
+                    <input type="date" name="effective_from" required value="{{ $openDeactivate ? old('effective_from') : today()->toDateString() }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <x-admin.field label="Alasan" :error="$openDeactivate ? $statusBag->first('reason_code') : null">
+                    <select name="reason_code" required class="admin-control">
                         @foreach ($reasons as $case)
-                            <option value="{{ $case->value }}" @selected($statusBag->any() && old('reason_code') === $case->value)>{{ $case->label() }}</option>
+                            <option value="{{ $case->value }}" @selected($openDeactivate ? old('reason_code') === $case->value : $loop->first)>{{ $case->label() }}</option>
                         @endforeach
                     </select>
-                    @if ($statusBag->has('reason_code'))<span class="text-caption text-danger">{{ $statusBag->first('reason_code') }}</span>@endif
-                </label>
-
-                <label class="flex flex-col gap-1.5">
-                    <span class="font-medium">Tanggal kembali <span class="font-normal text-muted">(untuk cuti)</span></span>
-                    <input type="date" name="return_on" value="{{ $statusBag->any() ? old('return_on') : '' }}" class="field">
-                    @if ($statusBag->has('return_on'))<span class="text-caption text-danger">{{ $statusBag->first('return_on') }}</span>@endif
-                </label>
-
-                <div class="sm:col-span-2">
-                    <label class="flex flex-col gap-1.5">
-                        <span class="font-medium">Keterangan <span class="font-normal text-muted">(wajib bila alasan Lainnya)</span></span>
-                        <input name="reason_note" maxlength="255" value="{{ $statusBag->any() ? old('reason_note') : '' }}" class="field">
-                        @if ($statusBag->has('reason_note'))<span class="text-caption text-danger">{{ $statusBag->first('reason_note') }}</span>@endif
-                    </label>
+                </x-admin.field>
+                <x-admin.field label="Tanggal kembali (untuk cuti)" :error="$openDeactivate ? $statusBag->first('return_on') : null">
+                    <input type="date" name="return_on" value="{{ $openDeactivate ? old('return_on') : '' }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <x-admin.field label="Keterangan (wajib bila Lainnya)" :error="$openDeactivate ? $statusBag->first('reason_note') : null">
+                    <textarea name="reason_note" rows="3" maxlength="255" placeholder="Tuliskan keterangan" class="admin-control h-auto py-2.5">{{ $openDeactivate ? old('reason_note') : '' }}</textarea>
+                </x-admin.field>
+                <div class="flex items-center justify-end gap-3 pt-1 max-md:grid max-md:grid-cols-2">
+                    <x-admin.button data-dialog-close>Batal</x-admin.button>
+                    <x-admin.button type="submit" variant="danger">Nonaktifkan</x-admin.button>
                 </div>
-            </div>
-
-            <div class="flex justify-end gap-2">
-                <button type="button" data-dialog-close class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary">Simpan</button>
-            </div>
-        </form>
-    </dialog>
-    @include('admin.partials.history', ['type' => 'tutor', 'id' => $tutor->id])
+            </form>
+        </x-admin.dialog>
+    @else
+        <x-admin.dialog id="aktifkan" :title="'Aktifkan kembali '.$tutor->name" :open-on-load="$openActivate">
+            <form method="POST" action="{{ route('admin.tentor.status.store', $tutor) }}" class="flex flex-col gap-4" novalidate>
+                @csrf
+                <input type="hidden" name="_bag" value="status">
+                <input type="hidden" name="status" value="active">
+                <x-admin.field label="Tanggal berlaku" :error="$openActivate ? $statusBag->first('effective_from') : null">
+                    <input type="date" name="effective_from" required value="{{ $openActivate ? old('effective_from') : today()->toDateString() }}" class="admin-control tabular-nums">
+                </x-admin.field>
+                <div class="flex items-center justify-end gap-3 pt-1 max-md:grid max-md:grid-cols-2">
+                    <x-admin.button data-dialog-close>Batal</x-admin.button>
+                    <x-admin.button type="submit" variant="primary">Aktifkan kembali</x-admin.button>
+                </div>
+            </form>
+        </x-admin.dialog>
+    @endif
 </x-layouts.admin>
