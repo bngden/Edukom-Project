@@ -30,8 +30,9 @@ Status: ⏳ Menunggu konfirmasi (default dipakai) · ✅ Dikonfirmasi · ✏️ 
 
 <!-- Tambahkan di sini: tanggal, keputusan, alasan, task yang terdampak. -->
 
-| No | Tanggal | Keputusan | Alasan | Terdampak |
-|---|---|---|---|---|
+|| No | Tanggal | Keputusan | Alasan | Terdampak |
+||---|---|---|---|---|
+|| D19 | 2026-12-26 | Awalan kode aset (code_prefix): 2–5 huruf kapital, unik per jenis perangkat, EDK ditolak, jenis tanpa awalan pakai EDK fallback. Jenis perangkat bawaan: LAP (Laptop), CHG (Charger), MSE (Mouse), KBD (Keyboard Eksternal). Kategori kendala tidak punya awalan. Halaman pengaturan tampilkan awalan hanya untuk jenis, ubah/tambah form sertakan input awalan untuk jenis perangkat saja | REV-3 spesifikasi kode aset | AST-02, AST-04, KR-02, TKR3 |
 | D7 | 2026-12-07 | SRS revisi dosen 2026-12-07 menjadi acuan Admin (AD-01–AD-40). `migrate:fresh` diizinkan untuk mengubah struktur tabel Admin (isi DB hanya data demo) | Revisi dosen; arahan user | TA-R1–TA-R9 |
 | D8 | 2026-12-07 | Bagian kebutuhan yang butuh modul peran lain (laporan Pertemuan, distribusi, Kasus Penggantian, presensi) **ditunda** dan dicatat di PRD; fondasi dibangun bertahap | Arahan user | AD-05, AD-08, AD-09 dst. |
 | D9 | 2026-12-07 | Baris kesepakatan di luar jam sekolah **ditolak** (menggantikan persetujuan 2026-11-30 "hanya peringatan") | AC-AD-06.7 revisi | TA-R4 |

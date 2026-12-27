@@ -11,6 +11,7 @@ use App\Models\Device;
 use App\Models\DistributionAssignment;
 use App\Models\HandoverRecord;
 use App\Models\User;
+use Database\Seeders\DeviceTypeSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -229,4 +230,64 @@ it('REV-9: tombol Periksa memberi pesan hasil — cocok, tidak ditemukan, dan un
     $this->postJson($url, ['code' => $stranger->asset_code, 'method' => 'manual'])->assertStatus(422)->assertJsonPath('code', 'NOT_IN_ASSIGNMENT');
 
     $this->withHeaders(TKR3_H)->get("/kurir/tugas/{$a->id}/serah-terima")->assertOk()->assertSee('data-msg', false)->assertSee('Memeriksa…')->assertSee('tidak dapat diserahkan', false);
+});
+
+it('REV-3 kode aset LAP dan KBD ditemukan dan diserahkan saat Kurir pindai pada tugas pengantaran', function () {
+    $this->seed(DeviceTypeSeeder::class);
+
+    // Buat perangkat LAP dan KBD
+    $lapType = DeviceReferences::listing(DeviceReferenceKind::DeviceType)->firstWhere('name', 'Laptop');
+    $kbdType = DeviceReferences::listing(DeviceReferenceKind::DeviceType)->firstWhere('name', 'Keyboard Eksternal');
+
+    $lap = Devices::create([
+        'device_type_id' => $lapType->id,
+        'brand' => 'Dell',
+        'model_name' => 'XPS',
+        'serial_number' => 'LAP-TKR3-001',
+        'acquired_on' => '2026-01-01',
+        'condition' => 'good',
+    ]);
+
+    $kbd = Devices::create([
+        'device_type_id' => $kbdType->id,
+        'brand' => 'Corsair',
+        'model_name' => 'K95',
+        'serial_number' => 'KBD-TKR3-001',
+        'acquired_on' => '2026-01-01',
+        'condition' => 'good',
+    ]);
+
+    // Buat tugas pengantaran dengan LAP dan KBD
+    $this->actingAs($this->admin, 'web');
+    $a = DistributionAssignments::create([
+        'kind' => 'delivery',
+        'school_id' => $this->school->id,
+        'courier_id' => $this->kurir->id,
+        'scheduled_at' => '2026-12-06 15:00',
+        'meeting_ids' => [$this->m1->id],
+        'device_ids' => [$lap->id, $kbd->id],
+    ]);
+    auth()->forgetGuards();
+
+    tkr3As();
+
+    // Pindai LAP
+    $this->postJson("/api/v1/courier/assignments/{$a->id}/scans", ['code' => $lap->asset_code])
+        ->assertOk()
+        ->assertJsonPath('data.code', $lap->asset_code);
+
+    // Pindai KBD
+    $this->postJson("/api/v1/courier/assignments/{$a->id}/scans", ['code' => $kbd->asset_code])
+        ->assertOk()
+        ->assertJsonPath('data.code', $kbd->asset_code);
+
+    // Serahkan LAP
+    tkr3Post($a, tkr3Body([$lap->asset_code]))->assertOk()->assertJsonPath('data.delivered', 1);
+
+    // Serahkan KBD (lengkap)
+    tkr3Post($a, tkr3Body([$kbd->asset_code]))->assertOk()->assertJsonPath('data.completed', true);
+
+    expect($a->fresh()->status)->toBe(DistributionStatus::Completed)
+        ->and($lap->fresh()->status)->toBe(DeviceStatus::Distributed)
+        ->and($kbd->fresh()->status)->toBe(DeviceStatus::Distributed);
 });

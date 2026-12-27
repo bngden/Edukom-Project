@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 class DeviceReferences
 {
-    private const AUDITED = ['kind', 'name', 'is_damage', 'sort_order', 'is_active'];
+    private const AUDITED = ['kind', 'name', 'code_prefix', 'is_damage', 'sort_order', 'is_active'];
 
     /**
      * @return Collection<int, DeviceReferenceItem> dengan atribut usage_count
@@ -45,11 +45,11 @@ class DeviceReferences
         return DeviceReferenceItem::query()->where('kind', $kind)->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(['id', 'kind', 'name']);
     }
 
-    public static function create(DeviceReferenceKind $kind, string $name): DeviceReferenceItem
+    public static function create(DeviceReferenceKind $kind, string $name, ?string $codePrefix = null): DeviceReferenceItem
     {
-        return DB::transaction(function () use ($kind, $name) {
+        return DB::transaction(function () use ($kind, $name, $codePrefix) {
             $item = DeviceReferenceItem::query()->forceCreate([
-                'kind' => $kind, 'name' => trim($name), 'is_active' => true,
+                'kind' => $kind, 'name' => trim($name), 'code_prefix' => $codePrefix, 'is_active' => true,
                 'sort_order' => (int) DeviceReferenceItem::query()->where('kind', $kind)->max('sort_order') + 1,
             ]);
 
@@ -59,14 +59,24 @@ class DeviceReferences
         });
     }
 
-    public static function rename(DeviceReferenceItem $item, string $name, ?bool $isDamage = null): DeviceReferenceItem
+    public static function rename(DeviceReferenceItem $item, string $name, ?bool $isDamage = null, ?string $codePrefix = ''): DeviceReferenceItem
     {
-        return DB::transaction(function () use ($item, $name, $isDamage) {
+        return DB::transaction(function () use ($item, $name, $isDamage, $codePrefix) {
             $item = $item->newQuery()->lockForUpdate()->findOrFail($item->id);
-            $before = $item->only(['name', 'is_damage']);
-            $item->forceFill(['name' => trim($name)] + ($isDamage === null || $item->kind !== DeviceReferenceKind::IssueCategory ? [] : ['is_damage' => $isDamage]))->save();
+            $before = $item->only(['name', 'is_damage', 'code_prefix']);
 
-            Audit::record('device_reference.renamed', $item, $before, $item->only(['name', 'is_damage']));
+            $update = ['name' => trim($name)];
+            if ($isDamage !== null && $item->kind === DeviceReferenceKind::IssueCategory) {
+                $update['is_damage'] = $isDamage;
+            }
+            // Hanya update code_prefix jika diberikan secara eksplisit (tidak kosong string)
+            if ($codePrefix !== '') {
+                $update['code_prefix'] = $codePrefix;
+            }
+
+            $item->forceFill($update)->save();
+
+            Audit::record('device_reference.renamed', $item, $before, $item->only(['name', 'is_damage', 'code_prefix']));
 
             return $item;
         });

@@ -8,6 +8,7 @@ use App\Enums\Role;
 use App\Models\Device;
 use App\Models\DeviceIssueReport;
 use App\Models\School;
+use Database\Seeders\DeviceTypeSeeder;
 
 const TKR1_H = ['Accept' => 'text/html', 'X-Requested-With' => ''];
 
@@ -69,4 +70,52 @@ it('halaman pindai hanya untuk Kurir', function () {
         actingAsRole($role);
         $this->withHeaders(TKR1_H)->get('/kurir/pindai')->assertForbidden();
     }
+});
+
+it('REV-3 kode aset LAP dan KBD ditemukan saat dipindai Kurir', function () {
+    $this->seed(DeviceTypeSeeder::class);
+
+    // Buat perangkat Laptop dengan seeder awalan LAP
+    $lapType = DeviceReferences::listing(DeviceReferenceKind::DeviceType)->firstWhere('name', 'Laptop');
+    $lap = Devices::create([
+        'device_type_id' => $lapType->id,
+        'brand' => 'Dell',
+        'model_name' => 'XPS',
+        'serial_number' => 'LAP-SN-001',
+        'acquired_on' => '2026-01-01',
+        'condition' => 'good',
+    ]);
+
+    // Buat perangkat Keyboard Eksternal dengan seeder awalan KBD
+    $kbdType = DeviceReferences::listing(DeviceReferenceKind::DeviceType)->firstWhere('name', 'Keyboard Eksternal');
+    $kbd = Devices::create([
+        'device_type_id' => $kbdType->id,
+        'brand' => 'Corsair',
+        'model_name' => 'K95',
+        'serial_number' => 'KBD-SN-001',
+        'acquired_on' => '2026-01-01',
+        'condition' => 'good',
+    ]);
+
+    actingAsRole(Role::Kurir);
+
+    // Profil LAP
+    $this->withHeaders(TKR1_H)->get('/p/'.$lap->asset_code)
+        ->assertOk()
+        ->assertSee($lap->asset_code)
+        ->assertSee('Dell XPS');
+
+    // Profil KBD
+    $this->withHeaders(TKR1_H)->get('/p/'.$kbd->asset_code)
+        ->assertOk()
+        ->assertSee($kbd->asset_code)
+        ->assertSee('Corsair K95');
+
+    // Pindai LAP
+    $this->withHeaders(TKR1_H)->post('/kurir/pindai', ['code' => $lap->asset_code])
+        ->assertRedirect('/p/'.$lap->asset_code);
+
+    // Pindai KBD
+    $this->withHeaders(TKR1_H)->post('/kurir/pindai', ['code' => $kbd->asset_code])
+        ->assertRedirect('/p/'.$kbd->asset_code);
 });

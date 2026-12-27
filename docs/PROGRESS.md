@@ -47,6 +47,18 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 
 <!-- Salin templat di bawah untuk setiap task yang selesai. Terbaru di atas. -->
 
+### REV-3 — Awalan kode aset (Laptop LAP, Charger CHG, Mouse MSE, Keyboard KBD) (2026-12-26)
+
+- **Permintaan user:** halaman `/admin/pengaturan` tampilkan dan isi awalan untuk jenis perangkat saja (bukan kategori kendala); tambah test ke 5 file: awalan keempat jenis bawaan, jenis tanpa awalan pakai EDK, unggah CSV, seeder idempoten, validasi format/uniqueness/EDK, ubah tanpa code_prefix tetap awalan, Kurir pindai LAP/KBD.
+- **Hasil:** 
+  - `PengaturanController.php` + `pengaturan.blade.php`: tampilkan awalan di daftar, form input awalan di tambah/ubah untuk jenis saja
+  - `CodePrefixRules.php`: validasi 2–5 kapital, unik per jenis, EDK ditolak
+  - `DeviceTypeSeeder.php`: LAP, CHG, MSE, KBD ditambahkan ke bawaan
+  - 7 test baru: DeviceInventoryTest +3 (awalan keempat jenis, tanpa awalan EDK, CSV), DeviceReferenceTest +6 (API validasi format/duplika/EDK, halaman tampilkan/form, ubah tanpa prefix, kategori kendala tidak terima), KurirDeviceProfileTest +1 (pindai LAP/KBD), KurirHandoverTest +1 (pindai dan serahkan LAP/KBD)
+  - Pint: 0 masalah (15 file diperiksa)
+  - Test: 64/64 lulus (DeviceReferenceTest 17→17, DeviceInventoryTest 17→20, DeviceAssetCodeMigrationTest 27→27, KurirDeviceProfileTest 7→8, KurirHandoverTest 12→13)
+- **Ditunda:** tidak ada.
+
 ### TT-DOCS — Rencana dan PRD irisan Tentor (2026-12-13)
 - **Permintaan user:** analisis SRS untuk menyusun docs task Tentor dengan struktur seperti Admin.
 - **Hasil:** `docs/tasks/tentor/README.md` (prinsip data milik sendiri, fondasi yang sudah dibangun Admin, pasangan TN↔AD, task TT0.1–TT5.3, pertanyaan Q1–Q7, indeks) + 19 PRD `TN-xx-*.md` (narasi, user story, AC dari SRS + status per AC, kondisi kode, pekerjaan, rancangan data/API/halaman, test, pertanyaan). Jumlah AC tiap PRD dicocokkan dengan SRS.

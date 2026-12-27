@@ -36,19 +36,21 @@ class DeviceReferenceController extends Controller
     /**
      * Tambah butir
      *
-     * Nama unik per jenis tanpa membedakan huruf, 3–150 karakter.
+     * Nama unik per jenis tanpa membedakan huruf, 3–150 karakter. Awalan kode (jenis perangkat saja): 2–5 huruf kapital, unik per jenis, EDK terlarang, boleh kosong.
      */
     public function store(StoreDeviceReferenceRequest $request, string $kind): JsonResponse
     {
-        return (new DeviceReferenceResource(DeviceReferences::create($request->kind(), $request->validated('name'))))->response()->setStatusCode(201);
+        return (new DeviceReferenceResource(DeviceReferences::create($request->kind(), $request->validated('name'), $request->validated('code_prefix'))))->response()->setStatusCode(201);
     }
 
     /**
-     * Ubah nama
+     * Ubah nama, awalan kode, atau status kerusakan
+     *
+     * Ubah nama tanpa menyertakan code_prefix tidak menghapus awalan yang sudah ada.
      */
     public function update(UpdateDeviceReferenceRequest $request, DeviceReferenceItem $item): DeviceReferenceResource
     {
-        return new DeviceReferenceResource(DeviceReferences::rename($item, $request->validated('name'), $request->validated('is_damage')));
+        return new DeviceReferenceResource(DeviceReferences::rename($item, $request->validated('name'), $request->validated('is_damage'), $request->validated('code_prefix', '')));
     }
 
     /**
