@@ -88,3 +88,26 @@ it('halaman galat memakai tampilan Indonesia tanpa detail kode', function () {
 
     expect(config('app.debug'))->toBeFalse();
 });
+
+it('NIS dan NISN tidak tampil di halaman siswa, tetapi ubah nama lewat form tidak menghapusnya', function () {
+    actingAsRole(Role::Admin);
+    $student = Student::factory()->create(['name' => 'Budi', 'nis' => '7654321', 'nisn' => '9988776655']);
+    $enrollment = StudentEnrollment::factory()->create([
+        'student_id' => $student->id, 'school_id' => $this->school->id, 'school_class_id' => $this->class->id,
+        'academic_year' => '2026/2027', 'nis' => '7654321',
+    ]);
+
+    $html = $this->get("/admin/peserta-kelas?sekolah={$this->school->id}&tahun=2026/2027&tab=siswa")
+        ->assertOk()->assertDontSee('NISN')->assertDontSee('NIS ')->getContent();
+
+    // Ambil isi form Ubah siswa apa adanya, lalu ganti nama saja.
+    preg_match('/<dialog id="ubah-siswa-'.$enrollment->id.'".*?<\/dialog>/s', $html, $dialog);
+    preg_match_all('/<input type="hidden" name="(\w+)" value="([^"]*)"/', $dialog[0], $fields, PREG_SET_ORDER);
+    $payload = collect($fields)->mapWithKeys(fn ($m) => [$m[1] => html_entity_decode($m[2])])->except(['_token', '_method'])->all();
+    $payload['name'] = 'Budi Baru';
+
+    $this->patch("/admin/peserta-kelas/keikutsertaan/{$enrollment->id}/siswa", $payload)->assertSessionHasNoErrors();
+
+    expect($student->fresh()->only(['name', 'nis', 'nisn']))->toBe(['name' => 'Budi Baru', 'nis' => '7654321', 'nisn' => '9988776655'])
+        ->and($enrollment->fresh()->nis)->toBe('7654321');
+});
