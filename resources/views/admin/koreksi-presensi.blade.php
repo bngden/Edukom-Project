@@ -1,29 +1,35 @@
 <x-layouts.admin title="Koreksi Presensi">
-    <p class="max-w-[72ch] text-muted">Tinjau pengajuan koreksi presensi dari tentor. Lembar presensi fisik hanya bukti pendukung, bukan syarat sesi sah.</p>
     @if (session('status'))
-        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
+        <x-admin.alert tone="success" class="mb-4">{{ session('status') }}</x-admin.alert>
     @endif
-    <nav class="mt-4 flex flex-wrap gap-2" aria-label="Saring status">
-        <a class="btn {{ $status === 'open' ? 'btn-primary' : 'btn-secondary' }}" href="{{ route('admin.koreksi-presensi') }}">Perlu Tindakan</a>
-        @foreach ($statuses as $s)
-            <a class="btn {{ $status === $s->value ? 'btn-primary' : 'btn-secondary' }}" href="{{ route('admin.koreksi-presensi', ['status' => $s->value]) }}">{{ $s->label() }}</a>
+    <nav class="flex gap-6 overflow-x-auto border-b border-line" aria-label="Saring status">
+        @php
+            $tabs = [['open', 'Perlu Tindakan', []]];
+            foreach ($statuses as $s) { $tabs[] = [$s->value, $s->label(), ['status' => $s->value]]; }
+            $tabs[] = ['all', 'Semua', ['status' => 'all']];
+        @endphp
+        @foreach ($tabs as [$key, $label, $params])
+            <a href="{{ route('admin.koreksi-presensi', $params) }}" @if ($status === $key) aria-current="page" @endif
+               @class(['-mb-px inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap border-b-2 text-[14px] font-medium', 'border-royal font-semibold text-royal' => $status === $key, 'border-transparent text-muted hover:text-ink' => $status !== $key])>{{ $label }}</a>
         @endforeach
-        <a class="btn {{ $status === 'all' ? 'btn-primary' : 'btn-secondary' }}" href="{{ route('admin.koreksi-presensi', ['status' => 'all']) }}">Semua</a>
     </nav>
     @if ($items->isEmpty())
-        <p class="mt-4 rounded-card border border-line px-6 py-10 text-center text-muted">Tidak ada pengajuan koreksi presensi.</p>
+        <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Tidak ada pengajuan koreksi presensi.</p>
     @else
-        <ul class="mt-4 divide-y divide-line rounded-card border border-line">
+        <x-admin.table :heads="['Tentor', 'Pertemuan', 'Jenis koreksi', 'Status', '']" class="mt-4">
             @foreach ($items as $c)
-                <li class="flex flex-wrap items-center gap-3 px-5 py-4">
-                    <strong>{{ $c->tutor->name }}</strong>
-                    <x-chip :tone="$c->status->tone()">{{ $c->status->label() }}</x-chip>
-                    <x-chip tone="neutral">{{ $c->kind->label() }}</x-chip>
-                    <span class="text-muted">{{ $c->meeting->school->name }} · {{ $c->meeting->date->translatedFormat('j M Y') }} {{ $c->meeting->timeLabel() }}</span>
-                    <a class="btn btn-secondary ml-auto" href="{{ route('admin.koreksi-presensi.show', $c) }}">Tinjau</a>
-                </li>
+                <tr class="align-top">
+                    <x-admin.td label="Tentor" strong>{{ $c->tutor->name }}</x-admin.td>
+                    <x-admin.td label="Pertemuan" class="tabular-nums">
+                        {{ $c->meeting->date->translatedFormat('D, j M Y') }}, {{ $c->meeting->timeLabel() }}
+                        <span class="block text-[13px] text-muted">{{ $c->meeting->school->name }}</span>
+                    </x-admin.td>
+                    <x-admin.td label="Jenis koreksi">{{ $c->kind->label() }}</x-admin.td>
+                    <x-admin.td label="Status"><x-admin.status :tone="$c->status->tone()">{{ $c->status->label() }}</x-admin.status></x-admin.td>
+                    <x-admin.td label="" :actions="true"><x-admin.button variant="link" class="min-h-[44px]" :href="route('admin.koreksi-presensi.show', $c)">Tinjau</x-admin.button></x-admin.td>
+                </tr>
             @endforeach
-        </ul>
-        <div class="mt-3">{{ $items->links() }}</div>
+        </x-admin.table>
+        <x-admin.pager :paginator="$items" class="mt-3" />
     @endif
 </x-layouts.admin>

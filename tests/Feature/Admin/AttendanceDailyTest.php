@@ -89,5 +89,5 @@ it('halaman harian menampilkan daftar dan keterangan kosong', function () {
     $h = ['Accept' => 'text/html', 'X-Requested-With' => ''];
     $this->withHeaders($h)->get("/admin/presensi?date={$this->day}")->assertOk()->assertSee('Tidak ada presensi');
     makeAttendance($this, 0, 60);
-    $this->withHeaders($h)->get("/admin/presensi?date={$this->day}")->assertOk()->assertSee($this->world['tutor']->name)->assertSee('Percobaan');
+    $this->withHeaders($h)->get("/admin/presensi?date={$this->day}")->assertOk()->assertSee($this->world['tutor']->name)->assertSee('Lihat');
 });
