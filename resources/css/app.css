@@ -429,6 +429,11 @@
         .admin-table td::before { content: attr(data-label); color: var(--color-muted); font-size: 13px; font-weight: 400; text-align: left; }
         .admin-table td:first-child { justify-content: flex-start; font-size: 15px; font-weight: 600; }
         .admin-table td:first-child::before, .admin-table td[data-label='']::before { content: none; }
+        .admin-table .admin-table-title { padding: 0 0 12px; border: 0; }
+        .admin-table td.admin-lead { display: block; order: -1; text-align: left; font-size: 15px; font-weight: 600; padding-bottom: 4px !important; }
+        .admin-table td.admin-lead::before { content: none; }
+        .admin-table tr:has(td.admin-lead) td:first-child:not(.admin-lead) { justify-content: space-between; font-size: 14px; font-weight: 400; }
+        .admin-table tr:has(td.admin-lead) td:first-child:not(.admin-lead)::before { content: attr(data-label); }
         .admin-table td.admin-actions { flex-wrap: wrap; justify-content: flex-start; gap: 0 16px; padding-top: 2px !important; }
         .admin-table td[colspan] { justify-content: center; text-align: center; font-size: 14px; font-weight: 400; color: var(--color-muted); }
     }

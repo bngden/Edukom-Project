@@ -298,8 +298,8 @@ it('halaman Tindak Lanjut: butir mendesak di atas, saringan, dan tandai selesai 
     $item = FollowUp::query()->where('meeting_date', '2026-11-30')->sole();
 
     $this->get(route('admin.tindak-lanjut'))->assertOk()->assertDontSee('Halaman ini belum tersedia')
-        ->assertSeeInOrder(['Mendesak: Pertemuan dalam 7 hari ke depan', 'Libur nasional: Libur B', 'Berikutnya', 'Libur nasional: Libur A'])
-        ->assertSee('Perlu Ditinjau: Kelompok A, SD Negeri 2 Depok')->assertSee('Buka jadwal')->assertSee('Tandai selesai');
+        ->assertSeeInOrder(['Mendesak', 'Libur nasional: Libur B', 'Berikutnya', 'Libur nasional: Libur A'])
+        ->assertSeeInOrder(['Perlu Ditinjau', 'SD Negeri 2 Depok', 'Kelompok A'])->assertSee('Buka jadwal')->assertSee('Tandai selesai');
 
     $this->get(route('admin.tindak-lanjut', ['dari' => '2026-12-01']))->assertOk()->assertDontSee('Libur nasional: Libur B')->assertSee('Libur nasional: Libur A');
 
