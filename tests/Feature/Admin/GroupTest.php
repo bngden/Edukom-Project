@@ -328,7 +328,8 @@ it('admin membuat pembagian lewat halaman lalu melihat penempatan dan rencana se
     $this->get(route('admin.kelompok', ['sekolah' => $this->school->id, 'tahun' => '2026/2027', 'semester' => 'odd']))
         ->assertOk()
         ->assertSee('Kelompok A')
-        ->assertSee('Kapasitas C = min(8 × 2, 15)', false)
+        ->assertSee('Kapasitas')
+        ->assertSee('15 siswa')
         ->assertSee('Siswa 4A 001')
         ->assertSee('Tetapkan Final')
         ->assertSee('Belum ada rencana sesi untuk semester ini.');

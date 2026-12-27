@@ -475,7 +475,7 @@ it('admin mencatat kesepakatan lewat halaman lalu melengkapinya', function () {
         'rows' => [['program_id' => (string) $this->dasar->id, 'learning_group_id' => (string) $this->groupA->id, 'weekday' => '1', 'starts_at' => '07.30']],
     ])->assertRedirect()->assertSessionHas('status', 'Kesepakatan disimpan (Lengkap).');
 
-    $page()->assertOk()->assertSee('Ubah (catat versi baru)')->assertSee('blanko.pdf');
+    $page()->assertOk()->assertSee('Ubah kesepakatan')->assertSee('blanko.pdf');
 });
 
 it('galat baris jadwal di halaman tampil pada dialog', function () {
