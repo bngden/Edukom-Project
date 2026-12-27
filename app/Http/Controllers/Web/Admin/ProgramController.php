@@ -81,34 +81,34 @@ class ProgramController extends Controller
     {
         $program = Programs::create($request->validated());
 
-        return back()->with('status', "Program \"{$program->code}\" ditambahkan.");
+        return back()->with('status', "Modul \"{$program->code}\" ditambahkan.");
     }
 
     public function update(UpdateProgramFormRequest $request, Program $program): RedirectResponse
     {
         Programs::update($program, $request->validated());
 
-        return back()->with('status', "Program \"{$program->code}\" disimpan.");
+        return back()->with('status', "Modul \"{$program->code}\" disimpan.");
     }
 
     public function destroy(Program $program): RedirectResponse
     {
         Programs::delete($program);
 
-        return back()->with('status', 'Program dihapus.');
+        return back()->with('status', 'Modul dihapus.');
     }
 
     public function deactivate(Request $request, Program $program): RedirectResponse
     {
         Programs::deactivate($program, $request->string('reason')->value() ?: null);
 
-        return back()->with('status', 'Program dinonaktifkan.');
+        return back()->with('status', 'Modul dinonaktifkan.');
     }
 
     public function activate(Program $program): RedirectResponse
     {
         Programs::activate($program);
 
-        return back()->with('status', 'Program diaktifkan kembali.');
+        return back()->with('status', 'Modul diaktifkan kembali.');
     }
 }

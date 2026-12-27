@@ -29,11 +29,11 @@ class ProgramRules
     public static function attributes(): array
     {
         return [
-            'code' => 'kode program',
-            'name' => 'nama program',
-            'min_grade' => 'tingkat minimum',
-            'max_grade' => 'tingkat maksimum',
-            'planned_meetings' => 'jumlah pertemuan per semester',
+            'code' => 'kode modul',
+            'name' => 'nama modul',
+            'min_grade' => 'kelas minimum',
+            'max_grade' => 'kelas maksimum',
+            'planned_meetings' => 'pertemuan per semester',
         ];
     }
 
@@ -43,7 +43,7 @@ class ProgramRules
     public static function messages(): array
     {
         return [
-            'code.unique' => 'Kode program sudah dipakai.',
+            'code.unique' => 'Kode modul sudah dipakai.',
             'planned_meetings.min' => 'Jumlah pertemuan harus bilangan bulat positif.',
         ];
     }

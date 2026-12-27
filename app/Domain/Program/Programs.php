@@ -71,7 +71,7 @@ class Programs
 
             if ($program->isUsed()) {
                 throw ApiException::conflict(
-                    'Program sudah dipakai pada kesepakatan atau jadwal, hanya dapat dinonaktifkan.',
+                    'Modul sudah dipakai pada kesepakatan atau jadwal, hanya dapat dinonaktifkan.',
                     [],
                     'REFERENCE_IN_USE',
                 );
@@ -85,8 +85,8 @@ class Programs
     private static function assertGradeRange(int $min, int $max): void
     {
         if ($min > $max) {
-            throw ApiException::validation('Tingkat minimum tidak boleh lebih besar daripada tingkat maksimum.', [
-                'min_grade' => ['Tingkat minimum tidak boleh lebih besar daripada tingkat maksimum.'],
+            throw ApiException::validation('Kelas minimum tidak boleh lebih besar daripada kelas maksimum.', [
+                'min_grade' => ['Kelas minimum tidak boleh lebih besar daripada kelas maksimum.'],
             ]);
         }
     }
@@ -97,7 +97,7 @@ class Programs
             $program = $program->newQuery()->lockForUpdate()->findOrFail($program->id);
 
             if ($program->is_active === $active) {
-                throw ApiException::conflict($active ? 'Program sudah aktif.' : 'Program sudah nonaktif.');
+                throw ApiException::conflict($active ? 'Modul sudah aktif.' : 'Modul sudah nonaktif.');
             }
 
             $program->forceFill(['is_active' => $active, 'deactivated_at' => $active ? null : now()])->save();

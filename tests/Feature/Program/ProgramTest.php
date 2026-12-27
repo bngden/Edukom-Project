@@ -24,17 +24,17 @@ it('admin menambah program dan kodenya wajib unik', function () {
 
     $this->postJson('/api/v1/programs', $payload)
         ->assertStatus(422)
-        ->assertJsonPath('errors.code.0', 'Kode program sudah dipakai.');
+        ->assertJsonPath('errors.code.0', 'Kode modul sudah dipakai.');
 
     expect(AuditLog::query()->where('action', 'program.created')->exists())->toBeTrue();
 });
 
-it('menolak tingkat minimum lebih besar daripada maksimum', function () {
+it('menolak kelas minimum lebih besar daripada maksimum', function () {
     actingAsRole(Role::Admin);
 
     $this->postJson('/api/v1/programs', ['code' => 'PRG-002', 'name' => 'Lanjutan', 'min_grade' => 5, 'max_grade' => 2, 'planned_meetings' => 12])
         ->assertStatus(422)
-        ->assertJsonPath('errors.min_grade.0', 'Tingkat minimum tidak boleh lebih besar daripada tingkat maksimum.');
+        ->assertJsonPath('errors.min_grade.0', 'Kelas minimum tidak boleh lebih besar daripada kelas maksimum.');
 });
 
 it('jumlah pertemuan wajib bilangan bulat positif', function () {

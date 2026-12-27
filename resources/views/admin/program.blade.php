@@ -207,20 +207,20 @@
                     <input name="name" required maxlength="150" placeholder="Contoh: Modul Siswa Kelas 6 Lanjutan" value="{{ $programBag->any() ? old('name') : '' }}" class="admin-control">
                 </x-admin.field>
                 <x-admin.field label="Pertemuan per semester" :error="$programBag->first('planned_meetings')">
-                    <input name="planned_meetings" required inputmode="numeric" placeholder="16" value="{{ $programBag->any() ? old('planned_meetings') : '' }}" class="admin-control tabular-nums">
+                    <input name="planned_meetings" required inputmode="numeric" placeholder="16" value="{{ $programBag->any() ? old('planned_meetings') : '16' }}" class="admin-control tabular-nums">
                 </x-admin.field>
                 <div class="grid grid-cols-2 gap-3">
                     <x-admin.field label="Kelas minimum" :error="$programBag->first('min_grade')">
                         <select name="min_grade" class="admin-control" required>
                             @for ($i = 1; $i <= 6; $i++)
-                                <option value="{{ $i }}" @selected($programBag->any() && (int) old('min_grade') === $i)>Kelas {{ $i }}</option>
+                                <option value="{{ $i }}" @selected($programBag->any() ? (int) old('min_grade') === $i : $i === 1)>Kelas {{ $i }}</option>
                             @endfor
                         </select>
                     </x-admin.field>
                     <x-admin.field label="Kelas maksimum" :error="$programBag->first('max_grade')">
                         <select name="max_grade" class="admin-control" required>
                             @for ($i = 1; $i <= 6; $i++)
-                                <option value="{{ $i }}" @selected($programBag->any() ? (int) old('max_grade') === $i : $i === 6)>Kelas {{ $i }}</option>
+                                <option value="{{ $i }}" @selected($programBag->any() ? (int) old('max_grade') === $i : $i === 1)>Kelas {{ $i }}</option>
                             @endfor
                         </select>
                     </x-admin.field>
