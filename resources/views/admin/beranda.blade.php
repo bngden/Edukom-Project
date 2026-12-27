@@ -79,7 +79,6 @@
                                         <x-icon :name="$quickIcons[$item['slug']]" class="!size-[18px] text-muted" />
                                         <span class="min-w-0">
                                             <span class="block text-[14px] font-medium">{{ $item['label'] }}</span>
-                                            <span class="block text-[13px] text-muted">{{ $quickNotes[$item['slug']] ?? '' }}</span>
                                         </span>
                                     </span>
                                     <x-icon name="chevron_right" class="!size-[18px] text-muted" />
@@ -99,7 +98,6 @@
                                         <x-icon :name="$shortcut['icon']" class="!size-[18px] text-muted" />
                                         <span class="min-w-0">
                                             <span class="block text-[14px] font-medium">{{ $shortcut['label'] }}</span>
-                                            <span class="block text-[13px] text-muted">{{ $shortcut['note'] }}</span>
                                         </span>
                                     </span>
                                     <x-icon name="chevron_right" class="!size-[18px] text-muted" />
@@ -148,7 +146,6 @@
                                 </li>
                             @endforeach
                         </ul>
-                        <p class="text-[13px] text-muted">Diurutkan dari yang paling dekat berakhir.</p>
                     @endif
                 </section>
             </div>

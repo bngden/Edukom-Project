@@ -23,11 +23,6 @@
 @endphp
 <x-layouts.admin title="Tindak Lanjut">
     <div class="flex flex-col gap-6">
-        <p class="max-w-[72ch] text-[14px] text-muted">
-            Pertemuan Terbit yang data dasarnya berubah dan pemeriksaan yang belum dapat dilakukan. Daftar ini tidak mengubah jadwal:
-            buka data asalnya, sesuaikan bila perlu, lalu tandai selesai dengan catatan.
-        </p>
-
         <x-admin.tabs label="Status butir" :tabs="$tabLabels" :urls="$tabUrls" :active="$status" />
 
         <form method="GET" class="flex flex-col gap-3 md:flex-row md:items-end">
@@ -161,7 +156,6 @@
                 <x-admin.field label="Catatan tindakan" :error="$mine ? $resolveBag->first('note') : null">
                     <textarea name="note" rows="3" maxlength="1000" required class="admin-control h-auto py-2.5" placeholder="Misalnya: dikonfirmasi ke sekolah, Pertemuan tetap berjalan">{{ $mine ? old('note') : '' }}</textarea>
                 </x-admin.field>
-                <p class="-mt-2 text-[13px] text-muted">Jadwal tidak diubah. Butir tetap tersimpan sebagai riwayat.</p>
                 <div class="flex items-center justify-end gap-3 pt-1">
                     <x-admin.button data-dialog-close>Batal</x-admin.button>
                     <x-admin.button type="submit" variant="primary" data-pending-label="Menyimpan…">Tandai selesai</x-admin.button>
