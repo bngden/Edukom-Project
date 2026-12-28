@@ -1,24 +1,19 @@
 <x-layouts.admin title="Slip Honorarium">
-    <a class="underline" href="{{ route('admin.honorarium', ['month' => $month]) }}">← Kembali ke honorarium</a>
-    <h2 class="mt-3 text-xl font-semibold">Slip {{ $period->starts_on->translatedFormat('F Y') }}</h2>
+    <a class="inline-flex min-h-[44px] items-center text-[14px] font-medium text-royal hover:underline" href="{{ route('admin.honorarium', ['month' => $month]) }}">&larr; Kembali ke honorarium</a>
+    <h2 class="text-[20px] leading-7 font-semibold">Slip {{ $period->starts_on->translatedFormat('F Y') }}</h2>
     @if ($slips->isEmpty())
-        <p class="mt-4 rounded-card border border-line px-6 py-10 text-center text-muted">Slip belum terbit. Slip terbit setelah Owner menyetujui honorarium.</p>
+        <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Slip belum terbit. Slip terbit setelah Owner menyetujui honorarium.</p>
     @else
-        <div class="mt-4 overflow-x-auto rounded-card border border-line">
-            <table class="w-full text-left">
-                <thead class="bg-surface-2"><tr><th class="px-4 py-3">Tentor</th><th class="px-4 py-3">Versi</th><th class="px-4 py-3">Total</th><th class="px-4 py-3">Keterangan</th><th class="px-4 py-3">Unduh</th></tr></thead>
-                <tbody class="divide-y divide-line">
-                    @foreach ($slips as $s)
-                        <tr>
-                            <td class="px-4 py-3">{{ $s['tutor'] }}</td>
-                            <td class="px-4 py-3">v{{ $s['version'] }} @if ($s['is_revision'])<x-chip tone="warning">Revisi</x-chip>@endif</td>
-                            <td class="px-4 py-3">Rp{{ number_format($s['total'], 0, ',', '.') }}</td>
-                            <td class="px-4 py-3"><x-chip :tone="$s['opened'] ? 'success' : 'neutral'">{{ $s['opened_label'] }}</x-chip></td>
-                            <td class="px-4 py-3"><a class="underline" href="{{ route('admin.honorarium.slip-download', $s['id']) }}">CSV</a></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+        <x-admin.table :heads="['Tentor', 'Versi', 'Total', 'Keterangan', 'Unduh']" class="mt-4">
+            @foreach ($slips as $s)
+                <tr class="align-top">
+                    <x-admin.td label="Tentor" strong>{{ $s['tutor'] }}</x-admin.td>
+                    <x-admin.td label="Versi" class="tabular-nums">v{{ $s['version'] }} @if ($s['is_revision'])<x-admin.status tone="warning">Revisi</x-admin.status>@endif</x-admin.td>
+                    <x-admin.td label="Total" class="tabular-nums">Rp{{ number_format($s['total'], 0, ',', '.') }}</x-admin.td>
+                    <x-admin.td label="Keterangan"><x-admin.status :tone="$s['opened'] ? 'success' : 'neutral'">{{ $s['opened_label'] }}</x-admin.status></x-admin.td>
+                    <x-admin.td label="Unduh" :actions="true"><x-admin.button variant="link" class="min-h-[44px]" :href="route('admin.honorarium.slip-download', $s['id'])">CSV</x-admin.button></x-admin.td>
+                </tr>
+            @endforeach
+        </x-admin.table>
     @endif
 </x-layouts.admin>
