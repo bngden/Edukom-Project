@@ -171,9 +171,11 @@
     #admin-sidebar .nav-item {
         height: 44px;
         border-radius: 12px;
-        padding-inline: 12px;
-        color: rgb(255 255 255 / 0.85);
-        font-size: 14px;
+        padding-inline: 10px;
+        color: rgb(255 255 255 / 0.72);
+        font-size: 13px;
+        font-weight: 400;
+        gap: 10px;
         transition: background-color 150ms, color 150ms;
     }
 

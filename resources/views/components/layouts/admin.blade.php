@@ -76,26 +76,26 @@
         <nav class="flex-1 overflow-y-auto px-4 pb-4 md:px-3 lg:px-4 [scrollbar-width:none]">
             @foreach ($groups as $group => $items)
                 <details name="admin-nav" class="nav-group group/nav" @if ($openGroup === $group) open @endif>
-                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2.5 text-[14px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
+                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
                         <x-icon :name="$navIcons[$group] ?? $groupIcons[$group]" class="size-5 shrink-0" />
                         <span class="flex-1 truncate text-left md:sr-only lg:not-sr-only">{{ $group }}</span>
                         <x-icon name="chevron_right" class="size-4 shrink-0 transition-transform group-open/nav:-rotate-90 md:hidden lg:block" />
                     </summary>
 
-                    <ul class="ml-3 flex flex-col gap-0.5 pb-1 md:ml-0 lg:ml-3" aria-label="{{ $group }}">
+                    <ul class="mb-1 ml-[22px] flex flex-col gap-0.5 border-l border-white/20 pl-2 md:ml-0 md:border-0 md:pl-0 lg:ml-[22px] lg:border-l lg:pl-2" aria-label="{{ $group }}">
                         @foreach ($items as $item)
                             @php($route = 'admin.'.$item['slug'])
                             <li>
                                 @if (Route::has($route))
                                     <a href="{{ route($route) }}" title="{{ $item['label'] }}" @if (request()->routeIs($route)) aria-current="page" @endif
                                        class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start">
-                                        <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-[18px]" />
+                                        <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-4" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </a>
                                 @else
                                     <span aria-disabled="true" title="{{ $item['label'] }} belum tersedia"
                                           class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start">
-                                        <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-[18px]" />
+                                        <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-4" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </span>
                                 @endif
