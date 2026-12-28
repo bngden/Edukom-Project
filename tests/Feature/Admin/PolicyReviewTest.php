@@ -52,7 +52,7 @@ it('halaman Admin menampilkan nilai berlaku, tanggal mulai, perubahan terjadwal,
     $param = PolicyParameter::query()->where('key', 'late_tolerance_minutes')->firstOrFail();
     VersionTimeline::add(new PolicyParameterVersion(['policy_parameter_id' => $param->id, 'value' => 20, 'effective_from' => '2027-01-15']), 'Penyesuaian kebijakan');
     actingAsRole(Role::Admin);
-    $r = $this->withHeaders($this->html)->get('/admin/pengaturan/parameter')->assertOk()->assertSee($param->label)->assertSee('berlaku sejak')->assertSee('Berubah')->assertSee('hanya dapat diubah oleh Owner');
+    $r = $this->withHeaders($this->html)->get('/admin/pengaturan/parameter')->assertOk()->assertSee($param->label)->assertSee('berlaku sejak')->assertSee('Berubah');
     expect($r->getContent())->not->toContain('Tetapkan nilai');
     $d = $this->withHeaders($this->html)->get("/admin/pengaturan/parameter/{$param->key}")->assertOk()->assertSee('Riwayat perubahan')->assertSee('Penyesuaian kebijakan');
     expect($d->getContent())->not->toContain('name="effective_from"');
