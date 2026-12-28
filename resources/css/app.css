@@ -166,43 +166,37 @@
     }
 }
 
-/* Sidebar Admin di HP (desain v2): datar, menu aktif berupa kotak krem simetris tanpa cekungan tab. */
+/* Sidebar Admin (desain v2): datar; menu aktif berupa kotak krem membulat di dalam padding sidebar, tanpa cekungan tab. */
 @layer components {
-    @media (max-width: 47.999rem) {
-        #admin-sidebar nav {
-            padding-right: 12px;
-        }
+    #admin-sidebar .nav-item {
+        height: 44px;
+        border-radius: 12px;
+        padding-inline: 12px;
+        color: rgb(255 255 255 / 0.85);
+        font-size: 14px;
+        transition: background-color 150ms, color 150ms;
+    }
 
-        #admin-sidebar .nav-item {
-            border-radius: 10px;
-            padding-left: 32px;
-            color: rgb(255 255 255 / 0.85);
-        }
+    #admin-sidebar .nav-item::before,
+    #admin-sidebar .nav-item::after {
+        display: none;
+    }
 
-        #admin-sidebar .nav-item::before,
-        #admin-sidebar .nav-item::after {
-            clip-path: none;
-            transition: none;
-        }
+    #admin-sidebar a.nav-item:hover {
+        background: rgb(255 255 255 / 0.1);
+        color: #fff;
+    }
 
-        #admin-sidebar .nav-item::after {
-            display: none;
-        }
+    #admin-sidebar .nav-item[aria-current='page'],
+    #admin-sidebar a.nav-item[aria-current='page']:hover {
+        background: #f7f2ea;
+        color: var(--color-royal);
+        font-weight: 600;
+    }
 
-        #admin-sidebar .nav-item::before {
-            opacity: 0;
-        }
-
-        #admin-sidebar a.nav-item:hover::before,
-        #admin-sidebar a.nav-item:focus-visible::before,
-        #admin-sidebar .nav-item[aria-current='page']::before {
-            opacity: 1;
-        }
-
-        #admin-sidebar summary {
-            border-radius: 10px;
-            color: rgb(255 255 255 / 0.85);
-        }
+    #admin-sidebar a.nav-item:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: -2px;
     }
 }
 

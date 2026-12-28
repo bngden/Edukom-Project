@@ -6,6 +6,10 @@
     $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
     $groups = AdminMenu::groups();
     $groupIcons = AdminMenu::groupIcons();
+    // Ikon grup dan butir mengikuti ekspor Stitch v2 (hanya tampilan; AdminMenu tidak diubah).
+    $navIcons = ['Utama' => 'grid_view', 'Data Induk' => 'folder_open', 'Penjadwalan' => 'calendar_today', 'Administrasi' => 'description',
+        'Izin & Pengganti' => 'swap_horiz', 'Presensi & Honor' => 'fact_check', 'Aset' => 'inventory_2', 'Lainnya' => 'more_horiz'];
+    $itemIcons = ['tindak-lanjut' => 'assignment_late'];
 
     // Grup yang memuat halaman yang sedang dibuka dibiarkan terbuka; sisanya tertutup
     // (mengikuti desain Stitch: hanya grup aktif yang terbuka).
@@ -27,18 +31,18 @@
     <div data-drawer-close class="fixed inset-0 z-[25] bg-ink/30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden [html[data-drawer-open]_&]:pointer-events-auto [html[data-drawer-open]_&]:opacity-100"></div>
 
     <aside id="admin-sidebar" aria-label="Menu utama"
-           class="fixed inset-y-0 left-0 z-30 flex w-[272px] -translate-x-full flex-col bg-royal text-white md:rounded-tr-curve transition-transform duration-300 md:w-20 md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
-        <div class="flex h-[72px] shrink-0 items-center px-6 md:justify-center md:px-0 lg:justify-start lg:px-6">
-            <x-brand class="md:[&>[data-wordmark]]:hidden md:[&>[data-mark]]:block lg:[&>[data-wordmark]]:flex lg:[&>[data-mark]]:hidden" />
-            <button type="button" data-drawer-close aria-label="Tutup menu" class="ml-auto flex size-11 items-center justify-center text-white/85 hover:text-white md:hidden">
-                <x-icon name="close" class="size-6" />
+           class="fixed top-0 left-0 z-30 flex h-dvh w-[300px] max-w-[85vw] -translate-x-full flex-col bg-royal text-white transition-transform duration-300 md:inset-y-0 md:h-auto md:w-20 md:max-w-none md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
+        <div class="flex h-[72px] shrink-0 items-center justify-between px-4 md:justify-center md:px-0 lg:justify-start lg:px-5">
+            <x-brand-reverse />
+            <button type="button" data-drawer-close aria-label="Tutup menu" class="flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden">
+                <x-icon name="close" class="size-[22px]" />
             </button>
         </div>
 
         {{-- Aksi utama peran Admin (design.md bagian 8): pil putih berisi menu buat data baru. --}}
-        <div class="relative shrink-0 px-3 pb-3 lg:px-4">
+        <div class="relative shrink-0 px-4 pb-3 md:px-3 lg:px-4">
             <button type="button" data-popover aria-controls="buat-baru" aria-expanded="false"
-                    class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-control bg-jingga font-semibold text-white transition-opacity hover:opacity-95 md:px-0 lg:px-4">
+                    class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-jingga text-[14px] font-semibold text-white transition-opacity hover:opacity-95 md:px-0 lg:px-4">
                 <x-icon name="add" class="size-5 shrink-0" />
                 <span class="md:sr-only lg:not-sr-only">Buat Baru</span>
             </button>
@@ -69,29 +73,29 @@
             dan dapat diakses dengan keyboard. Di lebar tablet (rail ikon) grup selalu terbuka
             karena labelnya disembunyikan.
         --}}
-        <nav class="flex-1 overflow-y-auto pb-6 pl-3 [scrollbar-width:none]">
+        <nav class="flex-1 overflow-y-auto px-4 pb-4 md:px-3 lg:px-4 [scrollbar-width:none]">
             @foreach ($groups as $group => $items)
                 <details name="admin-nav" class="nav-group group/nav" @if ($openGroup === $group) open @endif>
-                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-l-[14px] px-3 text-caption font-semibold text-white/60 transition-colors hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
-                        <x-icon :name="$groupIcons[$group]" class="size-5 shrink-0" />
+                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2.5 text-[14px] font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
+                        <x-icon :name="$navIcons[$group] ?? $groupIcons[$group]" class="size-5 shrink-0" />
                         <span class="flex-1 truncate text-left md:sr-only lg:not-sr-only">{{ $group }}</span>
-                        <x-icon name="chevron_right" class="size-4 shrink-0 transition-transform group-open/nav:rotate-90 md:hidden lg:block" />
+                        <x-icon name="chevron_right" class="size-4 shrink-0 transition-transform group-open/nav:-rotate-90 md:hidden lg:block" />
                     </summary>
 
-                    <ul class="flex flex-col gap-0.5 pb-2" aria-label="{{ $group }}">
+                    <ul class="ml-3 flex flex-col gap-0.5 pb-1 md:ml-0 lg:ml-3" aria-label="{{ $group }}">
                         @foreach ($items as $item)
                             @php($route = 'admin.'.$item['slug'])
                             <li>
                                 @if (Route::has($route))
                                     <a href="{{ route($route) }}" title="{{ $item['label'] }}" @if (request()->routeIs($route)) aria-current="page" @endif
-                                       class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start lg:pl-8">
-                                        <x-icon :name="$item['icon']" class="size-5" />
+                                       class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start">
+                                        <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-[18px]" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </a>
                                 @else
                                     <span aria-disabled="true" title="{{ $item['label'] }} belum tersedia"
-                                          class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start lg:pl-8">
-                                        <x-icon :name="$item['icon']" class="size-5" />
+                                          class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start">
+                                        <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-[18px]" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </span>
                                 @endif
@@ -102,21 +106,20 @@
             @endforeach
         </nav>
 
-        <div class="shrink-0 p-3 lg:p-4">
-            <div class="flex flex-col gap-2 rounded-[14px] p-3 md:p-0 lg:bg-white/10 lg:p-3 max-md:bg-white/10">
-                <div class="flex items-center gap-3 md:justify-center lg:justify-start">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-body font-semibold text-royal" title="{{ $user->name }}">{{ $initials }}</span>
+        <div class="shrink-0 px-4 pb-4 md:px-3 lg:px-4">
+            <div class="flex items-center justify-between gap-2 border-t border-white/15 pt-3 md:max-lg:flex-col">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-[13px] font-semibold text-white" title="{{ $user->name }}">{{ $initials }}</span>
                     <span class="min-w-0 md:hidden lg:block">
-                        <span class="block truncate text-caption font-semibold">{{ $user->name }}</span>
-                        <span class="block text-caption text-white/70">{{ $user->role->label() }}</span>
+                        <span class="block truncate text-[13px] leading-tight font-semibold">{{ $user->name }}</span>
+                        <span class="block text-[12px] leading-tight text-white/70">{{ $user->role->label() }}</span>
                     </span>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" title="Keluar"
-                            class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] py-2 text-[14px] font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white">
-                        <x-icon name="logout" class="size-[18px]" />
-                        <span class="md:sr-only lg:not-sr-only">Keluar</span>
+                    <button type="submit" title="Keluar" class="inline-flex min-h-[44px] items-center px-2 text-[13px] font-medium text-white/85 transition-colors hover:text-white">
+                        <x-icon name="logout" class="hidden size-[18px] md:max-lg:block" />
+                        <span class="md:max-lg:sr-only">Keluar</span>
                     </button>
                 </form>
             </div>
