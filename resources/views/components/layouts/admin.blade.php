@@ -82,19 +82,19 @@
                         <x-icon name="chevron_right" class="size-4 shrink-0 transition-transform group-open/nav:-rotate-90 md:hidden lg:block" />
                     </summary>
 
-                    <ul class="mb-1 ml-[22px] flex flex-col gap-0.5 border-l border-white/20 pl-2 md:ml-0 md:border-0 md:pl-0 lg:ml-[22px] lg:border-l lg:pl-2" aria-label="{{ $group }}">
+                    <ul class="mt-0.5 mb-1.5 flex flex-col gap-0.5" aria-label="{{ $group }}">
                         @foreach ($items as $item)
                             @php($route = 'admin.'.$item['slug'])
                             <li>
                                 @if (Route::has($route))
                                     <a href="{{ route($route) }}" title="{{ $item['label'] }}" @if (request()->routeIs($route)) aria-current="page" @endif
-                                       class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start">
+                                       class="nav-item md:justify-center md:px-0 lg:justify-start">
                                         <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-4" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </a>
                                 @else
                                     <span aria-disabled="true" title="{{ $item['label'] }} belum tersedia"
-                                          class="nav-item !h-11 md:justify-center md:px-0 lg:justify-start">
+                                          class="nav-item md:justify-center md:px-0 lg:justify-start">
                                         <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-4" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </span>

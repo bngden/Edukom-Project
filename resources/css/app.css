@@ -169,9 +169,10 @@
 /* Sidebar Admin (desain v2): datar; menu aktif berupa kotak krem membulat di dalam padding sidebar, tanpa cekungan tab. */
 @layer components {
     #admin-sidebar .nav-item {
-        height: 44px;
+        height: 40px;
         border-radius: 12px;
-        padding-inline: 10px;
+        padding-inline: 10px 10px;
+        padding-left: 34px;
         color: rgb(255 255 255 / 0.72);
         font-size: 13px;
         font-weight: 400;
@@ -194,6 +195,18 @@
         background: #f7f2ea;
         color: var(--color-royal);
         font-weight: 600;
+    }
+
+    @media (max-width: 47.999rem) {
+        #admin-sidebar .nav-item {
+            height: 44px;
+        }
+    }
+
+    @media (min-width: 48rem) and (max-width: 63.999rem) {
+        #admin-sidebar .nav-item {
+            padding-left: 0;
+        }
     }
 
     #admin-sidebar a.nav-item:focus-visible {
