@@ -24,12 +24,15 @@
     $unread = $user->unreadNotifications()->count();
 @endphp
 <x-layouts.base :title="$title">
-    <div data-drawer-close class="fixed inset-0 z-20 bg-ink/30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden [html[data-drawer-open]_&]:pointer-events-auto [html[data-drawer-open]_&]:opacity-100"></div>
+    <div data-drawer-close class="fixed inset-0 z-[25] bg-ink/30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden [html[data-drawer-open]_&]:pointer-events-auto [html[data-drawer-open]_&]:opacity-100"></div>
 
     <aside id="admin-sidebar" aria-label="Menu utama"
-           class="fixed inset-y-0 left-0 z-30 flex w-[272px] -translate-x-full flex-col rounded-tr-curve bg-royal text-white transition-transform duration-300 md:w-20 md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
+           class="fixed inset-y-0 left-0 z-30 flex w-[272px] -translate-x-full flex-col bg-royal text-white md:rounded-tr-curve transition-transform duration-300 md:w-20 md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
         <div class="flex h-[72px] shrink-0 items-center px-6 md:justify-center md:px-0 lg:justify-start lg:px-6">
             <x-brand class="md:[&>[data-wordmark]]:hidden md:[&>[data-mark]]:block lg:[&>[data-wordmark]]:flex lg:[&>[data-mark]]:hidden" />
+            <button type="button" data-drawer-close aria-label="Tutup menu" class="ml-auto flex size-11 items-center justify-center text-white/85 hover:text-white md:hidden">
+                <x-icon name="close" class="size-6" />
+            </button>
         </div>
 
         {{-- Aksi utama peran Admin (design.md bagian 8): pil putih berisi menu buat data baru. --}}
@@ -111,7 +114,7 @@
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" title="Keluar"
-                            class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] py-2 text-caption font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
+                            class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] py-2 text-[14px] font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white">
                         <x-icon name="logout" class="size-[18px]" />
                         <span class="md:sr-only lg:not-sr-only">Keluar</span>
                     </button>
