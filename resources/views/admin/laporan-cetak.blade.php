@@ -1,67 +1,103 @@
 @php
-    // Orientasi mengikuti lebar tabel: banyak kolom → A4 landscape, selebihnya portrait.
-    $landscape = count($doc['headers']) > 6;
-    $total = count($doc['rows']);
+    // Kolom Sekolah / Tahun ajaran yang nilainya sama di semua baris naik ke blok keterangan (sesuai template), bukan diulang di tabel.
+    $headers = $doc['headers'];
+    $rows = $doc['rows'];
+    // Periode tanpa batas ('awal s.d. akhir') tidak informatif, jadi tidak ditampilkan.
+    $meta = collect($doc['filters'])->reject(fn ($f) => $f[0] === 'Periode' && $f[1] === 'awal s.d. akhir')->map(fn ($f) => [$f[0], $f[1]])->values();
+    foreach (['Sekolah', 'Tahun ajaran'] as $kolom) {
+        $i = array_search($kolom, $headers, true);
+        if ($i === false || $rows === []) {
+            continue;
+        }
+        $nilai = collect($rows)->pluck($i)->unique();
+        if ($nilai->count() === 1) {
+            if (! $meta->contains(fn ($m) => $m[0] === $kolom)) {
+                $meta->push([$kolom, (string) $nilai->first()]);
+            }
+            unset($headers[$i]);
+            $rows = array_map(function ($r) use ($i) { unset($r[$i]); return array_values($r); }, $rows);
+            $headers = array_values($headers);
+        }
+    }
+
+    $title = $doc['title'];
+    $landscape = in_array($title, ['Laporan Realisasi Pertemuan', 'Laporan Jadwal'], true) || count($headers) > 7;
+    $total = count($rows);
+    $jumlahLabel = $title === 'Laporan Peserta' ? 'Jumlah peserta' : 'Jumlah data';
+    $dicetak = 'Dicetak oleh '.$doc['exporter'].', '.now()->translatedFormat('j F Y').' pukul '.now()->format('H.i');
+
+    // Tanda tangan sesuai template per jenis laporan; jenis lain tanpa blok tanda tangan.
+    $tentorNama = $meta->first(fn ($m) => $m[0] === 'Tentor')[1] ?? null;
+    $ttd = match ($title) {
+        'Jadwal Mengajar Resmi' => [['Mengetahui', 'Kepala Sekolah'], ['', 'Tentor', $tentorNama], ['', 'Pimpinan Edukom']],
+        'Laporan Kelengkapan Dokumen Tentor' => [['', 'Tentor', $tentorNama], ['Yogyakarta, '.now()->translatedFormat('j F Y'), 'Admin Edukom', $doc['exporter']]],
+        default => [],
+    };
+
+    $fontCss = '';
+    foreach ([400, 700] as $w) {
+        $f = glob(public_path("build/assets/plus-jakarta-sans-latin-{$w}-normal-*.woff2"))[0] ?? null;
+        if ($f) {
+            $fontCss .= "@font-face{font-family:'Plus Jakarta Sans';font-weight:{$w};src:url('".asset('build/assets/'.basename($f))."') format('woff2');}\n";
+        }
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $doc['title'] }}</title>
+    <title>{{ $title }}</title>
     <style>
-        :root { --indigo: #1E2A78; --jingga: #F26B3A; --krem: #F7F2EA; --garis: #E8E2D6; --tinta: #151A3A; --redup: #5C627D; }
+        {!! $fontCss !!}
+        :root { --indigo: #1E2A78; --tinta: #111; --redup: #555; --garis: #d9d9d9; --krem: #F7F2EA; }
         * { box-sizing: border-box; }
         html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        body { margin: 0; background: var(--krem); color: var(--tinta); font: 12px/1.45 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+        body { margin: 0; background: var(--krem); color: var(--tinta); font: 9.5pt/1.4 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 
-        .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--garis); }
+        .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #E8E2D6; font-size: 14px; }
         .toolbar p { margin: 0; color: var(--redup); }
         .toolbar button { min-height: 40px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--indigo); color: #fff; font: 600 14px/1 inherit; cursor: pointer; }
 
-        .page { width: {{ $landscape ? '297mm' : '210mm' }}; max-width: 100%; min-height: {{ $landscape ? '210mm' : '297mm' }}; margin: 24px auto; padding: 14mm 14mm 18mm; background: #fff; border: 1px solid var(--garis); overflow-x: auto; }
+        .page { width: {{ $landscape ? '297mm' : '210mm' }}; max-width: 100%; min-height: {{ $landscape ? '210mm' : '297mm' }}; margin: 24px auto; padding: 14mm; background: #fff; border: 1px solid #E8E2D6; overflow-x: auto; }
 
-        .kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 3px solid var(--indigo); }
-        .kop img { height: 40px; width: auto; display: block; }
-        .kop address { margin: 0; font-style: normal; text-align: right; font-size: 11px; line-height: 1.5; color: var(--redup); }
-        .kop address strong { display: block; color: var(--tinta); font-size: 13px; }
+        .kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 2px solid #1E2A78; }
+        .kop img { height: 34px; width: auto; display: block; }
+        .kop address { margin: 0; font-style: normal; text-align: right; font-size: 8.5pt; line-height: 1.35; color: #444; }
+        .kop address strong { color: var(--tinta); font-weight: 700; }
 
-        h1 { margin: 18px 0 12px; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.2px; text-transform: uppercase; text-align: center; }
+        h1 { margin: 14px 0 8px; font-size: 15pt; line-height: 1.25; font-weight: 400; text-align: left; }
 
-        .filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 24px; margin: 0 0 14px; padding: 8px 10px; border: 1px solid var(--garis); background: var(--krem); }
-        .filter div { display: flex; gap: 6px; }
-        .filter dt { color: var(--redup); }
-        .filter dt::after { content: ':'; }
-        .filter dd { margin: 0; font-weight: 600; }
+        dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: 1px 18px; margin: 0 0 14px; }
+        dl.meta dt { color: var(--redup); }
+        dl.meta dd { margin: 0; }
 
-        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        table { width: 100%; border-collapse: collapse; }
         thead { display: table-header-group; }
-        th, td { border: 1px solid #1f2430; padding: 5px 7px; text-align: left; vertical-align: top; }
-        th { background: #E9E7F6; color: var(--indigo); font-weight: 700; text-transform: uppercase; font-size: 10px; letter-spacing: .3px; }
-        td.no, th.no { width: 32px; text-align: center; }
-        tbody tr:nth-child(even) td { background: #FBF9F4; }
+        th, td { padding: 6px; text-align: left; vertical-align: top; border: 0; }
+        thead th { font-size: 8.5pt; font-weight: 700; border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); }
+        tbody td { border-bottom: 1px solid var(--garis); }
+        tr.jumlah td { font-weight: 700; border-top: 1px solid var(--garis); border-bottom: 1px solid var(--tinta); }
         tr { break-inside: avoid; page-break-inside: avoid; }
-        .kosong { padding: 24px; border: 1px dashed var(--garis); text-align: center; color: var(--redup); }
+        .no { width: 34px; }
+        .kosong { padding: 24px 0; border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); color: var(--redup); }
+        .oleh { margin: 10px 0 0; color: var(--redup); font-size: 8pt; }
 
-        .meta { margin: 10px 0 0; color: var(--redup); }
-        .meta strong { color: var(--tinta); }
-
-        .ttd { display: flex; justify-content: flex-end; margin-top: 28px; break-inside: avoid; page-break-inside: avoid; }
-        .ttd div { width: 220px; text-align: center; }
+        .ttd { display: flex; justify-content: space-between; gap: 24px; margin-top: 28px; break-inside: avoid; page-break-inside: avoid; }
+        .ttd > div { min-width: 170px; text-align: center; }
         .ttd p { margin: 0; }
-        .ttd .ruang { height: 64px; }
-        .ttd .nama { border-top: 1px solid var(--tinta); padding-top: 4px; font-weight: 700; }
+        .ttd .tgl { color: var(--redup); }
+        .ttd .ruang { height: 56px; }
+        .ttd .nama { border-top: 1px solid var(--tinta); padding-top: 3px; }
 
-        .footer { display: none; }
-
-        @page { size: A4 {{ $landscape ? 'landscape' : 'portrait' }}; margin: 12mm 12mm 16mm;
-            @bottom-right { content: 'Halaman ' counter(page) ' dari ' counter(pages); font: 10px 'Plus Jakarta Sans', sans-serif; color: #5C627D; } }
+        @page { size: A4 {{ $landscape ? 'landscape' : 'portrait' }}; margin: 14mm 14mm 16mm;
+            @bottom-left { content: {!! json_encode($dicetak, JSON_UNESCAPED_UNICODE) !!}; font: 7.5pt 'Plus Jakarta Sans', sans-serif; color: #555; }
+            @bottom-right { content: 'Halaman ' counter(page) ' dari ' counter(pages); font: 7.5pt 'Plus Jakarta Sans', sans-serif; color: #555; } }
 
         @media print {
             body { background: #fff; }
             .toolbar { display: none; }
             .page { width: auto; min-height: 0; margin: 0; padding: 0; border: 0; overflow: visible; }
-            .footer { display: block; position: fixed; bottom: -10mm; left: 0; font-size: 10px; color: var(--redup); }
         }
     </style>
 </head>
@@ -73,43 +109,48 @@
 
     <main class="page">
         <header class="kop">
-            <img src="{{ asset('images/landing/logo.svg') }}" alt="CV. Edukom Jaya Abadi">
+            <img src="{{ asset('favicon.svg') }}" alt="CV. Edukom Jaya Abadi">
             <address>
-                <strong>CV. Edukom Jaya Abadi</strong>
-                Kaliurang, Sumberagung, Kec. Moyudan, Kab. Sleman<br>
-                D.I. Yogyakarta 55563 · info@edukom.id
+                <strong>CV. Edukom Jaya Abadi</strong><br>
+                Kaliurang, Sumberagung, Kec. Moyudan, Kab. Sleman, D.I. Yogyakarta 55563<br>
+                WhatsApp 0896-5061-6979, info@edukom.id
             </address>
         </header>
 
-        <h1>{{ $doc['title'] }}</h1>
+        <h1>{{ $title }}</h1>
 
-        @if ($doc['filters'] !== [])
-            <dl class="filter">
-                @foreach ($doc['filters'] as [$k, $v])<div><dt>{{ $k }}</dt><dd>{{ $v }}</dd></div>@endforeach
+        @if ($meta->isNotEmpty())
+            <dl class="meta">
+                @foreach ($meta as [$k, $v])<dt>{{ $k }}</dt><dd>{{ $v }}</dd>@endforeach
             </dl>
         @endif
 
-        @if ($doc['rows'] === [])
+        @if ($rows === [])
             <p class="kosong">Tidak ada data pada penyaring ini.</p>
         @else
             <table>
-                <thead><tr><th class="no">No</th>@foreach ($doc['headers'] as $h)<th>{{ $h }}</th>@endforeach</tr></thead>
-                <tbody>@foreach ($doc['rows'] as $r)<tr><td class="no">{{ $loop->iteration }}</td>@foreach ($r as $c)<td>{{ $c }}</td>@endforeach</tr>@endforeach</tbody>
+                <thead><tr><th class="no">No</th>@foreach ($headers as $h)<th>{{ $h }}</th>@endforeach</tr></thead>
+                <tbody>
+                    @foreach ($rows as $r)<tr><td class="no">{{ $loop->iteration }}</td>@foreach ($r as $c)<td>{{ $c }}</td>@endforeach</tr>@endforeach
+                    <tr class="jumlah"><td colspan="{{ count($headers) }}">{{ $jumlahLabel }}</td><td>{{ $total }}</td></tr>
+                </tbody>
             </table>
-            <p class="meta">Total <strong>{{ $total }}</strong> baris.</p>
         @endif
 
-        <p class="meta">Diekspor oleh {{ $doc['exporter'] }} pada {{ $doc['at'] }}</p>
+        <p class="oleh">Diekspor oleh {{ $doc['exporter'] }} pada {{ $doc['at'] }}</p>
 
-        <div class="ttd">
-            <div>
-                <p>Yogyakarta, {{ now()->translatedFormat('j F Y') }}<br>Mengetahui,</p>
-                <div class="ruang"></div>
-                <p class="nama">{{ $doc['exporter'] }}</p>
+        @if ($ttd !== [])
+            <div class="ttd">
+                @foreach ($ttd as $t)
+                    <div>
+                        <p class="tgl">{{ $t[0] ?: "\u{00a0}" }}</p>
+                        <p>{{ $t[1] }}</p>
+                        <div class="ruang"></div>
+                        <p class="nama">{{ ($t[2] ?? null) ?: "\u{00a0}" }}</p>
+                    </div>
+                @endforeach
             </div>
-        </div>
-
-        <div class="footer">Dicetak oleh {{ $doc['exporter'] }} · {{ $doc['at'] }}</div>
+        @endif
     </main>
 </body>
 </html>
