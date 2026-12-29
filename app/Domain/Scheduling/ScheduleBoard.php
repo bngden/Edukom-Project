@@ -48,7 +48,7 @@ class ScheduleBoard
                 'starts_at' => ClockTime::format($ar->starts_at),
                 'ends_at' => $rowMeetings->first() ? ClockTime::format($rowMeetings->first()->ends_at) : null,
                 'program' => ['id' => $ar->program_id, 'code' => $ar->program?->code, 'name' => $ar->program?->name],
-                'group' => ['id' => $ar->learning_group_id, 'name' => $ar->group?->name],
+                'group' => ['id' => $ar->learning_group_id, 'name' => $ar->group?->label()],
                 'assigned' => $row !== null,
                 'tutors' => $row === null ? [] : array_values(array_filter([
                     $row->tutor ? ['id' => $row->tutor->id, 'name' => $row->tutor->name] : null,

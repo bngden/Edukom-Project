@@ -6,7 +6,12 @@
     @if (session('status'))<x-admin.alert tone="success" class="mb-4">{{ session('status') }}</x-admin.alert>@endif
     @if ($errors->any())<x-admin.alert class="mb-4">{{ $errors->first() }}</x-admin.alert>@endif
 
-    <x-admin.tabs label="Jenis laporan" :tabs="$types" :urls="$typeUrls" :active="$type" />
+    <form method="GET" action="{{ route('admin.laporan-ekspor') }}" class="md:w-[320px]">
+        <x-admin.field label="Jenis laporan">
+            <select name="jenis" class="admin-control" onchange="this.form.submit()">@foreach ($types as $key => $label)<option value="{{ $key }}" @selected($type === $key)>{{ $label }}</option>@endforeach</select>
+        </x-admin.field>
+        <noscript><x-admin.button type="submit" class="mt-2">Tampilkan</x-admin.button></noscript>
+    </form>
 
     <form method="GET" action="{{ route('admin.laporan-ekspor') }}" class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <input type="hidden" name="jenis" value="{{ $type }}">
@@ -17,7 +22,7 @@
         </x-admin.field>
         @if ($type === 'participants')
             <x-admin.field label="Kelas">
-                <select name="class_id" class="admin-control"><option value="">Semua</option>@foreach ($classes as $c)<option value="{{ $c->id }}" @selected((string) $filters['class_id'] === (string) $c->id)>{{ $c->name }} ({{ $c->academic_year }})</option>@endforeach</select>
+                <select name="class_id" class="admin-control"><option value="">Semua</option>@foreach ($classes as $c)<option value="{{ $c->id }}" @selected((string) $filters['class_id'] === (string) $c->id)>{{ $c->school?->name }}, {{ $c->name }} ({{ $c->academic_year }})</option>@endforeach</select>
             </x-admin.field>
         @endif
         @if ($type !== 'documents')

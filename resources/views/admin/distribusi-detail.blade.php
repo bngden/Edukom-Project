@@ -35,7 +35,7 @@
         <x-admin.card title="Pertemuan">
             <ul class="divide-y divide-line">
                 @foreach ($a->meetings as $m)
-                    <li class="py-2 tabular-nums">{{ $m->date->format('d/m/Y') }} {{ substr($m->starts_at, 0, 5) }}–{{ substr($m->ends_at, 0, 5) }} · {{ $m->group?->name }}{{ $m->status->value === 'cancelled' ? ' (dibatalkan)' : '' }}</li>
+                    <li class="py-2 tabular-nums">{{ $m->date->format('d/m/Y') }} {{ substr($m->starts_at, 0, 5) }}–{{ substr($m->ends_at, 0, 5) }} · {{ $m->group?->label() }}{{ $m->status->value === 'cancelled' ? ' (dibatalkan)' : '' }}</li>
                 @endforeach
             </ul>
         </x-admin.card>

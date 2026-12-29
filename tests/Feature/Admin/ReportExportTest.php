@@ -28,10 +28,10 @@ beforeEach(function () {
     $this->html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
 });
 
-it('laporan peserta memuat sekolah, tahun ajaran, kelas, kelompok, nama siswa, NIS, dan NISN (AC-AD-35.1)', function () {
+it('laporan peserta memuat sekolah, tahun ajaran, kelas, kelompok, nama siswa, dan status, tanpa NIS dan NISN (AC-AD-35.1)', function () {
     $d = $this->getJson('/api/v1/reports/participants')->assertOk()->json('data');
-    expect($d['headers'])->toBe(['Sekolah', 'Tahun ajaran', 'Kelas', 'Kelompok', 'Nama siswa', 'NIS', 'NISN', 'Status'])
-        ->and($d['total'])->toBe(3)->and($d['rows'][0][0])->toBe('SD Negeri 2 Depok')->and($d['rows'][0][2])->toBe('4A')->and($d['rows'][0][3])->toBe('Kelompok A');
+    expect($d['headers'])->toBe(['Sekolah', 'Tahun ajaran', 'Kelas', 'Kelompok', 'Nama siswa', 'Status'])
+        ->and($d['total'])->toBe(3)->and($d['rows'][0][0])->toBe('SD Negeri 2 Depok')->and($d['rows'][0][2])->toBe('4A')->and($d['rows'][0][3])->toBe('Kelompok A (4A)');
 });
 
 it('laporan jadwal memuat sekolah, program, kelompok, tentor, tanggal, jam, status, dan penerbit (AC-AD-35.2)', function () {
@@ -155,4 +155,19 @@ it('menyediakan Rekap Absen Siswa, Rekap Nilai Siswa, dan Rekap Presensi Tentor 
     expect($this->getJson('/api/v1/reports/tutor_presence')->assertOk()->json('data.headers'))->toBe(['Tentor', 'Sekolah', 'Kelompok', 'Pertemuan', 'Masuk', 'Pulang', 'Status']);
     $this->withHeaders($this->html)->get('/admin/laporan-ekspor?jenis=tutor_presence')->assertOk()->assertSee('Rekap Presensi Tentor');
     $this->get('/api/v1/reports/tutor_presence/export?format=print')->assertOk()->assertSee('<h1>Rekap Presensi Tentor</h1>', false);
+});
+
+it('nama kelompok memuat kelasnya, gabungan kelas ditulis berurutan, dan nama di database tidak berubah', function () {
+    $g = \App\Models\LearningGroup::query()->firstOrFail();
+    expect($g->label())->toBe('Kelompok A (4A)');
+
+    $division = $g->division;
+    $class = \App\Models\SchoolClass::factory()->for($division->school)->create(['name' => '4B', 'grade' => 4, 'academic_year' => '2026/2027']);
+    $student = \App\Models\Student::factory()->create();
+    \App\Models\StudentEnrollment::factory()->for($division->school)->for($class, 'schoolClass')->for($student)
+        ->create(['academic_year' => '2026/2027', 'started_on' => '2026-07-13', 'status' => \App\Enums\EnrollmentStatus::Validated]);
+    \App\Models\GroupMembership::query()->create(['learning_group_id' => $g->id, 'student_id' => $student->id, 'effective_from' => '2026-07-13']);
+    \App\Models\LearningGroup::forgetLabels();
+
+    expect($g->fresh()->label())->toBe('Kelompok A (4A, 4B)')->and($g->fresh()->name)->toBe('Kelompok A');
 });

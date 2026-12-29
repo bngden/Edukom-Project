@@ -82,7 +82,7 @@ class ReportCatalog
         $names = [
             'school_id' => fn ($v) => ['Sekolah', School::query()->find($v)?->name ?? (string) $v],
             'class_id' => fn ($v) => ['Kelas', SchoolClass::query()->find($v)?->name ?? (string) $v],
-            'group_id' => fn ($v) => ['Kelompok', LearningGroup::query()->find($v)?->name ?? (string) $v],
+            'group_id' => fn ($v) => ['Kelompok', LearningGroup::query()->find($v)?->label() ?? (string) $v],
             'tutor_id' => fn ($v) => ['Tentor', Tutor::query()->find($v)?->name ?? (string) $v],
             'academic_year' => fn ($v) => ['Tahun ajaran', (string) $v],
             'status' => fn ($v) => ['Status', (string) $v],  // diganti label di bawah
@@ -116,10 +116,10 @@ class ReportCatalog
 
         $groups = GroupMembership::query()->whereNull('ended_on')->whereIn('student_id', $rows->pluck('student_id'))->with('group:id,name')->get()->keyBy('student_id');
 
-        return ['headers' => ['Sekolah', 'Tahun ajaran', 'Kelas', 'Kelompok', 'Nama siswa', 'NIS', 'NISN', 'Status'],
+        return ['headers' => ['Sekolah', 'Tahun ajaran', 'Kelas', 'Kelompok', 'Nama siswa', 'Status'],
             'rows' => $rows->map(fn (StudentEnrollment $e) => [
-                $e->school->name, $e->academic_year, $e->schoolClass->name, (string) ($groups[$e->student_id]->group->name ?? ''),
-                $e->student->name, (string) ($e->nis ?? $e->student->nis), (string) $e->student->nisn, self::label($e->status),
+                $e->school->name, $e->academic_year, $e->schoolClass->name, (string) ($groups[$e->student_id]->group?->label() ?? ''),
+                $e->student->name, self::label($e->status),
             ])->all()];
     }
 
@@ -141,7 +141,7 @@ class ReportCatalog
 
         return ['headers' => ['Sekolah', 'Program', 'Kelompok', 'Tentor', 'Tanggal', 'Jam', 'Status', 'Penerbit jadwal'],
             'rows' => $rows->map(fn (Meeting $m) => [
-                $m->school->name, $m->program->name, $m->group->name, $m->tutors->map(fn ($t) => $t->tutor?->name)->filter()->join(', '),
+                $m->school->name, $m->program->name, $m->group->label(), $m->tutors->map(fn ($t) => $t->tutor?->name)->filter()->join(', '),
                 $m->date->toDateString(), $m->timeLabel(), $m->status->label(), (string) ($publishers[$m->published_by] ?? ''),
             ])->all()];
     }
@@ -174,7 +174,7 @@ class ReportCatalog
                 $late = $report && $report->submitted_at->gt($deadline) ? 'Terlambat '.(int) ceil($deadline->diffInHours($report->submitted_at)).' jam' : '';
 
                 $out[] = [
-                    $m->school->name, $m->group->name, $m->date->translatedFormat('d M Y').' '.$m->timeLabel(), (string) $mt->tutor?->name,
+                    $m->school->name, $m->group->label(), $m->date->translatedFormat('d M Y').' '.$m->timeLabel(), (string) $mt->tutor?->name,
                     isset($notHeld[$key]) ? 'Tidak terlaksana: '.$notHeld[$key]->category->label() : self::resultLabel($snap, (bool) $report),
                     $report ? $report->status->label() : 'Belum dikirim', $late, (string) ($report?->review?->reviewer?->name ?? ''),
                     $report ? self::presentCount($snap['attendance'] ?? []) : '',
@@ -286,7 +286,7 @@ class ReportCatalog
 
         return ['headers' => ['Tentor', 'Sekolah', 'Kelompok', 'Pertemuan', 'Masuk', 'Pulang', 'Status'],
             'rows' => $rows->map(fn (Attendance $a) => [
-                (string) $a->tutor?->name, $a->meeting->school->name, $a->meeting->group->name, $a->meeting->date->translatedFormat('d M Y').' '.$a->meeting->timeLabel(),
+                (string) $a->tutor?->name, $a->meeting->school->name, $a->meeting->group->label(), $a->meeting->date->translatedFormat('d M Y').' '.$a->meeting->timeLabel(),
                 $a->check_in_at?->timezone('Asia/Jakarta')->format('H.i') ?? '-', $a->check_out_at?->timezone('Asia/Jakarta')->format('H.i') ?? '-', $a->status->label(),
             ])->values()->all()];
     }

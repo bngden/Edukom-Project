@@ -38,7 +38,7 @@
                             <span class="block text-[13px] font-normal text-muted">{{ $r->meeting->school->name }}</span>
                         </x-admin.td>
                         <x-admin.td label="Kelompok">
-                            {{ $r->meeting->group->name }}
+                            {{ $r->meeting->group->label() }}
                             <span class="block text-[13px] text-muted">{{ $r->meeting->program->name }}</span>
                         </x-admin.td>
                         <x-admin.td label="Tentor">{{ $r->tutor->name }}</x-admin.td>
@@ -62,12 +62,12 @@
                     </tr>
                 @endforeach
             </x-admin.table>
-            <div class="mt-3">{{ $items->links() }}</div>
+            <div class="mt-3"><x-admin.pager :paginator="$items" /></div>
 
             @foreach ($items as $r)
                 @continue($r->status->value !== 'submitted')
                 @php $c = $r->content; @endphp
-                <x-admin.dialog :id="'periksa-'.$r->id" :width="640" :title="'Periksa laporan '.$r->meeting->group->name">
+                <x-admin.dialog :id="'periksa-'.$r->id" :width="640" :title="'Periksa laporan '.$r->meeting->group->label()">
                     <p class="-mt-3 mb-5 text-muted tabular-nums">{{ $r->meeting->date->translatedFormat('j M Y') }}, {{ $r->meeting->school->name }}, {{ $r->tutor->name }}</p>
                     <details class="mb-5 rounded-control border border-line p-4" open>
                         <summary class="min-h-[44px] cursor-pointer py-2.5 font-medium">Isi laporan tentor</summary>

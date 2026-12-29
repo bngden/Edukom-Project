@@ -22,7 +22,7 @@
                     @forelse ($meetings as $m)
                         <label class="flex min-h-[44px] items-center gap-3">
                             <input type="checkbox" name="meeting_ids[]" value="{{ $m->id }}" @checked(in_array($m->id, $meetingIds, true)) class="size-4 accent-royal">
-                            <span class="tabular-nums">{{ $m->date->format('d/m/Y') }} {{ substr($m->starts_at, 0, 5) }}–{{ substr($m->ends_at, 0, 5) }} · {{ $m->group?->name }}</span>
+                            <span class="tabular-nums">{{ $m->date->format('d/m/Y') }} {{ substr($m->starts_at, 0, 5) }}–{{ substr($m->ends_at, 0, 5) }} · {{ $m->group?->label() }}</span>
                         </label>
                     @empty
                         <p class="text-muted">Belum ada Pertemuan terbit di sekolah ini.</p>

@@ -93,7 +93,7 @@
                                     <select name="rows[{{ $i }}][learning_group_id]" class="admin-control" aria-label="Kelompok baris {{ $i + 1 }}">
                                         <option value="">—</option>
                                         @foreach ($groups as $group)
-                                            <option value="{{ $group->id }}" @selected((string) ($row['learning_group_id'] ?? '') === (string) $group->id)>{{ $group->name }} · kelas {{ $group->division->grade }}</option>
+                                            <option value="{{ $group->id }}" @selected((string) ($row['learning_group_id'] ?? '') === (string) $group->id)>{{ $group->label() }}</option>
                                         @endforeach
                                     </select>
                                 </label>

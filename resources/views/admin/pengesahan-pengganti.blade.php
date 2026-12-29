@@ -81,7 +81,7 @@
                     </x-admin.td>
                     <x-admin.td label="Pertemuan" class="tabular-nums">
                         {{ $m->date->translatedFormat('D, j M Y') }} {{ $m->timeLabel() }}
-                        <span class="block text-[13px] text-muted">{{ $m->group->name }}, {{ $m->school->name }}, {{ $m->program->name }}</span>
+                        <span class="block text-[13px] text-muted">{{ $m->group->label() }}, {{ $m->school->name }}, {{ $m->program->name }}</span>
                     </x-admin.td>
                     <x-admin.td label="Calon pengganti">
                         @if ($c->candidate)
@@ -121,7 +121,7 @@
                 <x-admin.dialog :id="'tetapkan-'.$c->id" title="Tetapkan pengganti langsung">
                     <form method="POST" action="{{ route('admin.pengesahan-pengganti.assign-direct', $c) }}" class="flex flex-col gap-5">
                         @csrf
-                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $m->group->name }}, {{ $m->school->name }}, {{ $m->date->translatedFormat('j M Y') }}. Penggantian bersifat Sementara.</p>
+                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $m->group->label() }}, {{ $m->school->name }}, {{ $m->date->translatedFormat('j M Y') }}. Penggantian bersifat Sementara.</p>
                         <x-admin.field label="Calon pengganti">
                             <select name="candidate_tutor_id" class="admin-control" required>
                                 <option value="">Pilih calon…</option>
@@ -142,7 +142,7 @@
                 <x-admin.dialog :id="'tolak-'.$c->id" :title="$c->status->value === 'waiting_admin' ? 'Tolak calon pengganti' : 'Tolak izin'">
                     <form method="POST" action="{{ route('admin.pengesahan-pengganti.'.($c->status->value === 'waiting_admin' ? 'reject-candidate' : 'reject-leave'), $c) }}" class="flex flex-col gap-5">
                         @csrf
-                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $m->group->name }}, {{ $m->school->name }}, {{ $m->date->translatedFormat('j M Y') }}</p>
+                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $m->group->label() }}, {{ $m->school->name }}, {{ $m->date->translatedFormat('j M Y') }}</p>
                         <x-admin.field label="Alasan baku">
                             <select name="rejection_reason_id" class="admin-control" required>
                                 <option value="">Pilih alasan…</option>
@@ -161,7 +161,7 @@
                 <x-admin.dialog :id="'batal-'.$c->id" title="Batalkan izin">
                     <form method="POST" action="{{ route('admin.pengesahan-pengganti.cancel', $c) }}" class="flex flex-col gap-5">
                         @csrf
-                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $m->group->name }}, {{ $m->school->name }}, {{ $m->date->translatedFormat('j M Y') }}</p>
+                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $m->group->label() }}, {{ $m->school->name }}, {{ $m->date->translatedFormat('j M Y') }}</p>
                         <x-admin.field label="Alasan membatalkan izin"><input type="text" name="reason" class="admin-control" maxlength="1000" required></x-admin.field>
                         <x-admin.field label="Alasan koreksi (bila sudah dimulai)"><input type="text" name="correction_reason" class="admin-control" maxlength="1000"></x-admin.field>
                         <div class="flex justify-end gap-3 max-md:flex-col-reverse">

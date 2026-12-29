@@ -53,7 +53,7 @@
             @endif
         </p>
 
-        @if ($rows === [])
+        @if ($rows->isEmpty())
             <p class="mt-6 rounded-card border border-line bg-white px-5 py-8 text-center text-muted">Tidak ada Pertemuan Terbit mendatang yang cocok dengan saringan ini.</p>
         @else
             <x-admin.table :heads="['Tanggal', 'Jam', 'Kelompok', 'Laptop', 'Status', '']" class="mt-4">
@@ -63,7 +63,7 @@
                         <x-admin.td label="Tanggal" class="whitespace-nowrap tabular-nums">{{ $m->date->locale('id')->translatedFormat('D, j M Y') }}</x-admin.td>
                         <x-admin.td label="Jam" class="whitespace-nowrap tabular-nums">{{ $m->timeLabel() }}</x-admin.td>
                         <x-admin.td label="Kelompok" strong>
-                            {{ $m->group?->name }}
+                            {{ $m->group?->label() }}
                             <span class="block text-[13px] font-normal text-muted">{{ $m->school?->name }}, {{ $m->program?->name }}</span>
                         </x-admin.td>
                         <x-admin.td label="Laptop" class="tabular-nums">
@@ -89,6 +89,7 @@
                     </tr>
                 @endforeach
             </x-admin.table>
+            <div class="mt-3"><x-admin.pager :paginator="$rows" /></div>
 
             @foreach ($rows as $row)
                 @php $m = $row['meeting']; $mine = $failedMeeting === $m->id && ($correctBag->has('status') || $correctBag->has('reason') || $correctBag->has('general')); @endphp
@@ -98,7 +99,7 @@
                         @csrf
                         <input type="hidden" name="meeting_id" value="{{ $m->id }}">
                         <div class="-mt-3">
-                            <p class="text-muted tabular-nums">{{ $m->group?->name }}, {{ $m->school?->name }}, {{ Format::date($m->date, true) }}</p>
+                            <p class="text-muted tabular-nums">{{ $m->group?->label() }}, {{ $m->school?->name }}, {{ Format::date($m->date, true) }}</p>
                             <p class="mt-1 text-[13px] text-muted">Status otomatis ({{ $row['automatic']->label() }}) tidak diubah; koreksi tampil berdampingan.</p>
                         </div>
                         <x-admin.field label="Status menurut lapangan" :error="$mine && $correctBag->has('status') ? $correctBag->first('status') : null">
@@ -164,7 +165,7 @@
                             <ul class="text-[13px] tabular-nums">
                                 @foreach ($issue->meetings as $m)
                                     <li>
-                                        {{ Format::date($m->date, true) }} {{ $m->timeLabel() }}, {{ $m->group?->name }}{{ $m->isCancelled() ? ' (Dibatalkan)' : '' }}
+                                        {{ Format::date($m->date, true) }} {{ $m->timeLabel() }}, {{ $m->group?->label() }}{{ $m->isCancelled() ? ' (Dibatalkan)' : '' }}
                                         @if ($m->schedule)
                                             <a class="link" href="{{ route('admin.jadwal', ['sekolah' => $m->school_id, 'tahun' => $m->schedule->academic_year, 'semester' => $m->schedule->semester->value]) }}">Sesuaikan di Jadwal</a>
                                         @endif
@@ -189,7 +190,7 @@
                     </tr>
                 @endforeach
             </x-admin.table>
-            <div class="mt-4">{{ $issues->links() }}</div>
+            <div class="mt-4"><x-admin.pager :paginator="$issues" /></div>
 
             @foreach ($issues->getCollection()->reject->isResolved() as $issue)
                 @php $mine = $failedIssue === $issue->id && $progressBag->isNotEmpty(); @endphp
@@ -250,7 +251,7 @@
                         @forelse ($meetingChoices as $m)
                             <label class="flex min-h-[44px] items-center gap-2.5 tabular-nums">
                                 <input type="checkbox" name="meeting_ids[]" value="{{ $m->id }}" class="size-4 accent-royal" @checked(in_array($m->id, (array) old('meeting_ids'), true))>
-                                <span>{{ Format::date($m->date, true) }} {{ $m->timeLabel() }}, {{ $m->group?->name }}</span>
+                                <span>{{ Format::date($m->date, true) }} {{ $m->timeLabel() }}, {{ $m->group?->label() }}</span>
                             </label>
                         @empty
                             <p class="text-muted">Sekolah ini belum punya Pertemuan Terbit.</p>

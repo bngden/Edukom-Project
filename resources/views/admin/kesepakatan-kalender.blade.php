@@ -120,7 +120,7 @@
                                             @foreach ($agreement->rows as $row)
                                                 <tr>
                                                     <x-admin.td label="Modul siswa" lead><span class="font-medium">{{ $row->program->code }}</span> <span class="text-muted">{{ $row->program->name }}</span></x-admin.td>
-                                                    <x-admin.td label="Kelompok">{{ $row->group->name }}</x-admin.td>
+                                                    <x-admin.td label="Kelompok">{{ $row->group->label() }}</x-admin.td>
                                                     <x-admin.td label="Hari">{{ $row->weekday->label() }}</x-admin.td>
                                                     <x-admin.td label="Jam" class="tabular-nums">{{ ClockTime::format($row->starts_at) }}@if ($sessionMinutes)–{{ ClockTime::format($row->startMinutes() + $sessionMinutes) }}@endif</x-admin.td>
                                                 </tr>

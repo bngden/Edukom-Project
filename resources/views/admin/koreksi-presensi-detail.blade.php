@@ -4,7 +4,7 @@
         <x-admin.alert class="mb-4">{{ $errors->first() }}</x-admin.alert>
     @endif
     <h2 class="text-[20px] leading-7 font-semibold">{{ $c->tutor->name }}</h2>
-    <p class="text-muted tabular-nums">{{ $c->meeting->school->name }}, {{ $c->meeting->date->translatedFormat('l, j F Y') }}, {{ $c->meeting->timeLabel() }}, {{ $c->meeting->program->name }}, {{ $c->meeting->group->name }}</p>
+    <p class="text-muted tabular-nums">{{ $c->meeting->school->name }}, {{ $c->meeting->date->translatedFormat('l, j F Y') }}, {{ $c->meeting->timeLabel() }}, {{ $c->meeting->program->name }}, {{ $c->meeting->group->label() }}</p>
 
     <div class="mt-5 grid gap-5 lg:grid-cols-[1fr_340px] lg:items-start">
         <div class="flex flex-col gap-5">

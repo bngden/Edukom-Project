@@ -124,7 +124,7 @@
                                 @endphp
                                 <li @class(['flex items-center justify-between gap-3 px-5 py-3.5', 'border-t border-line' => $loop->index >= 2])>
                                     <div class="min-w-0">
-                                        <p class="font-semibold">{{ $group->name }}</p>
+                                        <p class="font-semibold">{{ $group->label() }}</p>
                                         <p @class(['text-[13px] tabular-nums', 'text-danger' => $over, 'text-muted' => ! $over])>{{ $members }} dari {{ $check['capacity'] }} siswa @if ($over)(melebihi kapasitas)@endif</p>
                                     </div>
                                     <x-admin.button variant="link" data-dialog-open="ganti-nama-{{ $group->id }}" commandfor="ganti-nama-{{ $group->id }}" command="show-modal">Ubah nama</x-admin.button>
@@ -175,7 +175,7 @@
                                                 <select name="placement[{{ $student['id'] }}]" class="admin-control" aria-label="Kelompok {{ $student['name'] }}">
                                                     <option value="">Belum Ditempatkan</option>
                                                     @foreach ($groups as $group)
-                                                        <option value="{{ $group->id }}" @selected(in_array($group->id, $student['group_ids'], true))>{{ $group->name }}</option>
+                                                        <option value="{{ $group->id }}" @selected(in_array($group->id, $student['group_ids'], true))>{{ $group->label() }}</option>
                                                     @endforeach
                                                 </select>
                                             </x-admin.td>
@@ -225,7 +225,7 @@
                             <x-admin.field label="Kelompok tujuan">
                                 <select name="learning_group_id" class="admin-control">
                                     @foreach ($groups as $group)
-                                        <option value="{{ $group->id }}" @selected((int) old('learning_group_id') === $group->id)>{{ $group->name }}</option>
+                                        <option value="{{ $group->id }}" @selected((int) old('learning_group_id') === $group->id)>{{ $group->label() }}</option>
                                     @endforeach
                                     <option value="" @selected($membershipBag->any() && old('learning_group_id') === null)>Keluarkan dari kelompok</option>
                                 </select>

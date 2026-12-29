@@ -102,7 +102,7 @@
                     @foreach ($meetings as $m)
                         <label class="flex min-h-[44px] items-start gap-2.5 rounded px-2 py-2 hover:bg-quiet" data-school="{{ $m->school_id }}" data-program="{{ $m->program_id }}">
                             <input type="checkbox" name="meeting_ids[]" value="{{ $m->id }}" class="mt-1 size-4 accent-royal" @checked(in_array($m->id, (array) old('meeting_ids', [])))>
-                            <span class="tabular-nums">{{ $m->date->translatedFormat('D, j M Y') }} · {{ substr($m->starts_at, 0, 5) }}–{{ substr($m->ends_at, 0, 5) }} · {{ $m->group?->name ?? 'Tanpa kelompok' }} <span class="text-muted">· {{ $m->school->name }} · {{ $m->program->name }}</span></span>
+                            <span class="tabular-nums">{{ $m->date->translatedFormat('D, j M Y') }} · {{ substr($m->starts_at, 0, 5) }}–{{ substr($m->ends_at, 0, 5) }} · {{ $m->group?->label() ?? 'Tanpa kelompok' }} <span class="text-muted">· {{ $m->school->name }} · {{ $m->program->name }}</span></span>
                         </label>
                     @endforeach
                     <p id="act-meetings-empty" class="hidden px-2 py-3 text-muted">Tidak ada Pertemuan untuk sekolah dan program ini.</p>

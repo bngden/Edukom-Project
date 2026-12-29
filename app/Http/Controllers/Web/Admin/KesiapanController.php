@@ -41,6 +41,10 @@ class KesiapanController extends Controller
                 'school_id' => $schoolId, 'status' => $status?->value,
                 'date_from' => $this->date($request->query('dari')), 'date_to' => $this->date($request->query('sampai')),
             ]);
+            $rows = new \Illuminate\Pagination\LengthAwarePaginator(
+                collect($rows)->forPage(\Illuminate\Pagination\Paginator::resolveCurrentPage(), 15)->values(), count($rows), 15,
+                \Illuminate\Pagination\Paginator::resolveCurrentPage(), ['path' => $request->url(), 'query' => $request->query()],
+            );
 
             return view('admin.kesiapan-operasional', [
                 ...$data, 'rows' => $rows, 'status' => $status, 'statuses' => ReadinessStatus::cases(), 'correctable' => ReadinessStatus::correctable(),

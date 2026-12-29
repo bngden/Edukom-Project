@@ -1,7 +1,7 @@
 <x-layouts.admin title="Detail Presensi">
     <a class="inline-flex min-h-[44px] items-center text-[14px] font-medium text-royal hover:underline" href="{{ route('admin.presensi', ['date' => $a->meeting->date->toDateString()]) }}">← Kembali ke presensi harian</a>
     <h2 class="text-[20px] leading-7 font-semibold">{{ $a->tutor->name }}</h2>
-    <p class="text-muted tabular-nums">{{ $a->meeting->school->name }}, {{ $a->meeting->date->translatedFormat('l, j F Y') }}, {{ $a->meeting->timeLabel() }}, {{ $a->meeting->program->name }}, {{ $a->meeting->group->name }}</p>
+    <p class="text-muted tabular-nums">{{ $a->meeting->school->name }}, {{ $a->meeting->date->translatedFormat('l, j F Y') }}, {{ $a->meeting->timeLabel() }}, {{ $a->meeting->program->name }}, {{ $a->meeting->group->label() }}</p>
     @if ($errors->any())
         <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif

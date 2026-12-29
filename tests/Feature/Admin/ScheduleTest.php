@@ -41,7 +41,7 @@ it('membuat jadwal dari kesepakatan Lengkap dan menampilkan kelompok yang belum 
         ->and($data['rows'])->toHaveCount(1)
         ->and($data['rows'][0])->toMatchArray(['weekday_label' => 'Senin', 'starts_at' => '07.30', 'assigned' => false])
         ->and($data['rows'][0]['program']['code'])->toBe('TIK-DASAR')
-        ->and($data['unassigned'][0]['group']['name'])->toBe('Kelompok A')
+        ->and($data['unassigned'][0]['group']['name'])->toBe('Kelompok A (4A)')
         ->and($data['meetings'])->toBe([]);
     expect(AuditLog::query()->where('action', 'schedule.created')->where('subject_id', $this->world['school']->id)->exists())->toBeTrue();
 });

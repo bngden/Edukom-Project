@@ -105,7 +105,7 @@
                             <x-admin.td label="Sekolah" class="align-top">
                                 <div class="max-md:text-right">
                                     <div class="whitespace-nowrap">{{ $item->school?->name }}</div>
-                                    <div class="whitespace-nowrap text-[13px] text-muted">{{ $item->group?->name }}</div>
+                                    <div class="whitespace-nowrap text-[13px] text-muted">{{ $item->group?->label() }}</div>
                                 </div>
                             </x-admin.td>
                             <x-admin.td label="Penyebab" class="align-top">
@@ -151,7 +151,7 @@
                 @csrf
                 <input type="hidden" name="follow_up_id" value="{{ $item->id }}">
                 <p class="-mt-3.5 text-[14px] leading-snug tabular-nums text-muted max-md:text-[13px]">
-                    {{ collect([$item->school?->name, $item->group?->name, $item->meeting_date?->locale('id')->translatedFormat('D j M Y')])->filter()->join(', ') }}
+                    {{ collect([$item->school?->name, $item->group?->label(), $item->meeting_date?->locale('id')->translatedFormat('D j M Y')])->filter()->join(', ') }}
                 </p>
                 <x-admin.field label="Catatan tindakan" :error="$mine ? $resolveBag->first('note') : null">
                     <textarea name="note" rows="3" maxlength="1000" required class="admin-control h-auto py-2.5" placeholder="Misalnya: dikonfirmasi ke sekolah, Pertemuan tetap berjalan">{{ $mine ? old('note') : '' }}</textarea>

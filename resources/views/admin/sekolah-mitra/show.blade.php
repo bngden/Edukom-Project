@@ -181,7 +181,7 @@
                             <li class="flex items-center justify-between gap-3 py-2.5 text-[14px] max-md:flex-col max-md:items-start max-md:gap-0.5">
                                 <span class="tabular-nums">{{ $meeting->date->locale('id')->translatedFormat('l, j M Y') }}</span>
                                 <span class="tabular-nums">{{ $meeting->timeLabel() }}</span>
-                                <span>{{ $meeting->group?->name }}</span>
+                                <span>{{ $meeting->group?->label() }}</span>
                                 <x-admin.status :tone="$meeting->status->tone()" class="text-[13px]">{{ $meeting->status->label() }}</x-admin.status>
                             </li>
                         @endforeach

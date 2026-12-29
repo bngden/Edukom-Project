@@ -26,7 +26,7 @@
                     </x-admin.td>
                     <x-admin.td label="Pertemuan" class="tabular-nums">
                         {{ $m->date->translatedFormat('D, j M Y') }} {{ $m->timeLabel() }}
-                        <span class="block text-[13px] text-muted">{{ $m->group->name }}, {{ $m->school->name }}, {{ $m->program->name }}</span>
+                        <span class="block text-[13px] text-muted">{{ $m->group->label() }}, {{ $m->school->name }}, {{ $m->program->name }}</span>
                     </x-admin.td>
                     <x-admin.td label="Batas eskalasi" class="whitespace-nowrap tabular-nums">{{ $deadline ? $deadline->translatedFormat('j M Y H.i') : '—' }}</x-admin.td>
                     <x-admin.td label="Status">
@@ -62,7 +62,7 @@
                 <x-admin.dialog :id="'teruskan-'.$c->id" title="Teruskan kepada Owner">
                     <form method="POST" action="{{ route('admin.tanpa-pengganti.escalate', $c) }}" class="flex flex-col gap-5">
                         @csrf
-                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $c->meeting->group->name }}, {{ $c->meeting->school->name }}, {{ $c->meeting->date->translatedFormat('j M Y') }}</p>
+                        <p class="-mt-3 text-muted tabular-nums">{{ $c->originalTutor->name }}, {{ $c->meeting->group->label() }}, {{ $c->meeting->school->name }}, {{ $c->meeting->date->translatedFormat('j M Y') }}</p>
                         <x-admin.field label="Hasil koordinasi">
                             <textarea name="note" rows="3" class="admin-control h-auto py-2.5" maxlength="2000" required></textarea>
                         </x-admin.field>
