@@ -1,5 +1,34 @@
 <x-layouts.tentor title="Slip honorarium" active="akun" :heading="'Slip honorarium '.\Carbon\Carbon::createFromFormat('Y-m', $slip['period'])->format('m/Y')">
-    @php($c = $slip['content'])
+    @php
+        $c = $slip['content'];
+        $rpc = fn ($n) => 'Rp'.number_format($n, 0, ',', '.');
+        $dicetak = 'Dicetak oleh '.($c['tutor']['name'] ?? '').', '.now()->translatedFormat('j F Y').' pukul '.now()->format('H.i');
+    @endphp
+    <section id="cetak" aria-hidden="true">
+        <x-cetak.kop title="Slip Honorarium" :dicetak="$dicetak" />
+        <dl class="meta">
+            <dt>Nama tentor</dt><dd>{{ $c['tutor']['name'] ?? '' }}</dd>
+            <dt>Periode</dt><dd>{{ \Carbon\Carbon::createFromFormat('Y-m', $slip['period'])->translatedFormat('F Y') }}</dd>
+            <dt>Versi slip</dt><dd>{{ $slip['version'] }}@if ($slip['is_revision']) (revisi)@endif</dd>
+            <dt>Status pembayaran</dt><dd>{{ $slip['payment']['status_label'] }}</dd>
+        </dl>
+        <table>
+            <thead><tr><th>Tanggal</th><th>Komponen</th><th>Sekolah</th><th>Jumlah</th></tr></thead>
+            <tbody>
+                @foreach ($c['lines'] as $l)
+                    <tr><td>{{ \Carbon\Carbon::parse($l['date'])->translatedFormat('j F Y') }}</td><td>{{ $l['component'] }}</td><td>{{ $l['school'] ?: '-' }}</td><td>{{ $rpc($l['amount']) }}</td></tr>
+                @endforeach
+                @foreach ($c['adjustments'] as $a)
+                    <tr><td></td><td>Penyesuaian: {{ $a['reason'] }}</td><td></td><td>{{ $rpc($a['amount']) }}</td></tr>
+                @endforeach
+                <tr class="jumlah"><td colspan="3">Jumlah</td><td>{{ $rpc($slip['total']) }}</td></tr>
+            </tbody>
+        </table>
+        <div class="ttd">
+            <div><p>&nbsp;</p><p>Penerima</p><div class="ruang"></div><p class="nama">{{ $c['tutor']['name'] ?? '' }}</p></div>
+            <div><p>Yogyakarta, {{ now()->translatedFormat('j F Y') }}</p><p>Pimpinan Edukom</p><div class="ruang"></div><p class="nama">&nbsp;</p></div>
+        </div>
+    </section>
     <a href="{{ route('tentor.honorarium') }}" class="group inline-flex print:hidden min-h-12 items-center gap-1 font-medium text-royal"><x-icon name="chevron_left" class="size-5 transition-transform duration-200 group-hover:-translate-x-1" />Slip honorarium</a>
     <article class="pixel-grid relative overflow-hidden rounded-card bg-royal p-4 text-white md:p-6">
         <div class="absolute top-3 right-3 grid grid-cols-2 gap-1" aria-hidden="true"><span class="pixel-float size-1.5 rounded-[2px] bg-jingga"></span><span class="size-1.5 rounded-[2px] bg-white/25"></span><span class="size-1.5 rounded-[2px] bg-white/25"></span><span class="pixel-pulse size-1.5 rounded-[2px] bg-jingga"></span></div>

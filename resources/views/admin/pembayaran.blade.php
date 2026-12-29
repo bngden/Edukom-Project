@@ -9,11 +9,46 @@
         <x-admin.field label="Bulan"><input type="month" name="month" value="{{ $month }}" class="admin-control tabular-nums"></x-admin.field>
         <x-admin.button type="submit">Tampilkan</x-admin.button>
         <x-admin.button :href="route('admin.pembayaran.export', ['month' => $month])">Ekspor CSV</x-admin.button>
+        @if ($rows !== [])<x-admin.button type="button" onclick="window.print()">Cetak rekap</x-admin.button>@endif
     </form>
 
     @if ($rows === [])
         <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Belum ada honorarium yang disetujui Owner pada periode ini.</p>
     @else
+
+        @php
+            $rp = fn ($n) => 'Rp'.number_format($n, 0, ',', '.');
+            $bayar = collect($payments)->reject(fn ($x) => $x->voided_at)->groupBy('tutor_id');
+            $dicetak = 'Dicetak oleh '.(auth()->user()->name ?? 'Admin').', '.now()->translatedFormat('j F Y').' pukul '.now()->format('H.i');
+        @endphp
+        <section id="cetak" aria-hidden="true">
+            <x-cetak.kop title="Rekap Pembayaran Honorarium" :dicetak="$dicetak" :landscape="true" />
+            <dl class="meta">
+                <dt>Periode</dt><dd>{{ $period->starts_on->translatedFormat('F Y') }}</dd>
+                <dt>Rencana tanggal pembayaran</dt><dd>{{ $period->planned_pay_on ? $period->planned_pay_on->translatedFormat('j F Y') : 'Belum ditentukan' }}</dd>
+            </dl>
+            <table>
+                <thead><tr><th>No</th><th>Tentor</th><th>Rekening</th><th>Disetujui</th><th>Dibayar</th><th>Sisa</th><th>Tanggal bayar</th><th>Cara</th><th>Status</th></tr></thead>
+                <tbody>
+                    @foreach ($rows as $r)
+                        @php $bt = $bayar->get($r['tutor_id'], collect()); @endphp
+                        <tr>
+                            <td>{{ $loop->iteration }}</td><td>{{ $r['tutor'] }}</td><td>{{ $r['bank'] ?? 'Belum diisi' }}</td>
+                            <td>{{ $rp($r['approved']) }}</td><td>{{ $rp($r['paid']) }}</td><td>{{ $rp($r['remaining']) }}</td>
+                            <td>{{ $bt->isEmpty() ? '-' : $bt->sortByDesc('paid_on')->first()->paid_on->translatedFormat('j F Y') }}</td>
+                            <td>{{ $bt->isEmpty() ? '-' : $bt->map(fn ($x) => $x->method->label())->unique()->implode(', ') }}</td>
+                            <td>{{ $r['status_label'] }}</td>
+                        </tr>
+                    @endforeach
+                    <tr class="jumlah"><td colspan="3">Jumlah</td><td>{{ $rp(collect($rows)->sum('approved')) }}</td><td>{{ $rp(collect($rows)->sum('paid')) }}</td><td>{{ $rp(collect($rows)->sum('remaining')) }}</td><td colspan="3"></td></tr>
+                </tbody>
+            </table>
+            <div class="ttd">
+                <div><p>&nbsp;</p><p>Admin Edukom</p><div class="ruang"></div><p class="nama">{{ auth()->user()->name ?? '' }}</p></div>
+                <div><p>Yogyakarta, {{ now()->translatedFormat('j F Y') }}</p><p>Pimpinan Edukom</p><div class="ruang"></div><p class="nama">&nbsp;</p></div>
+            </div>
+        </section>
+
         <x-admin.card title="Rencana pembayaran" class="mt-4">
             <form method="POST" action="{{ route('admin.pembayaran.plan') }}" class="flex flex-wrap items-end gap-3">
                 @csrf
