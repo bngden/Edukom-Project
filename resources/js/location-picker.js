@@ -30,6 +30,103 @@ function tileLayerFor(root) {
     });
 }
 
+// Pencarian alamat (lewat proxy backend, key tidak keluar ke browser) dan tombol lokasi perangkat.
+// Debounce 450 ms dan minimal 3 karakter untuk menghemat kuota harian.
+function setupSearch(root, apply) {
+    const input = root.querySelector('[data-location-search]');
+    const list = root.querySelector('[data-location-results]');
+    const status = root.querySelector('[data-location-status]');
+    const here = root.querySelector('[data-location-here]');
+
+    if (!input || !list) {
+        return;
+    }
+
+    let timer = null;
+    let seq = 0;
+
+    const say = (text) => {
+        status.textContent = text;
+        status.hidden = text === '';
+    };
+    const close = () => {
+        list.hidden = true;
+        list.replaceChildren();
+        input.setAttribute('aria-expanded', 'false');
+    };
+
+    input.addEventListener('input', () => {
+        clearTimeout(timer);
+        const q = input.value.trim();
+        say('');
+
+        if (q.length < 3) {
+            close();
+            return;
+        }
+
+        timer = setTimeout(async () => {
+            const mine = ++seq;
+            say('Mencari…');
+            try {
+                const response = await fetch(`${root.dataset.searchUrl}?q=${encodeURIComponent(q)}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+                const body = await response.json().catch(() => ({}));
+                if (mine !== seq) {
+                    return;
+                }
+                if (!response.ok) {
+                    close();
+                    say(body.message ?? 'Pencarian alamat gagal. Isi lintang dan bujur secara manual.');
+                    return;
+                }
+                const results = body.results ?? [];
+                list.replaceChildren(...results.map((item) => {
+                    const li = document.createElement('li');
+                    li.setAttribute('role', 'option');
+                    li.tabIndex = 0;
+                    li.textContent = item.label;
+                    li.className = 'cursor-pointer px-3 py-2 hover:bg-quiet focus:bg-quiet focus:outline-none';
+                    const pick = () => {
+                        apply(item);
+                        input.value = item.label;
+                        close();
+                        say('');
+                    };
+                    li.addEventListener('click', pick);
+                    li.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick()));
+                    return li;
+                }));
+                list.hidden = results.length === 0;
+                input.setAttribute('aria-expanded', String(results.length > 0));
+                say(results.length === 0 ? 'Alamat tidak ditemukan. Klik peta atau isi lintang dan bujur.' : '');
+            } catch {
+                close();
+                say('Pencarian alamat gagal. Isi lintang dan bujur secara manual.');
+            }
+        }, 450);
+    });
+
+    document.addEventListener('click', (e) => root.contains(e.target) || close());
+
+    here?.addEventListener('click', () => {
+        if (!('geolocation' in navigator)) {
+            say('Perangkat ini tidak mendukung lokasi.');
+            return;
+        }
+        say('Mengambil lokasi perangkat…');
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                apply({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                say('');
+            },
+            (err) => say(err.code === 1
+                ? 'Izin lokasi ditolak. Aktifkan izin lokasi (butuh HTTPS) atau klik peta.'
+                : 'Lokasi perangkat tidak tersedia. Klik peta atau isi manual.'),
+            { enableHighAccuracy: true, timeout: 10000 },
+        );
+    });
+}
+
 function setup(root) {
     const lat = root.querySelector('[data-location-lat]');
     const lng = root.querySelector('[data-location-lng]');
@@ -108,6 +205,14 @@ function setup(root) {
             map.invalidateSize();
         }
     }).observe(canvas);
+
+    setupSearch(root, (point) => {
+        lat.value = point.lat.toFixed(7);
+        lng.value = point.lng.toFixed(7);
+        if (map) {
+            draw(true);
+        }
+    });
 
     [lat, lng].forEach((input) => input.addEventListener('change', () => map && draw(true)));
     radius.addEventListener('input', () => map && draw());
