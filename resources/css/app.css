@@ -166,9 +166,10 @@
     }
 }
 
-/* Sidebar Admin (desain v2): datar; menu aktif berupa kotak krem membulat di dalam padding sidebar, tanpa cekungan tab. */
+/* Sidebar Admin dan Owner (desain v2): datar; menu aktif berupa kotak krem membulat di dalam padding sidebar, tanpa cekungan tab. */
 @layer components {
-    #admin-sidebar .nav-item {
+    #admin-sidebar .nav-item,
+    #owner-sidebar .nav-item {
         height: 40px;
         border-radius: 12px;
         padding-inline: 12px;
@@ -181,35 +182,48 @@
     }
 
     #admin-sidebar .nav-item::before,
-    #admin-sidebar .nav-item::after {
+    #owner-sidebar .nav-item::before,
+    #admin-sidebar .nav-item::after,
+    #owner-sidebar .nav-item::after {
         display: none;
     }
 
-    #admin-sidebar a.nav-item:hover {
+    #admin-sidebar a.nav-item:hover,
+    #owner-sidebar a.nav-item:hover {
         background: rgb(255 255 255 / 0.1);
         color: #fff;
     }
 
     #admin-sidebar .nav-item[aria-current='page'],
-    #admin-sidebar a.nav-item[aria-current='page']:hover {
+    #owner-sidebar .nav-item[aria-current='page'],
+    #admin-sidebar a.nav-item[aria-current='page']:hover,
+    #owner-sidebar a.nav-item[aria-current='page']:hover {
         background: #f7f2ea;
         color: var(--color-royal);
         font-weight: 600;
     }
 
+    /* Owner tidak punya grup <details>, jadi tidak perlu indentasi submenu. */
+    #owner-sidebar .nav-item {
+        padding-left: 12px;
+    }
+
     @media (max-width: 47.999rem) {
-        #admin-sidebar .nav-item {
+        #admin-sidebar .nav-item,
+    #owner-sidebar .nav-item {
             height: 44px;
         }
     }
 
     @media (min-width: 48rem) and (max-width: 63.999rem) {
-        #admin-sidebar .nav-item {
+        #admin-sidebar .nav-item,
+    #owner-sidebar .nav-item {
             padding-inline: 0;
         }
     }
 
-    #admin-sidebar a.nav-item:focus-visible {
+    #admin-sidebar a.nav-item:focus-visible,
+    #owner-sidebar a.nav-item:focus-visible {
         outline: 2px solid #fff;
         outline-offset: -2px;
     }
