@@ -57,7 +57,7 @@ class StudentImport
         $result = ['saved' => 0, 'already' => 0, 'rejected' => []];
 
         foreach ($rows as $line => $row) {
-            $reasons = self::validate($row, $classes->keys()->all());
+            $reasons = self::validate($row, $classes->keys()->map(fn ($k) => (string) $k)->all());
 
             if ($reasons === []) {
                 try {

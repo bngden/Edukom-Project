@@ -138,3 +138,22 @@ it('dialog Tambah siswa membandingkan data yang diisi dengan siswa lama dan hany
         ->assertSee('Pakai data siswa yang ada')
         ->assertDontSee('Simpan sebagai siswa baru');
 });
+
+it('menerima kelas bernama angka saja seperti "1" dan campuran seperti "1A"', function () {
+    actingAsRole(Role::Admin);
+    $c1 = SchoolClass::factory()->for($this->school)->create(['name' => '1', 'academic_year' => '2026/2027']);
+    $c1a = SchoolClass::factory()->for($this->school)->create(['name' => '1A', 'academic_year' => '2026/2027']);
+
+    $csv = "nama;kelas;tanggal_mulai\r\n"
+        ."Anak Satu;1;2026-07-13\r\n"
+        ."Anak Satu A;1A;2026-07-13\r\n"
+        ."Anak Dua;2;2026-07-13\r\n";
+
+    $data = importCsv($csv)->assertOk()->json('data');
+
+    expect($data['saved'])->toBe(2);
+    expect(array_column($data['rejected'], 'row'))->toBe([4]);
+    expect($data['rejected'][0]['reasons'][0])->toContain('Kelas "2" belum ada');
+    expect(StudentEnrollment::query()->where('school_class_id', $c1->id)->count())->toBe(1);
+    expect(StudentEnrollment::query()->where('school_class_id', $c1a->id)->count())->toBe(1);
+});
