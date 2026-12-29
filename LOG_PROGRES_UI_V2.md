@@ -79,3 +79,43 @@ Tes yang mengunci teks Owner: tests/Feature/Web/OwnerPagesTest, OwnerPolicyPages
 | 4 Poles | angka rata kanan, tab filter bisa digulir, kartu putih, shadow dihapus | f62d77e |
 Uji: 21 halaman Owner di 390px, overflow horizontal 0 px; npm run build lolos; Pest 1540/1541 (1 gagal = flaky unique constraint di Enrollment, lulus 3× bila dijalankan sendiri); tak ada berkas app/routes/database/config di diff 7df87f4..HEAD.
 Belum: tabel di aset/index, pembelajaran/*, pengadaan, penyesuaian, eskalasi, komponen-honor, riwayat masih berupa daftar `ul` (sudah putih/berbingkai, bukan x-admin.table). Belum diverifikasi di browser sungguhan: hover/focus/transisi dan dialog (hanya lewat Chromium headless statis + vision).
+
+## Revisi alur v2 — Fase 0 & 1, branch feat/revisi-alur-v2 (dari feat/ui-owner-v2 @737ee7b)
+Fase 0: REV-3 (kode aset per jenis) BELUM ada di branch v2 (hanya e23a97f dari cabang itu); digabung lokal a6e2fc3. Satu konflik (admin/pengaturan.blade.php) diselesaikan ke tampilan v2 + kolom/isian Awalan kode. Migration code_prefix dijalankan di db_edukom_demo setelah backup /root/backup-db/db_edukom_demo_20261229_222931_sebelum-REV3.sql.gz. edukom:ubah-kode-aset --dry-run: 0 dimigrasikan, 15 dilewati (semua jenis belum punya awalan, kode EDK-* lama tidak disentuh). Test REV-3 + Kurir 113 lulus. Perubahan belum-commit lama (owner/aset/index.blade.php, kelanjutan Owner v2) disimpan di `git stash` "wip-owner-aset-index", tidak dibuang. Commit lokal belum di-push: 42 (termasuk riwayat v2).
+ZIP Stitch diekstrak ke /root/stitch-v2-terbaru (307 layar), skrip baca: /root/stitch-tools/ext.py.
+
+| Batch | File utama | Jenis | Data ada | Data belum ada | Risiko |
+|---|---|---|---|---|---|
+| 1 Perbaikan kecil | components/layouts/admin, admin/{kesiapan-operasional,verifikasi-laporan,kewajiban-dokumen,kegiatan-penilaian,jadwal,kesepakatan-kalender}, x-admin.dialog/table/td | Tampilan | semua | - | rendah; tab Jam Sekolah paling depan menyentuh pilihan tab bawaan di view |
+| 2 Jadwal terbit | admin/jadwal, JadwalController (data pertemuan sudah dikirim) | Tampilan | meetings, reschedule/cancel route | laptop/kurir (Batch 10) | sedang: kalender bulanan baru |
+| 3 Bug unggah | Domain/Enrollment/StudentImport.php + test | Backend | - | - | rendah |
+| 4 Ingat pilihan | middleware/helper baru + 5 controller | Backend | - | tabel/kolom preferensi: pakai session+users? lihat eksekusi | sedang |
+| 5 Nama kelompok & laporan | model LearningGroup (aksesor label), ReportCatalog, laporan-ekspor, kesiapan, verifikasi | Backend kecil | kelas via GroupMembership | - | sedang: banyak tempat, tes memuat nama |
+| 6 Tambah kesepakatan | admin/partials/agreement-dialog | Tampilan | kelompok Final | - | sedang |
+| 7 Penilaian | assessment_* (activities, entries, changes) + migration baru | Backend+DB | entries per tentor, note, portofolio | nilai teori/praktik per minggu per modul, UTS/PAS, jenis kegiatan otomatis | TINGGI |
+| 8 Menu Siswa Tentor | route/controller Tentor baru, layouts/tentor, 3+ view | Backend+Tampilan | enrollments, laporan pertemuan | rekap, portofolio per bulan | TINGGI |
+| 9 Hitung usulan | Domain/Grouping/SessionPlans, GroupMath | Backend | school_computers boolean dari kerja sama | JUMLAH komputer sekolah TIDAK tersimpan (tidak ada kolom) | laporkan, jangan menebak |
+| 10 Kurir di jadwal | distribution_*, Domain/Distribution, Scheduling | Backend+DB | DistributionAssignment, CourierTasks | penugasan per hari di jadwal | TINGGI |
+
+### Batch 1 (6982c9f) dan Batch 2 — selesai, tes Admin 603 lulus
+Batch 2: kalender bulanan (bulan ini; jika tidak ada pertemuan memakai bulan terdekat), tab Kalender/Daftar, dialog detail (jam, modul, tentor, status, jadwalkan ulang, batalkan), pola mingguan Senin–Sabtu tanpa tombol ubah tentor saat terbit. Laptop dan kurir menunggu Batch 10. Pertemuan yang sudah mulai tidak bisa diubah. Tes disesuaikan: bulan dibuka eksplisit (&bulan=2026-12).
+Belum dicek di browser: kalender HP per minggu, sticky tombol dialog, scrollbar tab.
+
+### Batch 3 (ed50378) dan Batch 4 — selesai
+Batch 3: akar masalah terbukti (key "1" jadi int, in_array strict). Tes "1" dan "1A" gagal tanpa perbaikan, lulus dengan perbaikan.
+Batch 4: middleware RememberAdminTerm (alias remember.term) di Kelompok, Kesepakatan & Kalender, Jadwal, Peserta & Kelas, Modul Siswa. Disimpan di cache (CACHE_STORE=database, Cache::forever) per pengguna, tanpa migration karena migration hanya boleh dari REV-3/Batch 7/Batch 10. Catatan: bila cache dibersihkan (cache:clear) pilihan hilang. Kesiapan Operasional tidak dipasangi.
+
+### Batch 5 — selesai, test penuh 1563 lulus
+LearningGroup::label() ("Kelompok A (5A)", gabungan "(4A, 4B)"; kelas dari anggota aktif pada tahun ajaran pembagian; memo per request). Dipakai di view Admin, ScheduleBoard (ikut ke API jadwal), ReportCatalog. Nama di database tidak berubah. Tampilan Tentor/Owner/Kurir: Owner dan Tentor TIDAK diubah (masih ->name) kecuali yang lewat ScheduleBoard/ReportCatalog; di Batch 5 prompt: "di semua tempat" — Tentor/Owner/Kurir belum dipasangi label.
+Laporan Peserta: kolom NIS/NISN dihapus dari tampilan, CSV, cetak. Tes disesuaikan: ReportExportTest, ScheduleTest.
+Kesiapan Operasional (tab kesiapan) dipaginasi 15 per halaman dengan x-admin.pager; Verifikasi Laporan memakai pager v2.
+
+### Batch 6 — selesai (tampilan, tanpa menyentuh logika)
+Dialog Tambah/Ubah Kesepakatan: satu baris per kelompok Final (kelompok terkunci via hidden input, admin memilih modul, hari, jam). Tanpa kelompok Final: baris jadwal diganti pesan dan tombol "Buka Kelompok"; tanggal, perwakilan, blangko tetap tersimpan Belum Lengkap. Baris kosong dibuang FormRequest seperti sebelumnya. Aturan Final dan jam sekolah tidak berubah. Memo LearningGroup::label() dipindah ke WeakMap per request (menghilangkan flakiness tes).
+
+## Batch 7 dan 8 (2026-12-29)
+- Migration `2026_12_30_000001_create_student_scores_and_portfolios` (tabel baru `student_scores`, `student_portfolios`; tabel `assessment_*` lama tidak diubah; `down()` hanya membuang tabel baru). Backup demo: `/root/backup-db/db_edukom_demo_20261229_233410_sebelum-batch7.sql.gz`. Sudah migrate, rollback, migrate ulang di demo.
+- Satu sumber data nilai/portofolio: `App\Domain\Students\StudentGrades`; dipakai menu Siswa Tentor dan pemantauan Admin.
+- Admin: Kegiatan Penilaian punya tab Pemantauan (bawaan) dan Kegiatan tambahan (kegiatan lama, data aman); detail per kelompok + Cetak; berkas portofolio lewat route terautentikasi.
+- Tentor: menu Siswa (Absen baca saja, Nilai, Rekap Nilai, Portofolio, dialog Unggah); navigasi bawah 6 item.
+- Belum: isian nilai di Laporan pertemuan (`tentor/laporan.blade.php`) belum diarahkan ke `StudentGrades`; Unduh Excel di detail Admin; Rekap Nilai/Portofolio di laporan cetak Admin; cek browser 1440/390.
