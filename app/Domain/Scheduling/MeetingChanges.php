@@ -104,6 +104,7 @@ class MeetingChanges
 
             FollowUps::followMeetingDate($meeting);
             DistributionAssignments::meetingChanged($meeting, 'Pertemuan dijadwalkan ulang ke '.$newDate->format('d/m/Y').' '.substr($newStart, 0, 5).'.');
+            ScheduleCouriers::meetingChanged($meeting, 'Pertemuan dijadwalkan ulang ke '.$newDate->format('d/m/Y').' '.substr($newStart, 0, 5).'.');
 
             $meeting->load('school:id,name', 'group:id,name');
             Audit::record('meeting.rescheduled', Schedules::subject($schedule), [
@@ -157,6 +158,7 @@ class MeetingChanges
 
             FollowUps::resolveForMeeting($meeting, 'Pertemuan dibatalkan.');
             DistributionAssignments::meetingChanged($meeting, 'Pertemuan dibatalkan.');
+            ScheduleCouriers::meetingChanged($meeting, 'Pertemuan dibatalkan.');
 
             $meeting->load('school:id,name', 'group:id,name');
             Audit::record('meeting.cancelled', Schedules::subject($schedule), [

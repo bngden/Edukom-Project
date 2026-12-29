@@ -128,6 +128,17 @@
                         @foreach ($days as $day)
                             <div class="flex min-h-24 flex-col gap-3 py-3 max-md:border-t max-md:border-line max-md:first:border-t-0 md:border-l md:border-line md:px-3 md:py-0 md:first:border-l-0 md:first:pl-0">
                                 <h3 class="text-[14px] font-semibold">{{ $day->label() }}</h3>
+                                @if ($courierApplies)
+                                    @php $cd = $courierDays->get($day->value); @endphp
+                                    @if ($cd)
+                                        <p class="text-[13px] tabular-nums">Kurir: {{ $cd->courier?->name }}, antar {{ \App\Domain\Calendar\ClockTime::format($cd->delivery_time) }}@if ($cd->pickup_time), jemput {{ \App\Domain\Calendar\ClockTime::format($cd->pickup_time) }}@endif</p>
+                                    @elseif ($draft)
+                                        <p class="text-[13px] text-muted">Belum ada kurir</p>
+                                    @endif
+                                    @if ($draft)
+                                        <button type="button" data-dialog-open="kurir-hari-{{ $day->value }}" commandfor="kurir-hari-{{ $day->value }}" command="show-modal" class="inline-flex min-h-[44px] items-center self-start text-[13px] font-medium text-royal underline">{{ $cd ? 'Ubah kurir' : 'Tunjuk kurir' }}</button>
+                                    @endif
+                                @endif
                                 @forelse ($rowsByDay->get($day->value, []) as $row)
                                     <article class="flex flex-col gap-0.5 border-b border-line pb-3 last:border-b-0 last:pb-0">
                                         <p class="text-[13px] text-muted tabular-nums">{{ $row['starts_at'] }}{{ $row['ends_at'] ? '–'.$row['ends_at'] : '' }}</p>
@@ -158,6 +169,38 @@
                         @endforeach
                     </div>
                 </x-admin.card>
+                @if ($draft && $courierApplies)
+                    @foreach ($days as $day)
+                        @php
+                            $cd = $courierDays->get($day->value);
+                            $mineC = $errors->getBag('courier')->any() && (int) old('weekday') === $day->value;
+                        @endphp
+                        <x-admin.dialog :id="'kurir-hari-'.$day->value" title="Tunjuk kurir" :open-on-load="$mineC">
+                            <form method="POST" action="{{ route('admin.jadwal.courier.day', [$school, $schedule, $day->value]) }}" class="flex flex-col gap-5" novalidate>
+                                @csrf
+                                @method('PUT')
+                                <input type="hidden" name="weekday" value="{{ $day->value }}">
+                                <p class="-mt-3 text-[14px] text-muted">{{ $school->name }}, setiap {{ $day->label() }}</p>
+                                @if ($mineC)<x-admin.alert>{{ $errors->getBag('courier')->first() }}</x-admin.alert>@endif
+                                <x-admin.field label="Kurir">
+                                    <select name="courier_id" class="admin-control">
+                                        <option value="">Belum ada kurir</option>
+                                        @foreach ($couriers as $c)<option value="{{ $c->id }}" @selected((int) old('courier_id', $cd?->courier_id) === $c->id)>{{ $c->name }}</option>@endforeach
+                                    </select>
+                                </x-admin.field>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <x-admin.field label="Jam antar"><input type="time" name="delivery_time" class="admin-control" value="{{ old('delivery_time', $cd ? substr($cd->delivery_time, 0, 5) : '') }}"></x-admin.field>
+                                    <x-admin.field label="Jam jemput"><input type="time" name="pickup_time" class="admin-control" value="{{ old('pickup_time', $cd?->pickup_time ? substr($cd->pickup_time, 0, 5) : '') }}"></x-admin.field>
+                                </div>
+                                <x-admin.field label="Catatan (opsional)"><input name="note" maxlength="255" class="admin-control" value="{{ old('note', $cd?->note) }}"></x-admin.field>
+                                <div class="flex justify-end gap-2 max-md:flex-col-reverse">
+                                    <x-admin.button data-dialog-close>Batal</x-admin.button>
+                                    <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>
+                                </div>
+                            </form>
+                        </x-admin.dialog>
+                    @endforeach
+                @endif
             @else
                 @php $patternRows = collect($board['rows'])->sortBy(fn ($r) => $r['weekday'].$r['starts_at'])->values(); @endphp
                 <x-admin.table :heads="['Hari', 'Jam', 'Kelompok', 'Modul siswa', 'Tentor']" title="Pola mingguan" class="mt-6">

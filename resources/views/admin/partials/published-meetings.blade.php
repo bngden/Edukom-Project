@@ -121,6 +121,14 @@
             <div class="flex justify-between gap-4"><dt class="text-muted">Modul siswa</dt><dd class="text-right">{{ $programNames[$m->program_id] ?? ($programCodes[$m->program_id] ?? '') }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-muted">Tentor</dt><dd class="text-right">{{ $tutorNames($m) }}</dd></div>
             <div class="flex justify-between gap-4"><dt class="text-muted">Status</dt><dd class="text-right {{ $cancelled ? 'text-danger' : '' }}">{{ $statusText($m) }}@if ($started && $changeable === false && $m->status === MeetingStatus::Published), sudah dimulai @endif</dd></div>
+            @if ($courierApplies && ! $cancelled)
+                @php
+                    $lap = \App\Domain\Scheduling\ScheduleCouriers::laptops($m, (int) ($meetingNeeds[$m->id] ?? 0));
+                    $kr = \App\Domain\Scheduling\ScheduleCouriers::forMeeting($m, $courierDays, $courierOverrides);
+                @endphp
+                <div class="flex justify-between gap-4"><dt class="text-muted">Laptop</dt><dd class="text-right tabular-nums">{{ $lap['chosen'] }} dari {{ $lap['need'] }} sudah dipilih</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-muted">Kurir</dt><dd class="text-right tabular-nums">{{ $kr ? $kr['courier'].', antar '.$kr['delivery'].($kr['pickup'] ? ', jemput '.$kr['pickup'] : '') : 'Belum ada kurir' }}@if ($kr && $kr['review']), perlu ditinjau @endif</dd></div>
+            @endif
             @if ($cancelled)
                 <div class="flex justify-between gap-4"><dt class="text-muted">Alasan</dt><dd class="text-right break-words">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</dd></div>
                 <div class="flex justify-between gap-4"><dt class="text-muted">Koordinasi</dt><dd class="text-right break-words">{{ $m->coordination_result }}</dd></div>
@@ -131,12 +139,42 @@
         <div class="flex justify-end gap-3 max-md:flex-col-reverse">
             <x-admin.button data-dialog-close>Tutup</x-admin.button>
             @if ($changeable)
+                @if ($courierApplies)<x-admin.button data-dialog-close data-dialog-open="kurir-{{ $m->id }}" commandfor="kurir-{{ $m->id }}" command="show-modal">Ganti kurir</x-admin.button>@endif
                 <x-admin.button variant="danger" data-dialog-close data-dialog-open="batal-{{ $m->id }}" commandfor="batal-{{ $m->id }}" command="show-modal">Batalkan Pertemuan</x-admin.button>
                 <x-admin.button variant="primary" data-dialog-close data-dialog-open="ulang-{{ $m->id }}" commandfor="ulang-{{ $m->id }}" command="show-modal">Jadwalkan ulang</x-admin.button>
             @endif
         </div>
     </x-admin.dialog>
 @endforeach
+
+@if ($courierApplies)
+    @foreach ($shown as $m)
+        @continue($m->status !== MeetingStatus::Published || $m->date->setTimeFromTimeString($m->starts_at)->lte($now))
+        @php $kr = \App\Domain\Scheduling\ScheduleCouriers::forMeeting($m, $courierDays, $courierOverrides); $dayRow = $courierDays->get($m->date->dayOfWeekIso); @endphp
+        <x-admin.dialog :id="'kurir-'.$m->id" title="Ganti kurir">
+            <form method="POST" action="{{ route('admin.jadwal.courier.meeting', [$school, $schedule, $m]) }}" class="flex flex-col gap-5" novalidate>
+                @csrf
+                @method('PUT')
+                <p class="-mt-3 text-[14px] text-muted">{{ ($groupNames[$m->learning_group_id] ?? '') }}, {{ $m->date->translatedFormat('l j F Y') }}</p>
+                <x-admin.field label="Kurir">
+                    <select name="courier_id" class="admin-control">
+                        <option value="">Belum ada kurir</option>
+                        @foreach ($couriers as $c)<option value="{{ $c->id }}" @selected(($kr ? $courierOverrides->get($m->id)?->courier_id ?? $dayRow?->courier_id : null) === $c->id)>{{ $c->name }}</option>@endforeach
+                    </select>
+                </x-admin.field>
+                <div class="grid grid-cols-2 gap-3">
+                    <x-admin.field label="Jam antar"><input type="time" name="delivery_time" class="admin-control" value="{{ $kr['delivery'] ?? '' }}"></x-admin.field>
+                    <x-admin.field label="Jam jemput"><input type="time" name="pickup_time" class="admin-control" value="{{ $kr['pickup'] ?? '' }}"></x-admin.field>
+                </div>
+                <x-admin.field label="Alasan (opsional)"><input name="note" maxlength="255" class="admin-control"></x-admin.field>
+                <div class="flex justify-end gap-2 max-md:flex-col-reverse">
+                    <x-admin.button data-dialog-close>Batal</x-admin.button>
+                    <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>
+                </div>
+            </form>
+        </x-admin.dialog>
+    @endforeach
+@endif
 
 {{-- Dialog jadwal ulang dan pembatalan per Pertemuan. --}}
 @foreach ($shown as $m)

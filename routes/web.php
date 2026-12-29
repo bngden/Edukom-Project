@@ -548,6 +548,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/{school}/{schedule}/terbitkan', 'publish')->name('.publish');
         Route::post('/{school}/{schedule}/pertemuan/{meeting}/jadwal-ulang', 'rescheduleMeeting')->name('.meetings.reschedule');
         Route::post('/{school}/{schedule}/pertemuan/{meeting}/batalkan', 'cancelMeeting')->name('.meetings.cancel');
+        Route::put('/{school}/{schedule}/kurir/{weekday}', 'saveCourierDay')->whereNumber('weekday')->name('.courier.day');
+        Route::put('/{school}/{schedule}/pertemuan/{meeting}/kurir', 'saveMeetingCourier')->name('.courier.meeting');
     });
 
     // Menu yang modulnya belum dibangun: satu halaman kerangka, rute dibuat dari AdminMenu agar

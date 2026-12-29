@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web\Admin;
 
 use App\Domain\Scheduling\MeetingChanges;
 use App\Domain\Scheduling\ScheduleBoard;
+use App\Domain\Scheduling\ScheduleCouriers;
 use App\Domain\Scheduling\ScheduleChecks;
 use App\Domain\Scheduling\Schedules;
 use App\Enums\MeetingCancelCategory;
@@ -72,6 +73,11 @@ class JadwalController extends Controller
                 : 0,
             'failedMeetings' => collect($board['summary']['failed'])->map(fn (array $messages, int $id) => ['meeting' => $meetings[$id], 'messages' => $messages])->values(),
             'tutors' => ScheduleBoard::tutors($data['schedule']),
+            'courierApplies' => ScheduleCouriers::applies($schedule),
+            'courierDays' => ScheduleCouriers::days($schedule),
+            'courierOverrides' => ScheduleCouriers::overrides($schedule),
+            'couriers' => ScheduleCouriers::couriers(),
+            'meetingNeeds' => ScheduleBoard::meetingNeeds($board['meetings']),
             'titles' => ScheduleChecks::TITLES,
         ]);
     }
@@ -186,6 +192,34 @@ class JadwalController extends Controller
         $start = today()->month >= 7 ? today()->year : today()->year - 1;
 
         return $start.'/'.($start + 1);
+    }
+
+    public function saveCourierDay(Request $request, School $school, Schedule $schedule, int $weekday): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id && $weekday >= 1 && $weekday <= 7, 404);
+        $data = $request->validate(['courier_id' => ['nullable', 'integer'], 'delivery_time' => ['nullable', 'string'], 'pickup_time' => ['nullable', 'string'], 'note' => ['nullable', 'string', 'max:255']]);
+
+        try {
+            $warnings = ScheduleCouriers::saveDay($schedule, $weekday, $data['courier_id'] ?? null, $data['delivery_time'] ?? null, $data['pickup_time'] ?? null, $data['note'] ?? null);
+        } catch (ApiException $e) {
+            return $this->back($schedule)->withErrors(collect($e->errors)->flatten()->all() ?: [$e->getMessage()], 'courier');
+        }
+
+        return $this->back($schedule)->with('status', trim('Kurir disimpan. '.implode(' ', $warnings)));
+    }
+
+    public function saveMeetingCourier(Request $request, School $school, Schedule $schedule, Meeting $meeting): RedirectResponse
+    {
+        abort_unless($schedule->school_id === $school->id && $meeting->schedule_id === $schedule->id, 404);
+        $data = $request->validate(['courier_id' => ['nullable', 'integer'], 'delivery_time' => ['nullable', 'string'], 'pickup_time' => ['nullable', 'string'], 'note' => ['nullable', 'string', 'max:255']]);
+
+        try {
+            $warnings = ScheduleCouriers::saveMeeting($meeting, $data['courier_id'] ?? null, $data['delivery_time'] ?? null, $data['pickup_time'] ?? null, $data['note'] ?? null);
+        } catch (ApiException $e) {
+            return $this->back($schedule)->withErrors(collect($e->errors)->flatten()->all() ?: [$e->getMessage()], 'courier')->withFragment('pertemuan-terbit');
+        }
+
+        return $this->back($schedule)->with('status', trim('Kurir disimpan. '.implode(' ', $warnings)))->withFragment('pertemuan-terbit');
     }
 
     private function back(Schedule $schedule): RedirectResponse
