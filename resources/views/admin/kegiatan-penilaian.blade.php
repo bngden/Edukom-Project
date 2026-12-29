@@ -4,7 +4,10 @@
         <x-admin.alert class="mb-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
-    <div class="flex flex-wrap items-end justify-between gap-3 max-md:flex-col max-md:items-stretch">
+    <x-admin.tabs label="Kegiatan penilaian" :tabs="['pantau' => 'Pemantauan', 'tambahan' => 'Kegiatan tambahan']"
+        :urls="['pantau' => route('admin.kegiatan-penilaian'), 'tambahan' => route('admin.kegiatan-penilaian', ['tab' => 'tambahan'])]" active="tambahan" />
+
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-3 max-md:flex-col max-md:items-stretch">
         <form method="GET" action="{{ route('admin.kegiatan-penilaian') }}" class="grid grid-cols-2 items-end gap-3 md:flex md:flex-wrap">
             <x-admin.field label="Sekolah" class="max-md:col-span-2">
                 <select name="school_id" class="admin-control"><option value="">Semua</option>@foreach ($schools as $s)<option value="{{ $s->id }}" @selected((int) $filters['school_id'] === $s->id)>{{ $s->name }}</option>@endforeach</select>
@@ -12,6 +15,7 @@
             <x-admin.field label="Status" class="max-md:col-span-2">
                 <select name="status" class="admin-control"><option value="">Semua</option><option value="active" @selected($filters['status'] === 'active')>Aktif</option><option value="inactive" @selected($filters['status'] === 'inactive')>Nonaktif</option></select>
             </x-admin.field>
+            <input type="hidden" name="tab" value="tambahan">
             <x-admin.button type="submit" class="max-md:col-span-2">Terapkan</x-admin.button>
         </form>
         <x-admin.button variant="primary" data-dialog-open="tambah-kegiatan" commandfor="tambah-kegiatan" command="show-modal">Tambah kegiatan</x-admin.button>

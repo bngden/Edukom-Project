@@ -58,6 +58,8 @@ class AuditLabels
         'repair_ticket.unrepairable_proposed' => 'Tiket diajukan tidak dapat diperbaiki',
         'repair_ticket.unrepairable_confirmed' => 'Mengonfirmasi tidak dapat diperbaiki',
         'assessment_activity.created' => 'Membuat kegiatan penilaian',
+        'student_score.saved' => 'Menyimpan nilai siswa',
+        'student_portfolio.uploaded' => 'Mengunggah portofolio siswa',
         'assessment_activity.updated' => 'Mengubah kegiatan penilaian',
         'assessment_activity.activated' => 'Mengaktifkan kegiatan penilaian',
         'assessment_activity.deactivated' => 'Menonaktifkan kegiatan penilaian',

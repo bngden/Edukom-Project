@@ -50,6 +50,19 @@ Route::middleware(['auth', 'role:tentor', 'tutor.scope'])->prefix('tentor')->nam
     Route::get('/jadwal/unduh', [Tentor\JadwalController::class, 'download'])->name('jadwal.unduh');
     Route::get('/jadwal/{meeting}', [Tentor\JadwalController::class, 'show'])->whereNumber('meeting')->name('jadwal.show');
     Route::get('/presensi', [Tentor\PresensiController::class, 'index'])->name('presensi');
+    Route::prefix('siswa')->name('siswa')->controller(Tentor\SiswaController::class)->group(function () {
+        Route::get('/', 'index')->name('');
+        Route::get('/absen', 'absen')->name('.absen');
+        Route::get('/nilai', 'nilai')->name('.nilai');
+        Route::post('/nilai', 'simpanNilai')->name('.nilai.simpan');
+        Route::get('/nilai/rekap', 'rekapNilai')->name('.nilai.rekap');
+        Route::get('/portofolio', 'portofolio')->name('.portofolio');
+        Route::post('/portofolio', 'unggahPortofolio')->name('.portofolio.unggah');
+        Route::get('/portofolio/siswa/{student}', 'portofolioSiswa')->whereNumber('student')->name('.portofolio.siswa');
+        Route::get('/portofolio/{portfolio}/berkas', 'berkas')->whereNumber('portfolio')->name('.portofolio.berkas');
+        Route::post('/portofolio/{portfolio}/ganti', 'gantiPortofolio')->whereNumber('portfolio')->name('.portofolio.ganti');
+        Route::delete('/portofolio/{portfolio}', 'hapusPortofolio')->whereNumber('portfolio')->name('.portofolio.hapus');
+    });
     Route::get('/presensi/koreksi', [Tentor\KoreksiController::class, 'index'])->name('koreksi');
     Route::get('/dokumen', [Tentor\DokumenController::class, 'index'])->name('dokumen');
     Route::get('/honorarium', [Tentor\HonorariumController::class, 'index'])->name('honorarium');
@@ -411,6 +424,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Kegiatan penilaian (AD-13).
     Route::prefix('kegiatan-penilaian')->name('kegiatan-penilaian')->controller(Admin\KegiatanPenilaianController::class)->group(function () {
         Route::get('/', 'index')->name('');
+        Route::get('/kelompok/{group}', 'monitor')->whereNumber('group')->name('.kelompok');
+        Route::get('/portofolio/{portfolio}/berkas', 'berkas')->whereNumber('portfolio')->name('.portofolio-berkas');
         Route::post('/', 'store')->name('.store');
         Route::patch('/{assessmentActivity}', 'update')->name('.update');
         Route::post('/{assessmentActivity}/alih', 'toggle')->name('.toggle');

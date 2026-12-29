@@ -3,6 +3,11 @@
 namespace App\Http\Controllers\Web\Admin;
 
 use App\Domain\Administration\AssessmentActivities;
+use App\Domain\Students\GradeMonitor;
+use App\Domain\Students\StudentGrades;
+use App\Models\LearningGroup;
+use App\Models\Tutor;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Enums\AssessmentKind;
 use App\Enums\MeetingStatus;
 use App\Http\Controllers\Controller;
@@ -23,6 +28,10 @@ class KegiatanPenilaianController extends Controller
 {
     public function index(ListAssessmentActivitiesRequest $request): View
     {
+        if (request('tab') !== 'tambahan') {
+            return $this->monitoring();
+        }
+
         $filters = $request->validated();
         $school = request('sekolah', $filters['school_id'] ?? null);
         $filters['school_id'] = $school;
@@ -48,6 +57,45 @@ class KegiatanPenilaianController extends Controller
             'meetings' => Meeting::query()->with('program:id,name', 'school:id,name', 'group:id,name')->where('status', '!=', MeetingStatus::Cancelled)->whereDate('date', '>=', today()->subMonths(1))
                 ->orderBy('date')->orderBy('starts_at')->orderBy('learning_group_id')->limit(1500)->get(),
         ]);
+    }
+
+    private function monitoring(): View
+    {
+        $school = request()->integer('sekolah') ?: null;
+        $weeks = GradeMonitor::weeks($school);
+        $picked = request('minggu') ? StudentGrades::weekStart((string) request('minggu')) : GradeMonitor::defaultWeek($weeks);
+        $rows = $picked ? GradeMonitor::rows($picked, $school) : collect();
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $paged = new LengthAwarePaginator($rows->forPage($page, 15)->values(), $rows->count(), 15, $page, ['path' => request()->url(), 'query' => request()->query()]);
+
+        return view('admin.kegiatan-penilaian-pantau', [
+            'schools' => School::query()->orderBy('name')->get(['id', 'name']), 'school' => $school, 'weeks' => $weeks, 'week' => $picked, 'rows' => $paged,
+            'tambahanCount' => AssessmentActivity::query()->count(),
+        ]);
+    }
+
+    public function monitor(int $group): View
+    {
+        $programId = request()->integer('modul');
+        $tutorId = request()->integer('tentor');
+        abort_unless($programId > 0 && $tutorId > 0, 404);
+        $g = LearningGroup::query()->findOrFail($group);
+        $weeks = GradeMonitor::weeks();
+        $week = request('minggu') ? StudentGrades::weekStart((string) request('minggu')) : (GradeMonitor::defaultWeek($weeks) ?? StudentGrades::weekStart(now()));
+        $meeting = Meeting::query()->with('school:id,name', 'program:id,name')->where('learning_group_id', $g->id)->where('program_id', $programId)->firstOrFail();
+
+        return view('admin.kegiatan-penilaian-detail', [
+            'group' => $g, 'school' => $meeting->school, 'program' => $meeting->program, 'tutor' => Tutor::query()->findOrFail($tutorId),
+            'weeks' => $weeks, 'week' => $week, 'detail' => GradeMonitor::detail($g->id, $programId, $tutorId, $week),
+        ]);
+    }
+
+    public function berkas(int $portfolio): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $p = \App\Models\StudentPortfolio::query()->findOrFail($portfolio);
+        abort_unless(\Illuminate\Support\Facades\Storage::exists($p->file_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::response($p->file_path, $p->file_name);
     }
 
     public function store(StoreAssessmentActivityRequest $request): RedirectResponse

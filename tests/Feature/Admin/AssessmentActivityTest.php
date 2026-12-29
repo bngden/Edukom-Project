@@ -148,7 +148,7 @@ it('menyaring daftar dan menampilkan halaman', function () {
     $this->getJson('/api/v1/assessment-activities?status=active')->assertOk()->assertJsonCount(0, 'data');
     $this->getJson('/api/v1/assessment-activities?status=inactive')->assertOk()->assertJsonCount(1, 'data');
     $this->withoutVite();
-    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])->get('/admin/kegiatan-penilaian')->assertOk()->assertSee('Proyek Akhir')->assertSee('Nonaktif');
+    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])->get('/admin/kegiatan-penilaian?tab=tambahan')->assertOk()->assertSee('Proyek Akhir')->assertSee('Nonaktif');
 });
 
 it('halaman Kegiatan Penilaian: pesan sukses sekali dengan gaya sukses, Pertemuan lengkap dan terdaftar bersaring', function () {
@@ -163,7 +163,7 @@ it('halaman Kegiatan Penilaian: pesan sukses sekali dengan gaya sukses, Pertemua
     ]);
     $response->assertRedirect()->assertSessionHas('status');
 
-    $flash = $this->withHeaders($html)->from('/admin/kegiatan-penilaian')->followingRedirects()->post('/admin/kegiatan-penilaian', [
+    $flash = $this->withHeaders($html)->from('/admin/kegiatan-penilaian?tab=tambahan')->followingRedirects()->post('/admin/kegiatan-penilaian', [
         'name' => 'Proyek Dua', 'school_id' => $this->world['school']->id, 'program_id' => $this->world['program']->id,
         'kind' => 'score', 'is_required' => 0, 'meeting_ids' => [$meeting->id],
     ])->assertOk();
@@ -187,6 +187,6 @@ it('daftar kegiatan menampilkan isi catatan lewat disclosure', function () {
     $student = Student::factory()->create(['name' => 'Siti Aminah']);
     AssessmentEntry::query()->create(['assessment_activity_id' => $activity->id, 'meeting_id' => $meeting->id, 'student_id' => $student->id, 'score' => 88]);
 
-    $this->withHeaders($html)->get('/admin/kegiatan-penilaian')->assertOk()
+    $this->withHeaders($html)->get('/admin/kegiatan-penilaian?tab=tambahan')->assertOk()
         ->assertSee('1 catatan')->assertSee('Siti Aminah')->assertSee('Nilai 88');
 });

@@ -7,6 +7,7 @@
         ['beranda', 'tentor.beranda', 'Beranda', 'home'],
         ['jadwal', 'tentor.jadwal', 'Jadwal', 'calendar_month'],
         ['presensi', 'tentor.presensi', 'Presensi', 'fact_check'],
+        ['siswa', 'tentor.siswa', 'Siswa', 'group'],
         ['izin', 'tentor.izin', 'Izin', 'event_busy'],
         ['akun', 'tentor.akun', 'Akun', 'person'],
     ];
@@ -79,7 +80,7 @@
 
     {{-- Bottom nav mobile (< 768 px) --}}
     <nav aria-label="Menu Tentor" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
-        <ul class="mx-auto grid max-w-[640px] grid-cols-5">
+        <ul class="mx-auto grid max-w-[640px] grid-cols-6">
             @foreach ($nav as [$slug, $route, $label, $icon])
                 <li>
                     @if (Route::has($route))
