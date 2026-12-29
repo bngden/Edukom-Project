@@ -32,14 +32,14 @@ class PengaturanController extends Controller
 
     public function store(StoreDeviceReferenceFormRequest $request, string $kind): RedirectResponse
     {
-        $item = DeviceReferences::create($request->kind(), $request->validated('name'));
+        $item = DeviceReferences::create($request->kind(), $request->validated('name'), $request->validated('code_prefix'));
 
         return to_route('admin.pengaturan', ['daftar' => $item->kind->slug()])->with('status', "\"{$item->name}\" ditambahkan.");
     }
 
     public function update(UpdateDeviceReferenceFormRequest $request, DeviceReferenceItem $item): RedirectResponse
     {
-        DeviceReferences::rename($item, $request->validated('name'), $item->kind === DeviceReferenceKind::IssueCategory ? $request->boolean('is_damage') : null);
+        DeviceReferences::rename($item, $request->validated('name'), $item->kind === DeviceReferenceKind::IssueCategory ? $request->boolean('is_damage') : null, $request->validated('code_prefix', ''));
 
         return back()->with('status', 'Nama disimpan.');
     }

@@ -116,6 +116,84 @@ it('halaman Pengaturan menampilkan daftar, menambah, mengubah, menonaktifkan, da
     expect(DeviceReferenceItem::query()->find($item->id))->toBeNull();
 });
 
+it('REV-3 awalan kode untuk jenis perangkat tersimpan lewat API dengan validasi 2–5 kapital dan unik per jenis', function () {
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Laptop', 'code_prefix' => 'LAP'])->assertCreated()->assertJsonPath('data.code_prefix', 'LAP');
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Charger', 'code_prefix' => 'CHG'])->assertCreated()->assertJsonPath('data.code_prefix', 'CHG');
+
+    // Jenis lain tidak boleh punya awalan sama
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Monitor', 'code_prefix' => 'LAP'])
+        ->assertUnprocessable()->assertJsonValidationErrors('code_prefix');
+
+    // Format: 1 huruf ditolak
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Monitor', 'code_prefix' => 'M'])
+        ->assertUnprocessable()->assertJsonValidationErrors('code_prefix');
+
+    // Format: 6 huruf ditolak
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Monitor', 'code_prefix' => 'MONITOR'])
+        ->assertUnprocessable()->assertJsonValidationErrors('code_prefix');
+
+    // Huruf kecil ditolak
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Monitor', 'code_prefix' => 'mon'])
+        ->assertUnprocessable()->assertJsonValidationErrors('code_prefix');
+
+    // EDK ditolak secara eksplisit
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Monitor', 'code_prefix' => 'EDK'])
+        ->assertUnprocessable()->assertJsonValidationErrors('code_prefix');
+
+    // Kosongkan: awalan opsional
+    $this->postJson('/api/v1/device-references/device-types', ['name' => 'Monitor'])
+        ->assertCreated()->assertJsonPath('data.code_prefix', null);
+});
+
+it('REV-3 awalan hanya untuk jenis perangkat, bukan kategori kendala', function () {
+    $issue = $this->postJson('/api/v1/device-references/issue-categories', ['name' => 'Layar rusak', 'code_prefix' => 'ISS'])
+        ->assertCreated()->json('data');
+
+    expect($issue)->not->toHaveKey('code_prefix');
+});
+
+it('REV-3 ubah awalan lewat API dengan tidak menyertakan code_prefix tidak menghapusnya', function () {
+    $item = $this->postJson('/api/v1/device-references/device-types', ['name' => 'Laptop', 'code_prefix' => 'LAP'])
+        ->assertCreated()->json('data');
+
+    // Ubah nama saja, tidak sertakan code_prefix: awalan tetap LAP
+    $this->patchJson("/api/v1/device-references/items/{$item['id']}", ['name' => 'Laptop Edukom'])
+        ->assertOk()->assertJsonPath('data.code_prefix', 'LAP');
+
+    // Ubah nama dan kosongkan code_prefix: awalan dihapus
+    $this->patchJson("/api/v1/device-references/items/{$item['id']}", ['name' => 'Laptop Edukom', 'code_prefix' => ''])
+        ->assertOk()->assertJsonPath('data.code_prefix', null);
+
+    // Isi ulang awalan dengan 5 huruf
+    $this->patchJson("/api/v1/device-references/items/{$item['id']}", ['name' => 'Laptop Edukom', 'code_prefix' => 'LAPTO'])
+        ->assertOk()->assertJsonPath('data.code_prefix', 'LAPTO');
+});
+
+it('REV-3 halaman Pengaturan menampilkan awalan untuk jenis perangkat saja', function () {
+    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => '']);
+
+    $lap = deviceItem('Laptop');
+    DeviceReferences::rename($lap, 'Laptop', null, 'LAP');
+    $issue = deviceItem('Layar rusak', DeviceReferenceKind::IssueCategory);
+
+    // Daftar jenis perangkat: tampilkan awalan
+    $this->get('/admin/pengaturan?daftar=jenis-perangkat')->assertOk()->assertSee('LAP');
+
+    // Daftar kategori kendala: jangan tampilkan awalan (tidak ada form input)
+    $html = $this->get('/admin/pengaturan?daftar=kategori-kendala')->assertOk()->getContent();
+    expect($html)->not->toContain('Awalan kode');
+
+    // Tambah jenis perangkat: ada form awalan
+    $this->post('/admin/pengaturan/rujukan/jenis-perangkat', ['name' => 'Monitor', 'code_prefix' => 'MON'])
+        ->assertRedirect();
+    expect(DeviceReferenceItem::query()->where('name', 'Monitor')->first()->code_prefix)->toBe('MON');
+
+    // Ubah jenis perangkat: ada form awalan
+    $this->patch("/admin/pengaturan/rujukan/butir/{$lap->id}", ['name' => 'Laptop', 'code_prefix' => 'LAPTO'])
+        ->assertRedirect();
+    expect($lap->fresh()->code_prefix)->toBe('LAPTO');
+});
+
 it('peran selain Admin ditolak dan tamu 401', function (Role $role) {
     $item = deviceItem('Laptop');
     actingAsRole($role);

@@ -11,7 +11,7 @@
         <form method="POST" action="{{ route($p.'.pindai.cari') }}" class="flex flex-col gap-3 rounded-card border border-line bg-white p-4" novalidate>
             @csrf
             <label class="flex flex-col gap-1.5"><span class="font-medium">Atau ketik kode aset</span>
-                <input name="code" value="{{ old('code') }}" required maxlength="300" autocomplete="off" autocapitalize="characters" placeholder="mis. EDK-000001" class="field min-h-12 text-base" data-code>
+                <input name="code" value="{{ old('code') }}" required maxlength="300" autocomplete="off" autocapitalize="characters" placeholder="mis. LAP-000001" class="field min-h-12 text-base" data-code>
                 @error('code')<span class="text-caption text-danger">{{ $message }}</span>@enderror
             </label>
             <button type="submit" class="btn btn-primary min-h-12 justify-center">Buka profil perangkat</button>

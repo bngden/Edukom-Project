@@ -20,7 +20,7 @@ class DeviceReferenceResource extends JsonResource
     {
         $usage = $this->usage_count ?? $this->usageCount();
 
-        return [
+        $data = [
             'id' => $this->id,
             'kind' => $this->kind->value,
             'kind_label' => $this->kind->label(),
@@ -32,5 +32,12 @@ class DeviceReferenceResource extends JsonResource
             'usage_count' => $usage,
             'can_delete' => $usage === 0,
         ];
+
+        // Hanya include code_prefix untuk jenis perangkat
+        if ($this->kind->value === 'device_type') {
+            $data['code_prefix'] = $this->code_prefix;
+        }
+
+        return $data;
     }
 }

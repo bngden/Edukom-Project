@@ -9,6 +9,7 @@ use App\Enums\Role;
 use App\Models\AuditLog;
 use App\Models\Device;
 use App\Models\School;
+use Database\Seeders\DeviceTypeSeeder;
 use Illuminate\Http\UploadedFile;
 
 beforeEach(function () {
@@ -221,12 +222,63 @@ it('tamu menerima 401 pada Inventaris', function () {
 });
 
 it('REV-3 jenis bawaan Laptop, Charger, Mouse, Keyboard Eksternal tersedia dan perangkat dapat didaftarkan', function () {
-    $this->seed(\Database\Seeders\DeviceTypeSeeder::class);
-    $this->seed(\Database\Seeders\DeviceTypeSeeder::class); // idempoten
+    $this->seed(DeviceTypeSeeder::class);
+    $this->seed(DeviceTypeSeeder::class); // idempoten
     $opts = DeviceReferences::options(DeviceReferenceKind::DeviceType);
     expect($opts->pluck('name')->all())->toBe(['Laptop', 'Charger', 'Mouse', 'Keyboard Eksternal']);
     actingAsRole(Role::Admin);
     foreach (['Charger', 'Mouse', 'Keyboard Eksternal'] as $i => $name) {
         $this->postJson('/api/v1/devices', ['device_type_id' => $opts->firstWhere('name', $name)->id, 'brand' => 'Logi', 'model_name' => 'X', 'serial_number' => "REV3-$i"])->assertCreated();
     }
+});
+
+it('REV-3 keempat jenis bawaan punya awalan kode yang sesuai: LAP, CHG, MSE, KBD', function () {
+    $this->seed(DeviceTypeSeeder::class);
+
+    $prefixes = DeviceReferences::listing(DeviceReferenceKind::DeviceType, 'active')
+        ->pluck('code_prefix', 'name')
+        ->all();
+
+    expect($prefixes)
+        ->toHaveKeys(['Laptop', 'Charger', 'Mouse', 'Keyboard Eksternal'])
+        ->and($prefixes['Laptop'])->toBe('LAP')
+        ->and($prefixes['Charger'])->toBe('CHG')
+        ->and($prefixes['Mouse'])->toBe('MSE')
+        ->and($prefixes['Keyboard Eksternal'])->toBe('KBD');
+});
+
+it('REV-3 jenis perangkat tanpa awalan memakai EDK sebagai fallback', function () {
+    $noPrefix = DeviceReferences::create(DeviceReferenceKind::DeviceType, 'Proyektor');
+    actingAsRole(Role::Admin);
+
+    $d = $this->postJson('/api/v1/devices', [
+        'device_type_id' => $noPrefix->id,
+        'brand' => 'Epson',
+        'model_name' => 'X300',
+        'serial_number' => 'PROJ-001',
+    ])->assertCreated()->json('data');
+
+    expect($d['asset_code'])->toMatch('/^EDK-\d{6}$/');
+});
+
+it('REV-3 unggah CSV dengan perangkat yang punya awalan menggunakan format AWALAN-NOMOR', function () {
+    $this->seed(DeviceTypeSeeder::class);
+    $opts = DeviceReferences::options(DeviceReferenceKind::DeviceType);
+
+    $csv = "jenis_perangkat;merek;tipe;nomor_seri;tanggal_perolehan;kondisi;lokasi;catatan\n"
+        ."Laptop;Dell;XPS;LAPCSV-001;2026-02-01;Baik;Kantor Edukom;\n"
+        ."Charger;Lenovo;65W;CHGCSV-001;2026-02-02;Baik;Kantor Edukom;\n"
+        ."Mouse;Logitech;M100;MSECSV-001;2026-02-03;Baik;Kantor Edukom;\n"
+        ."Keyboard Eksternal;Corsair;K95;KBDCSV-001;2026-02-04;Baik;Kantor Edukom;\n";
+
+    actingAsRole(Role::Admin);
+    $r = $this->postJson('/api/v1/devices/import', ['file' => csvFile($csv)])->assertOk()->json('data');
+
+    expect($r['saved'])->toBe(4)->and($r['rejected'])->toHaveCount(0);
+
+    $codes = Device::query()->orderBy('id')->pluck('asset_code')->all();
+    expect($codes[0])->toMatch('/^LAP-\d{6}$/')
+        ->and($codes[1])->toMatch('/^CHG-\d{6}$/')
+        ->and($codes[2])->toMatch('/^MSE-\d{6}$/')
+        ->and($codes[3])->toMatch('/^KBD-\d{6}$/');
 });

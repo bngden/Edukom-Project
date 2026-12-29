@@ -39,7 +39,8 @@
     @if ($items->isEmpty())
         <p class="mt-4 rounded-card border border-line bg-white px-6 py-12 text-center text-muted">{{ filled($search) || $status !== 'all' ? 'Tidak ada butir yang cocok.' : 'Belum ada butir.' }}</p>
     @else
-        <x-admin.table :heads="$canReorder ? ['Urutan', 'Nama', 'Pemakaian', 'Status', ''] : ['Nama', 'Pemakaian', 'Status', '']" class="mt-4">
+        @php($heads = array_keys(array_filter(['Urutan' => $canReorder, 'Nama' => true, 'Awalan kode' => $kind === \App\Enums\DeviceReferenceKind::DeviceType, 'Pemakaian' => true, 'Status' => true, '' => true])))
+        <x-admin.table :heads="$heads" class="mt-4">
             @foreach ($items as $item)
                 @php($used = $item->usage_count)
                 <tr class="align-top">
@@ -58,6 +59,9 @@
                         </x-admin.td>
                     @endif
                     <x-admin.td label="Nama" strong>{{ $item->name }}</x-admin.td>
+                    @if ($kind === \App\Enums\DeviceReferenceKind::DeviceType)
+                        <x-admin.td label="Awalan kode" class="tabular-nums">{{ $item->code_prefix ?: '-' }}</x-admin.td>
+                    @endif
                     <x-admin.td label="Pemakaian" class="tabular-nums">{{ $used ? "Dipakai {$used}×" : 'Belum dipakai' }}</x-admin.td>
                     <x-admin.td label="Status"><x-admin.status :tone="$item->is_active ? 'success' : 'neutral'">{{ $item->is_active ? 'Aktif' : 'Nonaktif' }}</x-admin.status></x-admin.td>
                     <x-admin.td label="" :actions="true">
@@ -90,6 +94,11 @@
                     <x-admin.field label="Nama" :error="$mine && $edit->has('name') ? $edit->first('name') : null">
                         <input name="name" required maxlength="150" value="{{ $mine ? old('name') : $item->name }}" class="admin-control" @if ($mine && $edit->has('name')) aria-invalid="true" @endif>
                     </x-admin.field>
+                    @if ($item->kind === \App\Enums\DeviceReferenceKind::DeviceType)
+                        <x-admin.field label="Awalan kode (opsional, 2-5 huruf kapital)" :error="$mine && $edit->has('code_prefix') ? $edit->first('code_prefix') : null">
+                            <input name="code_prefix" maxlength="5" placeholder="LAP" value="{{ $mine ? old('code_prefix') : ($item->code_prefix ?? '') }}" class="admin-control uppercase" @if ($mine && $edit->has('code_prefix')) aria-invalid="true" @endif>
+                        </x-admin.field>
+                    @endif
                     @if ($item->kind === \App\Enums\DeviceReferenceKind::IssueCategory)
                         <label class="flex min-h-12 items-center gap-3">
                             <input type="checkbox" name="is_damage" value="1" @checked($item->is_damage) class="size-4 accent-royal">
@@ -125,9 +134,14 @@
             <x-admin.field label="Nama" :error="$create->has('name') ? $create->first('name') : null">
                 <input name="name" required maxlength="150" value="{{ $create->any() ? old('name') : '' }}" class="admin-control" @if ($create->has('name')) aria-invalid="true" @endif>
             </x-admin.field>
+            @if ($kind === \App\Enums\DeviceReferenceKind::DeviceType)
+                <x-admin.field label="Awalan kode (opsional, 2-5 huruf kapital)" :error="$create->has('code_prefix') ? $create->first('code_prefix') : null">
+                    <input name="code_prefix" maxlength="5" placeholder="LAP" value="{{ $create->any() ? old('code_prefix') : '' }}" class="admin-control uppercase" @if ($create->has('code_prefix')) aria-invalid="true" @endif>
+                </x-admin.field>
+            @endif
             <div class="flex justify-end gap-3 max-md:flex-col-reverse">
                 <x-admin.button data-dialog-close>Batal</x-admin.button>
-                <x-admin.button type="submit" variant="primary" data-pending-label="Menyimpan…">Tambah</x-admin.button>
+                <x-admin.button type="submit" variant="primary" data-pending-label="Menyimpan…">Simpan</x-admin.button>
             </div>
         </form>
     </x-admin.dialog>

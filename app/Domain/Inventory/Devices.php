@@ -66,7 +66,11 @@ class Devices
             $device = new Device;
             $device->fill(self::clean($data));
             $device->forceFill(['asset_code' => 'TMP-'.Str::random(12), 'status' => DeviceStatus::Available, 'condition' => $data['condition'] ?? DeviceCondition::Good->value, 'procurement_request_item_id' => $itemId])->save();
-            $device->forceFill(['asset_code' => sprintf('EDK-%06d', $device->id)])->save();
+
+            // Ambil type untuk mendapatkan code_prefix
+            $type = DeviceReferenceItem::query()->findOrFail((int) $data['device_type_id']);
+            $prefix = $type->code_prefix ?? 'EDK';
+            $device->forceFill(['asset_code' => sprintf('%s-%06d', $prefix, $device->id)])->save();
 
             Audit::record('device.created', $device, null, self::snapshot($device));
 
