@@ -28,30 +28,33 @@
     $unread = $user->unreadNotifications()->count();
 @endphp
 <x-layouts.base :title="$title">
-    <div data-drawer-close class="fixed inset-0 z-20 bg-ink/30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden [html[data-drawer-open]_&]:pointer-events-auto [html[data-drawer-open]_&]:opacity-100"></div>
+    <div data-drawer-close class="fixed inset-0 z-[25] bg-ink/30 opacity-0 pointer-events-none transition-opacity duration-300 md:hidden [html[data-drawer-open]_&]:pointer-events-auto [html[data-drawer-open]_&]:opacity-100"></div>
 
     <aside id="owner-sidebar" aria-label="Menu utama"
-           class="fixed inset-y-0 left-0 z-30 flex w-[272px] -translate-x-full flex-col rounded-tr-curve bg-royal text-white transition-transform duration-300 md:w-20 md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
-        <div class="flex h-[72px] shrink-0 items-center px-6 md:justify-center md:px-0 lg:justify-start lg:px-6">
-            <x-brand class="md:[&>[data-wordmark]]:hidden md:[&>[data-mark]]:block lg:[&>[data-wordmark]]:flex lg:[&>[data-mark]]:hidden" />
+           class="fixed top-0 left-0 z-30 flex h-dvh w-[300px] max-w-[85vw] -translate-x-full flex-col bg-royal text-white transition-transform duration-300 md:inset-y-0 md:h-auto md:w-20 md:max-w-none md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
+        <div class="flex h-[72px] shrink-0 items-center justify-between px-4 md:max-lg:justify-center md:max-lg:px-0">
+            <x-brand-reverse />
+            <button type="button" data-drawer-close aria-label="Tutup menu" class="flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden">
+                <x-icon name="close" class="size-[22px]" />
+            </button>
         </div>
 
-        <nav class="flex-1 overflow-y-auto pb-6 pl-3 [scrollbar-width:none]">
+        <nav class="flex-1 overflow-y-auto px-4 pb-4 md:px-3 lg:px-4 [scrollbar-width:none]">
             @foreach ($groups as $group => $items)
-                <p class="px-3 pt-4 pb-1 text-caption font-medium text-white/60 md:hidden lg:block">{{ $group }}</p>
+                <p class="px-3 pt-4 pb-1 font-mono text-[10px] leading-4 font-medium tracking-[0.12em] text-white/60 uppercase md:hidden lg:block">{{ $group }}</p>
                 <ul class="flex flex-col gap-0.5 md:pt-3 lg:pt-0" aria-label="{{ $group }}">
                     @foreach ($items as [$route, $label, $icon])
                         <li>
                             @if ($route && Route::has($route))
                                 <a href="{{ route($route) }}" title="{{ $label }}" @if (request()->routeIs($route.'*')) aria-current="page" @endif
-                                   class="nav-item md:justify-center md:px-0 lg:justify-start lg:px-3">
-                                    <x-icon :name="$icon" class="size-5" />
+                                   class="nav-item md:max-lg:justify-center">
+                                    <x-icon :name="$icon" class="size-4" />
                                     <span class="truncate md:sr-only lg:not-sr-only">{{ $label }}</span>
                                 </a>
                             @else
                                 <span aria-disabled="true" title="{{ $label }} belum tersedia"
-                                      class="nav-item md:justify-center md:px-0 lg:justify-start lg:px-3">
-                                    <x-icon :name="$icon" class="size-5" />
+                                      class="nav-item md:max-lg:justify-center">
+                                    <x-icon :name="$icon" class="size-4" />
                                     <span class="truncate md:sr-only lg:not-sr-only">{{ $label }}</span>
                                 </span>
                             @endif
@@ -61,21 +64,20 @@
             @endforeach
         </nav>
 
-        <div class="shrink-0 p-3 lg:p-4">
-            <div class="flex flex-col gap-2 rounded-[14px] p-3 md:p-0 lg:bg-white/10 lg:p-3 max-md:bg-white/10">
-                <div class="flex items-center gap-3 md:justify-center lg:justify-start">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-body font-semibold text-royal" title="{{ $user->name }}">{{ $initials }}</span>
+        <div class="shrink-0 px-4 pb-4 md:px-3 lg:px-4">
+            <div class="flex items-center justify-between gap-2 border-t border-white/15 pt-3 md:max-lg:flex-col">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-[13px] font-semibold text-white" title="{{ $user->name }}">{{ $initials }}</span>
                     <span class="min-w-0 md:hidden lg:block">
-                        <span class="block truncate text-caption font-semibold">{{ $user->name }}</span>
-                        <span class="block text-caption text-white/70">{{ $user->role->label() }}</span>
+                        <span class="block truncate text-[13px] leading-tight font-semibold">{{ $user->name }}</span>
+                        <span class="block text-[12px] leading-tight text-white/70">{{ $user->role->label() }}</span>
                     </span>
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" title="Keluar"
-                            class="flex w-full items-center justify-center gap-2 rounded-[10px] py-2 text-caption font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white">
-                        <x-icon name="logout" class="size-[18px]" />
-                        <span class="md:sr-only lg:not-sr-only">Keluar</span>
+                    <button type="submit" title="Keluar" class="inline-flex min-h-[44px] items-center px-2 text-[13px] font-medium text-white/85 transition-colors hover:text-white">
+                        <x-icon name="logout" class="hidden size-[18px] md:max-lg:block" />
+                        <span class="md:max-lg:sr-only">Keluar</span>
                     </button>
                 </form>
             </div>
@@ -83,12 +85,9 @@
     </aside>
 
     <div class="min-h-screen p-3 sm:p-4 md:pl-24 lg:pl-[280px]">
-        <div class="mb-3 flex h-14 items-center justify-between rounded-card bg-royal px-4 md:hidden">
+        {{-- Di HP menu dibuka dari navigasi bawah, jadi bar ini hanya memuat merek. --}}
+        <div class="mb-3 flex h-14 items-center rounded-card bg-royal px-4 md:hidden">
             <x-brand class="[&_img]:h-6" />
-            <button type="button" data-drawer-toggle aria-controls="owner-sidebar" aria-expanded="false" aria-label="Buka menu"
-                    class="flex size-10 items-center justify-center rounded-control text-white hover:bg-white/10">
-                <x-icon name="menu" class="size-6" />
-            </button>
         </div>
 
         <div class="min-h-[calc(100vh-2rem)] rounded-panel bg-white max-md:min-h-[calc(100vh-5.5rem)]">
@@ -99,7 +98,7 @@
                     <div class="relative">
                         <button type="button" data-popover aria-controls="notif-panel" aria-expanded="false"
                                 aria-label="Notifikasi{{ $unread ? ", {$unread} belum dibaca" : '' }}"
-                                class="relative flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-quiet hover:text-ink">
+                                class="relative flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-quiet hover:text-ink">
                             <x-icon name="notifications" class="size-[22px]" />
                             @if ($unread)
                                 <span class="absolute top-2 right-2 size-2 rounded-full bg-danger ring-2 ring-white"></span>
@@ -161,12 +160,36 @@
                 </div>
             </header>
 
-            <main class="px-5 py-6 sm:px-8 sm:py-8">
+            {{-- Ruang bawah disisakan di HP agar isi terakhir tidak tertutup navigasi bawah. --}}
+            <main class="px-5 py-6 max-md:pb-24 sm:px-8 sm:py-8">
                 @if (session('status'))
-                    <x-alert type="success" class="mb-6">{{ session('status') }}</x-alert>
+                    <x-admin.alert type="success" class="mb-6">{{ session('status') }}</x-admin.alert>
                 @endif
                 {{ $slot }}
             </main>
         </div>
     </div>
+
+    {{-- Navigasi bawah di HP: Beranda, Honorarium, Pembelajaran, lalu Menu (drawer). --}}
+    <nav aria-label="Navigasi utama" class="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+        @foreach ([['owner.beranda', 'Beranda', 'home'], ['owner.honorarium', 'Honorarium', 'payments'], ['owner.pembelajaran', 'Pembelajaran', 'co_present']] as [$navRoute, $navLabel, $navIcon])
+            @if (Route::has($navRoute))
+                <a href="{{ route($navRoute) }}" @if (request()->routeIs($navRoute.'*')) aria-current="page" @endif
+                   @class([
+                       'flex min-h-[64px] flex-1 flex-col items-center justify-center gap-1 py-2 text-caption font-medium transition-colors',
+                       'text-royal' => request()->routeIs($navRoute.'*'),
+                       'text-muted' => ! request()->routeIs($navRoute.'*'),
+                   ])>
+                    <x-icon :name="$navIcon" class="size-6" />
+                    <span class="truncate">{{ $navLabel }}</span>
+                </a>
+            @endif
+        @endforeach
+
+        <button type="button" data-drawer-toggle aria-controls="owner-sidebar" aria-expanded="false"
+                class="flex flex-1 flex-col items-center gap-1 py-2.5 text-caption font-medium text-muted transition-colors hover:text-ink">
+            <x-icon name="menu" class="size-6" />
+            <span>Menu</span>
+        </button>
+    </nav>
 </x-layouts.base>
