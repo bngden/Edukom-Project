@@ -32,7 +32,7 @@
 
     <aside id="admin-sidebar" aria-label="Menu utama"
            class="fixed top-0 left-0 z-30 flex h-dvh w-[300px] max-w-[85vw] -translate-x-full flex-col bg-royal text-white transition-transform duration-300 md:inset-y-0 md:h-auto md:w-20 md:max-w-none md:translate-x-0 lg:w-[264px] [html[data-drawer-open]_&]:translate-x-0">
-        <div class="flex h-[72px] shrink-0 items-center justify-between px-4 md:justify-center md:px-0 lg:justify-start lg:px-5">
+        <div class="flex h-[72px] shrink-0 items-center justify-between px-4 md:max-lg:justify-center md:max-lg:px-0">
             <x-brand-reverse />
             <button type="button" data-drawer-close aria-label="Tutup menu" class="flex size-11 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden">
                 <x-icon name="close" class="size-[22px]" />
@@ -76,7 +76,7 @@
         <nav class="flex-1 overflow-y-auto px-4 pb-4 md:px-3 lg:px-4 [scrollbar-width:none]">
             @foreach ($groups as $group => $items)
                 <details name="admin-nav" class="nav-group group/nav" @if ($openGroup === $group) open @endif>
-                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white md:justify-center md:px-0 lg:justify-start lg:px-3 [&::-webkit-details-marker]:hidden">
+                    <summary class="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-3 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 hover:text-white md:max-lg:justify-center md:max-lg:px-0 [&::-webkit-details-marker]:hidden">
                         <x-icon :name="$navIcons[$group] ?? $groupIcons[$group]" class="size-5 shrink-0" />
                         <span class="flex-1 truncate text-left md:sr-only lg:not-sr-only">{{ $group }}</span>
                         <x-icon name="chevron_right" class="size-4 shrink-0 transition-transform group-open/nav:-rotate-90 md:hidden lg:block" />
@@ -88,13 +88,13 @@
                             <li>
                                 @if (Route::has($route))
                                     <a href="{{ route($route) }}" title="{{ $item['label'] }}" @if (request()->routeIs($route)) aria-current="page" @endif
-                                       class="nav-item md:justify-center md:px-0 lg:justify-start">
+                                       class="nav-item md:max-lg:justify-center">
                                         <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-4" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </a>
                                 @else
                                     <span aria-disabled="true" title="{{ $item['label'] }} belum tersedia"
-                                          class="nav-item md:justify-center md:px-0 lg:justify-start">
+                                          class="nav-item md:max-lg:justify-center">
                                         <x-icon :name="$itemIcons[$item['slug']] ?? $item['icon']" class="size-4" />
                                         <span class="truncate md:sr-only lg:not-sr-only">{{ $item['label'] }}</span>
                                     </span>
