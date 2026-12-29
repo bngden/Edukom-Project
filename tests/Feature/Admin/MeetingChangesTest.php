@@ -355,7 +355,7 @@ it('halaman: jadwal ulang dan pembatalan lewat form, riwayat tampil, galat kemba
 
     $this->post("{$base}/jadwal-ulang", ['date' => '2026-12-09', 'starts_at' => '07.30', 'reason' => 'Ujian sekolah'])
         ->assertRedirect()->assertSessionHas('status');
-    $this->get($page)->assertOk()->assertSee('Semula')->assertSee('7 Des 2026');
+    $this->get($page.'&bulan=2026-12')->assertOk()->assertSee('Semula')->assertSee('7 Des 2026');
 
     $this->from($page)->post("{$base}/batalkan", ['category' => 'holiday', 'reason' => '', 'coordination_result' => ''])
         ->assertRedirect()->assertSessionHasErrorsIn('cancel', ['reason', 'coordination_result']);
@@ -363,7 +363,7 @@ it('halaman: jadwal ulang dan pembatalan lewat form, riwayat tampil, galat kemba
 
     $this->post("{$base}/batalkan", ['category' => 'holiday', 'reason' => 'Libur sekolah', 'coordination_result' => 'Disetujui kepala sekolah'])
         ->assertRedirect()->assertSessionHas('status');
-    $this->get($page)->assertOk()->assertSee('Dibatalkan')->assertSee('Libur sekolah')->assertSee('Disetujui kepala sekolah');
+    $this->get($page.'&bulan=2026-12')->assertOk()->assertSee('Dibatalkan')->assertSee('Libur sekolah')->assertSee('Disetujui kepala sekolah');
     expect($meeting->refresh()->status)->toBe(MeetingStatus::Cancelled);
 });
 
@@ -407,4 +407,20 @@ it('menolak menjadwalkan ulang Pertemuan ke hari Minggu (bukan hari kerja)', fun
         ->assertJsonPath('errors.date.0', 'Hari Minggu bukan hari kerja; pilih tanggal Senin sampai Sabtu.');
 
     expect($meeting->fresh()->date->toDateString())->toBe('2026-12-07');
+});
+
+it('halaman jadwal terbit: kalender bulanan, daftar, dan dialog detail Pertemuan', function () {
+    $this->withoutVite()->withHeaders(['Accept' => 'text/html']);
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    publishedForChanges($w);
+    $meeting = meetingOn('2026-12-07');
+    $page = "/admin/jadwal?sekolah={$w['school']->id}&tahun=2026/2027&semester=odd&bulan=2026-12";
+
+    $this->get($page)->assertOk()
+        ->assertSee('Kalender')->assertSee('Daftar')->assertSee('Desember 2026')
+        ->assertSee('id="detail-'.$meeting->id.'"', false)
+        ->assertSee('Jadwalkan ulang')->assertSee('Batalkan Pertemuan');
+    $this->get($page.'&tampilan=daftar')->assertOk()->assertSee('Lihat detail')->assertSee('Tentor');
+    $this->get($page.'&bulan=2026-02')->assertOk()->assertSee('Tidak ada Pertemuan pada bulan ini');
 });

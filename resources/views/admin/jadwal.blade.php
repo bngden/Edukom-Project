@@ -122,7 +122,7 @@
 
         @unless ($preview)
             {{-- Pola mingguan --}}
-            @if ($draft)
+            @if (true)
                 <x-admin.card title="Pola mingguan" id="kalender-pekan" class="mt-6">
                     <div class="grid gap-0 md:grid-cols-3 xl:grid-cols-6">
                         @foreach ($days as $day)
@@ -143,11 +143,13 @@
                                         @else
                                             <p class="mt-1 text-[13px] text-warning">Belum ada tentor</p>
                                         @endif
+                                        @if ($draft)
                                         <div class="mt-1">
                                             <button type="button" data-dialog-open="tunjuk-{{ $row['agreement_row_id'] }}" commandfor="tunjuk-{{ $row['agreement_row_id'] }}" command="show-modal" class="inline-flex min-h-[44px] items-center text-[13px] font-medium text-royal hover:underline">
                                                 {{ $row['assigned'] ? 'Ubah tentor' : 'Tunjuk tentor' }}
                                             </button>
                                         </div>
+                                        @endif
                                     </article>
                                 @empty
                                     <p class="text-muted">—</p>

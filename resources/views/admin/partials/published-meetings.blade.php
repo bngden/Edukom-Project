@@ -7,58 +7,136 @@
     $cancelBag = $errors->getBag('cancel');
     $groupNames = collect($board['rows'])->mapWithKeys(fn ($r) => [$r['group']['id'] => $r['group']['name']]);
     $programCodes = collect($board['rows'])->mapWithKeys(fn ($r) => [$r['program']['id'] => $r['program']['code']]);
-    $items = $board['meetings']->sortBy(fn ($m) => $m->date->toDateString().$m->starts_at)->values();
+    $all = $board['meetings']->sortBy(fn ($m) => $m->date->toDateString().$m->starts_at)->values();
     $now = now();
-    $shown = $items->take(300);
     $rescheduleMeetingId = $rescheduleBag->any() ? (int) $rescheduleBag->first('meeting_id') : null;
     $cancelMeetingId = $cancelBag->any() ? (int) $cancelBag->first('meeting_id') : null;
+    $focusId = $rescheduleMeetingId ?: $cancelMeetingId;
+    $queryMonth = preg_match('/^\d{4}-\d{2}$/', (string) request('bulan')) ? request('bulan') : null;
+    $month = \Carbon\CarbonImmutable::createFromFormat('Y-m-d', ($queryMonth ?? ($focusId ? $all->firstWhere('id', $focusId)?->date->format('Y-m') : null) ?? ($all->contains(fn ($m) => $m->date->isSameMonth(today())) ? today()->format('Y-m') : ($all->sortBy(fn ($m) => abs($m->date->diffInDays(today(), false)))->first()?->date->format('Y-m') ?? today()->format('Y-m')))).'-01')->startOfDay();
+    $view = request('tampilan') === 'daftar' ? 'daftar' : 'kalender';
+    $shown = $all->filter(fn ($m) => $m->date->isSameMonth($month))->values();
+    $urlFor = fn (array $extra) => route('admin.jadwal', ['sekolah' => $school->id, ...request()->only(['tahun', 'semester']), 'tampilan' => $view, 'bulan' => $month->format('Y-m'), ...$extra]).'#pertemuan-terbit';
+    $hasSunday = $shown->contains(fn ($m) => $m->date->dayOfWeekIso === 7);
+    $weekCols = $hasSunday ? 7 : 6;
+    $weeks = [];
+    for ($d = $month->startOfMonth()->startOfWeek(); $d->lte($month->endOfMonth()); $d = $d->addWeek()) {
+        $days = collect(range(0, $weekCols - 1))->map(fn ($i) => $d->addDays($i))->filter(fn ($x) => $x->isSameMonth($month))->values();
+        $weeks[] = ['start' => $d, 'days' => $days];
+    }
+    $programNames = collect($board['rows'])->mapWithKeys(fn ($r) => [$r['program']['id'] => $r['program']['name']]);
+    $tutorNames = fn ($m) => $m->tutors->map(fn ($x) => $x->tutor?->name)->filter()->join(', ') ?: '—';
+    $statusText = fn ($m) => $m->status->label();
 @endphp
 
 {{-- Pertemuan Terbit: jadwalkan ulang atau batalkan satu Pertemuan (AD-09). --}}
 <section id="pertemuan-terbit" aria-labelledby="judul-pertemuan-terbit" class="mt-6 scroll-mt-6">
     <h2 id="judul-pertemuan-terbit" class="text-[16px] font-semibold">Pertemuan</h2>
 
-    <x-admin.table :heads="['Tanggal', 'Jam', 'Kelompok', 'Status', '']" class="mt-3">
-        @foreach ($shown as $m)
-            @php
-                $cancelled = $m->status === MeetingStatus::Cancelled;
-                $started = $m->date->setTimeFromTimeString($m->starts_at)->lte($now);
-                $changeable = $m->status === MeetingStatus::Published && ! $started;
-                $last = $m->reschedules->first();
-            @endphp
-            <tr class="align-top {{ $cancelled ? 'text-muted' : '' }}">
-                <x-admin.td label="Tanggal" class="whitespace-nowrap tabular-nums {{ $cancelled ? 'line-through' : '' }}">{{ $m->date->translatedFormat('D, j M Y') }}</x-admin.td>
-                <x-admin.td label="Jam" class="whitespace-nowrap tabular-nums">{{ ClockTime::format($m->starts_at) }}–{{ ClockTime::format($m->ends_at) }}</x-admin.td>
-                <x-admin.td label="Kelompok" strong>
-                    {{ $groupNames[$m->learning_group_id] ?? '' }}
-                    <span class="font-mono text-[13px] font-normal text-muted">{{ $programCodes[$m->program_id] ?? '' }}</span>
-                </x-admin.td>
-                <x-admin.td label="Status">
-                    <x-admin.status :tone="$cancelled ? 'danger' : ($m->status === MeetingStatus::Published ? 'success' : 'neutral')">{{ $m->status->label() }}</x-admin.status>
-                    @if ($cancelled)
-                        <p class="mt-1 text-[13px] break-words">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</p>
-                        <p class="text-[13px] break-words">Koordinasi: {{ $m->coordination_result }}</p>
-                    @elseif ($last)
-                        <p class="mt-1 text-[13px] text-muted tabular-nums">Semula {{ $last->old_date->translatedFormat('D, j M Y') }} {{ ClockTime::format($last->old_starts_at) }}</p>
+    <div class="mt-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:border-b md:border-line">
+        <x-admin.tabs label="Tampilan Pertemuan" :tabs="['kalender' => 'Kalender', 'daftar' => 'Daftar']" :urls="['kalender' => $urlFor(['tampilan' => 'kalender']), 'daftar' => $urlFor(['tampilan' => 'daftar'])]" :active="$view" class="md:border-b-0" />
+        <div class="flex items-center gap-2 pb-2 max-md:flex-wrap">
+            <x-admin.button href="{{ $urlFor(['bulan' => $month->subMonth()->format('Y-m')]) }}">Sebelumnya</x-admin.button>
+            <x-admin.button href="{{ $urlFor(['bulan' => today()->format('Y-m')]) }}">Hari ini</x-admin.button>
+            <x-admin.button href="{{ $urlFor(['bulan' => $month->addMonth()->format('Y-m')]) }}">Berikutnya</x-admin.button>
+        </div>
+    </div>
+    <h3 class="mt-4 text-[16px] font-semibold">{{ $month->translatedFormat('F Y') }}</h3>
+
+    @if ($view === 'kalender')
+        <div class="mt-3 flex flex-col gap-4">
+            <div class="hidden gap-2 md:grid {{ $hasSunday ? 'md:grid-cols-7' : 'md:grid-cols-6' }}" aria-hidden="true">
+                @foreach (range(0, $weekCols - 1) as $i)
+                    <p class="text-[13px] font-semibold text-muted">{{ $month->startOfWeek()->addDays($i)->translatedFormat('l') }}</p>
+                @endforeach
+            </div>
+            @foreach ($weeks as $week)
+                @php $weekItems = $shown->filter(fn ($m) => $m->date->between($week['start'], $week['start']->addDays(6))); @endphp
+                <section aria-label="Minggu {{ $week['start']->translatedFormat('j M') }}">
+                    @if ($weekItems->isNotEmpty())
+                        <h4 class="mb-2 text-[13px] font-semibold text-muted tabular-nums md:hidden">{{ $week['days']->first()->translatedFormat('j') }}–{{ $week['days']->last()->translatedFormat('j F') }}</h4>
                     @endif
-                </x-admin.td>
-                <x-admin.td label="" :actions="true" class="whitespace-nowrap">
-                    @if ($changeable)
-                        <div class="flex flex-wrap justify-end gap-x-4 max-md:justify-start">
-                            <x-admin.button variant="link" class="min-h-[44px]" data-dialog-open="ulang-{{ $m->id }}" commandfor="ulang-{{ $m->id }}" command="show-modal">Jadwalkan ulang</x-admin.button>
-                            <x-admin.button variant="link-danger" class="min-h-[44px]" data-dialog-open="batal-{{ $m->id }}" commandfor="batal-{{ $m->id }}" command="show-modal">Batalkan</x-admin.button>
-                        </div>
-                    @elseif ($m->status === MeetingStatus::Published)
-                        <span class="text-[13px] text-muted">Sudah dimulai</span>
-                    @endif
-                </x-admin.td>
-            </tr>
-        @endforeach
-    </x-admin.table>
-    @if ($items->count() > $shown->count())
-        <p class="mt-2 text-[13px] text-muted tabular-nums">Menampilkan {{ $shown->count() }} dari {{ $items->count() }} Pertemuan (diurutkan menurut tanggal).</p>
+                    <div class="grid gap-2 {{ $hasSunday ? 'md:grid-cols-7' : 'md:grid-cols-6' }}">
+                        @foreach (range(0, $weekCols - 1) as $i)
+                            @php $day = $week['start']->addDays($i); @endphp
+                            @php $dayItems = $weekItems->filter(fn ($m) => $m->date->isSameDay($day)); @endphp
+                            @if ($day->isSameMonth($month))
+                                <div @class(['flex min-h-24 flex-col gap-1.5 rounded-control border border-line bg-white p-2.5', 'max-md:hidden' => $dayItems->isEmpty()])>
+                                    <p class="text-[13px] text-muted tabular-nums"><span class="md:hidden">{{ $day->translatedFormat('D, j M') }}</span><span class="max-md:hidden">{{ $day->format('j') }}</span></p>
+                                    @foreach ($dayItems as $m)
+                                        @php $cancelled = $m->status === MeetingStatus::Cancelled; @endphp
+                                        @php $last = $m->reschedules->first(); @endphp
+                                        <button type="button" data-dialog-open="detail-{{ $m->id }}" commandfor="detail-{{ $m->id }}" command="show-modal" class="flex min-h-[44px] w-full flex-col items-start rounded-control px-1.5 py-1 text-left text-[13px] tabular-nums hover:bg-quiet {{ $cancelled ? 'text-muted' : '' }}">
+                                            <span class="{{ $cancelled ? 'line-through' : 'font-medium' }}">{{ ClockTime::format($m->starts_at) }} {{ $groupNames[$m->learning_group_id] ?? '' }}</span>
+                                            @if ($cancelled)<span class="text-danger">Dibatalkan</span>@elseif ($last)<span class="text-muted">Pindahan {{ $last->old_date->translatedFormat('j M') }}</span>@endif
+                                        </button>
+                                    @endforeach
+                                </div>
+                            @endif
+                        @endforeach
+                    </div>
+                </section>
+            @endforeach
+            @if ($shown->isEmpty())<p class="text-muted">Tidak ada Pertemuan pada bulan ini.</p>@endif
+        </div>
+    @else
+        <x-admin.table :heads="['Tanggal', 'Jam', 'Kelompok', 'Tentor', 'Status', '']" class="mt-3">
+            @forelse ($shown as $m)
+                @php $cancelled = $m->status === MeetingStatus::Cancelled; @endphp
+                @php $last = $m->reschedules->first(); @endphp
+                <tr class="align-top {{ $cancelled ? 'text-muted' : '' }}">
+                    <x-admin.td label="Tanggal" class="whitespace-nowrap tabular-nums {{ $cancelled ? 'line-through' : '' }}">{{ $m->date->translatedFormat('D, j M Y') }}</x-admin.td>
+                    <x-admin.td label="Jam" class="whitespace-nowrap tabular-nums">{{ ClockTime::format($m->starts_at) }}–{{ ClockTime::format($m->ends_at) }}</x-admin.td>
+                    <x-admin.td label="Kelompok" strong>{{ $groupNames[$m->learning_group_id] ?? '' }} <span class="font-mono text-[13px] font-normal text-muted">{{ $programCodes[$m->program_id] ?? '' }}</span></x-admin.td>
+                    <x-admin.td label="Tentor">{{ $tutorNames($m) }}</x-admin.td>
+                    <x-admin.td label="Status">
+                        <span class="{{ $cancelled ? 'text-danger' : '' }}">{{ $statusText($m) }}</span>
+                        @if ($cancelled)
+                            <p class="mt-1 text-[13px] break-words">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</p>
+                            <p class="text-[13px] break-words">Koordinasi: {{ $m->coordination_result }}</p>
+                        @elseif ($last)
+                            <p class="mt-1 text-[13px] text-muted tabular-nums">Semula {{ $last->old_date->translatedFormat('D, j M Y') }} {{ ClockTime::format($last->old_starts_at) }}</p>
+                        @endif
+                    </x-admin.td>
+                    <x-admin.td label="" :actions="true" class="whitespace-nowrap">
+                        <x-admin.button variant="link" class="min-h-[44px]" data-dialog-open="detail-{{ $m->id }}" commandfor="detail-{{ $m->id }}" command="show-modal">Lihat detail</x-admin.button>
+                    </x-admin.td>
+                </tr>
+            @empty
+                <tr><x-admin.td :colspan="6">Tidak ada Pertemuan pada bulan ini.</x-admin.td></tr>
+            @endforelse
+        </x-admin.table>
     @endif
 </section>
+
+{{-- Dialog Detail Pertemuan: jam, modul siswa, tentor, status, jadwalkan ulang dan batalkan. --}}
+@foreach ($shown as $m)
+    @php $cancelled = $m->status === MeetingStatus::Cancelled; @endphp
+    @php $started = $m->date->setTimeFromTimeString($m->starts_at)->lte($now); @endphp
+    @php $changeable = $m->status === MeetingStatus::Published && ! $started; @endphp
+    @php $last = $m->reschedules->first(); @endphp
+    <x-admin.dialog :id="'detail-'.$m->id" :title="($groupNames[$m->learning_group_id] ?? '').', '.$m->date->translatedFormat('l j F Y')">
+        <dl class="flex flex-col gap-3 text-[14px]">
+            <div class="flex justify-between gap-4"><dt class="text-muted">Jam</dt><dd class="text-right tabular-nums">{{ ClockTime::format($m->starts_at) }}–{{ ClockTime::format($m->ends_at) }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">Modul siswa</dt><dd class="text-right">{{ $programNames[$m->program_id] ?? ($programCodes[$m->program_id] ?? '') }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">Tentor</dt><dd class="text-right">{{ $tutorNames($m) }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-muted">Status</dt><dd class="text-right {{ $cancelled ? 'text-danger' : '' }}">{{ $statusText($m) }}@if ($started && $changeable === false && $m->status === MeetingStatus::Published), sudah dimulai @endif</dd></div>
+            @if ($cancelled)
+                <div class="flex justify-between gap-4"><dt class="text-muted">Alasan</dt><dd class="text-right break-words">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-muted">Koordinasi</dt><dd class="text-right break-words">{{ $m->coordination_result }}</dd></div>
+            @elseif ($last)
+                <div class="flex justify-between gap-4"><dt class="text-muted">Semula</dt><dd class="text-right tabular-nums">{{ $last->old_date->translatedFormat('D, j M Y') }} {{ ClockTime::format($last->old_starts_at) }}</dd></div>
+            @endif
+        </dl>
+        <div class="flex justify-end gap-3 max-md:flex-col-reverse">
+            <x-admin.button data-dialog-close>Tutup</x-admin.button>
+            @if ($changeable)
+                <x-admin.button variant="danger" data-dialog-close data-dialog-open="batal-{{ $m->id }}" commandfor="batal-{{ $m->id }}" command="show-modal">Batalkan Pertemuan</x-admin.button>
+                <x-admin.button variant="primary" data-dialog-close data-dialog-open="ulang-{{ $m->id }}" commandfor="ulang-{{ $m->id }}" command="show-modal">Jadwalkan ulang</x-admin.button>
+            @endif
+        </div>
+    </x-admin.dialog>
+@endforeach
 
 {{-- Dialog jadwal ulang dan pembatalan per Pertemuan. --}}
 @foreach ($shown as $m)
