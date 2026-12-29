@@ -5,6 +5,11 @@
     $awaiting = $period->status === PayrollPeriodStatus::AwaitingApproval;
     $deciding = in_array($period->status, [PayrollPeriodStatus::AwaitingApproval, PayrollPeriodStatus::PartiallyApproved], true);
     $total = (int) $summary['rows']->sum('total');
+    $rowsApproved = $summary['rows']->filter(fn ($x) => in_array($x['tutor_id'], $approved, true));
+    $rowsWaiting = $summary['rows']->reject(fn ($x) => in_array($x['tutor_id'], $approved, true));
+    $withWarning = $summary['rows']->filter(fn ($x) => count($x['warnings']) > 0)->count();
+    $anyWarning = $withWarning > 0;
+    $signed = fn (int $v) => ($v < 0 ? '−' : ($v > 0 ? '+' : '')).Format::rupiah(abs($v));
 @endphp
 <x-layouts.owner :title="'Honorarium '.$period->starts_on->translatedFormat('F Y')">
     <a href="{{ route('owner.honorarium') }}" class="inline-flex items-center gap-1 text-muted hover:text-ink"><x-icon name="chevron_left" class="size-4" /> Kembali ke daftar</a>
@@ -29,26 +34,87 @@
         <x-admin.alert class="mt-4">Ditolak: {{ $run->rejection_reason }}</x-admin.alert>
     @endif
 
-    <h3 class="mt-6 font-semibold">Ringkasan per tentor</h3>
-    <p class="text-caption text-muted">Nilai tidak dapat diubah Owner. Bila ada yang keliru, tolak dengan alasan agar Admin memperbaikinya.</p>
+    <dl class="mt-6 grid grid-cols-2 gap-3 [&_div]:min-w-0 [&_dt]:min-h-8 [&_dt]:leading-4 lg:grid-cols-4">
+        <div class="rounded-card border border-line bg-white p-4">
+            <dt class="text-caption text-muted">Total diajukan</dt>
+            <dd class="mt-1 text-[17px] leading-7 font-semibold tabular-nums sm:text-[20px]">{{ Format::rupiah($total) }}</dd>
+            <dd class="text-caption text-muted tabular-nums">{{ $summary['rows']->count() }} tentor</dd>
+        </div>
+        <div class="rounded-card border border-line bg-white p-4">
+            <dt class="text-caption text-muted">Sudah disetujui</dt>
+            <dd class="mt-1 text-[17px] leading-7 font-semibold text-success tabular-nums sm:text-[20px]">{{ Format::rupiah((int) $rowsApproved->sum('total')) }}</dd>
+            <dd class="text-caption text-muted tabular-nums">{{ $rowsApproved->count() }} tentor</dd>
+        </div>
+        <div class="rounded-card border border-line bg-white p-4">
+            <dt class="text-caption text-muted">Menunggu keputusan</dt>
+            <dd @class(['mt-1 text-[17px] leading-7 font-semibold tabular-nums sm:text-[20px]', 'text-warning' => $rowsWaiting->isNotEmpty()])>{{ Format::rupiah((int) $rowsWaiting->sum('total')) }}</dd>
+            <dd class="text-caption text-muted tabular-nums">{{ $rowsWaiting->count() }} tentor</dd>
+        </div>
+        <div class="rounded-card border border-line bg-white p-4">
+            <dt class="text-caption text-muted">Perlu dicek</dt>
+            <dd @class(['mt-1 text-[17px] leading-7 font-semibold tabular-nums sm:text-[20px]', 'text-danger' => $anyWarning])>{{ $withWarning }} tentor</dd>
+            <dd class="text-caption text-muted">{{ $anyWarning ? 'Ada peringatan pada rinciannya' : 'Tanpa peringatan' }}</dd>
+        </div>
+    </dl>
+
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+            <h3 class="font-semibold">Ringkasan per tentor</h3>
+            <p class="text-caption text-muted">Nilai tidak dapat diubah Owner. Bila ada yang keliru, tolak dengan alasan agar Admin memperbaikinya.</p>
+        </div>
+        @if ($deciding && $rowsWaiting->isNotEmpty())
+            <label class="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] font-medium">
+                <input type="checkbox" id="pilih-semua" class="size-5 accent-royal"> Pilih semua yang menunggu
+            </label>
+        @endif
+    </div>
     <form id="pilih" method="POST" action="{{ route('owner.honorarium.approve-tutors', $month) }}">@csrf</form>
-    <x-admin.table class="mt-3" :heads="['Tentor', 'Komponen', 'Penyesuaian', 'Total', 'Peringatan', 'Keputusan']" :right="[2,3]">
+    <x-admin.table class="mt-3" :heads="$anyWarning ? ['Tentor', 'Komponen', 'Penyesuaian', 'Total', 'Peringatan', 'Keputusan'] : ['Tentor', 'Komponen', 'Penyesuaian', 'Total', 'Keputusan']" :right="[2,3]">
                 @foreach ($summary['rows'] as $r)
                     @php $ok = in_array($r['tutor_id'], $approved, true); @endphp
-                    <tr>
-                        <x-admin.td label="Tentor" lead strong><span class="inline-flex items-center gap-3">@if ($deciding) @unless ($ok)<input class="size-5 accent-royal" type="checkbox" form="pilih" name="tutor_ids[]" value="{{ $r['tutor_id'] }}" aria-label="Pilih {{ $r['tutor'] }}">@endunless @endif <a class="font-semibold text-royal hover:underline" href="{{ route('owner.honorarium.tutor', [$month, $r['tutor_id']]) }}">{{ $r['tutor'] }}</a></span></x-admin.td>
-                        <x-admin.td label="Komponen">@foreach ($r['components'] as $c)<span class="block md:whitespace-nowrap">{{ $c['name'] }} ×{{ $c['quantity'] }} <span class="text-muted">({{ Format::rupiah($c['amount']) }})</span></span>@endforeach</x-admin.td>
-                        <x-admin.td label="Penyesuaian" class="md:text-right">{{ Format::rupiah($r['adjustments']) }}</x-admin.td>
-                        <x-admin.td label="Total" class="md:text-right" strong>{{ Format::rupiah($r['total']) }}</x-admin.td>
-                        <x-admin.td label="Peringatan">@forelse ($r['warnings'] as $w)<x-chip tone="warning">{{ $w }}</x-chip> @empty — @endforelse</x-admin.td>
-                        <x-admin.td label="Keputusan">@if ($ok)<x-chip tone="success">Disetujui</x-chip>@if (! in_array($r['tutor_id'], $paid, true))<button type="button" class="ml-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-danger hover:underline" data-dialog-open="batal-{{ $r['tutor_id'] }}" commandfor="batal-{{ $r['tutor_id'] }}" command="show-modal">Batalkan</button>@endif @elseif ($period->status === PayrollPeriodStatus::Rejected)<x-chip tone="danger">Dikembalikan</x-chip>@else<x-chip tone="warning">Menunggu</x-chip>@endif</x-admin.td>
+                    <tr @class(['align-top', 'bg-canvas/60' => ! $ok && $deciding])>
+                        <x-admin.td label="Tentor" lead strong class="align-top">
+                            <span class="inline-flex items-start gap-3">
+                                @if ($deciding)
+                                    @unless ($ok)<input type="checkbox" form="pilih" name="tutor_ids[]" value="{{ $r['tutor_id'] }}" aria-label="Pilih {{ $r['tutor'] }}" class="mt-0.5 size-5 shrink-0 accent-royal">@else<span class="size-5 shrink-0" aria-hidden="true"></span>@endunless
+                                @endif
+                                <a class="font-semibold text-royal hover:underline" href="{{ route('owner.honorarium.tutor', [$month, $r['tutor_id']]) }}">{{ $r['tutor'] }}</a>
+                            </span>
+                        </x-admin.td>
+                        <x-admin.td label="Komponen" class="align-top max-md:flex-col max-md:items-stretch max-md:gap-1.5">
+                            <ul class="w-full min-w-[240px] max-md:min-w-0 md:max-w-[340px]">
+                                @foreach ($r['components'] as $c)
+                                    <li class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 py-0.5 text-left tabular-nums">
+                                        <span>{{ $c['name'] }} <span class="text-muted">×{{ $c['quantity'] }}</span></span>
+                                        <span class="text-right">{{ Format::rupiah($c['amount']) }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </x-admin.td>
+                        <x-admin.td label="Penyesuaian" class="align-top tabular-nums md:text-right">
+                            <span @class(['text-danger' => $r['adjustments'] < 0, 'text-success' => $r['adjustments'] > 0, 'text-muted' => $r['adjustments'] === 0])>{{ $r['adjustments'] === 0 ? '—' : $signed($r['adjustments']) }}</span>
+                        </x-admin.td>
+                        <x-admin.td label="Total" strong class="align-top text-[15px] tabular-nums md:text-right">{{ Format::rupiah($r['total']) }}</x-admin.td>
+                        @if ($anyWarning)
+                            <x-admin.td label="Peringatan" class="align-top"><span class="flex flex-wrap gap-1.5">@forelse ($r['warnings'] as $w)<x-chip tone="warning">{{ $w }}</x-chip>@empty<span class="text-muted">—</span>@endforelse</span></x-admin.td>
+                        @endif
+                        <x-admin.td label="Keputusan" class="align-top">@if ($ok)<x-chip tone="success">Disetujui</x-chip>@if (! in_array($r['tutor_id'], $paid, true))<button type="button" class="ml-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-danger hover:underline" data-dialog-open="batal-{{ $r['tutor_id'] }}" commandfor="batal-{{ $r['tutor_id'] }}" command="show-modal">Batalkan</button>@endif @elseif ($period->status === PayrollPeriodStatus::Rejected)<x-chip tone="danger">Dikembalikan</x-chip>@else<x-chip tone="warning">Menunggu</x-chip>@endif</x-admin.td>
                     </tr>
                 @endforeach
+                <tr class="max-md:hidden font-semibold">
+                    <x-admin.td label="" strong class="border-t-2 border-line bg-canvas">Jumlah ({{ $summary['rows']->count() }} tentor)</x-admin.td>
+                    <x-admin.td label="" class="border-t-2 border-line bg-canvas"></x-admin.td>
+                    <x-admin.td label="" class="border-t-2 border-line bg-canvas tabular-nums md:text-right">{{ $signed((int) $summary['rows']->sum('adjustments')) }}</x-admin.td>
+                    <x-admin.td label="" strong class="border-t-2 border-line bg-canvas text-[15px] tabular-nums md:text-right">{{ Format::rupiah($total) }}</x-admin.td>
+                    @if ($anyWarning)<x-admin.td label="" class="border-t-2 border-line bg-canvas"></x-admin.td>@endif
+                    <x-admin.td label="" class="border-t-2 border-line bg-canvas"></x-admin.td>
+                </tr>
             </x-admin.table>
 
     @if ($deciding)
-        <div class="mt-6 flex flex-wrap gap-3">
-            <button type="submit" form="pilih" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-pending-label="Menyimpan…">Setujui tentor terpilih</button>
+        <div class="sticky bottom-[76px] z-10 mt-4 flex flex-wrap items-center gap-3 rounded-card border border-line bg-white p-3 md:bottom-4">
+            <p class="mr-auto px-2 text-[14px] max-md:w-full text-muted tabular-nums"><strong id="jumlah-dipilih" class="text-ink">0</strong> tentor dipilih</p>
+            <button type="submit" form="pilih" id="setujui-terpilih" disabled class="max-md:w-full inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-pending-label="Menyimpan…">Setujui tentor terpilih</button>
             <form method="POST" action="{{ route('owner.honorarium.approve', $month) }}">@csrf<button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Setujui {{ $awaiting ? 'semua' : 'sisanya' }}</button></form>
             @if ($awaiting)<button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-dialog-open="tolak" commandfor="tolak" command="show-modal">Tolak</button>@endif
         </div>
@@ -85,4 +151,22 @@
             </dialog>
         @endif
     @endforeach
+    @if ($deciding)
+        <script>
+            (() => {
+                const boxes = () => [...document.querySelectorAll('input[name="tutor_ids[]"]')];
+                const all = document.getElementById('pilih-semua');
+                const out = document.getElementById('jumlah-dipilih');
+                const sync = () => {
+                    const b = boxes(), n = b.filter((x) => x.checked).length;
+                    if (out) out.textContent = n;
+                    const go = document.getElementById('setujui-terpilih'); if (go) go.disabled = n === 0;
+                    if (all) { all.checked = b.length > 0 && n === b.length; all.indeterminate = n > 0 && n < b.length; }
+                };
+                all?.addEventListener('change', () => { boxes().forEach((x) => { x.checked = all.checked; }); sync(); });
+                boxes().forEach((x) => x.addEventListener('change', sync));
+                sync();
+            })();
+        </script>
+    @endif
 </x-layouts.owner>
