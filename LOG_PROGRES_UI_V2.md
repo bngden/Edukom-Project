@@ -69,3 +69,13 @@ Selisih utama vs Admin v2: sidebar Owner memakai tab cekung `.nav-item` (bukan k
 | 5 | Kebijakan | komponen-honor/*, parameter/*, alasan-penolakan, masa-simpan, _partial | form & dialog lama | x-admin.card/field/dialog/button | data-dialog-*, _value-input |
 | 6 | Pengaturan & state | riwayat, _version-history, _scheduled-change, _retention-summary, x-alert → x-admin.alert | state kosong/pesan | x-admin.alert/table | — |
 Tes yang mengunci teks Owner: tests/Feature/Web/OwnerPagesTest, OwnerPolicyPagesTest, tests/Feature/Owner/* (teks seperti "Perlu dikonfigurasi", "Perubahan terjadwal", "Setujui semua", "aria-current=\"page\"" dipertahankan).
+
+### Portal Owner v2 — eksekusi (feat/ui-owner-v2)
+| Batch | Isi | Commit |
+|---|---|---|
+| 1 Shell | sidebar, drawer (logo reverse, tombol X), footer profil 1 baris, navigasi bawah HP, bar merek HP | 4df7efb |
+| 2 Beranda | x-admin.card, grid akses persetujuan, kartu pembersihan, header kartu wrap di HP | 66cd275 |
+| 3 Semua modul | btn → tombol admin v2, x-alert → x-admin.alert, dialog (kartu 16px, lembar bawah di HP), tabel → x-admin.table/td (kartu per baris di HP) di honorarium/show+tutor, pembayaran, izin | 2e57e24 |
+| 4 Poles | angka rata kanan, tab filter bisa digulir, kartu putih, shadow dihapus | f62d77e |
+Uji: 21 halaman Owner di 390px, overflow horizontal 0 px; npm run build lolos; Pest 1540/1541 (1 gagal = flaky unique constraint di Enrollment, lulus 3× bila dijalankan sendiri); tak ada berkas app/routes/database/config di diff 7df87f4..HEAD.
+Belum: tabel di aset/index, pembelajaran/*, pengadaan, penyesuaian, eskalasi, komponen-honor, riwayat masih berupa daftar `ul` (sudah putih/berbingkai, bukan x-admin.table). Belum diverifikasi di browser sungguhan: hover/focus/transisi dan dialog (hanya lewat Chromium headless statis + vision).
