@@ -10,11 +10,6 @@ beforeEach(function () {
     $this->withoutVite();
 });
 
-dataset('admin_pages', fn () => array_map(
-    fn (string $slug) => "/admin/{$slug}",
-    AdminMenu::placeholderSlugs(),
-));
-
 it('admin membuka Beranda Admin dengan sidebar sesuai menu referensi', function () {
     actingAsRole(Role::Admin);
 
@@ -35,18 +30,19 @@ it('kartu Akses cepat di Beranda menautkan ke halaman menunya', function () {
         ->assertSee(route('admin.verifikasi-laporan'), false);
 });
 
-it('admin membuka setiap halaman menu dan melihat kebutuhan SRS-nya', function (string $url) {
+it('admin membuka setiap halaman kerangka (bila ada) dan melihat kebutuhan SRS-nya', function () {
     actingAsRole(Role::Admin);
 
-    $slug = mb_substr($url, mb_strlen('/admin/'));
-    $item = AdminMenu::items()[$slug];
+    foreach (AdminMenu::placeholderSlugs() as $slug) {
+        $this->get("/admin/{$slug}")
+            ->assertOk()
+            ->assertSee(AdminMenu::items()[$slug]['title'])
+            ->assertSee('Halaman ini belum tersedia.')
+            ->assertSee('aria-current="page"', false);
+    }
 
-    $this->get($url)
-        ->assertOk()
-        ->assertSee($item['title'])
-        ->assertSee('Halaman ini belum tersedia.')
-        ->assertSee('aria-current="page"', false);
-})->with('admin_pages');
+    expect(true)->toBeTrue();
+});
 
 it('setiap menu di sidebar punya rute, tidak ada yang nonaktif lagi', function () {
     actingAsRole(Role::Admin);

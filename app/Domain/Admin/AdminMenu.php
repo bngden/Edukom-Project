@@ -48,9 +48,8 @@ class AdminMenu
                 self::item('rekap-izin', 'Rekap Izin', 'format_list_bulleted', 'AD-19', 'Pemantauan Rekap Izin dan Penggantian', 'riwayat izin dan penggantian (AD-16 sampai AD-18)'),
             ],
             'Presensi & Honor' => [
-                self::item('presensi-harian', 'Presensi Harian', 'pin_drop', 'AD-20', 'Pemantauan Presensi Harian', 'presensi tentor (TN-13) dan jadwal terbit (AD-08)'),
+                self::item('presensi', 'Presensi Harian', 'pin_drop', 'AD-20, AD-22', 'Pemantauan dan Validasi Presensi Harian', null),
                 self::item('koreksi-presensi', 'Koreksi Presensi', 'edit_note', 'AD-21', 'Peninjauan Koreksi Presensi', 'pengajuan koreksi dari tentor (TN-13)'),
-                self::item('validasi-presensi', 'Validasi Presensi', 'check_circle', 'AD-22', 'Validasi Presensi', 'presensi harian (AD-20)'),
                 self::item('periode-rekap', 'Periode & Rekap', 'history', 'AD-23', 'Rekap Presensi dan Penutupan Periode', 'presensi tervalidasi (AD-22)'),
                 self::item('honorarium', 'Honorarium', 'toll', 'AD-24, AD-25', 'Perhitungan Honorarium, Pengajuan, dan Pemantauan Slip', 'rekap periode (AD-23); komponen honor dan parameter sudah tersedia dari irisan Owner'),
                 self::item('sanggahan', 'Sanggahan', 'balance', 'AD-26', 'Penanganan Sanggahan Honorarium', 'slip honorarium terbit (AD-25)'),
