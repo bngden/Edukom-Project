@@ -43,8 +43,7 @@ class LearningGroup extends Model
     }
 
     /** Kelas "4A, 4B" per kelompok, diisi sekali per pembagian dan dibuang tiap request/tes selesai. */
-    private static array $classMemo = [];
-    private static ?string $memoToken = null;
+    private static ?\WeakMap $memos = null;
 
     /**
      * Nama untuk ditampilkan: "Kelompok A (5A)" atau "Kelompok A (4A, 4B)" untuk kelompok gabungan kelas.
@@ -59,7 +58,14 @@ class LearningGroup extends Model
 
     public static function forgetLabels(): void
     {
-        self::$classMemo = [];
+        self::$memos = new \WeakMap;
+    }
+
+    private static function memoFor(object $key): \stdClass
+    {
+        self::$memos ??= new \WeakMap;
+
+        return self::$memos[$key] ??= (object) ['data' => []];
     }
 
     private static function classesFor(self $group): string
@@ -68,18 +74,14 @@ class LearningGroup extends Model
         $divisionId = $group->getAttribute('group_division_id') ?? self::query()->whereKey($group->id)->value('group_division_id');
         $group->setAttribute('group_division_id', $divisionId);
 
-        // Memo hanya berlaku di dalam satu request: token berubah tiap request baru (juga tiap tes).
-        $token = (string) (request()?->attributes->get('_group_label_token') ?? spl_object_id(request() ?? new \stdClass));
-        if (self::$memoToken !== $token) {
-            self::$classMemo = [];
-            self::$memoToken = $token;
-        }
-
-        if (! array_key_exists($group->id, self::$classMemo)) {
+        // Memo terikat pada objek request yang sedang berjalan (WeakMap), jadi tidak bocor ke request atau tes lain.
+        $request = request();
+        $memo = self::memoFor($request);
+        if (! array_key_exists($group->id, $memo->data)) {
             $division = GroupDivision::query()->find($group->group_division_id, ['id', 'school_id', 'academic_year']);
 
             if ($division === null) {
-                return self::$classMemo[$group->id] = '';
+                return $memo->data[$group->id] = '';
             }
 
             $ids = self::query()->where('group_division_id', $division->id)->pluck('id');
@@ -91,10 +93,10 @@ class LearningGroup extends Model
                 ->select('gm.learning_group_id', 'sc.name')->distinct()->get()->groupBy('learning_group_id');
 
             foreach ($ids as $id) {
-                self::$classMemo[$id] = collect($rows->get($id, []))->pluck('name')->unique()->sort(SORT_NATURAL)->values()->join(', ');
+                $memo->data[$id] = collect($rows->get($id, []))->pluck('name')->unique()->sort(SORT_NATURAL)->values()->join(', ');
             }
         }
 
-        return self::$classMemo[$group->id] ?? '';
+        return $memo->data[$group->id] ?? '';
     }
 }

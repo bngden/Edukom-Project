@@ -511,3 +511,30 @@ it('tamu menerima 401', function () {
         ->assertUnauthorized()
         ->assertJsonPath('code', 'UNAUTHENTICATED');
 });
+
+it('dialog Tambah Kesepakatan menyiapkan satu baris per kelompok Final, dan baris kosong tidak menahan simpan', function () {
+    $this->withoutVite();
+    actingAsRole(Role::Admin);
+    agreementWorld();
+    $page = "/admin/kesepakatan-kalender?tab=kesepakatan&sekolah={$this->school->id}&tahun=2026/2027&semester=odd";
+
+    $this->get($page)->assertOk()
+        ->assertSee('name="rows[0][learning_group_id]" value="'.$this->groupA->id.'"', false)
+        ->assertSee($this->groupA->label());
+
+    $this->post(route('admin.kesepakatan-kalender.agreements.store', $this->school), [
+        ...agreementPayload(['blanko' => null]),
+        'rows' => [['program_id' => '', 'learning_group_id' => (string) $this->groupA->id, 'weekday' => '', 'starts_at' => '']],
+    ])->assertRedirect()->assertSessionHas('status', 'Kesepakatan jadwal dicatat (Belum Lengkap).');
+});
+
+it('dialog Tambah Kesepakatan tanpa kelompok Final menyembunyikan baris jadwal dan memberi tautan ke Kelompok', function () {
+    $this->withoutVite();
+    actingAsRole(Role::Admin);
+    agreementWorld();
+    \App\Models\GroupDivision::query()->update(['status' => \App\Enums\GroupDivisionStatus::Draft]);
+
+    $this->get("/admin/kesepakatan-kalender?tab=kesepakatan&sekolah={$this->school->id}&tahun=2026/2027&semester=odd")->assertOk()
+        ->assertSee('Kelompok belum final. Simpan dulu, lalu lengkapi setelah kelompok selesai.')
+        ->assertSee('Buka Kelompok');
+});
