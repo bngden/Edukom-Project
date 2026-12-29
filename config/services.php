@@ -14,6 +14,12 @@ return [
     |
     */
 
+    // Geoapify: tile peta, geocoding, dan routing. Key hanya dari env, jangan ditulis di kode.
+    'geoapify' => [
+        'key' => env('GEOAPIFY_API_KEY'),
+        'tile_style' => env('GEOAPIFY_TILE_STYLE', 'osm-bright'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

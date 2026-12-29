@@ -3,7 +3,7 @@
 @php
     $value = fn (string $field) => $bag->any() ? old($field) : ($values[$field] ?? '');
 @endphp
-<fieldset data-location-picker class="flex flex-col gap-3 sm:col-span-2">
+<fieldset data-location-picker data-geoapify-key="{{ config('services.geoapify.key') }}" data-tile-style="{{ config('services.geoapify.tile_style') }}" class="flex flex-col gap-3 sm:col-span-2">
     <legend class="sr-only">Lokasi dan radius area sekolah</legend>
     <div data-location-map class="h-[200px] w-full overflow-hidden rounded-[8px] border border-line bg-quiet" role="application" aria-label="Peta lokasi sekolah"></div>
     <div class="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">

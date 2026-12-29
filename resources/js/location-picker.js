@@ -13,6 +13,23 @@ function parse(input) {
     return Number.isFinite(value) ? value : null;
 }
 
+// Tile Geoapify bila key tersedia (atribusi Geoapify dan OpenStreetMap wajib tampil); tanpa key
+// kembali ke tile OpenStreetMap agar peta tetap berfungsi.
+function tileLayerFor(root) {
+    const key = root.dataset.geoapifyKey;
+    const style = root.dataset.tileStyle || 'osm-bright';
+    const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+    if (!key) {
+        return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osm });
+    }
+
+    return L.tileLayer(`https://maps.geoapify.com/v1/tile/${style}/{z}/{x}/{y}{r}.png?apiKey=${encodeURIComponent(key)}`, {
+        maxZoom: 19,
+        attribution: `Powered by <a href="https://www.geoapify.com/">Geoapify</a> | ${osm} contributors`,
+    });
+}
+
 function setup(root) {
     const lat = root.querySelector('[data-location-lat]');
     const lng = root.querySelector('[data-location-lng]');
@@ -73,10 +90,7 @@ function setup(root) {
     const init = () => {
         const p = point();
         map = L.map(canvas, { scrollWheelZoom: false }).setView(p ?? FALLBACK_CENTER, p ? POINT_ZOOM : FALLBACK_ZOOM);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(map);
+        tileLayerFor(root).addTo(map);
         map.on('click', (e) => write(e.latlng));
         draw();
     };
