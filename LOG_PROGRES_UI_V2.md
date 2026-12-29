@@ -124,3 +124,10 @@ Dialog Tambah/Ubah Kesepakatan: satu baris per kelompok Final (kelompok terkunci
 - Batch 1-3: klien server `ApiIndonesia` (key hanya di .env, proxy backend), autocomplete sekolah di form Admin, sinkron libur nasional + cuti bersama (`holidays:sync`, jadwal bulanan, tombol Admin). Libur manual tidak pernah ditimpa; tahun kosong (2025/2028) tidak menghapus apa pun.
 - Batch 4: komponen `x-calendar.month` dipakai di Admin Jadwal, Admin Tanggal Tidak Efektif (klik tanggal membuka dialog Tambah), dan Tentor (hanya baca). Warna: libur merah, cuti bersama jingga, tidak efektif kuning, Pertemuan biru. Pratinjau dampak di tab Kesepakatan (`AgreementImpact`, tidak memblokir simpan).
 - Pest penuh: 1606 lulus, 1 gagal flaky (nama kelas acak bentrok di `CalendarTest`), lulus 3x bila dijalankan sendiri. Pest penuh perlu `php -d memory_limit=1G`.
+
+## Keputusan sisa lima butir (30 Des 2026)
+- Laporan Pertemuan Tentor memakai nilai mingguan `StudentGrades` (rute simpan sama dengan menu Siswa → Nilai); kegiatan penilaian lama tetap tampil bila ada.
+- Admin: tombol **Unduh Excel** di detail penilaian (`admin.kegiatan-penilaian.kelompok.unduh`), penulis xlsx tanpa dependensi baru (`Domain/Reporting/XlsxWriter`).
+- Laporan cetak: Rekap Nilai Siswa (dari `StudentGrades`, header berkelompok, Rata-rata/tertinggi/terendah, tanda tangan), Rekap Portofolio Siswa, dan Portofolio Siswa.
+- **Batch 9 (`school_computer_count`) tidak ditambahkan.** Hitung usulan hanya memakai boolean `school_computers`, dan `GroupMath` untuk komputer sekolah dibatasi tentor, bukan jumlah komputer. Kolom baru tanpa sumber data dan tanpa pemakai hanya menambah isian yang harus diisi Admin. Bila nanti perlu: migrasi nullable di `school_cooperations`, isian di tab Kesepakatan, lalu dipakai `GroupMath`.
+- Stash login: isinya sudah ada di `feat/login-redesign` (yang lebih baru); stash dibuang, cadangan patch di scratch.
