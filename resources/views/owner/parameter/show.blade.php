@@ -48,7 +48,7 @@
         <section aria-labelledby="nilai-baru">
             <h3 id="nilai-baru" class="text-[16px] leading-6 font-semibold">{{ $current || $scheduled ? 'Tetapkan nilai baru' : 'Tetapkan nilai' }}</h3>
 
-            <form method="POST" action="{{ route('owner.parameter.versions.store', $parameter) }}" class="mt-4 flex flex-col gap-5 rounded-card border border-line p-5" novalidate>
+            <form method="POST" action="{{ route('owner.parameter.versions.store', $parameter) }}" class="mt-4 flex flex-col gap-5 rounded-card border border-line bg-white p-5" novalidate>
                 @csrf
                 @error('general')
                     <x-admin.alert>{{ $message }}</x-admin.alert>

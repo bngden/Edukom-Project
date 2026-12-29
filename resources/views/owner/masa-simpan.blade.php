@@ -7,7 +7,7 @@
     <div class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-labelledby="per-jenis">
             <h2 id="per-jenis" class="text-[16px] leading-6 font-semibold">Masa simpan per jenis data</h2>
-            <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+            <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
                 @foreach ($types as ['label' => $label, 'parameter' => $parameter, 'current' => $current, 'scheduled' => $scheduled])
                     <li class="grid items-center gap-x-6 gap-y-1.5 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                         <span class="font-medium">{{ $label }}</span>
@@ -40,7 +40,7 @@
                         <a href="{{ route('owner.riwayat', ['subject_type' => 'retention_run']) }}" class="link text-caption">Lihat di Riwayat Perubahan</a>
                     @endif
                 </div>
-                <div class="mt-3 rounded-card border border-line px-5 py-4">
+                <div class="mt-3 rounded-card border border-line bg-white px-5 py-4">
                     @if ($lastRun)
                         <div class="flex items-start justify-between gap-3">
                             <p>
@@ -58,7 +58,7 @@
 
             <section aria-labelledby="uji-pembersihan">
                 <h2 id="uji-pembersihan" class="text-[16px] leading-6 font-semibold">Uji pembersihan</h2>
-                <div class="mt-3 rounded-card border border-line px-5 py-4">
+                <div class="mt-3 rounded-card border border-line bg-white px-5 py-4">
                     @if ($dryRun)
                         <p>Perkiraan bila dijalankan sekarang:</p>
                         @include('owner._retention-summary', ['run' => $dryRun])

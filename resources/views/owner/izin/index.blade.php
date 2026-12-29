@@ -18,11 +18,11 @@
     </form>
 
     @if ($rows->isEmpty())
-        <p class="mt-6 rounded-card border border-line px-6 py-10 text-center text-muted">Tidak ada izin pada penyaring ini.</p>
+        <p class="mt-6 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Tidak ada izin pada penyaring ini.</p>
     @else
         <x-admin.table class="mt-4" :heads="['Tentor', 'Jumlah izin', 'Sesi digantikan', 'Sesi menggantikan', 'Penanda']" :right="[1,2,3]">
                     @foreach ($rows as $r)
-                        <tr><x-admin.td label="Tentor"  strong>{{ $r['tutor'] }}</x-admin.td><x-admin.td label="Jumlah izin" >{{ $r['leaves'] }}</x-admin.td><x-admin.td label="Sesi digantikan" >{{ $r['replaced_sessions'] }}</x-admin.td><x-admin.td label="Sesi menggantikan" >{{ $r['replacing_sessions'] }}</x-admin.td>
+                        <tr><x-admin.td label="Tentor"  strong>{{ $r['tutor'] }}</x-admin.td><x-admin.td label="Jumlah izin" class="md:text-right" >{{ $r['leaves'] }}</x-admin.td><x-admin.td label="Sesi digantikan" class="md:text-right" >{{ $r['replaced_sessions'] }}</x-admin.td><x-admin.td label="Sesi menggantikan" class="md:text-right" >{{ $r['replacing_sessions'] }}</x-admin.td>
                             <x-admin.td label="Penanda" >@if ($r['over_threshold'])<x-chip tone="warning">Melampaui ambang</x-chip>@else — @endif</x-admin.td></tr>
                     @endforeach
                 </x-admin.table>

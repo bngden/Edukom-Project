@@ -45,12 +45,12 @@
     @endif
 
     @if ($logs->isEmpty())
-        <div class="mt-6 flex flex-col items-center gap-3 rounded-card border border-line px-6 py-12 text-center">
+        <div class="mt-6 flex flex-col items-center gap-3 rounded-card border border-line bg-white px-6 py-12 text-center">
             <x-icon name="history" class="size-10 text-muted" />
             <p class="text-muted">{{ $filtered ? 'Tidak ada riwayat yang cocok dengan penyaring ini.' : 'Belum ada perubahan yang tercatat.' }}</p>
         </div>
     @else
-        <div class="mt-6 rounded-card border border-line">
+        <div class="mt-6 rounded-card border border-line bg-white">
             <div class="hidden grid-cols-[150px_170px_minmax(0,1fr)_minmax(0,1fr)_100px] gap-4 border-b border-line px-5 py-2.5 text-caption font-medium text-muted md:grid">
                 <span>Waktu</span><span>Pelaku</span><span>Aktivitas</span><span>Data</span><span>Perubahan</span>
             </div>

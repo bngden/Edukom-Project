@@ -36,7 +36,7 @@
     @endif
 
     @if ($decided)
-        <div class="mt-5 rounded-card border border-line px-5 py-4">
+        <div class="mt-5 rounded-card border border-line bg-white px-5 py-4">
             <p class="font-medium">{{ $r->status->label() }} {{ Format::dateTime($r->decided_at) }}@if ($r->decider) oleh {{ $r->decider->name }}@endif</p>
             @if ($r->decision_note)
                 <p class="mt-1">{{ $r->status === ProcurementStatus::Rejected ? 'Alasan penolakan' : 'Catatan' }}: {{ $r->decision_note }}</p>
@@ -50,7 +50,7 @@
             @csrf
             <h3 class="font-semibold">Kebutuhan dan keputusan</h3>
             <p class="text-caption text-muted">Isi jumlah disetujui (0 untuk tidak disetujui), spesifikasi, dan perkiraan anggaran per item. Penolakan memakai tombol di bawah dan bersifat final.</p>
-            <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+            <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
                 @foreach ($r->items as $i)
                     <li class="flex flex-col gap-3 px-5 py-4">
                         <input type="hidden" name="items[{{ $i->id }}][id]" value="{{ $i->id }}">
@@ -76,7 +76,7 @@
         </form>
     @else
         <h3 class="mt-6 font-semibold">Kebutuhan</h3>
-        <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+        <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($r->items as $i)
                 <li class="px-5 py-4">
                     <p><span class="font-medium">{{ $i->type->name }}</span> · diajukan {{ $i->quantity }}@if ($r->status === ProcurementStatus::Approved) · disetujui {{ $i->approved_quantity }} · diterima {{ $received[$i->id] ?? 0 }}@endif</p>

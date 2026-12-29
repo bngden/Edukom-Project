@@ -37,9 +37,9 @@
                     @php $ok = in_array($r['tutor_id'], $approved, true); @endphp
                     <tr>
                         <x-admin.td label="Tentor" lead strong><span class="inline-flex items-center gap-3">@if ($deciding) @unless ($ok)<input class="size-5 accent-royal" type="checkbox" form="pilih" name="tutor_ids[]" value="{{ $r['tutor_id'] }}" aria-label="Pilih {{ $r['tutor'] }}">@endunless @endif <a class="font-semibold text-royal hover:underline" href="{{ route('owner.honorarium.tutor', [$month, $r['tutor_id']]) }}">{{ $r['tutor'] }}</a></span></x-admin.td>
-                        <x-admin.td label="Komponen">@foreach ($r['components'] as $c){{ $c['name'] }} ×{{ $c['quantity'] }} ({{ Format::rupiah($c['amount']) }})@unless ($loop->last)<br>@endunless @endforeach</x-admin.td>
-                        <x-admin.td label="Penyesuaian">{{ Format::rupiah($r['adjustments']) }}</x-admin.td>
-                        <x-admin.td label="Total" strong>{{ Format::rupiah($r['total']) }}</x-admin.td>
+                        <x-admin.td label="Komponen">@foreach ($r['components'] as $c)<span class="block md:whitespace-nowrap">{{ $c['name'] }} ×{{ $c['quantity'] }} <span class="text-muted">({{ Format::rupiah($c['amount']) }})</span></span>@endforeach</x-admin.td>
+                        <x-admin.td label="Penyesuaian" class="md:text-right">{{ Format::rupiah($r['adjustments']) }}</x-admin.td>
+                        <x-admin.td label="Total" class="md:text-right" strong>{{ Format::rupiah($r['total']) }}</x-admin.td>
                         <x-admin.td label="Peringatan">@forelse ($r['warnings'] as $w)<x-chip tone="warning">{{ $w }}</x-chip> @empty — @endforelse</x-admin.td>
                         <x-admin.td label="Keputusan">@if ($ok)<x-chip tone="success">Disetujui</x-chip>@if (! in_array($r['tutor_id'], $paid, true))<button type="button" class="ml-2 inline-flex min-h-[44px] items-center text-[13px] font-medium text-danger hover:underline" data-dialog-open="batal-{{ $r['tutor_id'] }}" commandfor="batal-{{ $r['tutor_id'] }}" command="show-modal">Batalkan</button>@endif @elseif ($period->status === PayrollPeriodStatus::Rejected)<x-chip tone="danger">Dikembalikan</x-chip>@else<x-chip tone="warning">Menunggu</x-chip>@endif</x-admin.td>
                     </tr>

@@ -10,7 +10,7 @@
                 @foreach ($tabs as $value => $label)
                     <label class="cursor-pointer">
                         <input type="radio" name="status" value="{{ $value }}" class="peer sr-only" @checked($status === $value) onchange="this.form.submit()">
-                        <span class="block rounded-[9px] px-3.5 py-1.5 font-medium text-muted transition-colors peer-checked:bg-white peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-royal">{{ $label }}</span>
+                        <span class="block rounded-[9px] px-3.5 py-1.5 font-medium text-muted transition-colors peer-checked:bg-white peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-royal">{{ $label }}</span>
                     </label>
                 @endforeach
             </div>
@@ -28,12 +28,12 @@
     @endif
 
     @if ($reasons->isEmpty())
-        <div class="mt-6 flex flex-col items-center gap-3 rounded-card border border-line px-6 py-12 text-center">
+        <div class="mt-6 flex flex-col items-center gap-3 rounded-card border border-line bg-white px-6 py-12 text-center">
             <x-icon name="format_list_bulleted" class="size-10 text-muted" />
             <p class="text-muted">{{ filled($search) || $status !== 'all' ? 'Tidak ada alasan yang cocok.' : 'Belum ada alasan penolakan.' }}</p>
         </div>
     @else
-        <ul class="mt-6 divide-y divide-line rounded-card border border-line">
+        <ul class="mt-6 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($reasons as $reason)
                 @php($used = $reason->usage_count)
                 <li class="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4 sm:flex-nowrap">

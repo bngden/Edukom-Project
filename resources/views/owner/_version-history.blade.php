@@ -4,9 +4,9 @@
     use App\Support\Format;
 @endphp
 @if ($versions->isEmpty())
-    <p class="mt-4 rounded-card border border-line px-5 py-6 text-muted">{{ $empty }}</p>
+    <p class="mt-4 rounded-card border border-line bg-white px-5 py-6 text-muted">{{ $empty }}</p>
 @else
-    <ol class="mt-4 divide-y divide-line rounded-card border border-line">
+    <ol class="mt-4 divide-y divide-line rounded-card border border-line bg-white">
         @foreach ($versions as $version)
             @php($status = $version->versionStatus())
             <li class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-5 py-4">

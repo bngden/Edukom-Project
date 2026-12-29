@@ -71,7 +71,7 @@
 
                     <form method="POST" novalidate
                           action="{{ $tiered ? route('owner.komponen-honor.tier-sets.store', $honor) : route('owner.komponen-honor.rates.store', $honor) }}"
-                          class="mt-4 flex flex-col gap-5 rounded-card border border-line p-5" @if ($tiered) data-tier-editor @endif>
+                          class="mt-4 flex flex-col gap-5 rounded-card border border-line bg-white p-5" @if ($tiered) data-tier-editor @endif>
                         @csrf
                         <input type="hidden" name="_bag" value="{{ $tiered ? 'tiers' : 'rate' }}">
                         @if ($bag->has('general'))
@@ -154,7 +154,7 @@
 
             <section aria-labelledby="info-komponen">
                 <h3 id="info-komponen" class="text-[16px] leading-6 font-semibold">Informasi komponen</h3>
-                <form method="POST" action="{{ route('owner.komponen-honor.update', $honor) }}" class="mt-4 flex flex-col gap-5 rounded-card border border-line p-5" novalidate>
+                <form method="POST" action="{{ route('owner.komponen-honor.update', $honor) }}" class="mt-4 flex flex-col gap-5 rounded-card border border-line bg-white p-5" novalidate>
                     @csrf
                     @method('PATCH')
                     <input type="hidden" name="_bag" value="info">
@@ -173,7 +173,7 @@
 
             <section aria-labelledby="status-komponen">
                 <h3 id="status-komponen" class="text-[16px] leading-6 font-semibold">Status</h3>
-                <div class="mt-4 rounded-card border border-line p-5">
+                <div class="mt-4 rounded-card border border-line bg-white p-5">
                     @if ($inactive)
                         <p class="text-muted">Komponen ini tidak dipakai untuk kejadian sejak {{ $date($honor->deactivated_from) }}. Riwayatnya tetap tersimpan.</p>
                     @elseif ($honor->deactivated_from)

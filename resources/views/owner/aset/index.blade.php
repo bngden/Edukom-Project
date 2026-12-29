@@ -18,21 +18,21 @@
 
     <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         @foreach ($s['by_status'] as $st)
-            <div class="rounded-card border border-line px-4 py-3"><dt class="text-caption text-muted">{{ $st['label'] }}</dt><dd class="text-[22px] leading-8 font-semibold">{{ $st['count'] }}</dd></div>
+            <div class="rounded-card border border-line bg-white px-4 py-3"><dt class="text-caption text-muted">{{ $st['label'] }}</dt><dd class="text-[22px] leading-8 font-semibold">{{ $st['count'] }}</dd></div>
         @endforeach
     </dl>
 
     <div class="mt-6 grid gap-6 md:grid-cols-2">
         <section><h3 class="font-semibold">Per jenis</h3>
-            <ul class="mt-2 divide-y divide-line rounded-card border border-line">@forelse ($s['by_type'] as $name => $n)<li class="flex justify-between px-5 py-2.5"><span>{{ $name }}</span><span class="font-medium">{{ $n }}</span></li>@empty<li class="px-5 py-4 text-muted">Belum ada perangkat.</li>@endforelse</ul></section>
+            <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">@forelse ($s['by_type'] as $name => $n)<li class="flex justify-between px-5 py-2.5"><span>{{ $name }}</span><span class="font-medium">{{ $n }}</span></li>@empty<li class="px-5 py-4 text-muted">Belum ada perangkat.</li>@endforelse</ul></section>
         <section><h3 class="font-semibold">Per lokasi</h3>
-            <ul class="mt-2 divide-y divide-line rounded-card border border-line">@forelse ($s['by_location'] as $name => $n)<li class="flex justify-between px-5 py-2.5"><span>{{ $name }}</span><span class="font-medium">{{ $n }}</span></li>@empty<li class="px-5 py-4 text-muted">Belum ada perangkat.</li>@endforelse</ul></section>
+            <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">@forelse ($s['by_location'] as $name => $n)<li class="flex justify-between px-5 py-2.5"><span>{{ $name }}</span><span class="font-medium">{{ $n }}</span></li>@empty<li class="px-5 py-4 text-muted">Belum ada perangkat.</li>@endforelse</ul></section>
     </div>
 
     <h3 class="mt-8 font-semibold">Kendala dan perbaikan</h3>
     <p class="mt-1 text-muted">{{ $s['open_reports'] }} laporan kendala menunggu verifikasi · {{ $s['open_tickets'] }} tiket perbaikan belum selesai. Biaya perbaikan belum dicatat oleh sistem.</p>
     @if ($s['repairs']->isNotEmpty())
-        <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+        <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($s['repairs'] as $t)
                 <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><a class="link" href="{{ route('owner.aset.unit', $t->device_id) }}">{{ $t->number }} · {{ $t->device?->asset_code }} · {{ $t->device?->type?->name }}</a><x-chip tone="warning">{{ $t->status->label() }}</x-chip></li>
             @endforeach
@@ -51,7 +51,7 @@
         <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Saring</button>
         <a href="{{ route('owner.aset.export', array_filter($filters)) }}" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Ekspor CSV</a>
     </form>
-    <ul class="mt-4 divide-y divide-line rounded-card border border-line">
+    <ul class="mt-4 divide-y divide-line rounded-card border border-line bg-white">
         @forelse ($devices as $d)
             <li><a href="{{ route('owner.aset.unit', $d) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-canvas">
                 <div class="min-w-0 flex-1"><p class="font-medium">{{ $d->asset_code }} · {{ $d->type?->name }}</p><p class="text-caption text-muted">{{ collect([$d->brand, $d->model_name])->filter()->implode(' ') }} · {{ $d->locationLabel() }}</p></div>

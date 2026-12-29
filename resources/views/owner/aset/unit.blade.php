@@ -2,7 +2,7 @@
 <x-layouts.owner :title="'Unit '.$device->asset_code">
     <a href="{{ route('owner.aset') }}" class="inline-flex items-center gap-1 text-muted hover:text-ink"><x-icon name="chevron_left" class="size-4" /> Kembali ke daftar</a>
     <div class="mt-4 flex flex-wrap items-start gap-6">
-        <div class="size-[120px] shrink-0 overflow-hidden [&>svg]:block [&>svg]:size-full rounded-card border border-line p-2" aria-label="Label QR {{ $device->asset_code }}">{!! $qr !!}</div>
+        <div class="size-[120px] shrink-0 overflow-hidden [&>svg]:block [&>svg]:size-full rounded-card border border-line bg-white p-2" aria-label="Label QR {{ $device->asset_code }}">{!! $qr !!}</div>
         <div>
             <div class="flex flex-wrap items-center gap-3"><h2 class="text-[20px] leading-7 font-semibold">{{ $device->asset_code }}</h2><x-chip :tone="$device->status->tone()">{{ $device->status->label() }}</x-chip></div>
             <p class="text-muted">{{ $device->type?->name }} · {{ collect([$device->brand, $device->model_name])->filter()->implode(' ') }}</p>
@@ -12,7 +12,7 @@
     </div>
 
     <h3 class="mt-8 font-semibold">Riwayat pergerakan</h3>
-    <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+    <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
         @forelse ($moves as $m)
             <li class="px-5 py-3">
                 <p class="font-medium">{{ $m->assignment->kind->label() }} · {{ $m->assignment->school?->name }} · {{ $m->assignment->courier?->name ?? 'Kurir belum ditetapkan' }}</p>
@@ -24,7 +24,7 @@
     </ul>
 
     <h3 class="mt-8 font-semibold">Laporan kendala</h3>
-    <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+    <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
         @forelse ($reports as $r)
             <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><span>{{ $r->number }} · {{ $r->category?->name }} · {{ Format::dateTime($r->reported_at) }}<span class="block text-caption text-muted">{{ $r->description }}</span></span><x-chip :tone="$r->status->tone()">{{ $r->status->label() }}</x-chip></li>
         @empty
@@ -33,7 +33,7 @@
     </ul>
 
     <h3 class="mt-8 font-semibold">Riwayat perbaikan</h3>
-    <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+    <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
         @forelse ($tickets as $t)
             <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><span>{{ $t->number }}@if ($t->technician_note)<span class="block text-caption text-muted">{{ $t->technician_note }}</span>@endif</span><x-chip>{{ $t->status->label() }}</x-chip></li>
         @empty

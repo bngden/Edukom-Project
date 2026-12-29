@@ -17,7 +17,7 @@
         @foreach ($groups as $group => $parameters)
             <section id="{{ Str::slug($group) }}" aria-labelledby="judul-{{ Str::slug($group) }}" class="scroll-mt-6">
                 <h2 id="judul-{{ Str::slug($group) }}" class="text-[16px] leading-6 font-semibold">{{ $group }}</h2>
-                <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+                <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
                     @foreach ($parameters as $parameter)
                         @php([$current, $scheduled] = PolicyParameterVersion::currentAndScheduled($parameter->versions, $today))
                         <li id="{{ $parameter->key }}" class="scroll-mt-6">

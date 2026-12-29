@@ -28,7 +28,7 @@
     @endif
 
     <h3 class="mt-6 font-semibold">Isi laporan saat dikirim</h3>
-    <dl class="mt-2 grid gap-3 rounded-card border border-line px-5 py-4 sm:grid-cols-[180px_1fr]">
+    <dl class="mt-2 grid gap-3 rounded-card border border-line bg-white px-5 py-4 sm:grid-cols-[180px_1fr]">
         <dt class="text-muted">Hasil</dt><dd>{{ ($s['result'] ?? null) === 'not_held' ? 'Tidak Terlaksana' : 'Terlaksana' }}</dd>
         @if (($s['result'] ?? null) === 'not_held')
             <dt class="text-muted">Penyebab</dt><dd>{{ $s['not_held_reason'] ?? '-' }}</dd>
@@ -64,7 +64,7 @@
     @endif
 
     <h3 class="mt-8 font-semibold">Riwayat versi</h3>
-    <ul class="mt-2 divide-y divide-line rounded-card border border-line">
+    <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">
         @foreach ($versions as $v)
             <li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
                 <a class="font-medium underline" href="{{ route('owner.pembelajaran.show', $v) }}">v{{ $v->version }}</a>

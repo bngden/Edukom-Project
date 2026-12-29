@@ -13,7 +13,7 @@
                         <x-admin.td label="Sekolah" >{{ $l['school'] }}</x-admin.td>
                         <x-admin.td label="Presensi" >@if ($a){{ $a->status->label() }} · {{ $a->check_in_at?->timezone('Asia/Jakarta')->format('H.i') }}–{{ $a->check_out_at?->timezone('Asia/Jakarta')->format('H.i') ?? '…' }}@else — @endif</x-admin.td>
                         <x-admin.td label="Jarak" >{{ $l['distance_km'] !== null ? $l['distance_km'].' km' : '—' }}</x-admin.td>
-                        <x-admin.td label="Besaran" >{{ Format::rupiah($l['amount']) }}</x-admin.td>
+                        <x-admin.td label="Besaran" class="md:text-right" >{{ Format::rupiah($l['amount']) }}</x-admin.td>
                     </tr>
                 @empty
                     <tr><x-admin.td label="Tanggal" colspan="6">Tidak ada baris.</x-admin.td></tr>

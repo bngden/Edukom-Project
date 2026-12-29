@@ -7,11 +7,11 @@
 <x-layouts.owner title="Pengadaan Aset">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <form method="GET" action="{{ route('owner.pengadaan') }}">
-            <div role="radiogroup" aria-label="Status" class="flex flex-wrap rounded-control bg-quiet p-1">
+            <div role="radiogroup" aria-label="Status" class="flex overflow-x-auto rounded-control bg-quiet p-1 [&_label]:shrink-0 [&_span]:whitespace-nowrap [scrollbar-width:none]">
                 @foreach ($tabs as $value => $label)
                     <label class="cursor-pointer">
                         <input type="radio" name="status" value="{{ $value }}" class="peer sr-only" @checked((string) $status === (string) $value) onchange="this.form.submit()">
-                        <span class="block rounded-[9px] px-3.5 py-1.5 font-medium text-muted transition-colors peer-checked:bg-white peer-checked:text-ink peer-checked:shadow-sm peer-focus-visible:outline-2">{{ $label }}</span>
+                        <span class="block rounded-[9px] px-3.5 py-1.5 font-medium text-muted transition-colors peer-checked:bg-white peer-checked:text-ink peer-focus-visible:outline-2">{{ $label }}</span>
                     </label>
                 @endforeach
             </div>
@@ -20,12 +20,12 @@
     </div>
 
     @if ($requests->isEmpty())
-        <div class="mt-6 flex flex-col items-center gap-3 rounded-card border border-line px-6 py-12 text-center">
+        <div class="mt-6 flex flex-col items-center gap-3 rounded-card border border-line bg-white px-6 py-12 text-center">
             <x-icon name="shopping_cart" class="size-10 text-muted" />
             <p class="text-muted">Belum ada pengajuan pengadaan.</p>
         </div>
     @else
-        <ul class="mt-6 divide-y divide-line rounded-card border border-line">
+        <ul class="mt-6 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($requests as $r)
                 @php($receipt = $r->status === ProcurementStatus::Approved ? \App\Domain\Procurement\ProcurementDecisions::receipt($r) : null)
                 <li>

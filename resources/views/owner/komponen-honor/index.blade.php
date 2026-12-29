@@ -14,7 +14,7 @@
         <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-dialog-open="tambah-komponen" commandfor="tambah-komponen" command="show-modal">Tambah komponen</button>
     </div>
 
-    <ul class="mt-6 divide-y divide-line rounded-card border border-line">
+    <ul class="mt-6 divide-y divide-line rounded-card border border-line bg-white">
         @foreach ($components as $honor)
             @php
                 $tiered = $honor->rate_type === RateType::DistanceTiers;

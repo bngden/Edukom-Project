@@ -9,21 +9,21 @@
         <x-admin.alert>{{ $errors->first() }}</x-admin.alert>
     @endif
 
-    <nav class="mt-2 flex flex-wrap rounded-control bg-quiet p-1 sm:w-fit" aria-label="Jenis keputusan">
+    <nav class="mt-2 flex overflow-x-auto rounded-control bg-quiet p-1 sm:w-fit [&_a]:shrink-0 [&_a]:whitespace-nowrap [scrollbar-width:none]" aria-label="Jenis keputusan">
         @foreach ($tabs as $key => [$label, $count])
             <a href="{{ route('owner.eskalasi', ['tab' => $key]) }}" @if ($tab === $key) aria-current="page" @endif
-                class="rounded-[9px] px-3.5 py-1.5 font-medium {{ $tab === $key ? 'bg-white text-ink shadow-sm' : 'text-muted' }}">{{ $label }} ({{ $count }})</a>
+                class="rounded-[9px] px-3.5 py-1.5 font-medium {{ $tab === $key ? 'bg-white text-ink' : 'text-muted' }}">{{ $label }} ({{ $count }})</a>
         @endforeach
     </nav>
 
     @if ($tab === 'mendesak')
         <p class="mt-4 max-w-[72ch] text-muted">Izin mendesak yang belum diputuskan. Daftar ini hanya terisi dan dapat diproses di luar jam layanan Admin; selama jam layanan, Admin yang memprosesnya.</p>
         @if ($inService)
-            <p class="mt-4 rounded-card border border-line px-6 py-10 text-center text-muted">Admin sedang dalam jam layanan, jadi izin mendesak diproses Admin.</p>
+            <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Admin sedang dalam jam layanan, jadi izin mendesak diproses Admin.</p>
         @elseif ($urgent->isEmpty())
-            <p class="mt-4 rounded-card border border-line px-6 py-10 text-center text-muted">Tidak ada izin mendesak yang menunggu keputusan.</p>
+            <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Tidak ada izin mendesak yang menunggu keputusan.</p>
         @else
-            <ul class="mt-4 divide-y divide-line rounded-card border border-line">
+            <ul class="mt-4 divide-y divide-line rounded-card border border-line bg-white">
                 @foreach ($urgent as $c)
                     @php($m = $c->meeting)
                     <li class="px-5 py-4">
@@ -58,9 +58,9 @@
     @else
         <p class="mt-4 max-w-[72ch] text-muted">Kasus yang tidak memperoleh pengganti sampai batas eskalasi. Putusan diteruskan kepada Admin untuk dicatat pada jadwal dan disampaikan kepada sekolah mitra. Sistem tidak mengelola penalti atau kewajiban kepada sekolah.</p>
         @if ($escalated->isEmpty())
-            <p class="mt-4 rounded-card border border-line px-6 py-10 text-center text-muted">Tidak ada kasus yang menunggu keputusan.</p>
+            <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Tidak ada kasus yang menunggu keputusan.</p>
         @else
-            <ul class="mt-4 divide-y divide-line rounded-card border border-line">
+            <ul class="mt-4 divide-y divide-line rounded-card border border-line bg-white">
                 @foreach ($escalated as $c)
                     @php($m = $c->meeting)
                     <li class="px-5 py-4">

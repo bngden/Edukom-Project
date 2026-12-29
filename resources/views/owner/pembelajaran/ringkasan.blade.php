@@ -37,7 +37,7 @@
 
     <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         @foreach ($cards as $c)
-            <div class="rounded-card border border-line px-4 py-3">
+            <div class="rounded-card border border-line bg-white px-4 py-3">
                 <dt class="text-caption text-muted">{{ $c['label'] }}</dt>
                 <dd class="text-[22px] leading-8 font-semibold">{{ $c['value'] }}</dd>
                 @if ($c['hint'])<dd class="text-caption text-muted">{{ $c['hint'] }}</dd>@endif
@@ -52,16 +52,16 @@
 
     <h3 class="mt-8 font-semibold">Kelengkapan dokumen administrasi tentor per sekolah</h3>
     @if ($d['documents']['schools']->isEmpty())
-        <p class="mt-3 rounded-card border border-line px-5 py-6 text-muted">Belum ada kewajiban dokumen.</p>
+        <p class="mt-3 rounded-card border border-line bg-white px-5 py-6 text-muted">Belum ada kewajiban dokumen.</p>
     @else
-        <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+        <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($d['documents']['schools'] as $s)
                 <li class="flex items-center justify-between gap-4 px-5 py-3"><span class="font-medium">{{ $s['school'] }}</span><span>{{ $s['verified'] }} dari {{ $s['total'] }} terverifikasi</span></li>
             @endforeach
         </ul>
         @if ($d['documents']['pending']->isNotEmpty())
             <h4 class="mt-5 font-medium">Dokumen yang belum terverifikasi</h4>
-            <ul class="mt-2 divide-y divide-line rounded-card border border-line">
+            <ul class="mt-2 divide-y divide-line rounded-card border border-line bg-white">
                 @foreach ($d['documents']['pending']->take(50) as $p)
                     <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><span>{{ $p['tutor'] }} · {{ $p['type'] }} · {{ $p['school'] }}</span><x-chip tone="warning">{{ $p['label'] }}</x-chip></li>
                 @endforeach
@@ -71,9 +71,9 @@
 
     <h3 class="mt-8 font-semibold">Butir tindak lanjut yang dieskalasi</h3>
     @if ($d['escalated']->isEmpty())
-        <p class="mt-3 rounded-card border border-line px-5 py-6 text-muted">Tidak ada butir yang dieskalasi.</p>
+        <p class="mt-3 rounded-card border border-line bg-white px-5 py-6 text-muted">Tidak ada butir yang dieskalasi.</p>
     @else
-        <ul class="mt-3 divide-y divide-line rounded-card border border-line">
+        <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($d['escalated'] as $e)
                 <li class="px-5 py-3"><a class="link" href="{{ route('owner.eskalasi', ['tab' => 'tanpa-pengganti']) }}">{{ $e->originalTutor?->name }} · {{ $e->meeting?->school?->name }} · {{ $e->meeting?->date?->translatedFormat('j M Y') }}</a></li>
             @endforeach
