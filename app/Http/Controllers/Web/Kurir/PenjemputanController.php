@@ -28,7 +28,7 @@ class PenjemputanController extends Controller
         abort_unless(Handovers::canPickUp($distributionAssignment), 404);
 
         return view('kurir.penjemputan', [
-            'a' => $distributionAssignment->load('school:id,name'),
+            'a' => $distributionAssignment->load('school:id,name,latitude,longitude,geofence_radius_m'),
             'units' => Handovers::units($distributionAssignment),
         ]);
     }

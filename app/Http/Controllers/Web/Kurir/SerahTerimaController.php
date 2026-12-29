@@ -26,7 +26,7 @@ class SerahTerimaController extends Controller
         abort_unless(Handovers::canHandOver($distributionAssignment), 404);
 
         return view('kurir.serah-terima', [
-            'a' => $distributionAssignment->load('school:id,name'),
+            'a' => $distributionAssignment->load('school:id,name,latitude,longitude,geofence_radius_m'),
             'units' => Handovers::units($distributionAssignment),
         ]);
     }

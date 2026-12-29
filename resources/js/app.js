@@ -241,6 +241,11 @@ if (document.querySelector('[data-location-picker]')) {
     import('./location-picker.js').catch((error) => console.error('[edukom] peta lokasi gagal dimuat', error));
 }
 
+// Peta tampilan titik sekolah (presensi Tentor, serah terima Kurir): dimuat hanya bila ada di halaman.
+if (document.querySelector('[data-geo-map]')) {
+    import('./geo-map.js').catch((error) => console.error('[edukom] peta gagal dimuat', error));
+}
+
 // Tanggal kerja sama terisi otomatis dari tahun ajaran yang dipilih dan tetap dapat diubah (AC-AD-01.5).
 document.querySelectorAll('[data-academic-year-dates]').forEach((form) => {
     const select = form.querySelector('[data-academic-year]');

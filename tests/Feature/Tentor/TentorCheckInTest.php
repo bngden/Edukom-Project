@@ -187,7 +187,8 @@ it('AC-TN-14.7: riwayat memuat percobaan ditolak dan diterima; hanya milik sendi
     $this->postJson(($this->url)('check-in'), $this->fix)->assertCreated();
     $h = $this->getJson('/api/v1/tentor/attendance/history')->assertOk()->json('data');
     expect($h)->toHaveCount(2)->and(collect($h)->pluck('accepted')->sort()->values()->all())->toBe([false, true]);
-    $this->withHeaders($this->html)->get('/tentor/presensi')->assertOk()->assertSee('Presensi masuk')->assertSee('Riwayat presensi');
+    $this->withHeaders($this->html)->get('/tentor/presensi')->assertOk()->assertSee('Presensi masuk')->assertSee('Riwayat presensi')
+        ->assertSee('data-geo-map', false)->assertSee('data-radius=', false)->assertDontSee('apiKey=', false);
     tt21As($this->otherUser);
     expect($this->getJson('/api/v1/tentor/attendance/history')->json('data'))->toBe([]);
 });

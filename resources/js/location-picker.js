@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { tileLayerFor } from './geo-tiles.js';
 
 // Pemilih titik lokasi dan radius area sekolah (AC-AD-01.4). Isian lintang/bujur/radius tetap
 // menjadi sumber data yang dikirim; peta hanya cara lain untuk mengisinya.
@@ -11,23 +12,6 @@ const POINT_ZOOM = 17;
 function parse(input) {
     const value = Number.parseFloat(String(input.value).replace(',', '.'));
     return Number.isFinite(value) ? value : null;
-}
-
-// Tile Geoapify bila key tersedia (atribusi Geoapify dan OpenStreetMap wajib tampil); tanpa key
-// kembali ke tile OpenStreetMap agar peta tetap berfungsi.
-function tileLayerFor(root) {
-    const key = root.dataset.geoapifyKey;
-    const style = root.dataset.tileStyle || 'osm-bright';
-    const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-
-    if (!key) {
-        return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osm });
-    }
-
-    return L.tileLayer(`https://maps.geoapify.com/v1/tile/${style}/{z}/{x}/{y}{r}.png?apiKey=${encodeURIComponent(key)}`, {
-        maxZoom: 19,
-        attribution: `Powered by <a href="https://www.geoapify.com/">Geoapify</a> | ${osm} contributors`,
-    });
 }
 
 // Pencarian alamat (lewat proxy backend, key tidak keluar ke browser) dan tombol lokasi perangkat.

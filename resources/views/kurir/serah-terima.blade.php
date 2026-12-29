@@ -13,6 +13,8 @@
             <p class="mt-2 text-[14px]"><span data-progress class="font-extrabold tabular-nums" data-base="{{ $scanned }}" data-total="{{ $units->count() }}">{{ $scanned }} dari {{ $units->count() }}</span> unit diserahkan</p>
         </article>
 
+        <x-geo-map :lat="$a->school->latitude" :lng="$a->school->longitude" :radius="$a->school->geofence_radius_m" :label="$a->school->name" />
+
         <section aria-labelledby="unit" class="flex flex-col gap-3">
             <h2 id="unit" class="flex items-center gap-2 text-[16px] leading-6 font-extrabold tracking-tight"><span class="size-2 rounded-[2px] bg-royal" aria-hidden="true"></span>Daftar unit</h2>
             <ul class="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">

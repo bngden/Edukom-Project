@@ -43,6 +43,7 @@
                                     @if (in_array('offline', $s['flags']))<span class="rounded-full bg-white/15 px-2 py-0.5">Dikirim terlambat</span>@endif
                                 </p>
                             @endif
+                            @if (! $s['cancelled'] && isset($sites[$s['meeting_id']]))<div class="rounded-card bg-white p-2"><x-geo-map :lat="$sites[$s['meeting_id']]['lat']" :lng="$sites[$s['meeting_id']]['lng']" :radius="$sites[$s['meeting_id']]['radius']" :label="$s['school']" /></div>@endif
                             <div class="grid grid-cols-2 gap-2 pt-1 md:ml-auto md:w-96">
                                 <button type="button" data-act="check-in" class="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-white/15 px-3 text-[12px] font-medium opacity-80" disabled><x-icon name="check" class="size-4" /><span class="sr-only">Presensi masuk</span>Masuk {{ \Carbon\Carbon::parse($s['check_in_at'])->timezone('Asia/Jakarta')->format('H:i') }}</button>
                                 <button type="button" data-act="check-out" class="ring-pulse inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-jingga px-3 text-[14px] font-semibold text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97] disabled:opacity-50" @disabled(! $s['can_check_out'])><x-icon name="logout" class="size-[18px]" />Presensi pulang</button>
@@ -65,6 +66,7 @@
                                 </p>
                             @endif
                             @if ($s['check_in_at'])<p class="text-[12px] leading-4 text-muted tabular-nums">Masuk {{ \Carbon\Carbon::parse($s['check_in_at'])->timezone('Asia/Jakarta')->format('H:i') }}@if ($s['check_out_at']) · Pulang {{ \Carbon\Carbon::parse($s['check_out_at'])->timezone('Asia/Jakarta')->format('H:i') }}@endif</p>@endif
+                            @if (! $s['cancelled'] && isset($sites[$s['meeting_id']]))<x-geo-map :lat="$sites[$s['meeting_id']]['lat']" :lng="$sites[$s['meeting_id']]['lng']" :radius="$sites[$s['meeting_id']]['radius']" :label="$s['school']" />@endif
                             @unless ($s['cancelled'])
                                 <div class="grid gap-2 {{ $s['check_in_at'] ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-2' }}">
                                     <button type="button" data-act="check-in" class="inline-flex min-h-11 items-center justify-center gap-1 rounded-full bg-royal px-4 text-[14px] leading-5 font-semibold text-white transition-all duration-150 hover:opacity-90 active:scale-[0.97] disabled:opacity-40 {{ $s['can_check_in'] ? 'ring-pulse' : '' }}" @disabled(! $s['can_check_in'])><x-icon name="pin_drop" class="size-[18px]" />Presensi masuk</button>
