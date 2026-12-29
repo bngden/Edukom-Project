@@ -41,7 +41,7 @@
 
         <nav class="flex-1 overflow-y-auto px-4 pb-4 md:px-3 lg:px-4 [scrollbar-width:none]">
             @foreach ($groups as $group => $items)
-                <p class="px-3 pt-4 pb-1 font-mono text-[10px] leading-4 font-medium tracking-[0.12em] text-white/60 uppercase md:hidden lg:block">{{ $group }}</p>
+                <p class="px-3 pt-4 pb-1 font-mono text-[10px] leading-4 font-medium tracking-[0.12em] text-white/75 uppercase md:hidden lg:block">{{ $group }}</p>
                 <ul class="flex flex-col gap-0.5 md:pt-3 lg:pt-0" aria-label="{{ $group }}">
                     @foreach ($items as [$route, $label, $icon])
                         <li>
@@ -87,7 +87,7 @@
     <div class="min-h-screen p-3 sm:p-4 md:pl-24 lg:pl-[280px]">
         {{-- Di HP menu dibuka dari navigasi bawah, jadi bar ini hanya memuat merek. --}}
         <div class="mb-3 flex h-14 items-center rounded-card bg-royal px-4 md:hidden">
-            <x-brand class="[&_img]:h-6" />
+            <x-brand-reverse />
         </div>
 
         <div class="min-h-[calc(100vh-2rem)] rounded-panel bg-white max-md:min-h-[calc(100vh-5.5rem)]">
