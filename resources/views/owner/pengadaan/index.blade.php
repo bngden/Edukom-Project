@@ -29,7 +29,7 @@
             @foreach ($requests as $r)
                 @php($receipt = $r->status === ProcurementStatus::Approved ? \App\Domain\Procurement\ProcurementDecisions::receipt($r) : null)
                 <li>
-                    <a href="{{ route('owner.pengadaan.show', $r) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-quiet">
+                    <a href="{{ route('owner.pengadaan.show', $r) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-canvas">
                         <div class="min-w-0 flex-1">
                             <p class="font-medium">{{ $r->number }} · {{ Format::dateTime($r->submitted_at) }}</p>
                             <p class="text-caption text-muted">{{ $r->items->map(fn ($i) => $i->quantity.' '.$i->type->name)->implode(', ') }}@if ($r->attachments_count) · {{ $r->attachments_count }} lampiran @endif</p>

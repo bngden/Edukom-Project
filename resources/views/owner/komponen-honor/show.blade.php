@@ -53,7 +53,7 @@
     </div>
 
     @if ($errors->cancel->any())
-        <x-alert class="mt-6">{{ $errors->cancel->first() }}</x-alert>
+        <x-admin.alert class="mt-6">{{ $errors->cancel->first() }}</x-admin.alert>
     @endif
 
     @if ($scheduled)
@@ -75,7 +75,7 @@
                         @csrf
                         <input type="hidden" name="_bag" value="{{ $tiered ? 'tiers' : 'rate' }}">
                         @if ($bag->has('general'))
-                            <x-alert>{{ $bag->first('general') }}</x-alert>
+                            <x-admin.alert>{{ $bag->first('general') }}</x-admin.alert>
                         @endif
 
                         @if ($tiered)
@@ -95,7 +95,7 @@
                                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">Rp</span>
                                             <input data-tier-amount type="number" min="0" step="1" inputmode="numeric" name="tiers[{{ $i }}][amount]" value="{{ $row['amount'] ?? '' }}" aria-label="Nominal tingkatan {{ $i + 1 }}" class="field pl-10">
                                         </span>
-                                        <button type="button" data-tier-remove aria-label="Hapus tingkatan {{ $i + 1 }}" class="flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-quiet hover:text-danger" @if ($last) disabled @endif>
+                                        <button type="button" data-tier-remove aria-label="Hapus tingkatan {{ $i + 1 }}" class="flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-danger" @if ($last) disabled @endif>
                                             <x-icon name="close" class="size-[18px]" />
                                         </button>
                                     </div>
@@ -110,7 +110,7 @@
                                         <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">Rp</span>
                                         <input data-tier-amount type="number" min="0" step="1" inputmode="numeric" aria-label="Nominal" class="field pl-10">
                                     </span>
-                                    <button type="button" data-tier-remove aria-label="Hapus tingkatan" class="flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-quiet hover:text-danger">
+                                    <button type="button" data-tier-remove aria-label="Hapus tingkatan" class="flex size-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-danger">
                                         <x-icon name="close" class="size-[18px]" />
                                     </button>
                                 </div>
@@ -145,7 +145,7 @@
                             <textarea name="reason" rows="2" maxlength="1000" class="field">{{ $bag->any() ? old('reason') : '' }}</textarea>
                         </label>
 
-                        <button type="submit" class="btn btn-primary self-start" data-tier-submit data-pending-label="Menyimpan…">
+                        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700 self-start" data-tier-submit data-pending-label="Menyimpan…">
                             {{ $tiered ? 'Simpan tingkatan baru' : 'Simpan besaran baru' }}
                         </button>
                     </form>
@@ -167,7 +167,7 @@
                         <span class="font-medium">Keterangan</span>
                         <textarea name="description" rows="2" maxlength="1000" class="field">{{ $errors->info->any() ? old('description') : $honor->description }}</textarea>
                     </label>
-                    <button type="submit" class="btn btn-secondary self-start" data-pending-label="Menyimpan…">Simpan informasi</button>
+                    <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas self-start" data-pending-label="Menyimpan…">Simpan informasi</button>
                 </form>
             </section>
 
@@ -183,7 +183,7 @@
                             <input type="hidden" name="_bag" value="cancel">
                             <label class="sr-only" for="batal-nonaktif">Alasan pembatalan</label>
                             <input id="batal-nonaktif" name="reason" required maxlength="1000" placeholder="Alasan pembatalan" class="field w-64">
-                            <button type="submit" class="btn btn-secondary" data-pending-label="Menyimpan…">Tetap aktifkan</button>
+                            <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-pending-label="Menyimpan…">Tetap aktifkan</button>
                         </form>
                     @else
                         @php($d = $errors->deactivate)
@@ -192,7 +192,7 @@
                             @csrf
                             <input type="hidden" name="_bag" value="deactivate">
                             @if ($d->has('general'))
-                                <x-alert>{{ $d->first('general') }}</x-alert>
+                                <x-admin.alert>{{ $d->first('general') }}</x-admin.alert>
                             @endif
                             <div class="grid gap-4 sm:grid-cols-[170px_minmax(0,1fr)]">
                                 <label class="flex flex-col gap-1.5">
@@ -207,7 +207,7 @@
                             @if ($d->any() && ! $d->has('general'))
                                 <p class="text-caption text-danger">{{ $d->first() }}</p>
                             @endif
-                            <button type="submit" class="btn btn-danger self-start" data-pending-label="Menyimpan…">Nonaktifkan komponen</button>
+                            <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-danger px-5 text-[14px] text-white hover:opacity-95 self-start" data-pending-label="Menyimpan…">Nonaktifkan komponen</button>
                         </form>
                     @endif
                 </div>

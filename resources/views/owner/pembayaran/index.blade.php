@@ -2,7 +2,7 @@
 <x-layouts.owner title="Pembayaran Honor">
     <form method="GET" action="{{ route('owner.pembayaran') }}" class="flex flex-wrap items-end gap-3">
         <label class="flex flex-col gap-1.5"><span class="font-medium">Bulan</span><input type="month" name="month" value="{{ $month }}" class="field"></label>
-        <button type="submit" class="btn btn-secondary">Tampilkan</button>
+        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Tampilkan</button>
     </form>
 
     @if (! $period || ! count($rows))
@@ -12,17 +12,12 @@
         </div>
     @else
         <p class="mt-4 text-muted">Disetujui <strong class="text-ink">{{ Format::rupiah($totals['approved']) }}</strong> · dibayar <strong class="text-ink">{{ Format::rupiah($totals['paid']) }}</strong> · sisa <strong class="text-ink">{{ Format::rupiah($totals['remaining']) }}</strong>@if ($period->planned_pay_on) · rencana bayar {{ $period->planned_pay_on->translatedFormat('d F Y') }}@endif</p>
-        <div class="mt-4 overflow-x-auto rounded-card border border-line">
-            <table class="w-full text-left">
-                <thead class="bg-surface-2"><tr><th class="px-4 py-3">Tentor</th><th class="px-4 py-3">Disetujui</th><th class="px-4 py-3">Dibayar</th><th class="px-4 py-3">Sisa</th><th class="px-4 py-3">Status</th></tr></thead>
-                <tbody class="divide-y divide-line">
+        <x-admin.table class="mt-4" :heads="['Tentor', 'Disetujui', 'Dibayar', 'Sisa', 'Status']" :right="[1,2,3]">
                     @foreach ($rows as $r)
-                        <tr><td class="px-4 py-3">{{ $r['tutor'] }}</td><td class="px-4 py-3">{{ Format::rupiah($r['approved']) }}</td><td class="px-4 py-3">{{ Format::rupiah($r['paid']) }}</td><td class="px-4 py-3">{{ Format::rupiah($r['remaining']) }}</td>
-                            <td class="px-4 py-3"><x-chip :tone="$r['status'] === 'paid' ? 'success' : ($r['status'] === 'delayed' ? 'danger' : ($r['status'] === 'partial' ? 'info' : 'neutral'))">{{ $r['status_label'] }}</x-chip></td></tr>
+                        <tr><x-admin.td label="Tentor" >{{ $r['tutor'] }}</x-admin.td><x-admin.td label="Disetujui" >{{ Format::rupiah($r['approved']) }}</x-admin.td><x-admin.td label="Dibayar" >{{ Format::rupiah($r['paid']) }}</x-admin.td><x-admin.td label="Sisa" >{{ Format::rupiah($r['remaining']) }}</x-admin.td>
+                            <x-admin.td label="Status" ><x-chip :tone="$r['status'] === 'paid' ? 'success' : ($r['status'] === 'delayed' ? 'danger' : ($r['status'] === 'partial' ? 'info' : 'neutral'))">{{ $r['status_label'] }}</x-chip></x-admin.td></tr>
                     @endforeach
-                </tbody>
-            </table>
-        </div>
+                </x-admin.table>
 
         <h3 class="mt-6 font-semibold">Riwayat pembayaran</h3>
         <ul class="mt-3 divide-y divide-line rounded-card border border-line">

@@ -8,10 +8,10 @@
     <a href="{{ route('owner.penyesuaian') }}" class="inline-flex items-center gap-1 text-muted hover:text-ink"><x-icon name="chevron_left" class="size-4" /> Kembali ke daftar</a>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -37,7 +37,7 @@
                 <select name="decision" class="field"><option value="approve">Setujui usulan</option><option value="reject">Tolak usulan</option></select></label>
             <label class="flex flex-col gap-1.5"><span class="font-medium">Alasan</span>
                 <textarea name="note" required rows="3" maxlength="2000" class="field">{{ old('note') }}</textarea></label>
-            <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Simpan keputusan</button>
+            <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Simpan keputusan</button>
         </form>
     @endif
 </x-layouts.owner>

@@ -10,10 +10,10 @@
     <a href="{{ route('owner.pembelajaran') }}" class="inline-flex items-center gap-1 text-muted hover:text-ink"><x-icon name="chevron_left" class="size-4" /> Kembali ke daftar</a>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -45,8 +45,8 @@
     @endif
 
     @if ($r->status === ReportStatus::Verified && $isLatest)
-        <button type="button" class="btn btn-primary mt-5" commandfor="buka-kembali" command="show-modal">Buka kembali laporan</button>
-        <dialog id="buka-kembali" aria-labelledby="judul-buka" class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+        <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700 mt-5" commandfor="buka-kembali" command="show-modal">Buka kembali laporan</button>
+        <dialog id="buka-kembali" aria-labelledby="judul-buka" class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-card border border-line bg-white p-0 backdrop:bg-ink/50 max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none">
             <form method="POST" action="{{ route('owner.pembelajaran.reopen', $r) }}" class="flex flex-col gap-4 p-6" novalidate>
                 @csrf
                 <h2 id="judul-buka" class="text-[18px] leading-[26px] font-semibold">Buka kembali laporan</h2>
@@ -54,8 +54,8 @@
                 <label class="flex flex-col gap-1.5"><span class="font-medium">Alasan</span>
                     <textarea name="reason" required rows="3" maxlength="1000" class="field"></textarea></label>
                 <div class="flex justify-end gap-3">
-                    <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                    <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Buka kembali</button>
+                    <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-dialog-close>Batal</button>
+                    <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Buka kembali</button>
                 </div>
             </form>
         </dialog>

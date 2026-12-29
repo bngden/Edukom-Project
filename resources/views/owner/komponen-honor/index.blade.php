@@ -11,7 +11,7 @@
 @endphp
 <x-layouts.owner title="Komponen Honor">
     <div class="flex justify-end">
-        <button type="button" class="btn btn-primary" data-dialog-open="tambah-komponen" commandfor="tambah-komponen" command="show-modal">Tambah komponen</button>
+        <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-dialog-open="tambah-komponen" commandfor="tambah-komponen" command="show-modal">Tambah komponen</button>
     </div>
 
     <ul class="mt-6 divide-y divide-line rounded-card border border-line">
@@ -55,17 +55,17 @@
     </ul>
 
     <dialog id="tambah-komponen" aria-labelledby="judul-tambah" @if ($create->any()) data-open-on-load @endif
-            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-card border border-line bg-white p-0 backdrop:bg-ink/50 max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none">
         <form method="POST" action="{{ route('owner.komponen-honor.store') }}" class="flex flex-col gap-5 p-6" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="create">
             <div class="flex items-start justify-between gap-4">
                 <h2 id="judul-tambah" class="text-[18px] leading-[26px] font-semibold">Tambah komponen</h2>
-                <button type="button" data-dialog-close aria-label="Tutup" class="-m-1 rounded-full p-1 text-muted hover:bg-quiet"><x-icon name="close" /></button>
+                <button type="button" data-dialog-close aria-label="Tutup" class="-m-1 rounded-full p-1 text-muted hover:bg-canvas"><x-icon name="close" /></button>
             </div>
 
             @if ($create->has('general'))
-                <x-alert>{{ $create->first('general') }}</x-alert>
+                <x-admin.alert>{{ $create->first('general') }}</x-admin.alert>
             @endif
 
             <label class="flex flex-col gap-1.5">
@@ -107,8 +107,8 @@
             </label>
 
             <div class="flex justify-end gap-3">
-                <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Tambah komponen</button>
+                <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-dialog-close>Batal</button>
+                <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Tambah komponen</button>
             </div>
         </form>
     </dialog>

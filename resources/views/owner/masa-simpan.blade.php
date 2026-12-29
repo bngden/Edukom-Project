@@ -24,7 +24,7 @@
                                 <x-chip tone="info">{{ $scheduled->value }} bulan mulai {{ Format::date($scheduled->effective_from, short: true) }}</x-chip>
                             @endif
                             @if ($parameter)
-                                <a href="{{ route('owner.parameter.show', $parameter) }}" class="btn btn-secondary h-9 px-3">Ubah</a>
+                                <a href="{{ route('owner.parameter.show', $parameter) }}" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas h-9 px-3">Ubah</a>
                             @endif
                         </span>
                     </li>
@@ -67,7 +67,7 @@
                     @endif
                     <form method="POST" action="{{ route('owner.masa-simpan.dry-run') }}" class="mt-4">
                         @csrf
-                        <button type="submit" class="btn btn-secondary" data-pending-label="Menghitung…">Jalankan uji</button>
+                        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-pending-label="Menghitung…">Jalankan uji</button>
                     </form>
                 </div>
             </section>

@@ -3,10 +3,10 @@
 @endphp
 <x-layouts.owner title="Eskalasi & Izin Mendesak">
     @if (session('status'))
-        <x-alert tone="success">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success">{{ session('status') }}</x-admin.alert>
     @endif
     @if ($errors->any())
-        <x-alert>{{ $errors->first() }}</x-alert>
+        <x-admin.alert>{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <nav class="mt-2 flex flex-wrap rounded-control bg-quiet p-1 sm:w-fit" aria-label="Jenis keputusan">
@@ -41,14 +41,14 @@
                                 @csrf
                                 <label class="flex flex-col gap-1.5"><span class="font-medium">Jenis penggantian</span>
                                     <select name="replacement_kind" class="field"><option value="temporary">Sementara</option><option value="permanent">Tetap</option></select></label>
-                                <button type="submit" class="btn btn-primary" @disabled(! $c->candidate)>Sahkan pengganti</button>
+                                <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" @disabled(! $c->candidate)>Sahkan pengganti</button>
                             </form>
                             <form method="POST" action="{{ route('owner.eskalasi.reject', $c) }}" class="flex flex-wrap items-end gap-2">
                                 @csrf
                                 <label class="flex min-w-0 flex-1 flex-col gap-1.5"><span class="font-medium">Alasan penolakan</span>
                                     <select name="rejection_reason_id" class="field" required><option value="">Pilih alasan</option>@foreach ($reasons as $r)<option value="{{ $r->id }}">{{ $r->name }}</option>@endforeach</select></label>
                                 <input type="text" name="note" class="field min-w-0 flex-1" placeholder="Catatan (opsional)" maxlength="1000" aria-label="Catatan">
-                                <button type="submit" class="btn btn-secondary">Tolak izin</button>
+                                <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Tolak izin</button>
                             </form>
                         </div>
                     </li>
@@ -100,7 +100,7 @@
                             @endif
                             <label class="flex flex-col gap-1.5 sm:col-span-2"><span class="font-medium">Catatan (wajib)</span>
                                 <textarea name="note" required rows="2" maxlength="2000" class="field"></textarea></label>
-                            <div class="sm:col-span-2"><button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Simpan keputusan</button></div>
+                            <div class="sm:col-span-2"><button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Simpan keputusan</button></div>
                         </form>
                     </li>
                 @endforeach

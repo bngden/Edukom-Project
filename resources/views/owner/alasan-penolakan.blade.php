@@ -20,11 +20,11 @@
                 <input type="search" name="search" value="{{ $search }}" placeholder="Cari alasan" class="field h-10 w-60 pl-10">
             </label>
         </form>
-        <button type="button" class="btn btn-primary" data-dialog-open="tambah-alasan" commandfor="tambah-alasan" command="show-modal">Tambah alasan</button>
+        <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-dialog-open="tambah-alasan" commandfor="tambah-alasan" command="show-modal">Tambah alasan</button>
     </div>
 
     @if ($errors->any())
-        <x-alert class="mt-5">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-5">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     @if ($reasons->isEmpty())
@@ -43,7 +43,7 @@
                                 <form method="POST" action="{{ route('owner.alasan-penolakan.'.$dir, $reason) }}">
                                     @csrf
                                     <button type="submit" aria-label="{{ $label }} {{ $reason->name }}" @disabled($edge)
-                                            class="flex size-7 items-center justify-center rounded-full text-muted hover:bg-quiet hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent">
+                                            class="flex size-7 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent">
                                         <x-icon :name="$icon" class="size-4" />
                                     </button>
                                 </form>
@@ -62,10 +62,10 @@
                     <x-chip :tone="$reason->is_active ? 'success' : 'neutral'" class="w-20 justify-center">{{ $reason->is_active ? 'Aktif' : 'Nonaktif' }}</x-chip>
 
                     <div class="flex shrink-0 items-center gap-1">
-                        <button type="button" data-dialog-open="ubah-{{ $reason->id }}" commandfor="ubah-{{ $reason->id }}" command="show-modal" class="btn h-9 px-3 text-muted hover:bg-quiet hover:text-ink">Ubah</button>
+                        <button type="button" data-dialog-open="ubah-{{ $reason->id }}" commandfor="ubah-{{ $reason->id }}" command="show-modal" class="btn h-9 px-3 text-muted hover:bg-canvas hover:text-ink">Ubah</button>
                         <form method="POST" action="{{ route('owner.alasan-penolakan.'.($reason->is_active ? 'deactivate' : 'activate'), $reason) }}">
                             @csrf
-                            <button type="submit" class="btn h-9 w-28 px-3 text-muted hover:bg-quiet hover:text-ink">{{ $reason->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                            <button type="submit" class="btn h-9 w-28 px-3 text-muted hover:bg-canvas hover:text-ink">{{ $reason->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                         </form>
                         <span title="{{ $used ? 'Sudah pernah dipakai, hanya dapat dinonaktifkan' : '' }}">
                             <button type="button" data-dialog-open="hapus-{{ $reason->id }}" commandfor="hapus-{{ $reason->id }}" command="show-modal" aria-label="Hapus {{ $reason->name }}" @disabled($used)
@@ -76,7 +76,7 @@
                     </div>
 
                     @php($mine = $edit->any() && (int) old('_edit_id') === $reason->id)
-                    <dialog id="ubah-{{ $reason->id }}" aria-labelledby="judul-ubah-{{ $reason->id }}" class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40"
+                    <dialog id="ubah-{{ $reason->id }}" aria-labelledby="judul-ubah-{{ $reason->id }}" class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-card border border-line bg-white p-0 backdrop:bg-ink/50 max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none"
                             @if ($mine) data-open-on-load @endif>
                         <form method="POST" action="{{ route('owner.alasan-penolakan.update', $reason) }}" class="flex flex-col gap-5 p-6" novalidate>
                             @csrf
@@ -94,22 +94,22 @@
                                 <textarea name="description" rows="2" maxlength="1000" class="field">{{ $mine ? old('description') : $reason->description }}</textarea>
                             </label>
                             <div class="flex justify-end gap-3">
-                                <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                                <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Simpan</button>
+                                <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-dialog-close>Batal</button>
+                                <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Simpan</button>
                             </div>
                         </form>
                     </dialog>
 
                     @unless ($used)
-                        <dialog id="hapus-{{ $reason->id }}" aria-labelledby="judul-hapus-{{ $reason->id }}" class="m-auto w-[min(440px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+                        <dialog id="hapus-{{ $reason->id }}" aria-labelledby="judul-hapus-{{ $reason->id }}" class="m-auto w-[min(440px,calc(100vw-2rem))] rounded-card border border-line bg-white p-0 backdrop:bg-ink/50 max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none">
                             <form method="POST" action="{{ route('owner.alasan-penolakan.destroy', $reason) }}" class="flex flex-col gap-4 p-6">
                                 @csrf
                                 @method('DELETE')
                                 <h2 id="judul-hapus-{{ $reason->id }}" class="text-[18px] leading-[26px] font-semibold">Hapus "{{ $reason->name }}"?</h2>
                                 <p class="text-muted">Alasan ini belum pernah dipakai, jadi dapat dihapus permanen.</p>
                                 <div class="flex justify-end gap-3">
-                                    <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                                    <button type="submit" class="btn btn-danger" data-pending-label="Menghapus…">Hapus</button>
+                                    <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-dialog-close>Batal</button>
+                                    <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-danger px-5 text-[14px] text-white hover:opacity-95" data-pending-label="Menghapus…">Hapus</button>
                                 </div>
                             </form>
                         </dialog>
@@ -120,7 +120,7 @@
     @endif
 
     <dialog id="tambah-alasan" aria-labelledby="judul-tambah" @if ($create->any()) data-open-on-load @endif
-            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-[20px] p-0 backdrop:bg-ink/40">
+            class="m-auto w-[min(480px,calc(100vw-2rem))] rounded-card border border-line bg-white p-0 backdrop:bg-ink/50 max-md:mb-0 max-md:w-full max-md:max-w-none max-md:rounded-b-none">
         <form method="POST" action="{{ route('owner.alasan-penolakan.store') }}" class="flex flex-col gap-5 p-6" novalidate>
             @csrf
             <input type="hidden" name="_bag" value="create">
@@ -135,8 +135,8 @@
                 <textarea name="description" rows="2" maxlength="1000" class="field">{{ $create->any() ? old('description') : '' }}</textarea>
             </label>
             <div class="flex justify-end gap-3">
-                <button type="button" class="btn btn-secondary" data-dialog-close>Batal</button>
-                <button type="submit" class="btn btn-primary" data-pending-label="Menyimpan…">Tambah alasan</button>
+                <button type="button" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas" data-dialog-close>Batal</button>
+                <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700" data-pending-label="Menyimpan…">Tambah alasan</button>
             </div>
         </form>
     </dialog>

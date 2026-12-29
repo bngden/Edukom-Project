@@ -6,13 +6,13 @@
     </div>
 
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <form method="GET" action="{{ route('owner.aset.find') }}" id="cari" class="mt-4 flex flex-wrap items-end gap-3">
         <label class="flex flex-col gap-1.5"><span class="font-medium">Kode aset</span><input type="text" name="code" id="code" class="field" autocomplete="off" placeholder="mis. EDK-0001"></label>
-        <button type="submit" class="btn btn-secondary">Buka profil unit</button>
-        <button type="button" id="scan" class="btn btn-secondary hidden"><x-icon name="center_focus_strong" class="size-4" /> Pindai QR</button>
+        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Buka profil unit</button>
+        <button type="button" id="scan" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas hidden"><x-icon name="center_focus_strong" class="size-4" /> Pindai QR</button>
     </form>
     <video id="video" class="mt-3 hidden w-full max-w-sm rounded-card" playsinline muted></video>
 
@@ -48,12 +48,12 @@
         <label class="flex flex-col gap-1.5"><span class="font-medium">Jenis</span><select name="device_type_id" class="field"><option value="">Semua</option>@foreach ($types as $t)<option value="{{ $t['id'] ?? $t->id }}" @selected((int) $filters['device_type_id'] === (int) ($t['id'] ?? $t->id))>{{ $t['name'] ?? $t->name }}</option>@endforeach</select></label>
         <label class="flex flex-col gap-1.5"><span class="font-medium">Status</span><select name="status" class="field"><option value="">Semua</option>@foreach ($statuses as $st)<option value="{{ $st->value }}" @selected($filters['status'] === $st->value)>{{ $st->label() }}</option>@endforeach</select></label>
         <label class="flex flex-col gap-1.5"><span class="font-medium">Lokasi</span><select name="location" class="field"><option value="">Semua</option><option value="office" @selected($filters['location'] === 'office')>Kantor Edukom</option>@foreach ($schools as $sc)<option value="{{ $sc->id }}" @selected((string) $filters['location'] === (string) $sc->id)>{{ $sc->name }}</option>@endforeach</select></label>
-        <button type="submit" class="btn btn-secondary">Saring</button>
-        <a href="{{ route('owner.aset.export', array_filter($filters)) }}" class="btn btn-secondary">Ekspor CSV</a>
+        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Saring</button>
+        <a href="{{ route('owner.aset.export', array_filter($filters)) }}" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Ekspor CSV</a>
     </form>
     <ul class="mt-4 divide-y divide-line rounded-card border border-line">
         @forelse ($devices as $d)
-            <li><a href="{{ route('owner.aset.unit', $d) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-quiet">
+            <li><a href="{{ route('owner.aset.unit', $d) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-canvas">
                 <div class="min-w-0 flex-1"><p class="font-medium">{{ $d->asset_code }} · {{ $d->type?->name }}</p><p class="text-caption text-muted">{{ collect([$d->brand, $d->model_name])->filter()->implode(' ') }} · {{ $d->locationLabel() }}</p></div>
                 <x-chip :tone="$d->status->tone()">{{ $d->status->label() }}</x-chip></a></li>
         @empty

@@ -27,7 +27,7 @@
         <ul class="mt-6 divide-y divide-line rounded-card border border-line">
             @foreach ($items as $o)
                 <li>
-                    <a href="{{ route('owner.penyesuaian.show', $o) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-quiet">
+                    <a href="{{ route('owner.penyesuaian.show', $o) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-canvas">
                         <div class="min-w-0 flex-1">
                             <p class="font-medium">{{ $o->tutor->name }} · sanggahan {{ $o->period->starts_on->translatedFormat('F Y') }}</p>
                             <p class="text-caption text-muted">Usulan {{ Format::rupiah((int) $o->proposed_amount) }} pada periode {{ $o->targetPeriod?->starts_on->translatedFormat('F Y') }}</p>

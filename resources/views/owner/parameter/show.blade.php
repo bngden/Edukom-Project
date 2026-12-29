@@ -37,7 +37,7 @@
     </div>
 
     @if ($errors->cancel->any())
-        <x-alert class="mt-6">{{ $errors->cancel->first() }}</x-alert>
+        <x-admin.alert class="mt-6">{{ $errors->cancel->first() }}</x-admin.alert>
     @endif
 
     @if ($scheduled)
@@ -51,7 +51,7 @@
             <form method="POST" action="{{ route('owner.parameter.versions.store', $parameter) }}" class="mt-4 flex flex-col gap-5 rounded-card border border-line p-5" novalidate>
                 @csrf
                 @error('general')
-                    <x-alert>{{ $message }}</x-alert>
+                    <x-admin.alert>{{ $message }}</x-admin.alert>
                 @enderror
 
                 @include('owner.parameter._value-input', [
@@ -75,7 +75,7 @@
                     <textarea name="reason" rows="2" maxlength="1000" class="field" @error('reason') aria-invalid="true" @enderror>{{ old('reason') }}</textarea>
                 </label>
 
-                <button type="submit" class="btn btn-primary self-start" data-pending-label="Menyimpan…">Simpan nilai baru</button>
+                <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-control bg-royal px-5 text-[14px] text-white hover:bg-royal-700 self-start" data-pending-label="Menyimpan…">Simpan nilai baru</button>
             </form>
         </section>
 

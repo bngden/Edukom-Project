@@ -30,14 +30,14 @@
             Sampai tanggal
             <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" class="{{ $field }}">
         </label>
-        <button type="submit" class="h-10 rounded-control border border-line px-4 font-medium transition-colors hover:bg-quiet">Terapkan</button>
+        <button type="submit" class="h-10 rounded-control border border-line px-4 font-medium transition-colors hover:bg-canvas">Terapkan</button>
         @if ($filtered)
             <a href="{{ route('owner.riwayat') }}" class="flex h-10 items-center px-2 font-medium text-royal hover:text-royal-700">Hapus penyaring</a>
         @endif
     </form>
 
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     @if (filled($filters['subject_id'] ?? null) && $logs->isNotEmpty())
@@ -120,7 +120,7 @@
             <span>{{ $logs->firstItem() }}–{{ $logs->lastItem() }} dari {{ $logs->total() }}</span>
             @foreach ([[$logs->previousPageUrl(), 'chevron_left', 'Sebelumnya'], [$logs->nextPageUrl(), 'chevron_right', 'Berikutnya']] as [$url, $icon, $label])
                 @if ($url)
-                    <a href="{{ $url }}" aria-label="{{ $label }}" class="flex size-9 items-center justify-center rounded-control border border-line text-ink hover:bg-quiet"><x-icon :name="$icon" class="size-5" /></a>
+                    <a href="{{ $url }}" aria-label="{{ $label }}" class="flex size-9 items-center justify-center rounded-control border border-line text-ink hover:bg-canvas"><x-icon :name="$icon" class="size-5" /></a>
                 @else
                     <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-control border border-line opacity-40"><x-icon :name="$icon" class="size-5" /></span>
                 @endif

@@ -3,7 +3,7 @@
     <p class="mt-2"><a href="{{ route('owner.pembelajaran.ringkasan') }}" class="link">Lihat ringkasan pembelajaran</a></p>
 
     @if (session('status'))
-        <x-alert tone="success" class="mt-4">{{ session('status') }}</x-alert>
+        <x-admin.alert tone="success" class="mt-4">{{ session('status') }}</x-admin.alert>
     @endif
 
     <form method="GET" action="{{ route('owner.pembelajaran') }}" class="mt-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
@@ -15,7 +15,7 @@
             </select></label>
         <label class="flex flex-col gap-1.5"><span class="font-medium">Sekolah</span>
             <select name="school_id" class="field"><option value="">Semua</option>@foreach ($schools as $s)<option value="{{ $s->id }}" @selected((int) $filters['school_id'] === $s->id)>{{ $s->name }}</option>@endforeach</select></label>
-        <button type="submit" class="btn btn-secondary">Saring</button>
+        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Saring</button>
     </form>
 
     @if ($items->isEmpty())
@@ -24,7 +24,7 @@
         <ul class="mt-4 divide-y divide-line rounded-card border border-line">
             @foreach ($items as $r)
                 <li>
-                    <a href="{{ route('owner.pembelajaran.show', $r) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-quiet">
+                    <a href="{{ route('owner.pembelajaran.show', $r) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-canvas">
                         <div class="min-w-0 flex-1">
                             <p class="font-medium">{{ $r->meeting->date->translatedFormat('j M Y') }} · {{ $r->meeting->school->name }} · {{ $r->tutor->name }}</p>
                             <p class="text-caption text-muted">{{ $r->meeting->program->name }} · {{ $r->meeting->group->name }} · v{{ $r->version }}</p>

@@ -22,7 +22,7 @@
     </div>
 
     @if ($errors->any())
-        <x-alert class="mt-4">{{ $errors->first() }}</x-alert>
+        <x-admin.alert class="mt-4">{{ $errors->first() }}</x-admin.alert>
     @endif
 
     <form method="GET" action="{{ route('owner.pembelajaran.ringkasan') }}" class="mt-4 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
@@ -32,7 +32,7 @@
             <label class="flex flex-col gap-1.5"><span class="font-medium">{{ $label }}</span>
                 <select name="{{ $name }}" class="field"><option value="">Semua</option>@foreach ($options as $o)<option value="{{ $o->id }}" @selected((int) $filters[$name] === $o->id)>{{ $o->name }}</option>@endforeach</select></label>
         @endforeach
-        <button type="submit" class="btn btn-secondary">Saring</button>
+        <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Saring</button>
     </form>
 
     <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

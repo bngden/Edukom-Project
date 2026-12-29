@@ -11,7 +11,7 @@
         <ul class="mt-6 divide-y divide-line rounded-card border border-line">
             @foreach ($rows as $r)
                 <li>
-                    <a href="{{ route('owner.honorarium.show', $r['period']->starts_on->format('Y-m')) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-quiet">
+                    <a href="{{ route('owner.honorarium.show', $r['period']->starts_on->format('Y-m')) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-canvas">
                         <div class="min-w-0 flex-1">
                             <p class="font-medium">{{ $r['period']->starts_on->translatedFormat('F Y') }}</p>
                             <p class="text-caption text-muted">{{ $r['tutors'] }} tentor · total {{ Format::rupiah($r['total']) }}@if ($r['warnings']) · {{ $r['warnings'] }} peringatan @endif</p>
