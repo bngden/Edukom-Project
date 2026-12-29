@@ -171,3 +171,42 @@ it('nama kelompok memuat kelasnya, gabungan kelas ditulis berurutan, dan nama di
 
     expect($g->fresh()->label())->toBe('Kelompok A (4A, 4B)')->and($g->fresh()->name)->toBe('Kelompok A');
 });
+
+it('Rekap Nilai Siswa memakai data nilai baru: bulanan, UTS, PAS, nilai akhir, dan ringkasan; cetak berheader kelompok', function () {
+    $m = $this->meeting;
+    $tutor = $this->mt->tutor;
+    $students = \App\Domain\Administration\AssessmentActivities::targetStudents($m)->values();
+    $week = \App\Domain\Students\StudentGrades::weekStart($m->date)->toDateString();
+    $base = ['school_id' => $m->school_id, 'program_id' => $m->program_id, 'learning_group_id' => $m->learning_group_id, 'tutor_id' => $tutor->id, 'week_start' => $week];
+    \App\Models\StudentScore::query()->create($base + ['student_id' => $students[0]->id, 'kind' => 'weekly', 'theory_score' => 80, 'practical_score' => 90]);
+    \App\Models\StudentScore::query()->create($base + ['student_id' => $students[0]->id, 'kind' => 'uts', 'theory_score' => 70, 'practical_score' => 70]);
+    \App\Models\StudentScore::query()->create($base + ['student_id' => $students[1]->id, 'kind' => 'weekly', 'theory_score' => 60, 'practical_score' => null]);
+
+    $q = '?group_id='.$m->learning_group_id.'&academic_year=2026/2027&from=2026-11-01';
+    $d = $this->getJson('/api/v1/reports/scores'.$q)->assertOk()->json('data');
+    expect($d['headers'][0])->toBe('Nama siswa')->and(end($d['headers']))->toBe('Rata-rata')->and($d['headers'])->toContain('UTS', 'PAS', 'Huruf akhir');
+
+    $row = collect($d['rows'])->first(fn ($r) => $r[0] === $students[0]->name);
+    // Nilai akhir = rata-rata teori bulanan 80, praktik bulanan 90, UTS 70 = 80; huruf B.
+    expect(end($row))->toBe('80')->and($row)->toContain('B');
+
+    $html = $this->getJson('/api/v1/reports/scores/export'.$q.'&format=print')->assertOk()->getContent();
+    expect($html)->toContain('Ulangan harian')->toContain('Nilai praktik')->toContain('Nilai tertinggi')->toContain('Nilai terendah')->toContain('Kepala Sekolah')->toContain('Pimpinan Edukom');
+});
+
+it('Rekap Portofolio Siswa menghitung karya per bulan dan menandai bulan tanpa karya', function () {
+    $m = $this->meeting;
+    $s = \App\Domain\Administration\AssessmentActivities::targetStudents($m)->values()[0];
+    foreach (['2026-09-01', '2026-09-01', '2026-10-01'] as $month) {
+        \App\Models\StudentPortfolio::query()->create(['school_id' => $m->school_id, 'program_id' => $m->program_id, 'learning_group_id' => $m->learning_group_id, 'student_id' => $s->id,
+            'tutor_id' => $this->mt->tutor_id, 'month' => $month, 'title' => 'Karya uji', 'kind' => 'final', 'file_path' => 'x/y.png', 'file_name' => 'y.png']);
+    }
+    $d = $this->getJson('/api/v1/reports/portfolio_recap?group_id='.$m->learning_group_id.'&academic_year=2026/2027&from=2026-11-01')->assertOk()->json('data');
+    $row = collect($d['rows'])->first(fn ($r) => $r[0] === $s->name);
+
+    expect($d['headers'])->toContain('September', 'Oktober', 'Jumlah')->and($row[array_search('September', $d['headers'])])->toBe(2)
+        ->and($row[array_search('Oktober', $d['headers'])])->toBe(1)->and($row[array_search('Agustus', $d['headers'])])->toBe('Belum ada')->and(end($row))->toBe(3);
+
+    $list = $this->getJson('/api/v1/reports/portfolios?group_id='.$m->learning_group_id.'&from=2026-09-01')->assertOk()->json('data');
+    expect($list['headers'])->toBe(['Nama siswa', 'Kelompok', 'Bulan', 'Karya', 'Jenis', 'Tentor'])->and($list['total'])->toBe(3);
+});

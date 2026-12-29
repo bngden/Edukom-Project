@@ -90,6 +90,37 @@ class KegiatanPenilaianController extends Controller
         ]);
     }
 
+    /** Unduh Excel detail penilaian satu kelompok, modul, tentor, dan pekan (data sama dengan halaman detail). */
+    public function unduh(int $group): \Symfony\Component\HttpFoundation\Response
+    {
+        $programId = request()->integer('modul');
+        $tutorId = request()->integer('tentor');
+        abort_unless($programId > 0 && $tutorId > 0, 404);
+        $g = LearningGroup::query()->findOrFail($group);
+        $week = request('minggu') ? StudentGrades::weekStart((string) request('minggu')) : StudentGrades::weekStart(now());
+        $meeting = Meeting::query()->with('school:id,name', 'program:id,name')->where('learning_group_id', $g->id)->where('program_id', $programId)->firstOrFail();
+        $tutor = Tutor::query()->findOrFail($tutorId);
+        $detail = GradeMonitor::detail($g->id, $programId, $tutorId, $week);
+
+        $x = (new \App\Domain\Reporting\XlsxWriter)
+            ->row(['Penilaian Siswa'], true)
+            ->row(['Sekolah', $meeting->school->name])->row(['Kelompok', $g->label()])->row(['Modul', $meeting->program->name])->row(['Tentor', $tutor->name])
+            ->row(['Pekan', StudentGrades::weekLabel($week)])->blank()
+            ->row(['No', 'Nama', 'Teori', 'Praktik', 'Catatan', 'Portofolio'], true);
+        foreach ($detail['students'] as $i => $s) {
+            $x->row([$i + 1, $s['name'], $s['theory'], $s['practical'], (string) ($s['note'] ?? ''), collect($s['portfolios'])->pluck('title')->join(', ')]);
+        }
+
+        \App\Domain\Audit\Audit::record('report.exported', ['type' => 'report', 'label' => 'Penilaian '.$g->label()], null, ['Baris' => count($detail['students']), 'Penyaring' => 'Pekan '.$week->toDateString().'; Tentor '.$tutor->name]);
+
+        $name = 'penilaian-'.\Illuminate\Support\Str::slug($meeting->school->name.' '.$g->label()).'-'.$week->toDateString().'.xlsx';
+
+        return response($x->render('Penilaian'), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$name.'"',
+        ]);
+    }
+
     public function berkas(int $portfolio): \Symfony\Component\HttpFoundation\StreamedResponse
     {
         $p = \App\Models\StudentPortfolio::query()->findOrFail($portfolio);

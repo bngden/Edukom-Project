@@ -10,6 +10,7 @@
             <p class="text-muted">{{ $program->name }}, {{ $tutor->name }}</p>
         </div>
         <div class="flex gap-3 max-md:w-full">
+            <x-admin.button :href="route('admin.kegiatan-penilaian.kelompok.unduh', $self + ['minggu' => $week->toDateString()])">Unduh Excel</x-admin.button>
             <x-admin.button onclick="window.print()">Cetak</x-admin.button>
         </div>
     </div>

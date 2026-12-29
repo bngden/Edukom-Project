@@ -432,6 +432,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::prefix('kegiatan-penilaian')->name('kegiatan-penilaian')->controller(Admin\KegiatanPenilaianController::class)->group(function () {
         Route::get('/', 'index')->name('');
         Route::get('/kelompok/{group}', 'monitor')->whereNumber('group')->name('.kelompok');
+        Route::get('/kelompok/{group}/unduh', 'unduh')->whereNumber('group')->name('.kelompok.unduh');
         Route::get('/portofolio/{portfolio}/berkas', 'berkas')->whereNumber('portfolio')->name('.portofolio-berkas');
         Route::post('/', 'store')->name('.store');
         Route::patch('/{assessmentActivity}', 'update')->name('.update');

@@ -21,8 +21,10 @@
     }
 
     $title = $doc['title'];
+    $grouped = isset($doc['groups']);
+    $summary = $doc['summary'] ?? [];
     $landscape = in_array($title, ['Laporan Realisasi Pertemuan', 'Laporan Jadwal'], true) || count($headers) > 7;
-    $padat = count($headers) > 12;
+    $padat = ! $grouped && count($headers) > 12;
     $total = count($rows);
     $jumlahLabel = $title === 'Laporan Peserta' ? 'Jumlah peserta' : 'Jumlah data';
     $dicetak = 'Dicetak oleh '.$doc['exporter'].', '.now()->translatedFormat('j F Y').' pukul '.now()->format('H.i');
@@ -32,6 +34,8 @@
     $ttd = match ($title) {
         'Jadwal Mengajar Resmi' => [['Mengetahui', 'Kepala Sekolah'], ['', 'Tentor', $tentorNama], ['', 'Pimpinan Edukom']],
         'Laporan Kelengkapan Dokumen Tentor' => [['', 'Tentor', $tentorNama], ['Yogyakarta, '.now()->translatedFormat('j F Y'), 'Admin Edukom', $doc['exporter']]],
+        'Rekap Nilai Siswa' => [['', 'Pimpinan Edukom', 'Nama Pimpinan'], ['Mengetahui', 'Kepala Sekolah'], ['Yogyakarta, '.now()->translatedFormat('j F Y'), 'Tentor', $tentorNama]],
+        'Rekap Portofolio Siswa' => [['Mengetahui', 'Kepala Sekolah'], ['Yogyakarta, '.now()->translatedFormat('j F Y'), 'Tentor', $tentorNama]],
         default => [],
     };
 
@@ -86,6 +90,9 @@
         th:nth-last-child(3), td:nth-last-child(3) { border-left: 1px solid var(--tinta); }
         td { font-weight: 600; }
         @endif
+        table.nilai { font-size: 8pt; } table.nilai th, table.nilai td { padding: 3px 4px; } table.nilai .c { text-align: center; }
+        table.nilai thead th { border: 1px solid var(--tinta); } table.nilai td { border: 1px solid var(--garis); }
+        tr.ringkas td { font-weight: 700; border-top: 1px solid var(--tinta); }
         .kosong { padding: 24px 0; border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); color: var(--redup); }
         .oleh { margin: 10px 0 0; color: var(--redup); font-size: 8pt; }
 
@@ -134,6 +141,27 @@
         @if ($rows === [])
             <p class="kosong">Tidak ada data pada penyaring ini.</p>
         @else
+            @if ($grouped)
+                {{-- Rekap Nilai Siswa: header dua baris seperti template (Ulangan Harian, Nilai Praktik, UTS, PAS, Nilai Akhir). --}}
+                @php $sub = collect($headers)->slice(2)->values(); $pos = 0; @endphp
+                <table class="nilai">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="no">No</th><th rowspan="2">Nama siswa</th><th rowspan="2">Kelompok</th>
+                            @foreach ($doc['groups'] as [$label, $span])@if ($span > 0)<th colspan="{{ $span }}" class="c">{{ $label }}</th>@endif @endforeach
+                        </tr>
+                        <tr>
+                            @foreach ($doc['groups'] as $gi => [$label, $span])
+                                @for ($i = 0; $i < $span; $i++)<th class="c">{{ $gi < 2 ? preg_replace('/^(Teori|Praktik) /', '', $sub[$pos]) : '' }}</th>@php $pos++; @endphp @endfor
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($rows as $r)<tr><td class="no">{{ $loop->iteration }}</td>@foreach ($r as $ci => $c)<td @class(['c' => $ci > 1])>{{ $c }}</td>@endforeach</tr>@endforeach
+                        @foreach ($summary as $r)<tr class="ringkas"><td></td><td colspan="2">{{ $r[0] }}</td>@foreach (array_slice($r, 2) as $c)<td class="c">{{ $c }}</td>@endforeach</tr>@endforeach
+                    </tbody>
+                </table>
+            @else
             <table>
                 <thead><tr><th class="no">No</th>@foreach ($headers as $h)<th>{{ $h }}</th>@endforeach</tr></thead>
                 <tbody>
@@ -141,6 +169,7 @@
                     <tr class="jumlah"><td colspan="{{ count($headers) }}">{{ $jumlahLabel }}</td><td>{{ $total }}</td></tr>
                 </tbody>
             </table>
+            @endif
         @endif
 
         @if ($title === 'Rekap Absen Siswa' && $rows !== [])

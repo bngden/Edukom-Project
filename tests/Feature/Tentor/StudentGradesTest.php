@@ -154,3 +154,36 @@ it('Admin memantau per kelompok dan melihat detail nilai; Kegiatan tambahan meny
         ->assertOk()->assertSee('88')->assertSee('92')->assertSee('Rapi');
     $this->get('/admin/kegiatan-penilaian?tab=tambahan')->assertOk()->assertSee('Tambah kegiatan');
 });
+
+it('Admin mengunduh Excel detail penilaian: berkas xlsx sah berisi nilai, catatan, dan nama siswa; peran lain ditolak', function () {
+    ($this->save)([['student_id' => $this->students[0]->id, 'theory' => '88', 'practical' => '92', 'note' => 'Rapi & <cepat>']])->assertSessionHasNoErrors();
+    $q = ['group' => $this->gid, 'modul' => $this->pid, 'tentor' => $this->world['tutor']->id, 'minggu' => $this->week->toDateString()];
+
+    actingAsRole(Role::Admin);
+    $this->get(route('admin.kegiatan-penilaian.kelompok', $q))->assertOk()->assertSee('Unduh Excel');
+    $res = $this->get(route('admin.kegiatan-penilaian.kelompok.unduh', $q))->assertOk()
+        ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    expect($res->headers->get('Content-Disposition'))->toContain('attachment')->toContain('.xlsx');
+
+    $path = tempnam(sys_get_temp_dir(), 'x');
+    file_put_contents($path, $res->getContent());
+    $zip = new ZipArchive;
+    expect($zip->open($path))->toBeTrue();
+    $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+    $parsed = simplexml_load_string($sheet);
+    $zip->close();
+    unlink($path);
+
+    expect($parsed)->not->toBeFalse()
+        ->and($sheet)->toContain($this->students[0]->name)->toContain('<v>88</v>')->toContain('<v>92</v>')->toContain('Rapi &amp; &lt;cepat&gt;')->toContain('Penilaian Siswa');
+
+    auth()->forgetGuards();
+    actingAsRole(Role::Tentor);
+    $this->get(route('admin.kegiatan-penilaian.kelompok.unduh', $q))->assertForbidden();
+    $this->get(route('admin.kegiatan-penilaian.kelompok.unduh', ['group' => $this->gid]))->assertForbidden();
+});
+
+it('unduhan Excel tanpa modul atau tentor ditolak 404 bagi Admin', function () {
+    actingAsRole(Role::Admin);
+    $this->get(route('admin.kegiatan-penilaian.kelompok.unduh', ['group' => $this->gid]))->assertNotFound();
+});

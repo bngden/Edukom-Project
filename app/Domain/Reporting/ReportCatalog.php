@@ -3,10 +3,12 @@
 namespace App\Domain\Reporting;
 
 use App\Domain\Policy\PolicyParameters;
+use App\Domain\Students\StudentGrades;
 use App\Enums\AttendanceStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\ReportStatus;
+use App\Enums\Semester;
 use App\Models\AssessmentEntry;
 use App\Models\Attendance;
 use App\Models\DocumentObligation;
@@ -19,8 +21,10 @@ use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
+use App\Models\StudentPortfolio;
 use App\Models\Tutor;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 
 /**
  * Isi empat laporan rinci Admin (AD-35): peserta, jadwal, realisasi Pertemuan, kelengkapan dokumen tentor.
@@ -35,6 +39,8 @@ class ReportCatalog
         'documents' => 'Laporan Kelengkapan Dokumen Tentor',
         'student_attendance' => 'Rekap Absen Siswa',
         'scores' => 'Rekap Nilai Siswa',
+        'portfolio_recap' => 'Rekap Portofolio Siswa',
+        'portfolios' => 'Portofolio Siswa',
         'tutor_presence' => 'Rekap Presensi Tentor',
     ];
 
@@ -72,6 +78,8 @@ class ReportCatalog
             'documents' => self::documents($f),
             'student_attendance' => self::studentAttendance($f),
             'scores' => self::scores($f),
+            'portfolio_recap' => self::portfolioRecap($f),
+            'portfolios' => self::portfolios($f),
             'tutor_presence' => self::tutorPresence($f),
         };
     }
@@ -256,23 +264,129 @@ class ReportCatalog
     }
 
     /** Rekap Nilai Siswa: satu kolom per kegiatan penilaian berskor, ditambah rata-rata per siswa. */
+    /**
+     * Tahun ajaran dan semester laporan nilai/portofolio: dari penyaring Tahun ajaran dan tanggal Dari, bila kosong dari hari ini.
+     *
+     * @return array{0: string, 1: Semester}
+     */
+    private static function term(array $f): array
+    {
+        $ref = filled($f['from'] ?? null) ? CarbonImmutable::parse($f['from']) : CarbonImmutable::today();
+        $semester = $ref->month >= 7 ? Semester::Odd : Semester::Even;
+        $year = filled($f['academic_year'] ?? null)
+            ? (string) $f['academic_year']
+            : ($semester === Semester::Odd ? $ref->year.'/'.($ref->year + 1) : ($ref->year - 1).'/'.$ref->year);
+
+        return [$year, $semester];
+    }
+
+    /** Kelompok yang masuk laporan: satu kelompok bila dipilih, selain itu kelompok dari Pertemuan sesuai penyaring. @return \Illuminate\Support\Collection<int, LearningGroup> */
+    private static function groupsFor(array $f)
+    {
+        if (filled($f['group_id'] ?? null)) {
+            return LearningGroup::query()->whereKey($f['group_id'])->get();
+        }
+        $q = Meeting::query()
+            ->when(filled($f['school_id'] ?? null), fn ($q) => $q->where('school_id', $f['school_id']))
+            ->when(filled($f['tutor_id'] ?? null), fn ($q) => $q->whereHas('tutors', fn ($t) => $t->where('tutor_id', $f['tutor_id'])));
+
+        return LearningGroup::query()->whereIn('id', $q->select('learning_group_id'))->with('division.school:id,name')->orderBy('name')->get();
+    }
+
+    /**
+     * Rekap Nilai Siswa dari data nilai terbaru (StudentGrades), sama dengan menu Nilai Tentor: teori dan praktik per bulan,
+     * UTS, PAS, nilai akhir, dan baris Rata-rata, Nilai tertinggi, Nilai terendah.
+     * Kolom terakhir tetap "Rata-rata" (= nilai akhir) agar kontrak API lama tidak berubah.
+     */
     private static function scores(array $f): array
     {
-        $ids = self::meetings($f)->pluck('meetings.id');
-        $entries = AssessmentEntry::query()->whereIn('meeting_id', $ids)->whereNotNull('score')
-            ->join('assessment_activities as aa', 'aa.id', '=', 'assessment_entries.assessment_activity_id')
-            ->get(['assessment_entries.student_id', 'assessment_entries.score', 'aa.name as activity']);
-        $columns = $entries->pluck('activity')->unique()->sort()->values();
-        $names = Student::query()->whereIn('id', $entries->pluck('student_id')->unique())->orderBy('name')->pluck('name', 'id');
-        $rows = [];
+        [$year, $semester] = self::term($f);
+        $recaps = self::groupsFor($f)->mapWithKeys(fn (LearningGroup $g) => [$g->id => [$g, StudentGrades::recap($g->id, $year, $semester, filled($f['tutor_id'] ?? null) ? (int) $f['tutor_id'] : null)]]);
+        $months = $recaps->flatMap(fn ($r) => collect($r[1]['months']))->unique('key')->sortBy('key')->values();
+        $num = fn ($v) => $v === null ? '' : StudentGrades::fmt((float) $v);
 
-        foreach ($names as $sid => $name) {
-            $mine = $entries->where('student_id', $sid);
-            $cells = $columns->map(fn ($c) => ($v = $mine->where('activity', $c)->avg('score')) === null ? '' : round($v, 1))->all();
-            $rows[] = [$name, ...$cells, round($mine->avg('score'), 1)];
+        $raw = [];
+        foreach ($recaps as [$g, $recap]) {
+            foreach ($recap['rows'] as $r) {
+                $raw[] = ['name' => $r['name'], 'group' => $g->label(), 'cells' => [
+                    ...$months->map(fn ($m) => $r['theory'][$m['key']] ?? null)->all(),
+                    ...$months->map(fn ($m) => $r['practical'][$m['key']] ?? null)->all(),
+                    $r['uts'], $r['pas'], $r['prac'], $r['final'],
+                ], 'letters' => [$r['prac_letter'], $r['final_letter']]];
+            }
+        }
+        usort($raw, fn ($a, $b) => [$a['group'], $a['name']] <=> [$b['group'], $b['name']]);
+
+        $m = $months->count();
+        $headers = ['Nama siswa', 'Kelompok', ...$months->map(fn ($x) => 'Teori '.$x['label'])->all(), ...$months->map(fn ($x) => 'Praktik '.$x['label'])->all(), 'UTS', 'PAS', 'Praktik', 'Huruf praktik', 'Huruf akhir', 'Rata-rata'];
+        $rows = array_map(function ($r) use ($num) {
+            $c = $r['cells'];
+            $final = array_pop($c);
+            $prac = array_pop($c);
+
+            return [$r['name'], $r['group'], ...array_map($num, $c), $num($prac), $r['letters'][0], $r['letters'][1], $num($final)];
+        }, $raw);
+
+        // Baris ringkasan memakai kolom angka yang sama dengan tabel: teori, praktik, UTS, PAS, praktik, lalu nilai akhir (huruf dilewati).
+        $col = fn (int $i) => collect($raw)->pluck("cells.$i")->filter(fn ($v) => $v !== null);
+        $stat = function (string $label, callable $fn) use ($col, $num, $m) {
+            $cell = fn (int $i) => ($v = $col($i))->isEmpty() ? '' : $num($fn($v));
+
+            return [$label, '', ...array_map($cell, range(0, $m * 2 + 2)), '', '', $cell($m * 2 + 3)];
+        };
+
+        return [
+            'headers' => $headers, 'rows' => $rows, 'term' => [$year, $semester],
+            'groups' => [['Ulangan harian (teori)', $m], ['Nilai praktik', $m], ['UTS', 1], ['PAS', 1], ['Praktik', 1], ['Huruf praktik', 1], ['Huruf akhir', 1], ['Nilai akhir', 1]],
+            'summary' => $rows === [] ? [] : [
+                $stat('Rata-rata', fn ($v) => round($v->avg(), 1)),
+                $stat('Nilai tertinggi', fn ($v) => $v->max()),
+                $stat('Nilai terendah', fn ($v) => $v->min()),
+            ],
+        ];
+    }
+
+    /** Rekap Portofolio Siswa: jumlah karya per siswa per bulan dalam semester (minimal satu karya per bulan). */
+    private static function portfolioRecap(array $f): array
+    {
+        [$year, $semester] = self::term($f);
+        $tutorId = filled($f['tutor_id'] ?? null) ? (int) $f['tutor_id'] : null;
+        $groups = self::groupsFor($f);
+        $counts = $groups->mapWithKeys(fn (LearningGroup $g) => [$g->id => StudentGrades::portfolioCounts($g->id, $tutorId)]);
+        [$from, $to] = $semester->bounds($year);
+        $keys = [];
+        for ($d = $from->startOfMonth(); $d->lte($to); $d = $d->addMonth()) {
+            $keys[$d->format('Y-m')] = $d->translatedFormat('F');
         }
 
-        return ['headers' => ['Nama siswa', ...$columns->all(), 'Rata-rata'], 'rows' => $rows];
+        $rows = [];
+        foreach ($groups as $g) {
+            $names = Student::query()->whereIn('id', StudentGrades::students($g->id, $to)->pluck('id')->merge(array_keys($counts[$g->id])))->orderBy('name')->pluck('name', 'id');
+            foreach ($names as $sid => $name) {
+                $mine = $counts[$g->id][$sid] ?? [];
+                $rows[] = [$name, $g->label(), ...collect($keys)->map(fn ($l, $k) => $mine[$k] ?? 'Belum ada')->values()->all(), array_sum($mine)];
+            }
+        }
+
+        return ['headers' => ['Nama siswa', 'Kelompok', ...array_values($keys), 'Jumlah'], 'rows' => $rows, 'term' => [$year, $semester]];
+    }
+
+    /** Daftar karya Portofolio Siswa pada periode: siswa, kelompok, bulan, judul, jenis, tentor. */
+    private static function portfolios(array $f): array
+    {
+        $groupIds = self::groupsFor($f)->pluck('id');
+        $rows = StudentPortfolio::query()->with(['student:id,name', 'group:id,name', 'tutor:id,name'])
+            ->whereIn('learning_group_id', $groupIds)
+            ->when(filled($f['tutor_id'] ?? null), fn ($q) => $q->where('tutor_id', $f['tutor_id']))
+            ->when(filled($f['from'] ?? null), fn ($q) => $q->whereDate('month', '>=', CarbonImmutable::parse($f['from'])->startOfMonth()->toDateString()))
+            ->when(filled($f['to'] ?? null), fn ($q) => $q->whereDate('month', '<=', $f['to']))
+            ->orderBy('month')->orderBy('learning_group_id')->orderBy('student_id')->get();
+
+        return ['headers' => ['Nama siswa', 'Kelompok', 'Bulan', 'Karya', 'Jenis', 'Tentor'],
+            'rows' => $rows->map(fn (StudentPortfolio $p) => [
+                (string) $p->student?->name, (string) $p->group?->label(), $p->month->translatedFormat('F Y'), $p->title,
+                $p->kindLabel(), (string) $p->tutor?->name,
+            ])->all()];
     }
 
     /** Rekap Presensi Tentor: masuk, pulang, dan status presensi per Pertemuan. */

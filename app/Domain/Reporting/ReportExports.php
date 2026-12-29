@@ -66,6 +66,16 @@ class ReportExports
         $doc = ['title' => self::title($type), 'filters' => ReportCatalog::filterLines($filters), 'exporter' => $user->name, 'at' => now()->format('d/m/Y H:i'),
             'headers' => $data['headers'], 'rows' => $data['rows']];
 
+        // Laporan nilai dan portofolio membawa semester, header berkelompok, dan baris ringkasan untuk cetak sesuai template.
+        if (isset($data['term'])) {
+            $doc['filters'] = [...$doc['filters'], ['Semester', $data['term'][1]->label().', tahun ajaran '.$data['term'][0]]];
+        }
+        foreach (['groups', 'summary'] as $extra) {
+            if (isset($data[$extra])) {
+                $doc[$extra] = $data[$extra];
+            }
+        }
+
         Audit::record($action, ['type' => 'report', 'label' => $doc['title']], null, ['Baris' => count($data['rows']), 'Penyaring' => collect($doc['filters'])->map(fn ($f) => $f[0].': '.$f[1])->join('; ')]);
 
         return $doc;
