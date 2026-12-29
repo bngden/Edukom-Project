@@ -236,7 +236,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Peserta & Kelas (AD-02).
     Route::scopeBindings()->prefix('peserta-kelas')->name('peserta-kelas')->controller(Admin\PesertaKelasController::class)->group(function () {
-        Route::get('/', 'index')->name('');
+        Route::get('/', 'index')->middleware('remember.term')->name('');
         Route::post('/{school}/kelas', 'storeClass')->name('.classes.store');
         Route::post('/{school}/formulir', 'storeForm')->name('.forms.store');
         Route::get('/templat-siswa.csv', 'importTemplate')->name('.students.template');
@@ -254,7 +254,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Program (AD-03).
     Route::scopeBindings()->prefix('program')->name('program')->controller(Admin\ProgramController::class)->group(function () {
-        Route::get('/', 'index')->name('');
+        Route::get('/', 'index')->middleware('remember.term')->name('');
         Route::post('/', 'store')->name('.store');
         Route::post('/{program}/nonaktifkan', 'deactivate')->name('.deactivate');
         Route::post('/{program}/aktifkan', 'activate')->name('.activate');
@@ -278,7 +278,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Kesepakatan & Kalender (AD-06). Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::prefix('kesepakatan-kalender')->name('kesepakatan-kalender')->controller(Admin\KesepakatanKalenderController::class)->group(function () {
-        Route::get('/', 'index')->name('');
+        Route::get('/', 'index')->middleware('remember.term')->name('');
         Route::post('/libur', 'storeHoliday')->name('.holidays.store');
         Route::delete('/libur/{holiday}', 'destroyHoliday')->name('.holidays.destroy');
         Route::post('/{school}/kesepakatan', 'storeAgreement')->name('.agreements.store');
@@ -292,7 +292,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Kelompok dan rencana sesi (AD-04). Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::prefix('kelompok')->name('kelompok')->controller(Admin\KelompokController::class)->group(function () {
-        Route::get('/', 'index')->name('');
+        Route::get('/', 'index')->middleware('remember.term')->name('');
         Route::post('/{school}', 'store')->name('.store');
         Route::patch('/{school}/{division}', 'update')->name('.update');
         Route::put('/{school}/{division}/draf', 'saveDraft')->name('.draft');
@@ -524,7 +524,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Penyusunan (AD-07) dan penerbitan (AD-08) jadwal. Kepemilikan objek per sekolah diperiksa di controller (404).
     Route::prefix('jadwal')->name('jadwal')->controller(Admin\JadwalController::class)->group(function () {
-        Route::get('/', 'index')->name('');
+        Route::get('/', 'index')->middleware('remember.term')->name('');
         Route::post('/{school}', 'store')->name('.store');
         Route::put('/{school}/{schedule}/baris', 'assignRow')->name('.rows.assign');
         Route::delete('/{school}/{schedule}/baris/{row}', 'clearRow')->name('.rows.clear');
