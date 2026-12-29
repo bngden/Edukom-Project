@@ -230,6 +230,12 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Saran sekolah dari API Indonesia (key di server); dibatasi per pengguna untuk menjaga kuota.
+    Route::middleware('throttle:30,1')->prefix('sekolah-ref')->name('sekolah-ref.')->controller(Admin\SchoolLookupController::class)->group(function () {
+        Route::get('/cari', 'cari')->name('cari');
+        Route::get('/{npsn}', 'detail')->name('detail');
+    });
+
     Route::get('/', Admin\BerandaController::class)->name('beranda');
 
     // Sekolah Mitra (AD-01).

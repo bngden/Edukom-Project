@@ -236,6 +236,11 @@ document.querySelectorAll('[data-tier-editor]').forEach((editor) => {
     refreshTierEditor(editor);
 });
 
+// Saran sekolah dari API Indonesia lewat proxy server (form Admin); ringan, tanpa Leaflet.
+if (document.querySelector('[data-school-lookup]')) {
+    import('./school-lookup.js').catch((error) => console.error('[edukom] pencarian sekolah gagal dimuat', error));
+}
+
 // Peta pemilih lokasi sekolah dimuat hanya di halaman yang memakainya (Leaflet cukup besar).
 if (document.querySelector('[data-location-picker]')) {
     import('./location-picker.js').catch((error) => console.error('[edukom] peta lokasi gagal dimuat', error));

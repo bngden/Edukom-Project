@@ -20,6 +20,12 @@ return [
         'tile_style' => env('GEOAPIFY_TILE_STYLE', 'osm-bright'),
     ],
 
+    // API Indonesia: data sekolah (NPSN) dan hari libur nasional. Key hanya dari env, dipanggil hanya dari server.
+    'apiindonesia' => [
+        'key' => env('API_INDONESIA_KEY'),
+        'base' => env('API_INDONESIA_BASE', 'https://use.apiindonesia.id'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
