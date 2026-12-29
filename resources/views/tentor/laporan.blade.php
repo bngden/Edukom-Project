@@ -122,6 +122,7 @@
             </div>
 
             <div id="panel-nilai" role="tabpanel" aria-labelledby="tab-nilai" class="flex min-w-0 flex-col gap-4 max-lg:hidden lg:col-span-5">
+                @include('tentor._nilai-mingguan')
                 @if ($as['activities'])
                     <section id="assess" class="flex flex-col gap-4" data-reason="{{ $as['reason_required'] ? 1 : 0 }}" aria-label="Nilai dan portofolio">
                         <h2 class="sr-only">Nilai dan portofolio</h2>
@@ -158,8 +159,6 @@
                             </article>
                         @endforeach
                     </section>
-                @else
-                    <p class="rounded-card border border-line bg-white p-4 text-muted">Belum ada kegiatan penilaian untuk Pertemuan ini.</p>
                 @endif
 
                 @if ($f['peers'])

@@ -187,3 +187,18 @@ it('unduhan Excel tanpa modul atau tentor ditolak 404 bagi Admin', function () {
     actingAsRole(Role::Admin);
     $this->get(route('admin.kegiatan-penilaian.kelompok.unduh', ['group' => $this->gid]))->assertNotFound();
 });
+
+it('Laporan Pertemuan Tentor memakai nilai mingguan data baru: tampil, tersimpan lewat rute yang sama, dan sinkron dengan menu Siswa', function () {
+    $n = $this->students->count();
+    $url = '/tentor/jadwal/'.$this->meeting->id.'/laporan';
+    $html = ['Accept' => 'text/html', 'X-Requested-With' => ''];
+
+    ($this->as)($this->user)->withHeaders($html)->get($url)->assertOk()->assertSee('Nilai Mingguan')->assertSee($this->students[0]->name)->assertSee('Nilai Mingguan')->assertSee('0 dari '.$n.' siswa sudah dinilai');
+
+    ($this->save)([['student_id' => $this->students[0]->id, 'theory' => '77', 'practical' => '85', 'note' => 'Dari laporan']])->assertSessionHasNoErrors();
+    ($this->as)($this->user)->withHeaders($html)->get($url)->assertOk()->assertSee('value="77"', false)->assertSee('value="85"', false)->assertSee('Dari laporan')->assertSee('1 dari '.$n.' siswa sudah dinilai');
+    ($this->as)($this->user)->get(route('tentor.siswa.nilai', ['minggu' => $this->week->toDateString()]))->assertOk()->assertSee('value="77"', false);
+
+    // Tentor lain tidak melihat laporan Pertemuan ini.
+    ($this->as)($this->other)->withHeaders($html)->get($url)->assertNotFound();
+});
