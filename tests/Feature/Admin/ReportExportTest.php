@@ -147,3 +147,12 @@ it('REV-8 laporan dokumen: cakupan memuat sekolah, semester dan tanggal berbahas
     $row = collect($d['rows'])->first(fn ($r) => $r[1] === $o->type->name);
     expect($row[3])->toContain($o->school->name)->and($row[4])->toBe($o->due_date->translatedFormat('d F Y'))->and($row[2])->not->toContain('odd')->not->toContain('even');
 });
+
+it('menyediakan Rekap Absen Siswa, Rekap Nilai Siswa, dan Rekap Presensi Tentor dengan kolom yang tetap', function () {
+    $this->getJson('/api/v1/reports/student_attendance')->assertOk()->assertJsonPath('data.headers.0', 'Nama');
+    $nilai = $this->getJson('/api/v1/reports/scores')->assertOk()->json('data.headers');
+    expect($nilai[0])->toBe('Nama siswa')->and(end($nilai))->toBe('Rata-rata');
+    expect($this->getJson('/api/v1/reports/tutor_presence')->assertOk()->json('data.headers'))->toBe(['Tentor', 'Sekolah', 'Kelompok', 'Pertemuan', 'Masuk', 'Pulang', 'Status']);
+    $this->withHeaders($this->html)->get('/admin/laporan-ekspor?jenis=tutor_presence')->assertOk()->assertSee('Rekap Presensi Tentor');
+    $this->get('/api/v1/reports/tutor_presence/export?format=print')->assertOk()->assertSee('<h1>Rekap Presensi Tentor</h1>', false);
+});

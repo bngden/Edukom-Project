@@ -1,0 +1,57 @@
+
+## Batch 3, Kelompok + Kesepakatan & Kalender
+- Branch: feat/ui-admin-v2-batch3, commit 0991ced
+- File: resources/views/admin/kelompok.blade.php, admin/kesepakatan-kalender.blade.php, admin/partials/agreement-dialog.blade.php, tests/Feature/Admin/GroupTest.php, CalendarTest.php
+- Tes: npm run build OK; pest penuh 1544 lulus. pint --test gagal pada 9 file lama (app/ & tests lain, bukan file batch ini).
+- Perubahan tes: GroupTest "Kapasitas C = min(8 × 2, 15)" -> "Kapasitas" + "15 siswa" (rumus dihapus, ringkasan baru ikut desain). CalendarTest "Ubah (catat versi baru)" -> "Ubah kesepakatan" (tombol jadi "Ubah" sesuai desain; judul dialog dipakai).
+- Gap: belum diverifikasi browser; seret-dan-lepas tidak ada backend.
+
+## Batch 4 Jadwal
+- branch feat/ui-admin-v2-batch4, commit e15b448; file: admin/jadwal, partials/publish-preview, partials/published-meetings. Tes penuh 1544 lulus (1 tes disesuaikan: kelas warna Sudah Mengisi dikembalikan ke success/danger). Belum diverifikasi visual.
+
+## Batch 5 Kesiapan
+- branch feat/ui-admin-v2-batch5, commit c986d6e; file: admin/kesiapan-operasional. Tes penuh 1544 lulus, tanpa ubah tes. Kalimat pengantar atas dihapus; kolom Laptop memakai alokasi/kebutuhan dari data lama. Kendala nonperangkat kini tabel (desain: halaman_kendala_nonperangkat), belum diverifikasi visual.
+
+## Batch 6 Verifikasi (d874813)
+- verifikasi-dokumen, verifikasi-laporan: tabel + dialog Periksa/Catat tidak terlaksana; 141 tes terkait lulus.
+
+## Batch 7 Dokumen (824d119)
+- kewajiban-dokumen (tab Kewajiban/Jenis, dialog Ubah/Batalkan), kelengkapan-administrasi (dialog Koreksi), kegiatan-penilaian (dialog Tambah/Ubah).
+- Tes disesuaikan: AssessmentActivityTest bg-success-bg -> text-success (alert admin v2), data-edit-toggle -> ubah-kegiatan- (Ubah kini dialog). Pest penuh 1543 lulus + 1 flaky Enrollment (UniqueConstraint; lulus bila dijalankan ulang). Belum diverifikasi visual.
+
+## Batch 8 Izin (a58ba2d)
+- rekap-izin, pengesahan-pengganti (tabel + dialog Tetapkan/Tolak/Batalkan, form massal dipertahankan), tanpa-pengganti (tab + dialog Teruskan/Catat). Tes tidak diubah; 206 tes terkait lulus. Belum diverifikasi visual.
+
+## Batch 9 Presensi (a2f4435)
+- presensi, presensi-detail, koreksi-presensi, koreksi-presensi-detail. Penetapan massal kini dialog "Putuskan"; kolom Penanda berupa teks.
+- Tes diubah: AttendanceDailyTest:92 assertSee Percobaan -> Lihat (tombol aksi baris berlabel Lihat sesuai desain). 90 tes terkait lulus.
+
+## Batch 10 Honorarium (8d5d6b8)
+- honorarium, honorarium-detail (dialog Isi jarak/Tambah penyesuaian), honorarium-slip, periode-rekap (dialog Tutup/Buka), sanggahan(+detail), pembayaran (dialog transfer massal, pembayaran, batalkan). Tes tidak diubah; pest penuh 1544 lulus.
+
+## Batch 11 Inventaris & Kendala Perangkat
+- Branch feat/ui-admin-v2-batch11. Ditulis ulang: inventaris, laporan-kendala, laporan-kendala-detail, distribusi, distribusi-buat, distribusi-detail, pengadaan. tindak-lanjut sudah v2; inventaris-label halaman cetak (tidak diubah).
+- Pest penuh 1544 lulus; tes tidak diubah. Belum diverifikasi browser.
+- Gap: bar "N dipilih" tidak ada (tombol Cetak label terpilih tetap); detail pengadaan/kendala nonperangkat belum ada halaman sendiri.
+
+## Batch 12 (feat/ui-admin-v2-batch12)
+- honorarium-slip (susulan B10; klaim B10 sebelumnya keliru), laporan-ekspor, pengaturan, akun-pengguna, partials/settings-nav. Pest filter 284 lulus.
+- Belum: beranda, laporan-cetak, riwayat, kebijakan (parameter/komponen).
+- B12b: riwayat, kebijakan/{parameter,komponen,*-detail}. Tes diubah: PolicyReviewTest:55 hapus assertSee("hanya dapat diubah oleh Owner") (kalimat tidak ada di desain). Pest penuh 1543 lulus + 1 itu; setelah penyesuaian filter 99 lulus. beranda sudah v2; laporan-cetak masuk batch template cetak.
+- Sidebar/drawer Admin v2: layouts/admin.blade.php, components/brand-reverse.blade.php (baru), icons grid_view+folder_open (baru), app.css (.nav-item khusus #admin-sidebar). AdminMenu/routes tidak diubah. Pest filter 105 lulus. Belum dicek browser.
+- Sidebar desktop dirapikan: margin 16px sama untuk logo/tombol/grup/footer, submenu padding-kiri 36px (menjorok dari grup), rail tablet tidak berubah.
+- Menu Presensi digabung (opsi A): AdminMenu hapus presensi-harian & validasi-presensi, slug "presensi" (AD-20, AD-22). Tes diubah: AdminPagesTest (dataset halaman kerangka kosong -> loop).
+- Honorarium: rincian komponen jadi daftar 3 kolom (nama, jumlah sesi, nominal rata kanan); kolom angka rata kanan via x-admin.table :right; HP: blok komponen ber-garis bawah, Peringatan kosong disembunyikan.
+
+## Maps Geoapify (branch feat/maps-geoapify)
+- B1 fondasi: config services.geoapify (key dari env GEOAPIFY_API_KEY, .env.example kosong), tile Geoapify dengan fallback OSM bila key kosong, atribusi Geoapify + OSM.
+- B2 proxy backend: GET /geo/cari, /geo/alamat, /geo/rute (auth, throttle 30/mnt, cache; koordinat dinormalkan ke lat/lng dari [lon, lat]). Diverifikasi ke API nyata.
+- B3 Admin: pencarian alamat (debounce 450 ms, min 3 huruf) dan "Lokasi saya" di pemilih lokasi sekolah.
+- B4 peta tampilan titik sekolah + radius di presensi Tentor dan serah terima/penjemputan Kurir (tanpa biaya API selain tile).
+- Catatan: 3 tes ReportExportTest gagal juga pada b9927f4 karena .env memakai QUEUE_CONNECTION=database (bukan dari maps). Pest lain 1536 lulus.
+- Belum: HTTPS untuk geolocation di HP, B5 jarak jalan KU-01 dan rute Kurir, batasi key di dashboard Geoapify.
+- B3b peta domisili Tentor: partial admin/tentor/_location dipakai form tambah (index) dan ubah (show). Pemilih peta yang sama dengan Sekolah (radius opsional); cari alamat atau klik peta mengisi lintang, bujur, dan alamat (reverse geocode hanya bila alamat masih kosong).
+- Laporan cetak (dasar, semua jenis): admin/laporan-cetak.blade.php ditulis ulang: kop CV. Edukom Jaya Abadi (logo kiri, alamat kanan, garis #1E2A78), tabel bernomor, thead berulang, break-inside: avoid, print-color-adjust: exact, @page A4 (lanskap bila kolom > 6), halaman X dari Y, blok tanda tangan. PDF template 11 halaman TIDAK ditemukan di server; desain mengikuti token v2 dan Stitch cetak absen. Perlu dicocokkan dengan PDF.
+- Laporan cetak v2 (disesuaikan PDF template): kop logo kiri + alamat/WhatsApp kanan, garis indigo; judul kiri; keterangan label-nilai (Sekolah/Tahun ajaran dinaikkan dari kolom bila seragam); tabel tanpa garis vertikal, thead berulang; baris Jumlah di akhir; footer @page 'Dicetak oleh …' kiri + 'Halaman X dari Y' kanan; tanda tangan untuk Jadwal Mengajar Resmi dan Kelengkapan Dokumen. Belum ada template khusus (kolom bulan Absen, Nilai, Portofolio gambar, Slip, Rekap Presensi/Pembayaran): datanya belum dihasilkan ReportCatalog (kebutuhan backend, lihat CATATAN_DESAIN_V2).
+- Cetak Rekap Pembayaran Honorarium (admin/pembayaran, tombol "Cetak rekap") dan Slip Honorarium (tentor/honorarium-slip, tombol Cetak lama) mengikuti template PDF lewat komponen x-cetak.kop (hanya tampil saat print, layar tidak berubah). Tanpa perubahan backend. Slip: kolom Tanggal/Komponen/Sekolah/Jumlah dari data slip; kolom jumlah kunjungan per baris dari template tidak ada di data slip (kebutuhan backend).
+- Jenis laporan baru di ReportCatalog (izin user, tanpa migrasi): student_attendance (Rekap Absen Siswa, dari snapshot laporan pertemuan terkirim, per tanggal, S/I/A), scores (Rekap Nilai Siswa, dari assessment_entries berskor, rata-rata), tutor_presence (Rekap Presensi Tentor dari attendances). Cetak padat otomatis bila kolom > 12. Belum ada: kolom nilai terpisah (UH/Praktek/UTS/PAS, hanya nama kegiatan penilaian), nilai huruf, Portofolio Siswa (portfolio_path kosong di demo), data Kepala Sekolah/Pimpinan untuk tanda tangan.

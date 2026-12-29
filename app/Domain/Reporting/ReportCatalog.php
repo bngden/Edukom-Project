@@ -3,9 +3,12 @@
 namespace App\Domain\Reporting;
 
 use App\Domain\Policy\PolicyParameters;
+use App\Enums\AttendanceStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\MeetingStatus;
 use App\Enums\ReportStatus;
+use App\Models\AssessmentEntry;
+use App\Models\Attendance;
 use App\Models\DocumentObligation;
 use App\Models\GroupMembership;
 use App\Models\LearningGroup;
@@ -14,6 +17,7 @@ use App\Models\MeetingNotHeld;
 use App\Models\MeetingReport;
 use App\Models\School;
 use App\Models\SchoolClass;
+use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\Tutor;
 use App\Models\User;
@@ -29,6 +33,9 @@ class ReportCatalog
         'schedule' => 'Laporan Jadwal',
         'realization' => 'Laporan Realisasi Pertemuan',
         'documents' => 'Laporan Kelengkapan Dokumen Tentor',
+        'student_attendance' => 'Rekap Absen Siswa',
+        'scores' => 'Rekap Nilai Siswa',
+        'tutor_presence' => 'Rekap Presensi Tentor',
     ];
 
     private const DOCUMENT_STATUSES = ['missing' => 'Belum diunggah', 'submitted' => 'Menunggu pemeriksaan', 'verified' => 'Terverifikasi', 'rejected' => 'Ditolak', 'needs_revision' => 'Perlu revisi'];
@@ -47,6 +54,7 @@ class ReportCatalog
             'schedule' => collect(MeetingStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
             'realization' => ['none' => 'Belum dikirim'] + collect(ReportStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
             'documents' => self::DOCUMENT_STATUSES,
+            'tutor_presence' => collect(AttendanceStatus::cases())->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all(),
             default => [],
         };
     }
@@ -62,6 +70,9 @@ class ReportCatalog
             'schedule' => self::schedule($f),
             'realization' => self::realization($f),
             'documents' => self::documents($f),
+            'student_attendance' => self::studentAttendance($f),
+            'scores' => self::scores($f),
+            'tutor_presence' => self::tutorPresence($f),
         };
     }
 
@@ -208,6 +219,76 @@ class ReportCatalog
         }
 
         return ['headers' => ['Tentor', 'Jenis dokumen', 'Periode', 'Cakupan', 'Tenggat', 'Status', 'Unggah pertama', 'Keterangan keterlambatan'], 'rows' => $out];
+    }
+
+    /**
+     * Rekap Absen Siswa: satu baris per siswa, satu kolom per tanggal Pertemuan terbit (laporan terkirim terakhir),
+     * sel "." hadir, S sakit, I izin, A tanpa keterangan, lalu jumlah S/I/A.
+     */
+    private static function studentAttendance(array $f): array
+    {
+        $meetings = self::meetings($f)->where('status', MeetingStatus::Published)->get();
+        $reports = MeetingReport::query()->whereIn('meeting_id', $meetings->pluck('id'))
+            ->whereIn('id', MeetingReport::query()->selectRaw('MAX(id)')->groupBy('meeting_id'))->get()->keyBy('meeting_id');
+        $meetings = $meetings->filter(fn ($m) => isset($reports[$m->id]))->values();
+        $mark = ['present' => '.', 'sick' => 'S', 'permit' => 'I', 'absent' => 'A'];
+        $dates = $meetings->map(fn ($m) => $m->date->toDateString())->unique()->sort()->values();
+        $byStudent = [];
+
+        foreach ($meetings as $m) {
+            foreach (($reports[$m->id]->snapshot['attendance'] ?? []) as $sid => $v) {
+                if (isset($mark[$v])) {
+                    $byStudent[(int) $sid][$m->date->toDateString()] = $v;
+                }
+            }
+        }
+
+        $names = Student::query()->whereIn('id', array_keys($byStudent))->orderBy('name')->pluck('name', 'id');
+        $rows = [];
+
+        foreach ($names as $sid => $name) {
+            $cells = $dates->map(fn ($d) => isset($byStudent[$sid][$d]) ? $mark[$byStudent[$sid][$d]] : '')->all();
+            $count = collect($byStudent[$sid]);
+            $rows[] = [$name, ...$cells, $count->filter(fn ($v) => $v === 'sick')->count(), $count->filter(fn ($v) => $v === 'permit')->count(), $count->filter(fn ($v) => $v === 'absent')->count()];
+        }
+
+        return ['headers' => ['Nama', ...$dates->map(fn ($d) => substr($d, 8, 2).'/'.substr($d, 5, 2))->all(), 'S', 'I', 'A'], 'rows' => $rows];
+    }
+
+    /** Rekap Nilai Siswa: satu kolom per kegiatan penilaian berskor, ditambah rata-rata per siswa. */
+    private static function scores(array $f): array
+    {
+        $ids = self::meetings($f)->pluck('meetings.id');
+        $entries = AssessmentEntry::query()->whereIn('meeting_id', $ids)->whereNotNull('score')
+            ->join('assessment_activities as aa', 'aa.id', '=', 'assessment_entries.assessment_activity_id')
+            ->get(['assessment_entries.student_id', 'assessment_entries.score', 'aa.name as activity']);
+        $columns = $entries->pluck('activity')->unique()->sort()->values();
+        $names = Student::query()->whereIn('id', $entries->pluck('student_id')->unique())->orderBy('name')->pluck('name', 'id');
+        $rows = [];
+
+        foreach ($names as $sid => $name) {
+            $mine = $entries->where('student_id', $sid);
+            $cells = $columns->map(fn ($c) => ($v = $mine->where('activity', $c)->avg('score')) === null ? '' : round($v, 1))->all();
+            $rows[] = [$name, ...$cells, round($mine->avg('score'), 1)];
+        }
+
+        return ['headers' => ['Nama siswa', ...$columns->all(), 'Rata-rata'], 'rows' => $rows];
+    }
+
+    /** Rekap Presensi Tentor: masuk, pulang, dan status presensi per Pertemuan. */
+    private static function tutorPresence(array $f): array
+    {
+        $rows = Attendance::query()->with(['tutor:id,name', 'meeting.school:id,name', 'meeting.group:id,name'])
+            ->whereIn('meeting_id', self::meetings($f)->pluck('meetings.id'))
+            ->when(filled($f['tutor_id'] ?? null), fn ($q) => $q->where('tutor_id', $f['tutor_id']))
+            ->when(filled($f['status'] ?? null), fn ($q) => $q->where('status', $f['status']))
+            ->get()->sortBy(fn ($a) => $a->meeting->date->toDateString().$a->meeting->starts_at.$a->tutor?->name);
+
+        return ['headers' => ['Tentor', 'Sekolah', 'Kelompok', 'Pertemuan', 'Masuk', 'Pulang', 'Status'],
+            'rows' => $rows->map(fn (Attendance $a) => [
+                (string) $a->tutor?->name, $a->meeting->school->name, $a->meeting->group->name, $a->meeting->date->translatedFormat('d M Y').' '.$a->meeting->timeLabel(),
+                $a->check_in_at?->timezone('Asia/Jakarta')->format('H.i') ?? '-', $a->check_out_at?->timezone('Asia/Jakarta')->format('H.i') ?? '-', $a->status->label(),
+            ])->values()->all()];
     }
 
     /**

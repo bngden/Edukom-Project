@@ -22,6 +22,7 @@
 
     $title = $doc['title'];
     $landscape = in_array($title, ['Laporan Realisasi Pertemuan', 'Laporan Jadwal'], true) || count($headers) > 7;
+    $padat = count($headers) > 12;
     $total = count($rows);
     $jumlahLabel = $title === 'Laporan Peserta' ? 'Jumlah peserta' : 'Jumlah data';
     $dicetak = 'Dicetak oleh '.$doc['exporter'].', '.now()->translatedFormat('j F Y').' pukul '.now()->format('H.i');
@@ -80,6 +81,11 @@
         tr.jumlah td { font-weight: 700; border-top: 1px solid var(--garis); border-bottom: 1px solid var(--tinta); }
         tr { break-inside: avoid; page-break-inside: avoid; }
         .no { width: 34px; }
+        @if ($padat)
+        table { font-size: 7.5pt; } th, td { padding: 3px 2px; text-align: center; } th:nth-child(2), td:nth-child(2) { text-align: left; white-space: nowrap; }
+        th:nth-last-child(3), td:nth-last-child(3) { border-left: 1px solid var(--tinta); }
+        td { font-weight: 600; }
+        @endif
         .kosong { padding: 24px 0; border-top: 1px solid var(--tinta); border-bottom: 1px solid var(--tinta); color: var(--redup); }
         .oleh { margin: 10px 0 0; color: var(--redup); font-size: 8pt; }
 
@@ -137,6 +143,9 @@
             </table>
         @endif
 
+        @if ($title === 'Rekap Absen Siswa' && $rows !== [])
+            <p class="oleh">. = hadir, S = sakit, I = izin, A = tanpa keterangan; sel kosong = tidak ada pertemuan.</p>
+        @endif
         <p class="oleh">Diekspor oleh {{ $doc['exporter'] }} pada {{ $doc['at'] }}</p>
 
         @if ($ttd !== [])
