@@ -299,6 +299,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::prefix('kesepakatan-kalender')->name('kesepakatan-kalender')->controller(Admin\KesepakatanKalenderController::class)->group(function () {
         Route::get('/', 'index')->middleware('remember.term')->name('');
         Route::post('/libur', 'storeHoliday')->name('.holidays.store');
+        Route::post('/libur/sinkron', 'syncHolidays')->name('.holidays.sync');
         Route::delete('/libur/{holiday}', 'destroyHoliday')->name('.holidays.destroy');
         Route::post('/{school}/kesepakatan', 'storeAgreement')->name('.agreements.store');
         Route::patch('/{school}/kesepakatan/{agreement}', 'updateAgreement')->name('.agreements.update');

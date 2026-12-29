@@ -97,3 +97,10 @@ Schedule::call(fn () => TutorClarifications::sendReminders())
     ->dailyAt('08:00')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+// Sinkronisasi libur nasional dan cuti bersama dari API Indonesia; gagal tidak mengubah data yang ada.
+Schedule::command('holidays:sync')
+    ->name('edukom:holidays-sync')
+    ->monthlyOn(1, '02:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();

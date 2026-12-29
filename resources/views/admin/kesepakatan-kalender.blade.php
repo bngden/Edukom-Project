@@ -50,6 +50,11 @@
                 @if ($tab === 'kesepakatan' && $school)
                     <x-admin.button variant="primary" data-dialog-open="tambah-kesepakatan" commandfor="tambah-kesepakatan" command="show-modal">Tambah Kesepakatan</x-admin.button>
                 @elseif ($tab === 'libur')
+                    <form method="POST" action="{{ route('admin.kesepakatan-kalender.holidays.sync') }}" class="inline">
+                        @csrf
+                        <input type="hidden" name="tahun_libur" value="{{ $holidayYear }}">
+                        <x-admin.button type="submit" variant="secondary">Sinkronkan dari API Indonesia</x-admin.button>
+                    </form>
                     <x-admin.button variant="primary" data-dialog-open="tambah-libur" commandfor="tambah-libur" command="show-modal">Tambah Libur</x-admin.button>
                 @elseif ($tab === 'tidak-efektif' && $school)
                     <x-admin.button variant="primary" data-dialog-open="tambah-tidak-efektif" commandfor="tambah-tidak-efektif" command="show-modal">Tambah Tanggal</x-admin.button>
@@ -244,11 +249,12 @@
             @if ($holidays->isEmpty())
                 <p class="rounded-card border border-line bg-white px-5 py-8 text-center text-muted">Belum ada libur nasional tercatat untuk {{ $holidayYear }}.</p>
             @else
-                <x-admin.table :heads="['Tanggal', 'Nama libur', '']">
+                <x-admin.table :heads="['Tanggal', 'Nama libur', 'Jenis', '']">
                     @foreach ($holidays as $holiday)
                         <tr>
                             <x-admin.td label="Tanggal" class="tabular-nums text-muted">{{ Format::date($holiday->date) }}</x-admin.td>
                             <x-admin.td label="Nama libur" strong>{{ $holiday->name }}</x-admin.td>
+                            <x-admin.td label="Jenis"><span @class(['inline-flex rounded-full px-2 py-0.5 text-[12px] font-medium', 'bg-warning-bg text-ink' => $holiday->type === 'cuti_bersama', 'bg-canvas text-muted' => $holiday->type !== 'cuti_bersama'])>{{ $holiday->typeLabel() }}</span>@if ($holiday->external_id === null)<span class="ml-1.5 text-[12px] text-muted">manual</span>@endif</x-admin.td>
                             <x-admin.td label="Aksi" actions>
                                 <form method="POST" action="{{ route('admin.kesepakatan-kalender.holidays.destroy', $holiday) }}" onsubmit="return confirm('Hapus libur {{ e($holiday->name) }}?')">
                                     @csrf

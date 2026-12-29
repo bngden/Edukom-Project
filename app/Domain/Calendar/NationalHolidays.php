@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 class NationalHolidays
 {
     /**
-     * @param  array{date: string, name: string}  $data
+     * @param  array{date: string, name: string, type?: string, external_id?: ?string, synced_at?: mixed}  $data
      */
     public static function create(array $data): NationalHoliday
     {
@@ -33,7 +33,7 @@ class NationalHolidays
     }
 
     /**
-     * @param  array{date?: string, name?: string}  $data
+     * @param  array{date?: string, name?: string, type?: string, synced_at?: mixed}  $data
      */
     public static function update(NationalHoliday $holiday, array $data): NationalHoliday
     {
@@ -94,7 +94,7 @@ class NationalHolidays
      */
     private static function snapshot(NationalHoliday $holiday): array
     {
-        return ['date' => $holiday->date->toDateString(), 'name' => $holiday->name];
+        return ['date' => $holiday->date->toDateString(), 'name' => $holiday->name, 'type' => $holiday->type];
     }
 
     /**

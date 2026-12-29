@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Domain\ApiIndonesia\ApiIndonesiaUnavailable;
+use App\Domain\Calendar\HolidaySync;
 use App\Domain\Calendar\NationalHolidays;
 use App\Domain\Calendar\NonEffectiveDates;
 use App\Domain\Calendar\ScheduleAgreements;
@@ -142,6 +144,25 @@ class KesepakatanKalenderController extends Controller
 
         return to_route('admin.kesepakatan-kalender', ['tab' => 'libur', 'tahun_libur' => $holiday->date->year])
             ->with('status', "Libur \"{$holiday->name}\" ditambahkan.");
+    }
+
+    /** Salin libur tahun terpilih dari API Indonesia. Libur manual dipertahankan; gagal tidak mengubah data. */
+    public function syncHolidays(Request $request, HolidaySync $sync): RedirectResponse
+    {
+        $year = (int) $request->validate(['tahun_libur' => ['required', 'integer', 'between:2000,2100']])['tahun_libur'];
+        $back = to_route('admin.kesepakatan-kalender', ['tab' => 'libur', 'tahun_libur' => $year]);
+
+        try {
+            $r = $sync->run($year);
+        } catch (ApiIndonesiaUnavailable $e) {
+            return $back->with('error', $e->getMessage().' Libur yang sudah ada tidak berubah.');
+        }
+
+        if ($r['fetched'] === 0) {
+            return $back->with('status', "API Indonesia belum menyediakan data libur {$year}. Tambahkan secara manual bila perlu.");
+        }
+
+        return $back->with('status', "Sinkron selesai: {$r['created']} libur baru, {$r['updated']} diperbarui, {$r['skipped_manual']} libur manual dipertahankan.");
     }
 
     public function destroyHoliday(NationalHoliday $holiday): RedirectResponse
