@@ -31,7 +31,7 @@
                             <strong>{{ $c->originalTutor->name }}</strong>
                             <x-chip :tone="$c->status->tone()">{{ $c->status->label() }}</x-chip>
                         </div>
-                        <p class="mt-1 text-muted">{{ $m->school->name }} · {{ $m->program->name }} · {{ $m->group->name }} · {{ $m->date->translatedFormat('D, j M Y') }} {{ $m->timeLabel() }}</p>
+                        <p class="mt-1 text-muted">{{ $m->school->name }} · {{ $m->program->name }} · {{ $m->group->label() }} · {{ $m->date->translatedFormat('D, j M Y') }} {{ $m->timeLabel() }}</p>
                         <p class="mt-1">Alasan: {{ $c->leaveRequest?->reason ?? '-' }}
                             @if ($c->leaveRequest?->attachment_path) · <a class="underline" href="{{ route('owner.eskalasi.attachment', $c->leaveRequest) }}">Lihat bukti</a>@endif</p>
                         <p class="mt-1">Calon pengganti yang sudah menerima: <strong>{{ $c->candidate?->name ?? 'belum ada' }}</strong></p>
@@ -69,7 +69,7 @@
                             <x-chip tone="warning">{{ $c->status->label() }}</x-chip>
                             <x-chip tone="neutral">{{ $c->cause->label() }}</x-chip>
                         </div>
-                        <p class="mt-1 text-muted">{{ $m->school->name }} · {{ $m->program->name }} · {{ $m->group->name }} · {{ $m->date->translatedFormat('D, j M Y') }} {{ $m->timeLabel() }}</p>
+                        <p class="mt-1 text-muted">{{ $m->school->name }} · {{ $m->program->name }} · {{ $m->group->label() }} · {{ $m->date->translatedFormat('D, j M Y') }} {{ $m->timeLabel() }}</p>
                         @if ($c->escalation_note)<p class="mt-1">Catatan koordinasi Admin: {{ $c->escalation_note }}</p>@endif
                         @if ($history[$c->id]->isNotEmpty())
                             <p class="mt-2 font-medium">Riwayat permintaan pengganti</p>

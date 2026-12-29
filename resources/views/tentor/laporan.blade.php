@@ -9,7 +9,7 @@
     <article class="flex flex-col gap-2 rounded-card border border-line bg-white p-3 md:px-4">
         <div class="flex flex-col gap-0.5">
             <span class="text-[11px] leading-[14px] font-medium text-muted tabular-nums">{{ $m->date->translatedFormat('l, d M Y') }} · {{ $hm($f['starts_at']) }}–{{ $hm($f['ends_at']) }}</span>
-            <h2 class="text-[14px] leading-5 font-semibold">{{ $m->school->name }} · {{ $m->group->name }} · {{ $m->program->name }}</h2>
+            <h2 class="text-[14px] leading-5 font-semibold">{{ $m->school->name }} · {{ $m->group->label() }} · {{ $m->program->name }}</h2>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="flex flex-wrap gap-2">

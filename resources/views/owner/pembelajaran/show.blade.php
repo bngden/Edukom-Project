@@ -21,7 +21,7 @@
         <x-chip :tone="$r->status->tone()">{{ $r->status->label() }}</x-chip>
         <span class="text-muted">v{{ $r->version }}</span>
     </div>
-    <p class="text-muted">{{ $r->meeting->date->translatedFormat('j M Y') }} · {{ $r->meeting->program->name }} · {{ $r->meeting->group->name }} · dikirim {{ $r->submitted_at->translatedFormat('j M Y H.i') }}</p>
+    <p class="text-muted">{{ $r->meeting->date->translatedFormat('j M Y') }} · {{ $r->meeting->program->name }} · {{ $r->meeting->group->label() }} · dikirim {{ $r->submitted_at->translatedFormat('j M Y H.i') }}</p>
 
     @if ($r->reopen_reason)
         <p class="mt-2 rounded-control bg-quiet px-4 py-3">Dibuka kembali {{ $r->reopened_at?->timezone('Asia/Jakarta')->translatedFormat('j M Y H.i') }} oleh {{ $r->reopener?->name }}. Alasan: {{ $r->reopen_reason }}</p>

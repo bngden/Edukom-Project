@@ -27,7 +27,7 @@ class TutorHome
         $today = $meetings->map(fn ($m) => [
             'id' => $m->id,
             'school' => $m->school->name,
-            'group' => $m->group->name,
+            'group' => $m->group->label(),
             'program' => $m->program->name,
             'date' => $m->date->toDateString(),
             'starts_at' => substr((string) $m->starts_at, 0, 5),

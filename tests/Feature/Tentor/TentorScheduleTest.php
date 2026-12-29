@@ -35,7 +35,7 @@ it('AC-TN-02.1: tentor melihat hanya Pertemuan Terbit miliknya dengan detail len
     $d = $this->getJson('/api/v1/tentor/meetings')->assertOk()->json('data');
     expect($d)->not->toBeEmpty()->and(collect($d)->pluck('id')->all())->toContain($this->meeting->id);
     $row = collect($d)->firstWhere('id', $this->meeting->id);
-    expect($row['school']['name'])->toBe($this->world['school']->name)->and($row['group'])->toBe($this->world['group']->name)
+    expect($row['school']['name'])->toBe($this->world['school']->name)->and($row['group'])->toBe($this->world['group']->label())
         ->and($row)->toHaveKeys(['date', 'starts_at', 'ends_at', 'program', 'co_tutors', 'report_status_label', 'material_status_label', 'assessment_activities']);
 
     // Draf/Siap Terbit tidak tampil, dan tentor lain tidak melihatnya.

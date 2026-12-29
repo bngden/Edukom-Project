@@ -27,7 +27,7 @@
                     <a href="{{ route('owner.pembelajaran.show', $r) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 hover:bg-canvas">
                         <div class="min-w-0 flex-1">
                             <p class="font-medium">{{ $r->meeting->date->translatedFormat('j M Y') }} · {{ $r->meeting->school->name }} · {{ $r->tutor->name }}</p>
-                            <p class="text-caption text-muted">{{ $r->meeting->program->name }} · {{ $r->meeting->group->name }} · v{{ $r->version }}</p>
+                            <p class="text-caption text-muted">{{ $r->meeting->program->name }} · {{ $r->meeting->group->label() }} · v{{ $r->version }}</p>
                         </div>
                         <x-chip :tone="$r->status->tone()">{{ $r->status->label() }}</x-chip>
                     </a>

@@ -68,7 +68,7 @@ class AttendanceCheckIns
 
         return [
             'meeting_id' => $m->id, 'date' => $m->date->toDateString(), 'starts_at' => substr((string) $m->starts_at, 0, 5), 'ends_at' => substr((string) $m->ends_at, 0, 5),
-            'school' => $m->school->name, 'group' => $m->group->name, 'program' => $m->program->name, 'cancelled' => $m->status === MeetingStatus::Cancelled,
+            'school' => $m->school->name, 'group' => $m->group->label(), 'program' => $m->program->name, 'cancelled' => $m->status === MeetingStatus::Cancelled,
             'check_in_at' => $a?->check_in_at?->toIso8601String(), 'check_out_at' => $a?->check_out_at?->toIso8601String(),
             'status' => $a?->status->value, 'status_label' => $a?->status->label() ?? 'Belum presensi', 'flags' => $flags,
             'late_minutes' => $a?->check_in_at !== null ? max(0, (int) Replacements::startsAt($m)->diffInMinutes($a->check_in_at, false)) : null,

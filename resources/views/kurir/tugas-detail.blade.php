@@ -51,7 +51,7 @@
                 <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
                     @foreach ($a->meetings as $m)
                         <li class="flex items-center justify-between gap-2 px-4 py-2.5">
-                            <span class="min-w-0"><span class="block font-semibold tabular-nums">{{ $m->date->translatedFormat('D, d M Y') }} · {{ substr((string) $m->starts_at, 0, 5) }}–{{ substr((string) $m->ends_at, 0, 5) }}</span><span class="block text-caption text-muted">{{ $m->group?->name }}</span></span>
+                            <span class="min-w-0"><span class="block font-semibold tabular-nums">{{ $m->date->translatedFormat('D, d M Y') }} · {{ substr((string) $m->starts_at, 0, 5) }}–{{ substr((string) $m->ends_at, 0, 5) }}</span><span class="block text-caption text-muted">{{ $m->group?->label() }}</span></span>
                             @if ($m->status === \App\Enums\MeetingStatus::Cancelled)<x-chip tone="danger">Dibatalkan</x-chip>@endif
                         </li>
                     @endforeach

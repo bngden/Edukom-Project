@@ -24,7 +24,7 @@ class ReadinessPresenter
             'date' => $m->date->toDateString(),
             'time' => $m->timeLabel(),
             'school' => ['id' => $m->school_id, 'name' => $m->school?->name],
-            'group' => $m->group?->name,
+            'group' => $m->group?->label(),
             'program' => $m->program?->name,
             'laptop_need' => $row['need'],
             'allocated' => $row['allocated'],

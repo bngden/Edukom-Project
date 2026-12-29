@@ -69,7 +69,7 @@ class TutorSchedule
             'ends_at' => substr((string) $m->ends_at, 0, 5),
             'school' => ['id' => $m->school_id, 'name' => $m->school->name],
             'program' => $m->program->name,
-            'group' => $m->group->name,
+            'group' => $m->group->label(),
             'period' => $m->schedule->academic_year.' · '.$m->schedule->semester->label(),
             'co_tutors' => $m->tutors->where('tutor_id', '!=', $tutor->id)->where('is_valid_assignment', true)->map(fn ($mt) => ['id' => $mt->tutor_id, 'name' => $mt->tutor->name])->values()->all(),
             'report_status' => $reports->get($m->id)?->status->value,
@@ -107,7 +107,7 @@ class TutorSchedule
             'headers' => ['Tanggal', 'Hari', 'Jam', 'Program', 'Kelompok', 'Rekan'],
             'rows' => $meetings->map(fn (Meeting $m) => [
                 $m->date->format('d/m/Y'), $m->date->translatedFormat('l'), substr((string) $m->starts_at, 0, 5).'–'.substr((string) $m->ends_at, 0, 5),
-                $m->program->name, $m->group->name,
+                $m->program->name, $m->group->label(),
                 $m->tutors->where('tutor_id', '!=', $tutor->id)->where('is_valid_assignment', true)->map(fn ($mt) => $mt->tutor->name)->join(', ') ?: '—',
             ])->all(),
             'effective_weeks' => $weeks,
