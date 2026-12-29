@@ -236,6 +236,20 @@ document.querySelectorAll('[data-tier-editor]').forEach((editor) => {
     refreshTierEditor(editor);
 });
 
+// Klik tanggal pada kalender Tanggal Tidak Efektif membuka dialog Tambah dengan tanggal terisi.
+document.querySelectorAll('[data-cal-pick]').forEach((cell) => {
+    cell.addEventListener('click', () => {
+        const dialog = document.getElementById('tambah-tidak-efektif');
+        if (!dialog) {
+            return;
+        }
+        dialog.querySelectorAll('input[name="starts_on"], input[name="ends_on"]').forEach((input) => {
+            input.value = cell.dataset.calPick;
+        });
+        dialog.showModal();
+    });
+});
+
 // Saran sekolah dari API Indonesia lewat proxy server (form Admin); ringan, tanpa Leaflet.
 if (document.querySelector('[data-school-lookup]')) {
     import('./school-lookup.js').catch((error) => console.error('[edukom] pencarian sekolah gagal dimuat', error));

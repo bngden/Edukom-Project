@@ -118,3 +118,19 @@ it('tamu ditolak', function () {
     $this->getJson('/api/v1/tentor/schedules/export')->assertUnauthorized();
     $this->withHeaders($this->html)->get('/tentor/jadwal')->assertRedirect('/login');
 });
+
+it('kalender bulanan Tentor menampilkan Pertemuan sendiri, libur, cuti bersama, dan tanggal tidak efektif sekolahnya', function () {
+    $date = $this->meeting->date;
+    \App\Models\NationalHoliday::factory()->create(['date' => '2026-11-26', 'name' => 'Libur Uji', 'type' => 'nasional']);
+    \App\Models\NationalHoliday::factory()->create(['date' => '2026-11-27', 'name' => 'Cuti Uji', 'type' => 'cuti_bersama']);
+    \App\Models\NonEffectiveDate::factory()->create(['school_id' => $this->world['school']->id, 'starts_on' => '2026-11-28', 'ends_on' => '2026-11-28', 'description' => 'Ujian Uji']);
+
+    tt11As($this->user);
+    $this->withHeaders($this->html)->get('/tentor/jadwal?bulan='.$date->format('Y-m'))->assertOk()
+        ->assertSee('id="kalender-tentor"', false)->assertSee('Libur Uji')->assertSee('Cuti Uji')->assertSee('Ujian Uji')
+        ->assertSee($this->world['school']->name)->assertSee('Agenda bulan ini');
+
+    // Tentor lain tidak melihat Pertemuan ini di kalendernya.
+    tt11As($this->otherUser);
+    $this->withHeaders($this->html)->get('/tentor/jadwal?bulan='.$date->format('Y-m'))->assertOk()->assertDontSee('/tentor/jadwal/'.$this->meeting->id, false);
+});

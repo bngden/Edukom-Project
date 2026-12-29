@@ -40,6 +40,8 @@
             </div>
         </div>
 
+        <x-calendar.month id="kalender-tentor" :month="$calMonth" :events="$calEvents" :prev="$calLinks['prev']" :next="$calLinks['next']" :today="$calLinks['today']" />
+
         @forelse ($meetings as $date => $day)
             @php($carbon = \Carbon\Carbon::parse($date))
             <section class="flex flex-col gap-3" aria-labelledby="d-{{ $date }}" data-day-section="{{ $carbon->dayOfWeekIso }}">

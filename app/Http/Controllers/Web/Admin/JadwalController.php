@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Web\Admin;
 
+use App\Domain\Calendar\CalendarEvents;
+use App\Domain\Calendar\SchoolCalendar;
 use App\Domain\Scheduling\MeetingChanges;
 use App\Domain\Scheduling\ScheduleBoard;
 use App\Domain\Scheduling\ScheduleCouriers;
 use App\Domain\Scheduling\ScheduleChecks;
 use App\Domain\Scheduling\Schedules;
 use App\Enums\MeetingCancelCategory;
+use App\Enums\MeetingStatus;
 use App\Enums\Semester;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
@@ -21,6 +24,7 @@ use App\Models\Schedule;
 use App\Models\ScheduleAgreement;
 use App\Models\ScheduleAgreementRow;
 use App\Models\School;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -64,8 +68,11 @@ class JadwalController extends Controller
         $board = ScheduleBoard::for($schedule);
         $meetings = $board['meetings']->keyBy('id');
 
+        $calendar = $this->calendarFor($request, $school, $schedule, $board['meetings']);
+
         return view('admin.jadwal', [
             ...$data,
+            ...$calendar,
             'board' => $board,
             'preview' => $schedule->isReady() ? ScheduleBoard::preview($schedule, $board) : null,
             'assignedTutors' => $schedule->isPublished()
@@ -80,6 +87,55 @@ class JadwalController extends Controller
             'meetingNeeds' => ScheduleBoard::meetingNeeds($board['meetings']),
             'titles' => ScheduleChecks::TITLES,
         ]);
+    }
+
+    /**
+     * Kalender bulanan Jadwal: Pertemuan aktif bersama libur nasional, cuti bersama, dan tanggal tidak efektif sekolah.
+     * Bulan bawaan: bulan ini bila ada Pertemuan, bila tidak bulan Pertemuan terdekat.
+     *
+     * @param  \Illuminate\Support\Collection<int, \App\Models\Meeting>  $meetings
+     * @return array{calMonth: CarbonImmutable, calEvents: array<string, list<array<string, mixed>>>, calLinks: array<string, string>}
+     */
+    private function calendarFor(Request $request, School $school, Schedule $schedule, $meetings): array
+    {
+        $active = $meetings->where('status', '!=', MeetingStatus::Cancelled)->sortBy('date');
+        $value = (string) $request->query('bulan');
+
+        if (preg_match('/^\d{4}-\d{2}$/', $value) === 1) {
+            $month = CarbonImmutable::createFromFormat('Y-m-d', $value.'-01')->startOfDay();
+        } else {
+            $today = CarbonImmutable::today();
+            $near = $active->first(fn ($m) => $m->date->gte($today->startOfMonth())) ?? $active->last();
+            $month = ($near !== null && ! $active->contains(fn ($m) => $m->date->isSameMonth($today)) ? $near->date : $today)->startOfMonth();
+        }
+
+        $from = $month->startOfMonth();
+        $to = $month->endOfMonth();
+        $active->load(['group:id,name', 'program:id,code']);
+        $inMonth = $active->filter(fn ($m) => $m->date->betweenIncluded($from, $to));
+        $between = SchoolCalendar::between($school, $from, $to);
+
+        $events = CalendarEvents::merge(
+            CalendarEvents::holidays($from, $to),
+            CalendarEvents::nonEffective($between['non_effective'], $from, $to),
+            CalendarEvents::meetings($inMonth->map(fn ($m) => [
+                'date' => $m->date->toDateString(),
+                'time' => substr((string) $m->starts_at, 0, 5),
+                'label' => trim(($m->group?->label() ?? '').' '.($m->program?->code ?? '')),
+            ])),
+        );
+
+        $base = ['sekolah' => $school->id, 'tahun' => $schedule->academic_year, 'semester' => $schedule->semester->value];
+
+        return [
+            'calMonth' => $month,
+            'calEvents' => $events,
+            'calLinks' => [
+                'prev' => route('admin.jadwal', [...$base, 'bulan' => $month->subMonth()->format('Y-m')]),
+                'next' => route('admin.jadwal', [...$base, 'bulan' => $month->addMonth()->format('Y-m')]),
+                'today' => route('admin.jadwal', [...$base, 'bulan' => today()->format('Y-m')]),
+            ],
+        ];
     }
 
     public function store(StoreScheduleFormRequest $request, School $school): RedirectResponse

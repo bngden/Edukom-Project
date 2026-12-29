@@ -293,41 +293,14 @@
                 $dates = $calendar['non_effective'];
                 $classNames = $classes->pluck('name', 'id');
                 $monthQuery = fn ($m) => route('admin.kesepakatan-kalender', [...$query, 'tab' => 'tidak-efektif', 'bulan' => $m->format('Y-m')]);
-                $weeks = (int) ceil(($first->dayOfWeekIso - 1 + $month->daysInMonth) / 7);
+                $calEvents = \App\Domain\Calendar\CalendarEvents::merge(
+                    \App\Domain\Calendar\CalendarEvents::holidays($month->startOfMonth(), $month->endOfMonth()),
+                    \App\Domain\Calendar\CalendarEvents::nonEffective($dates, $month->startOfMonth(), $month->endOfMonth()),
+                );
             @endphp
             <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-                <section aria-labelledby="judul-bulan" class="rounded-card border border-line bg-white">
-                    <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-                        <h2 id="judul-bulan" class="text-[15px] font-semibold">{{ $month->locale('id')->translatedFormat('F Y') }}</h2>
-                        <div class="flex items-center gap-1">
-                            <a href="{{ $monthQuery($month->subMonth()) }}" class="inline-flex size-11 items-center justify-center rounded-[8px] hover:bg-canvas" aria-label="Bulan sebelumnya"><x-icon name="chevron_left" class="size-5" /></a>
-                            <a href="{{ $monthQuery($month->addMonth()) }}" class="inline-flex size-11 items-center justify-center rounded-[8px] hover:bg-canvas" aria-label="Bulan berikutnya"><x-icon name="chevron_right" class="size-5" /></a>
-                        </div>
-                    </div>
-                    <div class="p-3 md:p-4">
-                        <div class="grid grid-cols-7 text-center text-[13px] font-semibold text-muted" aria-hidden="true">
-                            @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $d)<span class="pb-2">{{ $d }}</span>@endforeach
-                        </div>
-                        <ol class="grid grid-cols-7 border-l border-t border-line">
-                            @for ($i = 0; $i < $weeks * 7; $i++)
-                                @php
-                                    $day = $gridStart->addDays($i);
-                                    $key = $day->toDateString();
-                                    $holiday = $holidayByDate->get($key);
-                                    $hits = $dates->filter(fn ($d) => $key >= $d->starts_on->toDateString() && $key <= $d->ends_on->toDateString());
-                                    $inMonth = $day->month === $month->month;
-                                @endphp
-                                <li @class(['min-h-14 border-b border-r border-line p-1 text-left md:min-h-[88px] md:p-2', 'bg-canvas text-muted' => ! $inMonth, 'bg-warning-bg' => $inMonth && $hits->isNotEmpty() && ! $holiday, 'bg-danger-bg' => $inMonth && $holiday])>
-                                    <span @class(['text-[13px] tabular-nums', 'font-semibold text-danger' => $inMonth && ($holiday || $day->dayOfWeekIso === 7)])>{{ $day->day }}</span>
-                                    @if ($inMonth)
-                                        @if ($holiday)<span class="block truncate text-[11px] leading-4 text-danger max-md:hidden" title="{{ $holiday->name }}">{{ $holiday->name }}</span>@endif
-                                        @foreach ($hits->take(2) as $hit)<span class="block truncate text-[11px] leading-4 text-warning max-md:hidden" title="{{ $hit->description }}">{{ $hit->description }}</span>@endforeach
-                                    @endif
-                                </li>
-                            @endfor
-                        </ol>
-                    </div>
-                </section>
+                <x-calendar.month id="kalender-tidak-efektif" :month="$month" :events="$calEvents" :prev="$monthQuery($month->subMonth())" :next="$monthQuery($month->addMonth())"
+                                  :today="$monthQuery(today())" :pick="true" />
 
                 <section aria-labelledby="daftar-tidak-efektif" class="flex flex-col gap-3">
                     <h2 id="daftar-tidak-efektif" class="text-[15px] font-semibold">Daftar bulan ini</h2>

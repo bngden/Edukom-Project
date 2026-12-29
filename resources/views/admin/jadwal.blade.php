@@ -121,6 +121,11 @@
         @if ($assignBag->any())<x-admin.alert class="mt-3">{{ $assignBag->first() }}</x-admin.alert>@endif
 
         @unless ($preview)
+            {{-- Kalender bulanan: Pertemuan, libur nasional, cuti bersama, dan tanggal tidak efektif --}}
+            <div class="mt-6">
+                <x-calendar.month id="kalender-jadwal" :month="$calMonth" :events="$calEvents" :prev="$calLinks['prev']" :next="$calLinks['next']" :today="$calLinks['today']" />
+            </div>
+
             {{-- Pola mingguan --}}
             @if (true)
                 <x-admin.card title="Pola mingguan" id="kalender-pekan" class="mt-6">

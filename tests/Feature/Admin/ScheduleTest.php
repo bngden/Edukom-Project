@@ -700,3 +700,31 @@ it('peran selain admin tidak dapat mengakses jadwal (Draf tidak tampil untuk ten
 it('tamu menerima 401', function () {
     $this->getJson(scheduleUrl($this->world))->assertUnauthorized();
 });
+
+it('Admin melihat kalender bulanan Jadwal dengan Pertemuan, libur, cuti bersama, dan tanggal tidak efektif', function () {
+    actingAsRole(Role::Admin);
+    $id = assignedSchedule($this->world)['id'];
+    $w = $this->world;
+    NationalHoliday::factory()->create(['date' => '2026-12-08', 'name' => 'Libur Uji', 'type' => 'nasional']);
+    NationalHoliday::factory()->create(['date' => '2026-12-09', 'name' => 'Cuti Uji', 'type' => 'cuti_bersama']);
+
+    $html = $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])
+        ->get('/admin/jadwal?sekolah='.$w['school']->id.'&tahun=2026/2027&semester=odd&bulan=2026-12')->assertOk()
+        ->assertSee('id="kalender-jadwal"', false)->assertSee('Desember 2026')->assertSee('Libur Uji')->assertSee('Cuti Uji')->getContent();
+    expect($id)->toBeInt()->and($html)->toContain('Pola mingguan')->toContain('Agenda bulan ini');
+});
+
+it('Admin membuka kalender Jadwal tanpa bulan: bulan Pertemuan terdekat dipilih bila bulan ini kosong', function () {
+    actingAsRole(Role::Admin);
+    assignedSchedule($this->world);
+    $this->travelTo('2026-10-05 10:00:00');
+    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])
+        ->get('/admin/jadwal?sekolah='.$this->world['school']->id.'&tahun=2026/2027&semester=odd')->assertOk()->assertSee('November 2026');
+});
+
+it('kalender tanggal tidak efektif memuat tombol pilih tanggal yang mengisi dialog tambah', function () {
+    actingAsRole(Role::Admin);
+    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])
+        ->get('/admin/kesepakatan-kalender?tab=tidak-efektif&sekolah='.$this->world['school']->id.'&tahun=2026/2027&semester=odd&bulan=2026-12')->assertOk()
+        ->assertSee('data-cal-pick="2026-12-10"', false)->assertSee('Cuti bersama');
+});
