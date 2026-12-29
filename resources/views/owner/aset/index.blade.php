@@ -34,7 +34,7 @@
     @if ($s['repairs']->isNotEmpty())
         <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($s['repairs'] as $t)
-                <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><a class="link" href="{{ route('owner.aset.unit', $t->device_id) }}">{{ $t->number }} · {{ $t->device?->asset_code }} · {{ $t->device?->type?->name }}</a><x-chip tone="warning">{{ $t->status->label() }}</x-chip></li>
+                <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><a class="link" href="{{ route('owner.aset.unit', $t->device_id) }}">{{ $t->number }} · {{ $t->device?->asset_code }} · {{ $t->device?->type?->name }}</a><x-admin.status tone="warning" class="text-[14px]">{{ $t->status->label() }}</x-admin.status></li>
             @endforeach
         </ul>
     @endif
@@ -51,15 +51,22 @@
         <button type="submit" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Saring</button>
         <a href="{{ route('owner.aset.export', array_filter($filters)) }}" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150 ease-out disabled:opacity-50 rounded-[8px] border border-line bg-white px-5 text-[14px] !font-medium text-ink hover:bg-canvas">Ekspor CSV</a>
     </form>
-    <ul class="mt-4 divide-y divide-line rounded-card border border-line bg-white">
-        @forelse ($devices as $d)
-            <li><a href="{{ route('owner.aset.unit', $d) }}" class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 hover:bg-canvas">
-                <div class="min-w-0 flex-1"><p class="font-medium">{{ $d->asset_code }} · {{ $d->type?->name }}</p><p class="text-caption text-muted">{{ collect([$d->brand, $d->model_name])->filter()->implode(' ') }} · {{ $d->locationLabel() }}</p></div>
-                <x-chip :tone="$d->status->tone()">{{ $d->status->label() }}</x-chip></a></li>
-        @empty
-            <li class="px-5 py-8 text-center text-muted">Tidak ada unit pada penyaring ini.</li>
-        @endforelse
-    </ul>
+    @if ($devices->isEmpty())
+        <p class="mt-4 rounded-card border border-line bg-white px-5 py-8 text-center text-muted">Tidak ada unit pada penyaring ini.</p>
+    @else
+        <x-admin.table :heads="['Kode aset', 'Perangkat', 'Nomor seri', 'Lokasi', 'Kondisi', 'Status']" class="mt-4">
+            @foreach ($devices as $d)
+                <tr class="align-middle">
+                    <x-admin.td label="Kode aset" strong class="tabular-nums"><a href="{{ route('owner.aset.unit', $d) }}" class="link">{{ $d->asset_code }}</a></x-admin.td>
+                    <x-admin.td label="Perangkat">{{ $d->type?->name }}, {{ collect([$d->brand, $d->model_name])->filter()->implode(' ') }}</x-admin.td>
+                    <x-admin.td label="Nomor seri" class="tabular-nums">SN {{ $d->serial_number }}</x-admin.td>
+                    <x-admin.td label="Lokasi">{{ $d->locationLabel() }}</x-admin.td>
+                    <x-admin.td label="Kondisi">{{ $d->condition->label() }}</x-admin.td>
+                    <x-admin.td label="Status"><x-admin.status :tone="$d->status->tone()">{{ $d->status->label() }}</x-admin.status></x-admin.td>
+                </tr>
+            @endforeach
+        </x-admin.table>
+    @endif
     <div class="mt-3">{{ $devices->links() }}</div>
 
     <script>
