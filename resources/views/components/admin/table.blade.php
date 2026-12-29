@@ -7,8 +7,8 @@
         <thead>
             <tr class="border-b border-line">
                 @foreach ($heads as $head)
-                    @if ($head === '')
-                        <th scope="col" class="py-3 pl-3 pr-5 text-right"><span class="sr-only">Aksi</span></th>
+                    @if ($head === '' || $head === 'Aksi')
+                        <th scope="col" class="py-3 pl-3 pr-5 text-right text-[13px] font-semibold whitespace-nowrap text-muted">@if ($head === '')<span class="sr-only">Aksi</span>@else Aksi @endif</th>
                     @else
                         <th scope="col" @class(['px-3 py-3 text-[13px] font-semibold whitespace-nowrap text-muted first:pl-5', 'text-right' => in_array($loop->index, $right, true)])>{{ $head }}</th>
                     @endif

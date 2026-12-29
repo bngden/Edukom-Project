@@ -92,7 +92,7 @@
                     <p class="mt-1 text-[14px] text-muted tabular-nums">
                         <x-admin.status :tone="$schedule->isPublished() ? 'success' : 'neutral'">{{ $schedule->status->label() }}</x-admin.status>,
                         @if ($schedule->isPublished())
-                            Terbit {{ Format::dateTime($schedule->published_at) }} oleh {{ $schedule->publisher?->name ?? 'sistem' }}.
+                            {{ Format::dateTime($schedule->published_at) }} oleh {{ $schedule->publisher?->name ?? 'sistem' }}.
                             {{ $board['meetings']->count() }} Pertemuan, {{ $assignedTutors }} tentor dengan Penugasan Sah.
                         @else
                             {{ $board['meetings']->count() }} Pertemuan

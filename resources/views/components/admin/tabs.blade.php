@@ -4,7 +4,7 @@
 @props(['tabs', 'label' => 'Tab', 'default' => null, 'urls' => null, 'active' => null])
 @php($linked = $urls !== null)
 <div role="tablist" aria-label="{{ $label }}" @unless ($linked) data-tabs data-default="{{ $default ?? array_key_first($tabs) }}" @endunless
-     class="flex items-center gap-6 overflow-x-auto border-b border-line max-md:gap-6">
+     class="flex items-center gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] border-b border-line max-md:gap-6">
     @foreach ($tabs as $id => $text)
         <a role="tab" href="{{ $linked ? $urls[$id] : '#'.$id }}" @unless ($linked) data-tab="{{ $id }}" @endunless
            aria-selected="{{ $linked && $active === $id ? 'true' : 'false' }}"

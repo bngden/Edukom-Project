@@ -17,10 +17,6 @@
 {{-- Pertemuan Terbit: jadwalkan ulang atau batalkan satu Pertemuan (AD-09). --}}
 <section id="pertemuan-terbit" aria-labelledby="judul-pertemuan-terbit" class="mt-6 scroll-mt-6">
     <h2 id="judul-pertemuan-terbit" class="text-[16px] font-semibold">Pertemuan</h2>
-    <p class="text-[13px] text-muted">
-        Jadwalkan ulang bila sekolah meniadakan Pertemuan dan ada tanggal pengganti; Pertemuan tetap sama sehingga hitungan terhadap target tidak berkurang.
-        Batalkan bila tidak diganti. Pertemuan yang sudah dimulai tidak diubah sampai presensi dan laporan Pertemuan tersedia.
-    </p>
 
     <x-admin.table :heads="['Tanggal', 'Jam', 'Kelompok', 'Status', '']" class="mt-3">
         @foreach ($shown as $m)
@@ -40,8 +36,8 @@
                 <x-admin.td label="Status">
                     <x-admin.status :tone="$cancelled ? 'danger' : ($m->status === MeetingStatus::Published ? 'success' : 'neutral')">{{ $m->status->label() }}</x-admin.status>
                     @if ($cancelled)
-                        <p class="mt-1 text-[13px]">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</p>
-                        <p class="text-[13px]">Koordinasi: {{ $m->coordination_result }}</p>
+                        <p class="mt-1 text-[13px] break-words">{{ $m->cancel_category?->label() }}: {{ $m->cancel_reason }}</p>
+                        <p class="text-[13px] break-words">Koordinasi: {{ $m->coordination_result }}</p>
                     @elseif ($last)
                         <p class="mt-1 text-[13px] text-muted tabular-nums">Semula {{ $last->old_date->translatedFormat('D, j M Y') }} {{ ClockTime::format($last->old_starts_at) }}</p>
                     @endif

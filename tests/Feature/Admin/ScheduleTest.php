@@ -637,7 +637,7 @@ it('halaman jadwal: pratinjau, konfirmasi laptop, kembalikan ke Draf, lalu terbi
     $this->post(route('admin.jadwal.complete', [$w['school'], $schedule]))->assertRedirect();
     $this->post(route('admin.jadwal.publish', [$w['school'], $schedule]), ['confirm_laptop_check' => '1'])->assertRedirect()->assertSessionHas('status');
 
-    $this->get($page)->assertOk()->assertSee('Terbit 25 Nov 2026 10.00')->assertSee('3 Pertemuan, 1 tentor dengan Penugasan Sah')
+    $this->get($page)->assertOk()->assertSee('25 Nov 2026 10.00')->assertSee('3 Pertemuan, 1 tentor dengan Penugasan Sah')
         ->assertDontSee('Selesaikan Penyusunan</button>', false)->assertDontSee('Terbitkan</button>', false);
 });
 

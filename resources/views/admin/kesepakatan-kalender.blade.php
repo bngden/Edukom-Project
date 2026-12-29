@@ -43,7 +43,7 @@
 
         {{-- Tab (tautan ke route yang sama dengan ?tab=) dan tombol tambah --}}
         <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:border-b md:border-line">
-            <x-admin.tabs label="Bagian" :tabs="$tabs"
+            <x-admin.tabs label="Bagian" :tabs="collect($tabs)->sortKeysUsing(fn ($a, $b) => array_search($a, ['jam', 'kesepakatan', 'libur', 'tidak-efektif']) <=> array_search($b, ['jam', 'kesepakatan', 'libur', 'tidak-efektif']))->all()"
                           :urls="collect($tabs)->mapWithKeys(fn ($label, $key) => [$key => route('admin.kesepakatan-kalender', [...$query, 'tab' => $key])])->all()"
                           :active="$tab" class="md:border-b-0" />
             <div class="pb-2 max-md:[&>*]:w-full">

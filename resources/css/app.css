@@ -524,3 +524,10 @@
         .admin-table td.pay-warn:has(> .text-muted) { display: none; }
     }
 }
+
+/* Dialog panjang: tombol Batal dan Simpan menempel di dasar dialog, tetap terlihat saat isi digulir. */
+.admin-dialog-body > form > div:last-child:has([data-dialog-close]) {
+    position: sticky; bottom: 0; z-index: 5; background: #fff;
+    margin-bottom: -1.5rem; padding-bottom: 1.5rem; padding-top: .75rem;
+}
+@media (max-width: 767px) { .admin-dialog-body > form > div:last-child:has([data-dialog-close]) { margin-bottom: -1.5rem; padding-bottom: 1.5rem; } }

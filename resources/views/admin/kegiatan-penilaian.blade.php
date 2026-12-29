@@ -90,7 +90,7 @@
             <x-admin.field label="Sekolah">
                 <select name="school_id" id="act-school" class="admin-control" required>@foreach ($schools as $s)<option value="{{ $s->id }}" @selected((int) old('school_id', $filters['school_id']) === $s->id)>{{ $s->name }}</option>@endforeach</select>
             </x-admin.field>
-            <x-admin.field label="Program">
+            <x-admin.field label="Modul siswa">
                 <select name="program_id" id="act-program" class="admin-control" required>@foreach ($programs as $p)<option value="{{ $p->id }}" @selected((int) old('program_id') === $p->id)>{{ $p->name }}</option>@endforeach</select>
             </x-admin.field>
             <x-admin.field label="Tanggal awal (opsional)"><input type="date" name="date_from" class="admin-control tabular-nums" value="{{ old('date_from') }}"></x-admin.field>
