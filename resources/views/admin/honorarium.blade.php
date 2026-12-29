@@ -52,19 +52,23 @@
     @if ($summary['rows']->isEmpty())
         <p class="mt-4 rounded-card border border-line bg-white px-6 py-10 text-center text-muted">Belum ada hasil perhitungan.</p>
     @else
-        <x-admin.table :heads="['Tentor', 'Komponen', 'Penyesuaian', 'Total', 'Peringatan']" class="mt-4">
+        <x-admin.table :heads="['Tentor', 'Komponen', 'Penyesuaian', 'Total', 'Peringatan']" :right="[2, 3]" class="mt-4">
             @foreach ($summary['rows'] as $r)
                 <tr class="align-top">
                     <x-admin.td label="Tentor" strong><a class="text-royal hover:underline" href="{{ route('admin.honorarium.show', ['tutor' => $r['tutor_id'], 'month' => $month]) }}">{{ $r['tutor'] }}</a></x-admin.td>
-                    <x-admin.td label="Komponen" class="tabular-nums">
-                        @foreach ($r['components'] as $c)<div>{{ $c['name'] }}: {{ $c['quantity'] }} × = Rp{{ number_format($c['amount'], 0, ',', '.') }}</div>@endforeach
+                    <x-admin.td label="Komponen" class="pay-cell min-w-[280px]">
+                        <ul class="pay-parts">
+                            @foreach ($r['components'] as $c)
+                                <li><span class="pay-name">{{ $c['name'] }}</span><span class="pay-qty">{{ $c['quantity'] }}×</span><span class="pay-amount">Rp{{ number_format($c['amount'], 0, ',', '.') }}</span></li>
+                            @endforeach
+                        </ul>
                     </x-admin.td>
-                    <x-admin.td label="Penyesuaian" class="tabular-nums">Rp{{ number_format($r['adjustments'], 0, ',', '.') }}</x-admin.td>
-                    <x-admin.td label="Total" class="tabular-nums"><strong>Rp{{ number_format($r['total'], 0, ',', '.') }}</strong></x-admin.td>
-                    <x-admin.td label="Peringatan">
+                    <x-admin.td label="Penyesuaian" class="text-right tabular-nums @if ($r['adjustments'] == 0) text-muted @endif">Rp{{ number_format($r['adjustments'], 0, ',', '.') }}</x-admin.td>
+                    <x-admin.td label="Total" class="text-right tabular-nums"><strong class="text-[15px]">Rp{{ number_format($r['total'], 0, ',', '.') }}</strong></x-admin.td>
+                    <x-admin.td label="Peringatan" class="pay-warn">
                         @foreach ($r['warnings'] as $w)<div class="text-warning">{{ $w }}</div>@endforeach
                         @if ($r['missing_distance'] > 0)<div class="text-warning">Jarak belum tersedia</div>@endif
-                        @if (empty($r['warnings']) && $r['missing_distance'] <= 0)—@endif
+                        @if (empty($r['warnings']) && $r['missing_distance'] <= 0)<span class="text-muted">—</span>@endif
                     </x-admin.td>
                 </tr>
             @endforeach

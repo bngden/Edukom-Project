@@ -494,3 +494,19 @@
     .admin-table td.admin-actions > * + * { margin-left: 16px; }
     @media (max-width: 767px) { .admin-table td.admin-actions > * + * { margin-left: 0; } }
 }
+
+/* Rincian komponen honorarium: nama di kiri, jumlah sesi, nominal rata kanan sejajar. */
+@layer components {
+    .pay-parts { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .pay-parts li { display: grid; grid-template-columns: minmax(0, 1fr) 40px 96px; align-items: baseline; gap: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .pay-parts li + li { padding-top: 6px; border-top: 1px dashed var(--color-line); }
+    .pay-name { min-width: 0; }
+    .pay-qty { color: var(--color-muted); text-align: right; font-size: 13px; }
+    .pay-amount { text-align: right; font-weight: 500; }
+    @media (max-width: 47.999rem) {
+        .admin-table td.pay-cell { display: block; text-align: left; margin-bottom: 6px; padding-bottom: 8px !important; border-bottom: 1px solid var(--color-line); order: 1; }
+        .admin-table td.pay-cell::before { display: block; margin-bottom: 8px; }
+        .pay-parts li { grid-template-columns: minmax(0, 1fr) auto 96px; }
+        .admin-table td.pay-warn:has(> .text-muted) { display: none; }
+    }
+}
