@@ -80,17 +80,7 @@
                     <input type="email" name="email" required maxlength="150" placeholder="nama@edukom.id" value="{{ $val('email') }}" class="admin-control">
                 </x-admin.field>
             </div>
-            <x-admin.field label="Alamat domisili" :error="$tutorBag->first('address')">
-                <input name="address" required maxlength="255" placeholder="Alamat lengkap domisili" value="{{ $val('address') }}" class="admin-control">
-            </x-admin.field>
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <x-admin.field label="Lintang domisili" :error="$tutorBag->first('latitude')">
-                    <input name="latitude" required inputmode="decimal" placeholder="-7.741230" value="{{ $val('latitude') }}" class="admin-control tabular-nums">
-                </x-admin.field>
-                <x-admin.field label="Bujur domisili" :error="$tutorBag->first('longitude')">
-                    <input name="longitude" required inputmode="decimal" placeholder="110.391240" value="{{ $val('longitude') }}" class="admin-control tabular-nums">
-                </x-admin.field>
-            </div>
+            @include('admin.tentor._location', ['address' => $val('address'), 'latitude' => $val('latitude'), 'longitude' => $val('longitude'), 'err' => fn ($k) => $tutorBag->first($k)])
             <div class="flex items-center justify-end gap-3 pt-1 max-md:grid max-md:grid-cols-2">
                 <x-admin.button data-dialog-close>Batal</x-admin.button>
                 <x-admin.button type="submit" variant="primary">Simpan</x-admin.button>

@@ -69,3 +69,15 @@ it('mengembalikan 503 yang ramah saat key kosong atau API gagal, tanpa membocork
     Http::fake(['api.geoapify.com/*' => Http::response([], 429)]);
     $this->getJson('/geo/cari?q=borobudur')->assertStatus(503)->assertSee('Kuota');
 });
+
+it('form tambah dan ubah tentor menampilkan peta dengan hook input lama', function () {
+    actingAsRole(Role::Admin);
+    $tutor = App\Models\Tutor::factory()->create();
+
+    foreach (['/admin/tentor', "/admin/tentor/{$tutor->id}"] as $url) {
+        $this->get($url)->assertOk()
+            ->assertSee('data-location-picker', false)->assertSee('data-location-map', false)
+            ->assertSee('name="address"', false)->assertSee('name="latitude"', false)->assertSee('name="longitude"', false)
+            ->assertDontSee('data-location-radius', false);
+    }
+});

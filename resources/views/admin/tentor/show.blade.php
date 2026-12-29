@@ -82,17 +82,7 @@
                         <input type="email" name="email" required maxlength="150" value="{{ old('email', $tutor->email) }}" class="admin-control">
                     </x-admin.field>
                 </div>
-                <x-admin.field label="Alamat domisili" :error="$err('address')">
-                    <input name="address" required maxlength="255" value="{{ old('address', $tutor->address) }}" class="admin-control">
-                </x-admin.field>
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <x-admin.field label="Lintang domisili" :error="$err('latitude')">
-                        <input name="latitude" required inputmode="decimal" value="{{ old('latitude', $tutor->latitude) }}" class="admin-control tabular-nums">
-                    </x-admin.field>
-                    <x-admin.field label="Bujur domisili" :error="$err('longitude')">
-                        <input name="longitude" required inputmode="decimal" value="{{ old('longitude', $tutor->longitude) }}" class="admin-control tabular-nums">
-                    </x-admin.field>
-                </div>
+                @include('admin.tentor._location', ['address' => old('address', $tutor->address), 'latitude' => old('latitude', $tutor->latitude), 'longitude' => old('longitude', $tutor->longitude), 'err' => $err])
                 {{-- Rekening bank tidak ada di desain, fungsinya dipertahankan (opsional, hanya Admin dan Owner). --}}
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <x-admin.field label="Nama bank" :error="$err('bank_name')">

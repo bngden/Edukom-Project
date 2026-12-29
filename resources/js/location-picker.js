@@ -14,6 +14,24 @@ function parse(input) {
     return Number.isFinite(value) ? value : null;
 }
 
+// Isi kolom alamat dari titik (reverse geocode lewat proxy) hanya bila kolom alamat masih kosong,
+// supaya ketikan Admin tidak tertimpa dan kuota harian hemat.
+async function fillAddress(root, latlng) {
+    const address = root.querySelector('[data-location-address]');
+    if (!address || address.value.trim() !== '' || !root.dataset.reverseUrl) {
+        return;
+    }
+    try {
+        const response = await fetch(`${root.dataset.reverseUrl}?lat=${latlng.lat}&lng=${latlng.lng}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+        const body = await response.json().catch(() => ({}));
+        if (response.ok && body.result?.label && address.value.trim() === '') {
+            address.value = body.result.label.slice(0, Number(address.maxLength) > 0 ? address.maxLength : 255);
+        }
+    } catch {
+        // Alamat bisa diketik manual; kegagalan tidak perlu mengganggu.
+    }
+}
+
 // Pencarian alamat (lewat proxy backend, key tidak keluar ke browser) dan tombol lokasi perangkat.
 // Debounce 450 ms dan minimal 3 karakter untuk menghemat kuota harian.
 function setupSearch(root, apply) {
@@ -100,7 +118,9 @@ function setupSearch(root, apply) {
         say('Mengambil lokasi perangkat…');
         navigator.geolocation.getCurrentPosition(
             (pos) => {
-                apply({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+                const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                apply(here);
+                fillAddress(root, here);
                 say('');
             },
             (err) => say(err.code === 1
@@ -127,6 +147,9 @@ function setup(root) {
     };
 
     const radiusMeters = () => {
+        if (!radius) {
+            return 0;
+        }
         const r = Number.parseInt(radius.value, 10);
         return Number.isFinite(r) && r > 0 ? r : Number.parseInt(radius.dataset.default ?? '0', 10) || 0;
     };
@@ -145,17 +168,22 @@ function setup(root) {
             marker = L.marker(p, {
                 draggable: true,
                 keyboard: true,
-                title: 'Titik lokasi sekolah',
+                title: root.dataset.pinTitle || 'Titik lokasi',
                 icon: L.divIcon({ className: 'location-pin', iconSize: [20, 20], iconAnchor: [10, 10] }),
             }).addTo(map);
             marker.on('dragend', () => write(marker.getLatLng()));
-            circle = L.circle(p, { radius: radiusMeters(), color: '#2b5fd9', weight: 2, fillOpacity: 0.12 }).addTo(map);
+            circle = L.circle(p, { radius: radiusMeters(), color: '#2b5fd9', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(map);
+            if (!radius) {
+                circle.remove();
+            }
         } else {
             marker.setLatLng(p);
             circle.setLatLng(p);
         }
 
-        circle.setRadius(radiusMeters());
+        if (radius) {
+            circle.setRadius(radiusMeters());
+        }
 
         if (pan) {
             map.setView(p, Math.max(map.getZoom(), POINT_ZOOM));
@@ -166,6 +194,7 @@ function setup(root) {
         lat.value = latlng.lat.toFixed(7);
         lng.value = latlng.lng.toFixed(7);
         draw();
+        fillAddress(root, latlng);
     };
 
     const init = () => {
@@ -196,10 +225,15 @@ function setup(root) {
         if (map) {
             draw(true);
         }
+        // Hasil pencarian sudah membawa alamat: isi kolom alamat bila ada.
+        const address = root.querySelector('[data-location-address]');
+        if (address && point.label) {
+            address.value = point.label.slice(0, Number(address.maxLength) > 0 ? address.maxLength : 255);
+        }
     });
 
     [lat, lng].forEach((input) => input.addEventListener('change', () => map && draw(true)));
-    radius.addEventListener('input', () => map && draw());
+    radius?.addEventListener('input', () => map && draw());
 }
 
 document.querySelectorAll('[data-location-picker]').forEach(setup);
