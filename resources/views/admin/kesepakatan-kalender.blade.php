@@ -119,6 +119,26 @@
                                     <div><dt class="text-[13px] text-muted">Perwakilan Edukom</dt><dd class="mt-0.5 font-medium">{{ $agreement->edukom_representative ?? '—' }}</dd></div>
                                 </dl>
 
+                                @php $impact = collect(\App\Domain\Calendar\AgreementImpact::for($agreement))->filter(fn ($r) => $r['dates'] !== []); @endphp
+                                @if ($impact->isNotEmpty())
+                                    <div class="border-t border-line bg-warning-bg px-5 py-4 text-[14px]" data-agreement-impact>
+                                        <p class="font-semibold">Pertemuan yang akan dilewati karena kalender ({{ $impact->sum(fn ($r) => count($r['dates'])) }} tanggal)</p>
+                                        <p class="mt-0.5 text-[13px] text-muted">Hanya pemberitahuan; kesepakatan tetap dapat disimpan. Tanggal ini tidak dijadwalkan saat jadwal disusun.</p>
+                                        <ul class="mt-2 flex flex-col gap-2">
+                                            @foreach ($impact as $r)
+                                                <li>
+                                                    <p class="font-medium">{{ $r['row'] }}, {{ $r['weekday'] }} <span class="font-normal text-muted tabular-nums">({{ count($r['dates']) }} dari {{ $r['total'] }} pekan)</span></p>
+                                                    <ul class="mt-0.5 flex flex-col gap-0.5 text-[13px] tabular-nums">
+                                                        @foreach ($r['dates'] as $hit)<li><span class="font-medium">{{ \App\Domain\Calendar\AgreementImpact::dateLabel($hit['date']) }}</span>, {{ $hit['reason'] }}</li>@endforeach
+                                                    </ul>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @elseif ($agreement->rows->isNotEmpty() && $agreement->starts_on && $agreement->ends_on)
+                                    <p class="border-t border-line px-5 py-3 text-[13px] text-muted" data-agreement-impact>Tidak ada libur atau tanggal tidak efektif yang mengenai pekan pelaksanaan kesepakatan ini.</p>
+                                @endif
+
                                 @if ($agreement->rows->isNotEmpty())
                                     <div class="border-t border-line max-md:p-4">
                                         <x-admin.table :heads="['Modul siswa', 'Kelompok', 'Hari', 'Jam']" class="md:rounded-none md:border-0">

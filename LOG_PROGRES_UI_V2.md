@@ -119,3 +119,8 @@ Dialog Tambah/Ubah Kesepakatan: satu baris per kelompok Final (kelompok terkunci
 - Admin: Kegiatan Penilaian punya tab Pemantauan (bawaan) dan Kegiatan tambahan (kegiatan lama, data aman); detail per kelompok + Cetak; berkas portofolio lewat route terautentikasi.
 - Tentor: menu Siswa (Absen baca saja, Nilai, Rekap Nilai, Portofolio, dialog Unggah); navigasi bawah 6 item.
 - Belum: isian nilai di Laporan pertemuan (`tentor/laporan.blade.php`) belum diarahkan ke `StudentGrades`; Unduh Excel di detail Admin; Rekap Nilai/Portofolio di laporan cetak Admin; cek browser 1440/390.
+
+## Integrasi API Indonesia (branch feat/api-indonesia)
+- Batch 1-3: klien server `ApiIndonesia` (key hanya di .env, proxy backend), autocomplete sekolah di form Admin, sinkron libur nasional + cuti bersama (`holidays:sync`, jadwal bulanan, tombol Admin). Libur manual tidak pernah ditimpa; tahun kosong (2025/2028) tidak menghapus apa pun.
+- Batch 4: komponen `x-calendar.month` dipakai di Admin Jadwal, Admin Tanggal Tidak Efektif (klik tanggal membuka dialog Tambah), dan Tentor (hanya baca). Warna: libur merah, cuti bersama jingga, tidak efektif kuning, Pertemuan biru. Pratinjau dampak di tab Kesepakatan (`AgreementImpact`, tidak memblokir simpan).
+- Pest penuh: 1606 lulus, 1 gagal flaky (nama kelas acak bentrok di `CalendarTest`), lulus 3x bila dijalankan sendiri. Pest penuh perlu `php -d memory_limit=1G`.

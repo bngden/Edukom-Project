@@ -728,3 +728,23 @@ it('kalender tanggal tidak efektif memuat tombol pilih tanggal yang mengisi dial
         ->get('/admin/kesepakatan-kalender?tab=tidak-efektif&sekolah='.$this->world['school']->id.'&tahun=2026/2027&semester=odd&bulan=2026-12')->assertOk()
         ->assertSee('data-cal-pick="2026-12-10"', false)->assertSee('Cuti bersama');
 });
+
+it('tab Kesepakatan memberi pratinjau dampak libur dan tanggal tidak efektif tanpa memblokir', function () {
+    actingAsRole(Role::Admin);
+    $w = $this->world;
+    // Senin 30 Nov, 7 Des, 14 Des. Libur 7 Des, tidak efektif 14 Des (seluruh sekolah).
+    NationalHoliday::factory()->create(['date' => '2026-12-07', 'name' => 'Libur Uji', 'type' => 'nasional']);
+    NonEffectiveDate::factory()->create(['school_id' => $w['school']->id, 'starts_on' => '2026-12-14', 'ends_on' => '2026-12-14', 'description' => 'Ujian Uji']);
+
+    $html = $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])
+        ->get('/admin/kesepakatan-kalender?tab=kesepakatan&sekolah='.$w['school']->id.'&tahun=2026/2027&semester=odd')->assertOk()->getContent();
+
+    expect($html)->toContain('data-agreement-impact')->toContain('Libur Uji')->toContain('Ujian Uji')->toContain('kesepakatan tetap dapat disimpan');
+});
+
+it('pratinjau dampak menyatakan aman bila tidak ada tanggal terdampak', function () {
+    actingAsRole(Role::Admin);
+    $this->withHeaders(['Accept' => 'text/html', 'X-Requested-With' => ''])
+        ->get('/admin/kesepakatan-kalender?tab=kesepakatan&sekolah='.$this->world['school']->id.'&tahun=2026/2027&semester=odd')->assertOk()
+        ->assertSee('Tidak ada libur atau tanggal tidak efektif');
+});
