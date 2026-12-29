@@ -31,6 +31,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/beranda', BerandaController::class)->name('beranda');
     Route::get('/akun/kata-sandi', [PasswordController::class, 'edit'])->name('akun.kata-sandi');
     Route::put('/akun/kata-sandi', [PasswordController::class, 'update'])->name('akun.kata-sandi.update');
+    // Proxy peta Geoapify (key tetap di server); dibatasi per pengguna untuk menjaga kuota harian.
+    Route::middleware('throttle:30,1')->prefix('geo')->name('geo.')->controller(\App\Http\Controllers\Web\GeoController::class)->group(function () {
+        Route::get('/cari', 'cari')->name('cari');
+        Route::get('/alamat', 'alamat')->name('alamat');
+        Route::get('/rute', 'rute')->name('rute');
+    });
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifikasi.baca-semua');
     // Profil perangkat dari label QR (KR-05): hanya setelah masuk.
     Route::get('/p/{code}', [PerangkatController::class, 'show'])->where('code', '[^/]+')->name('perangkat.profil');
