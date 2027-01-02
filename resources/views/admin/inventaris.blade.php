@@ -66,7 +66,7 @@
                     <x-admin.td label="Nomor seri" class="tabular-nums">SN {{ $d->serial_number }}</x-admin.td>
                     <x-admin.td label="Lokasi">{{ $d->locationLabel() }}</x-admin.td>
                     <x-admin.td label="Kondisi">{{ $d->condition->label() }}</x-admin.td>
-                    <x-admin.td label="Status"><x-admin.status :tone="$d->status->tone()">{{ $d->status->label() }}</x-admin.status></x-admin.td>
+                    <x-admin.td label="Status"><x-admin.status :tone="$d->status->tone()" strong>{{ $d->status->label() }}</x-admin.status></x-admin.td>
                     <x-admin.td label="" :actions="true">
                         <div class="flex flex-wrap items-center justify-end gap-x-4">
                             <x-admin.button variant="link" class="min-h-[44px]" :href="route('admin.inventaris.labels', ['ids' => $d->id])" target="_blank">Label</x-admin.button>

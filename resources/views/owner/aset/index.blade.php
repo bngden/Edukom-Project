@@ -34,7 +34,7 @@
     @if ($s['repairs']->isNotEmpty())
         <ul class="mt-3 divide-y divide-line rounded-card border border-line bg-white">
             @foreach ($s['repairs'] as $t)
-                <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><a class="link" href="{{ route('owner.aset.unit', $t->device_id) }}">{{ $t->number }} · {{ $t->device?->asset_code }} · {{ $t->device?->type?->name }}</a><x-admin.status tone="warning" class="text-[14px]">{{ $t->status->label() }}</x-admin.status></li>
+                <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3"><a class="link" href="{{ route('owner.aset.unit', $t->device_id) }}">{{ $t->number }} · {{ $t->device?->asset_code }} · {{ $t->device?->type?->name }}</a><x-admin.status tone="warning" strong class="text-[14px]">{{ $t->status->label() }}</x-admin.status></li>
             @endforeach
         </ul>
     @endif
@@ -62,7 +62,7 @@
                     <x-admin.td label="Nomor seri" class="tabular-nums">SN {{ $d->serial_number }}</x-admin.td>
                     <x-admin.td label="Lokasi">{{ $d->locationLabel() }}</x-admin.td>
                     <x-admin.td label="Kondisi">{{ $d->condition->label() }}</x-admin.td>
-                    <x-admin.td label="Status"><x-admin.status :tone="$d->status->tone()">{{ $d->status->label() }}</x-admin.status></x-admin.td>
+                    <x-admin.td label="Status"><x-admin.status :tone="$d->status->tone()" strong>{{ $d->status->label() }}</x-admin.status></x-admin.td>
                 </tr>
             @endforeach
         </x-admin.table>
