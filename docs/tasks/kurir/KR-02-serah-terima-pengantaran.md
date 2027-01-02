@@ -117,3 +117,13 @@ agar Admin dapat melihatnya di AD-32.
 |---|---|
 | 2026-12-16 | TKR3: status implementasi diperbarui (Serah terima pengantaran) |
 | 2026-12-11 | Dibuat dari SRS revisi dosen 2026-12-07 § KR-02 |
+
+## Perubahan keputusan pemilik modul Kurir (2026-12-29)
+
+Pemilik modul Kurir memutuskan menyederhanakan serah terima pengantaran. Keputusan ini berbeda dari narasi KR-02 dan user story KR-02.3 di SRS; berkas SRS tidak diubah.
+
+- Isian nama dan jabatan penerima di sekolah dihapus dari layar, validasi, API `POST /api/v1/courier/assignments/{id}/deliveries`, catatan unit ("Penerima: ..."), dan audit `handover.unit_delivered`.
+- Bukti serah terima cukup foto hasil pemasangan dari kamera Kurir. Judul langkah di layar: "2. Foto hasil pemasangan".
+- Kolom `handover_records.recipient_name` dan `recipient_role` tetap ada (boleh kosong) agar riwayat lama tidak hilang. Tidak ada migrasi.
+- Tetap berlaku: pindai satu per satu atau ketik kode, foto wajib, pemeriksaan area sekolah, `client_token` idempoten, tugas selesai otomatis.
+- Butir "Isian penerima di sekolah" pada bagian 5 dan pertanyaan terbuka tentang penerima di bagian 10 tidak lagi berlaku.

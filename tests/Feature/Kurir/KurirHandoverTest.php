@@ -7,6 +7,7 @@ use App\Enums\DeviceReferenceKind;
 use App\Enums\DeviceStatus;
 use App\Enums\DistributionStatus;
 use App\Enums\Role;
+use App\Models\AuditLog;
 use App\Models\Device;
 use App\Models\DistributionAssignment;
 use App\Models\HandoverRecord;
@@ -59,7 +60,7 @@ function tkr3Codes(DistributionAssignment $a): array
 
 function tkr3Body(array $codes, array $over = []): array
 {
-    return ['photo' => UploadedFile::fake()->create('bukti.jpg', 40, 'image/jpeg'), 'latitude' => -7.7500000, 'longitude' => 110.3600000, 'accuracy' => 12, 'recipient_name' => 'Bu Sari', 'recipient_role' => 'Guru TIK',
+    return ['photo' => UploadedFile::fake()->create('bukti.jpg', 40, 'image/jpeg'), 'latitude' => -7.7500000, 'longitude' => 110.3600000, 'accuracy' => 12,
         'client_token' => 'tok-'.uniqid(), 'scans' => array_map(fn ($c) => ['code' => $c, 'method' => 'qr'], $codes), ...$over];
 }
 
@@ -108,7 +109,7 @@ it('AC-KR-02.3: foto di luar area sekolah atau ketelitian buruk ditolak dan stat
 
     tkr3Post($a, tkr3Body([$c1], ['latitude' => -7.7600000]))->assertStatus(422)->assertJsonPath('code', 'OUTSIDE_GEOFENCE');
     tkr3Post($a, tkr3Body([$c1], ['accuracy' => 80]))->assertStatus(422)->assertJsonPath('code', 'LOCATION_ACCURACY');
-    tkr3Post($a, tkr3Body([$c1], ['photo' => null]))->assertStatus(422);
+    tkr3Post($a, tkr3Body([$c1], ['photo' => null]))->assertStatus(422)->assertJsonValidationErrors('photo');
 
     expect(Device::query()->where('asset_code', $c1)->value('status'))->toBe(DeviceStatus::Available)
         ->and(HandoverRecord::query()->where('result', 'rejected_location')->count())->toBe(2)
@@ -125,12 +126,26 @@ it('AC-KR-02.4: unit dengan foto sah menjadi Terdistribusi di sekolah tujuan bes
     $d = Device::query()->where('asset_code', $c1)->first();
     $r = HandoverRecord::query()->where('device_id', $d->id)->where('result', 'delivered')->first();
     expect($d->status)->toBe(DeviceStatus::Distributed)->and($d->school_id)->toBe($this->school->id)
-        ->and($r->recipient_name)->toBe('Bu Sari')->and($r->location_ok)->toBeTrue()->and($r->distance_m)->toBe(0)->and($r->photo_path)->not->toBeNull()
+        ->and($r->recipient_name)->toBeNull()->and($r->recipient_role)->toBeNull()->and($r->location_ok)->toBeTrue()->and($r->distance_m)->toBe(0)->and($r->photo_path)->not->toBeNull()
         ->and($r->client_info)->toHaveKey('user_agent')->and($a->fresh()->status)->toBe(DistributionStatus::InProgress);
     Storage::assertExists($r->photo_path);
 
     // Riwayat perangkat memuat serah terima ini (isi QR → riwayat transaksi).
     $this->withHeaders(TKR3_H)->get('/p/'.$c1)->assertOk()->assertSee('Serah terima dipindai');
+});
+
+it('serah terima berhasil tanpa penerima; isian penerima yang masih terkirim diabaikan dan tidak tercatat', function () {
+    $a = tkr3Make(units: 1);
+    [$c1] = tkr3Codes($a);
+    tkr3As();
+
+    tkr3Post($a, tkr3Body([$c1], ['recipient_name' => 'Bu Sari', 'recipient_role' => 'Guru TIK']))->assertOk()->assertJsonPath('data.completed', true);
+
+    $r = HandoverRecord::query()->where('result', 'delivered')->first();
+    $unit = $a->units()->first();
+    expect($r->recipient_name)->toBeNull()->and($r->recipient_role)->toBeNull()->and($unit->check_note)->toBeNull();
+    $audit = AuditLog::query()->where('action', 'handover.unit_delivered')->first();
+    expect(json_encode($audit?->getAttributes()))->not->toContain('Penerima')->not->toContain('Sari');
 });
 
 it('AC-KR-02.5: tugas Selesai setelah seluruh unit diserahkan dan Admin diberi tahu', function () {
@@ -162,7 +177,8 @@ it('AC-KR-02.7: layar memuat panduan izin kamera dan lokasi, lokasi dibaca hanya
     tkr3As();
 
     $this->withHeaders(TKR3_H)->get("/kurir/tugas/{$a->id}/serah-terima")->assertOk()->assertSee('Izinkan lokasi dan kamera')->assertSee('Chrome Android')->assertSee('Safari iPhone')
-        ->assertSee('enableHighAccuracy: true', false)->assertSee('capture="environment"', false);
+        ->assertSee('enableHighAccuracy: true', false)->assertSee('capture="environment"', false)
+        ->assertSee('2. Foto hasil pemasangan')->assertDontSee('Nama penerima')->assertDontSee('Jabatan penerima')->assertDontSee('data-recipient', false);
 });
 
 it('kirim ulang dengan client_token sama tidak menggandakan catatan', function () {

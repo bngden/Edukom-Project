@@ -70,14 +70,13 @@ class Handovers
     }
 
     /**
-     * Konfirmasi serah terima satu kiriman: foto bukti + lokasi + penerima + unit yang sudah dipindai.
+     * Konfirmasi serah terima satu kiriman: foto bukti + lokasi + unit yang sudah dipindai.
      * Idempoten per `client_token` (kirim ulang tidak menggandakan catatan).
      *
      * @param  list<array{code: string, method?: string}>  $scans
      * @param  array{lat: float, lng: float, accuracy: float}  $fix
-     * @param  array{name: string, role?: ?string}  $recipient
      */
-    public static function confirmDelivery(DistributionAssignment $assignment, User $courier, array $scans, UploadedFile $photo, array $fix, array $recipient, string $clientToken, array $clientInfo = []): DistributionAssignment
+    public static function confirmDelivery(DistributionAssignment $assignment, User $courier, array $scans, UploadedFile $photo, array $fix, string $clientToken, array $clientInfo = []): DistributionAssignment
     {
         self::assertDelivery($assignment, $courier);
 
@@ -104,7 +103,7 @@ class Handovers
         $path = $photo->store(self::DIR);
         DB::afterRollBack(fn () => Storage::delete($path));
 
-        return DB::transaction(function () use ($assignment, $courier, $scans, $fix, $check, $recipient, $clientToken, $clientInfo, $path) {
+        return DB::transaction(function () use ($assignment, $courier, $scans, $fix, $check, $clientToken, $clientInfo, $path) {
             $assignment = DistributionAssignment::query()->lockForUpdate()->findOrFail($assignment->id);
             self::assertDelivery($assignment, $courier);
             if ($assignment->status === DistributionStatus::Assigned) {
@@ -128,12 +127,12 @@ class Handovers
                     throw ApiException::conflict("Unit {$locked->asset_code} berstatus {$locked->status->label()} dan tidak dapat diserahkan.", code: 'DEVICE_NOT_AVAILABLE');
                 }
 
-                DistributionAssignments::scan($assignment, $locked->id, $path, true, 'Penerima: '.$recipient['name']);
+                DistributionAssignments::scan($assignment, $locked->id, $path, true);
                 self::record($assignment, $courier, ['unit_id' => $unit->id, 'device_id' => $locked->id, 'result' => 'delivered', 'scan_method' => ($s['method'] ?? 'qr') === 'manual' ? 'manual' : 'qr',
                     'scanned_code' => mb_substr($s['code'], 0, 300), 'photo_path' => $path, 'latitude' => $fix['lat'], 'longitude' => $fix['lng'], 'accuracy_m' => $check['accuracy_m'],
-                    'distance_m' => $check['distance_m'], 'location_ok' => true, 'recipient_name' => $recipient['name'], 'recipient_role' => $recipient['role'] ?? null,
+                    'distance_m' => $check['distance_m'], 'location_ok' => true,
                     'client_token' => $clientToken, 'client_info' => $clientInfo]);
-                Audit::record('handover.unit_delivered', $assignment, null, ['Unit' => $locked->asset_code, 'Penerima' => $recipient['name'], 'Jarak' => $check['distance_m']]);
+                Audit::record('handover.unit_delivered', $assignment, null, ['Unit' => $locked->asset_code, 'Jarak' => $check['distance_m']]);
             }
 
             if (! $assignment->units()->where('status', DistributionUnitStatus::Pending)->exists()) {

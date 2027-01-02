@@ -1044,3 +1044,8 @@ Diperbarui oleh agent di akhir setiap task. Manusia memeriksa dan mengubah statu
 - **Test:** REV-3 di `DeviceInventoryTest`: keempat jenis (Laptop, Charger, Mouse, Keyboard Eksternal) tersedia di dropdown, dan perangkat dari ketiga jenis tambahan bisa didaftarkan.
 - **File diubah:** `database/seeders/DeviceTypeSeeder.php` (tambah 'Keyboard Eksternal'), `tests/Feature/Admin/DeviceInventoryTest.php` (update test REV-3).
 - **Hasil:** Test 17 lulus, Pint OK. Seeder dijalankan di `db_edukom_demo` (4 jenis aktif: Laptop, Charger, Mouse, Keyboard Eksternal).
+
+### REV-KR02 — Serah terima pengantaran tanpa penerima (2026-12-29)
+- **Cakupan:** keputusan pemilik modul Kurir: nama dan jabatan penerima dihapus; bukti cukup foto kamera. Judul langkah menjadi "2. Foto hasil pemasangan". Pindai, kode manual, foto wajib, cek area sekolah, token idempoten, dan tugas selesai otomatis tidak berubah.
+- **File diubah:** `resources/views/kurir/serah-terima.blade.php`, `app/Http/Requests/Courier/DeliveryRequest.php`, `app/Http/Controllers/Api/V1/CourierHandoverController.php`, `app/Domain/Distribution/Handovers.php`, `tests/Feature/Kurir/KurirHandoverTest.php`, `docs/tasks/kurir/KR-02-serah-terima-pengantaran.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`.
+- **Data:** kolom `recipient_name` dan `recipient_role` dibiarkan (nullable); tanpa migrasi.

@@ -35,7 +35,7 @@ class CourierHandoverController extends Controller
     /**
      * Kirim serah terima
      *
-     * Multipart: foto (kamera), koordinat + ketelitian saat foto, penerima, `client_token` (idempoten), dan `scans[]`.
+     * Multipart: foto (kamera), koordinat + ketelitian saat foto, `client_token` (idempoten), dan `scans[]`.
      */
     public function deliver(DeliveryRequest $request, DistributionAssignment $distributionAssignment): JsonResponse
     {
@@ -43,7 +43,7 @@ class CourierHandoverController extends Controller
         $v = $request->validated();
         $a = Handovers::confirmDelivery($distributionAssignment, $request->user(), $v['scans'], $request->file('photo'),
             ['lat' => (float) $v['latitude'], 'lng' => (float) $v['longitude'], 'accuracy' => (float) $v['accuracy']],
-            ['name' => $v['recipient_name'], 'role' => $v['recipient_role'] ?? null], $v['client_token'],
+            $v['client_token'],
             ['user_agent' => mb_substr((string) $request->userAgent(), 0, 250), 'ip' => $request->ip()]);
 
         return response()->json(['data' => ['status' => $a->status->value, 'status_label' => $a->status->label(), 'completed' => $a->status->value === 'completed',

@@ -43,15 +43,11 @@
             </section>
 
             <form data-form class="flex flex-col gap-3 rounded-card border border-line bg-white p-4" novalidate>
-                <h2 class="text-[14px] leading-5 font-extrabold">2. Foto hasil pemasangan dan penerima</h2>
+                <h2 class="text-[14px] leading-5 font-extrabold">2. Foto hasil pemasangan</h2>
                 <p class="text-caption text-muted">Unit terpindai: <strong data-staged-count class="tabular-nums">0</strong>. Foto harus diambil langsung dengan kamera di dalam area sekolah. Lokasi hanya dibaca saat Anda menekan Kirim.</p>
                 <ul data-staged class="flex flex-col gap-1"></ul>
                 <label class="flex flex-col gap-1.5"><span class="font-medium">Foto (kamera)</span>
                     <input data-photo type="file" accept="image/*" capture="environment" class="field min-h-12 text-base"></label>
-                <label class="flex flex-col gap-1.5"><span class="font-medium">Nama penerima di sekolah</span>
-                    <input data-recipient type="text" maxlength="120" autocomplete="off" class="field min-h-12 text-base"></label>
-                <label class="flex flex-col gap-1.5"><span class="font-medium">Jabatan penerima <span class="text-muted">(opsional)</span></span>
-                    <input data-recipient-role type="text" maxlength="120" autocomplete="off" class="field min-h-12 text-base"></label>
                 <p data-error role="alert" class="hidden rounded-control bg-danger-bg px-3.5 py-3 text-body font-medium text-danger"></p>
                 <div data-help hidden class="rounded-control bg-warning-bg px-3.5 py-3 text-[14px] leading-5 text-warning">
                     <strong>Izinkan lokasi dan kamera.</strong>
@@ -160,17 +156,16 @@
 
             $('[data-form]').addEventListener('submit', function (ev) {
                 ev.preventDefault(); err.classList.add('hidden'); help.hidden = true;
-                var photo = $('[data-photo]').files[0], name = $('[data-recipient]').value.trim();
+                var photo = $('[data-photo]').files[0];
                 if (!staged.length) return say(err, 'Pindai minimal satu unit sebelum mengirim.');
                 if (!photo) return say(err, 'Foto hasil pemasangan wajib diambil dengan kamera.');
-                if (!name) return say(err, 'Nama penerima di sekolah wajib diisi.');
                 if (!navigator.geolocation) { help.hidden = false; return say(err, 'Peramban ini tidak dapat membaca lokasi.'); }
                 var btn = $('[data-send]'); btn.disabled = true; btn.textContent = 'Membaca lokasi…';
                 navigator.geolocation.getCurrentPosition(async function (pos) {
                     btn.textContent = 'Mengirim…';
                     var fd = new FormData();
                     fd.append('photo', photo); fd.append('latitude', pos.coords.latitude); fd.append('longitude', pos.coords.longitude); fd.append('accuracy', pos.coords.accuracy);
-                    fd.append('recipient_name', name); fd.append('recipient_role', $('[data-recipient-role]').value.trim()); fd.append('client_token', token);
+                    fd.append('client_token', token);
                     staged.forEach(function (s, i) { fd.append('scans[' + i + '][code]', s.code); fd.append('scans[' + i + '][method]', s.method); });
                     try {
                         var res = await fetch(root.dataset.sendUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: fd, credentials: 'same-origin' });
